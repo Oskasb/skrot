@@ -169,10 +169,9 @@ class ThreeSetup {
         }
     };
 
+    // Removes only this callback (this used to splice from its index to the end, dropping every later callback).
     removePostrenderCallback(callback) {
-        if (this.postrenderCallbacks.indexOf(callback) !== -1) {
-            this.postrenderCallbacks.splice(this.postrenderCallbacks.indexOf(callback, 1));
-        }
+        MATH.splice(this.postrenderCallbacks, callback);
     };
 
     addOnClearCallback(callback) {
@@ -183,10 +182,9 @@ class ThreeSetup {
 
     }
 
+    // Removes only this callback (same fix as removePostrenderCallback).
     removeOnClearCallback(callback) {
-        if (this.onClearCallbacks.indexOf(callback) !== -1) {
-            this.onClearCallbacks.splice(this.onClearCallbacks.indexOf(callback, 1));
-        }
+        MATH.splice(this.onClearCallbacks, callback);
     };
 
     pointIsVisible(vec3) {
