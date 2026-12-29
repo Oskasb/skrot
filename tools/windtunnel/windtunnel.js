@@ -480,7 +480,10 @@ function updateReadouts(rows, now) {
 		['Mount AoA / sideslip', `${settings.aoa}° / ${settings.slip}°`],
 		['Airspeed', `${airSpeed.toFixed(1)} m/s`],
 		['Lift (body up)', fmtN(lift)],
-		['Drag (along flow)', fmtN(a.dot(flowDir))],
+		['Aero force along airflow', fmtN(a.dot(flowDir)),
+			'Total aero force projected on the airflow direction (wind-axis drag). The flight model\'s lift points along ' +
+			'the body up axis, not square to the airflow, so at an angle of attack part of it lands here too. ' +
+			'The surface drag alone is the Drag column below, and the HUD Forward bar in body axes.'],
 		['Side (body right)', fmtN(a.dot(right))],
 		['Lift / weight', weight ? (lift / weight).toFixed(2) : '–'],
 		['Thrust', fmtN(captured.thrust.length())],
@@ -489,7 +492,7 @@ function updateReadouts(rows, now) {
 		['Mass', mass ? `${mass.toLocaleString()} kg` : '–'],
 	];
 	document.getElementById('totals').innerHTML = totals
-		.map(([k, v]) => `<tr><td class="muted">${k}</td><td>${v}</td></tr>`).join('');
+		.map(([k, v, tip]) => `<tr${tip ? ` title="${tip}"` : ''}><td class="muted">${k}${tip ? ' <span class="hint">ⓘ</span>' : ''}</td><td>${v}</td></tr>`).join('');
 
 	const head = '<tr><th>Surface</th><th title="Flight model AoA (AOA_X)">AoA°</th><th title="Flight model sideslip (AOA_Y)">Slip°</th><th>Lift</th><th>Side</th><th>Drag</th><th>m/s</th></tr>';
 	document.getElementById('surface-table').innerHTML = head + rows.map((r) =>
