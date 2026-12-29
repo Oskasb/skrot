@@ -108,9 +108,12 @@ class PieceSurface {
         tempVec2.applyQuaternion(tempQuat);
         let rightness = tempVec.dot(tempVec2) * - 1 // forwardness;
 */
-        this.status.setStatusKey(ENUMS.SurfaceStatus.AOA_X,  -tempVec.y*3.14);
+        // Angle between the airflow and the surface plane in radians (±π/2), which is what the lift curves expect.
+        // tempVec is the unit flow direction in the surface frame, so the angle is asin of its normal component.
+        // (This used to be the component * 3.14, about 3x the real angle at small angles.)
+        this.status.setStatusKey(ENUMS.SurfaceStatus.AOA_X,  Math.asin(MATH.clamp(-tempVec.y, -1, 1)));
 
-        this.status.setStatusKey(ENUMS.SurfaceStatus.AOA_Y,   -tempVec.x*3.14);
+        this.status.setStatusKey(ENUMS.SurfaceStatus.AOA_Y,   Math.asin(MATH.clamp(-tempVec.x, -1, 1)));
 
         if (getSetting(ENUMS.Settings.SHOW_FLIGHT_FORCES) === 1) {
             tempObj.position.copy(point.getPos())

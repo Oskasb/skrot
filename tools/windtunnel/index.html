@@ -76,7 +76,7 @@
 		<h2>Forces</h2>
 		<table class="totals" id="totals"></table>
 		<div class="table-wrap"><table class="surfaces" id="surface-table"></table></div>
-		<p class="muted small">AoA and slip are the values the flight model feeds its lift curves: PieceSurface derives them as sin(angle)·3.14, so they read about 3× the geometric angle. Rows turn red past the linear part of the lift curve (0.2 rad). Hover a row for the induced/base drag split.</p>
+		<p class="muted small">AoA and slip are the angles between the local airflow and each surface plane, as the flight model feeds them to its lift curves (incidence, control deflection and wing sweep included). Rows turn red past the linear part of the lift curve (0.2 rad). Hover a row for the induced/base drag split.</p>
 	</section>
 </aside>
 

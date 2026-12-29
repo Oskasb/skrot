@@ -148,7 +148,7 @@ class DomInspectAerodynamics {
 
         function curvePointFromAngle(incidence) {
 
-            const frac = MATH.calcFraction(-Math.PI, Math.PI, incidence);
+            const frac = MATH.calcFraction(-MATH.HALF_PI, MATH.HALF_PI, incidence);
             const lift = MATH.curveLift(incidence);
             bottomLeft.left = frac*100+'%';
             bottomLeft.bottom = -45+ lift*45+'%';
@@ -157,7 +157,7 @@ class DomInspectAerodynamics {
 
         function curvePointFromAngleYaw(incidence) {
 
-            const frac = MATH.calcFraction(-Math.PI, Math.PI, incidence);
+            const frac = MATH.calcFraction(-MATH.HALF_PI, MATH.HALF_PI, incidence);
             const lift = MATH.curveYaw(incidence);
             bottomLeft.left = frac*100+'%';
             bottomLeft.bottom = -45+ lift*45+'%';
@@ -170,7 +170,7 @@ class DomInspectAerodynamics {
 
             for (let i = 0; i < count; i++) {
                 let frac = MATH.calcFraction(0, count, i);
-                let curveAngle = frac*MATH.TWO_PI - Math.PI;
+                let curveAngle = frac*Math.PI - MATH.HALF_PI; // ±90°: the range of the angle of attack PieceSurface reports
                 let px = createDivElement(parentX, key+'_curve_plot_x_'+i, '', 'line_node')
                 let py = createDivElement(parentY, key+'_curve_plot_y_'+i, '', 'line_node')
 
@@ -233,7 +233,7 @@ class DomInspectAerodynamics {
 
             for (let i = 0; i < count; i++) {
                 let frac = MATH.calcFraction(0, count, i);
-                let curveAngle = frac*MATH.TWO_PI - Math.PI;
+                let curveAngle = frac*Math.PI - MATH.HALF_PI; // ±90°: the range of the angle of attack PieceSurface reports
                 let px = createDivElement(elements['curve_box'], 'view_curve_plot_x_'+i, '', 'line_node')
 
                 const bl = curvePointFromAngle(curveAngle);

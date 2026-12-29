@@ -1132,6 +1132,19 @@ MATH.curvePow = function(value, power) {
 	return Math.pow(Math.abs(value), power)*sign;
 }
 
+// Post-separation lift shape. Its input runs from the separation angle up to π (zero lift), so the real angle of
+// attack beyond separation (up to π/2, flow square to the surface) is stretched onto that range. This keeps the
+// curve continuous at the separation angle and puts zero lift at 90°.
+function postSeparationLift(AoA, separationAngle) {
+	const absAoA = Math.min(Math.abs(AoA), MATH.HALF_PI);
+	const stretched = separationAngle + (absAoA - separationAngle) * (Math.PI - separationAngle) / (MATH.HALF_PI - separationAngle);
+	const angle = stretched * Math.sign(AoA);
+	const sinVal = Math.sin(angle)
+	const l1 = Math.pow(Math.abs(sinVal), 0.5)*Math.sign(sinVal);
+	return l1 * MATH.curveSqrt(Math.cos(angle * 0.5));
+}
+
+// Lift coefficient over the angle of attack in radians (±π/2, as PieceSurface reports it).
 MATH.curveLift = function(AoA) {
 
 	const preSeparationAngle = 0.5;
@@ -1144,30 +1157,29 @@ MATH.curveLift = function(AoA) {
 		return AoA*3.14*(1-preStallFraction) + (Math.sin(AoA * 3.14*1.5)*0.9)*preStallFraction;
 
 	} else {
-
-		const sinVal = Math.sin(AoA )
-		const l1 = Math.pow(Math.abs(sinVal), 0.5)*Math.sign(sinVal);
-		return l1 * MATH.curveSqrt(Math.cos(AoA * 0.5));
+		return postSeparationLift(AoA, preSeparationAngle);
 	}
 
 }
 
+// Side force coefficient over the sideslip angle in radians (±π/2).
 MATH.curveYaw = function(AoA) {
 
 	const preSeparationAngle = 0.7;
 
 	const linearAngle = 0.2;
+	const linearSlope = 2.3;
 	if (Math.abs(AoA) < linearAngle) {
-		return AoA*2.3;
+		return AoA*linearSlope;
 	} else if (Math.abs(AoA) < preSeparationAngle) {
+		// Blend the linear slope into the value the post-separation curve starts from, so the curve stays continuous
+		// at both ends (it used to reuse the lift curve's sine, tuned for 0.5 rad, which flipped sign before 0.7).
 		const preStallFraction = MATH.calcFraction(linearAngle, preSeparationAngle, Math.abs(AoA))
-		return AoA*3.14*(1-preStallFraction) + (Math.sin(AoA * 3.14*1.5)*0.9)*preStallFraction;
+		const separationValue = postSeparationLift(preSeparationAngle * Math.sign(AoA), preSeparationAngle);
+		return AoA*linearSlope*(1-preStallFraction) + separationValue*preStallFraction;
 
 	} else {
-
-		const sinVal = Math.sin(AoA )
-		const l1 = Math.pow(Math.abs(sinVal), 0.5)*Math.sign(sinVal);
-		return l1 * MATH.curveSqrt(Math.cos(AoA * 0.5));
+		return postSeparationLift(AoA, preSeparationAngle);
 	}
 }
 
