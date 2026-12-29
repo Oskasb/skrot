@@ -72,6 +72,10 @@ class NodeParticleSpawner {
             } else if (isActive === true) {
                 ThreeAPI.unregisterPrerenderCallback(update);
                 isActive = false;
+                // ParticleNodes drops an emitter once its gain is 0; without this it kept emitting from the
+                // point's last position after the spawner was turned off.
+                let obj3d = point.isObject3D === true ? point : point.getObj3d();
+                obj3d.userData.gain = 0;
             }
             gain = value;
         }

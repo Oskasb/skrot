@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Effects</title>
+	<!-- Shares the tool sidebar styles with the windtunnel. -->
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./effects.css">
+	<!-- Same runtime as the client (skrot/html/app.html); two folders deep like app.html, so the client's relative
+	     paths (data worker, texture loaders) resolve the same way. -->
+	<script src="../../libs/ammo/ammo.wasm.js"></script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./effects.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>Effects</h1>
+		<div id="load-state" class="muted">Starting…</div>
+	</header>
+
+	<section>
+		<h2>Effect</h2>
+		<label class="row"><span>Effect</span><select id="effect"></select></label>
+		<div id="effect-info" class="muted small"></div>
+	</section>
+
+	<section>
+		<h2>Emission</h2>
+		<div class="segmented" id="emission">
+			<button data-mode="continuous" title="Attached to a point and driven by a gain, like an engine's throttle (DynamicEffect).">Continuous</button>
+			<button data-mode="burst" title="One-shot at the emitter, like a splash or a hit (activateWorldEffects).">Burst</button>
+		</div>
+		<div class="fx-continuous">
+			<div class="slider" data-key="gain" data-min="0" data-max="1" data-step="0.01" data-label="Gain"></div>
+		</div>
+		<div class="fx-burst">
+			<div class="slider" data-key="burstSpeed" data-min="0" data-max="100" data-step="0.5" data-unit="m/s" data-label="Burst velocity"></div>
+			<div class="slider" data-key="burstInterval" data-min="0.1" data-max="5" data-step="0.1" data-unit="s" data-label="Repeat every"></div>
+			<label class="check"><input type="checkbox" id="burst-repeat"> Repeat</label>
+			<button id="burst-fire" class="wide">Fire</button>
+		</div>
+	</section>
+
+	<section>
+		<h2>Emitter</h2>
+		<div class="vec3" data-key="offset" data-step="0.1" data-label="Offset" data-note="m from the moving object's centre (x left, y up, z forward)"></div>
+		<div class="slider" data-key="emitYaw" data-min="-180" data-max="180" data-step="1" data-unit="°" data-label="Emit yaw"></div>
+		<div class="slider" data-key="emitPitch" data-min="-90" data-max="90" data-step="1" data-unit="°" data-label="Emit pitch"></div>
+		<div class="muted small">Particles leave along the emitter's local +Z. Yaw 180° points it backwards, like an engine.</div>
+	</section>
+
+	<section>
+		<h2>Motion</h2>
+		<label class="row"><span>Path</span>
+			<select id="motion">
+				<option value="static">Static</option>
+				<option value="linear">Linear (flying straight)</option>
+				<option value="orbit">Orbit (turning)</option>
+				<option value="oscillate">Oscillate (swaying)</option>
+			</select>
+		</label>
+		<div class="fx-linear fx-orbit">
+			<div class="slider" data-key="speed" data-min="0" data-max="600" data-step="1" data-unit="m/s" data-label="Speed"></div>
+		</div>
+		<div class="fx-orbit">
+			<div class="slider" data-key="radius" data-min="10" data-max="2000" data-step="10" data-unit="m" data-label="Turn radius"></div>
+			<label class="check"><input type="checkbox" id="bank"> Bank into the turn</label>
+		</div>
+		<div class="fx-oscillate">
+			<div class="slider" data-key="amplitude" data-min="0" data-max="50" data-step="0.5" data-unit="m" data-label="Amplitude"></div>
+			<div class="slider" data-key="frequency" data-min="0" data-max="5" data-step="0.05" data-unit="Hz" data-label="Frequency"></div>
+		</div>
+		<label class="row"><span>Spin</span>
+			<select id="spin-axis">
+				<option value="none">None</option>
+				<option value="yaw">Yaw (about up)</option>
+				<option value="pitch">Pitch (about right)</option>
+				<option value="roll">Roll (about forward)</option>
+			</select>
+		</label>
+		<div class="fx-spin">
+			<div class="slider" data-key="spinRate" data-min="-720" data-max="720" data-step="5" data-unit="°/s" data-label="Spin rate"></div>
+		</div>
+		<button id="reset-motion" class="wide">Reset motion</button>
+		<div id="motion-info" class="muted small"></div>
+	</section>
+
+	<section>
+		<h2>View</h2>
+		<label class="check"><input type="checkbox" id="follow"> Camera follows the emitter</label>
+		<label class="check"><input type="checkbox" id="gizmo"> Show emitter and motion</label>
+		<label class="row"><span>Background</span>
+			<select id="background">
+				<option value="sky">Sky</option>
+				<option value="dusk">Dusk</option>
+				<option value="dark">Dark</option>
+				<option value="grey">Grey</option>
+			</select>
+		</label>
+	</section>
+
+	<section>
+		<h2>Effect editor</h2>
+		<div id="effect-editor"><div class="muted small">Loading…</div></div>
+	</section>
+</aside>
+
+<div id="legend">Gizmo: <span style="color:#ffcc4d">■</span> emit direction · <span style="color:#80ffff">■</span> emitter velocity · <span style="color:#ffffff">■</span> object forward · <span style="color:#ff00ff">■</span> path</div>
+</body>
+</html>

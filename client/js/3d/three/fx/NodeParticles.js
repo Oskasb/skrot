@@ -28,6 +28,13 @@ function updateEmitterGain(obj3d, config) {
     }
 }
 
+// Re-apply an edited spawner config to its running particles (tools/effects).
+function refreshParticleEffectConfig(config) {
+    if (particleGeometries[config['geometry']]) {
+        particleGeometries[config['geometry']].call.refreshEffectConfig(config)
+    }
+}
+
 function closeParticleEffect(pFx) {
     console.log('closeParticleEffect', pFx)
 }
@@ -35,5 +42,6 @@ function closeParticleEffect(pFx) {
 export {
     activateParticleEffectConfig,
     updateEmitterGain,
+    refreshParticleEffectConfig,
     closeParticleEffect
 }

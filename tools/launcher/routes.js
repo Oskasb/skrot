@@ -3,6 +3,8 @@
 //   GET  /launcher                 -> redirect to the launcher (root index.html)
 //   GET  /auditor                  -> redirect to the content auditor page (tools/auditor/)
 //   GET  /windtunnel               -> redirect to the windtunnel (tools/windtunnel/)
+//   GET  /effects                  -> redirect to the effects editor (tools/effects/)
+//   GET  /tools/html/<name>.html   -> the client's UI template skrot/html/<name>.html, for client DOM elements on tool pages
 //   GET  /api/audit                -> run the whole audit in one go, return the report
 //
 // Stepped audit session (the auditor page traces the run through these; one session per server):
@@ -19,6 +21,11 @@
 
 import { runAudit, AuditRun } from '../content/audit.js';
 import { writeContent } from '../content/contentWrite.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CLIENT_HTML = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../skrot/html');
 
 const MAX_BODY = 4 * 1024 * 1024;
 
@@ -66,6 +73,22 @@ const routes = {
 	},
 };
 
+function serveClientTemplate(name, response) {
+	const file = path.join(CLIENT_HTML, path.basename(name));
+	if (!/^[\w-]+\.html$/.test(path.basename(name)) || !fs.existsSync(file)) {
+		response.writeHead(404);
+		response.end();
+		return;
+	}
+	response.writeHead(200, {
+		'Content-Type': 'text/html',
+		'Cross-Origin-Embedder-Policy': 'require-corp',
+		'Cross-Origin-Opener-Policy': 'same-origin',
+		'Cache-Control': 'no-cache',
+	});
+	fs.createReadStream(file).pipe(response);
+}
+
 function readJsonBody(request) {
 	return new Promise((resolve, reject) => {
 		let size = 0;
@@ -91,12 +114,18 @@ function readJsonBody(request) {
 
 /** Returns true when the request was handled here. */
 export function handleToolRequest(request, response) {
-	const url = new URL(request.url, 'http://localhost');
+	// The static server also accepts //path; collapse leading slashes before parsing, or URL reads them as a host.
+	const url = new URL(request.url.replace(/^\/+/, '/'), 'http://localhost');
 	const { pathname } = url;
 
 	if (pathname === '/launcher' || pathname === '/launcher/') return redirect(response, '/'), true;
 	if (pathname === '/auditor' || pathname === '/auditor/') return redirect(response, '/tools/auditor/index.html'), true;
 	if (pathname === '/windtunnel' || pathname === '/windtunnel/') return redirect(response, '/tools/windtunnel/index.html'), true;
+	if (pathname === '/effects' || pathname === '/effects/') return redirect(response, '/tools/effects/index.html'), true;
+	// Client UI templates: DOM elements load '../html/<name>.html', which from a tools page (tools/<tool>/) is
+	// tools/html/. Served here with the static server's isolation headers: the pages run with
+	// Cross-Origin-Embedder-Policy require-corp, so a redirect or a header-less response blocks the iframe.
+	if (pathname.startsWith('/tools/html/')) return serveClientTemplate(pathname.slice('/tools/html/'.length), response), true;
 
 	if (!pathname.startsWith('/api/')) return false;
 

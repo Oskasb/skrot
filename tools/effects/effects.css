@@ -1,0 +1,24 @@
+/* Effects editor additions on top of ../windtunnel/windtunnel.css (shared tool sidebar). */
+
+.slider .head .value { font-variant-numeric: tabular-nums; }
+
+.vec3 { display: grid; grid-template-columns: 58px repeat(3, minmax(0, 1fr)); gap: 4px; align-items: center; margin: 4px 0; }
+.vec3 input { width: 100%; min-width: 0; text-align: right; }
+.vec3 .label { color: var(--muted); font-size: 12px; }
+.vec3 .note { grid-column: 2 / 5; font-size: 10.5px; color: var(--muted); margin-top: -2px; }
+
+/* Spawner panels */
+.fx-spawner { border: 1px solid var(--panel-border); border-radius: 5px; margin: 8px 0; }
+.fx-spawner > summary { cursor: pointer; padding: 5px 8px; font-weight: 600; list-style: none; display: flex; gap: 6px; align-items: baseline; }
+.fx-spawner > summary::-webkit-details-marker { display: none; }
+.fx-spawner > summary::before { content: "▸"; color: var(--muted); }
+.fx-spawner[open] > summary::before { content: "▾"; }
+.fx-spawner > summary .muted { font-weight: 400; font-size: 11px; }
+.fx-spawner .fx-body { padding: 0 8px 8px; }
+.fx-subhead { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin: 8px 0 3px; }
+.fx-pair { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); gap: 4px; align-items: center; margin: 2px 0; }
+.fx-pair > span { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: help; }
+.fx-pair input, .fx-pair select { width: 100%; min-width: 0; }
+.fx-pair input { text-align: right; }
+.fx-pair input.unused { opacity: 0.45; }
+.fx-reload { color: #fbbf24; font-size: 11px; margin-top: 4px; }

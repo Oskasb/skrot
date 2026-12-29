@@ -13,31 +13,10 @@
 
 import { MATH } from '../../client/js/application/MATH.js';
 import { mirrorName, mirrorPointConfig, mirrorSample, sampleMirrorFactor } from '../../client/js/game/pieces/PointMirror.js';
+import { loadIndex, fetchDoc, listDocIds, writeContent } from '../shared/contentClient.js';
 
 const fmt = (v) => (Math.round(v * 1e6) / 1e6).toString();
 const clone = (o) => JSON.parse(JSON.stringify(o));
-
-let index = null;
-
-async function loadIndex() {
-	if (!index) index = await (await fetch('/data/json/index.json', { cache: 'no-store' })).json();
-	return index;
-}
-
-/** Repository-relative path of a content document, from the editor server's index. */
-function docPath(id) {
-	const e = index[id];
-	if (!e || e.format !== 'json' || e.deleted) return null;
-	return ['data', e.path.replace(/\/$/, ''), e.root, e.folder, `${id}.json`].filter(Boolean).join('/').replace(/\/+/g, '/');
-}
-
-async function fetchDoc(id) {
-	const p = docPath(id);
-	if (!p) throw new Error(`no document "${id}" in the content index`);
-	const res = await fetch('/' + p, { cache: 'no-store' });
-	if (!res.ok) throw new Error(`${p}: ${res.status}`);
-	return { id, path: p, doc: await res.json() };
-}
 
 class SurfaceEditor {
 	constructor(root, piece, pieceId, onStatus) {
@@ -59,8 +38,7 @@ class SurfaceEditor {
 		this.vehicleDoc = await fetchDoc(vehicleId);
 
 		// Every piece doc, to show where shared surface documents are used and to update other pieces on this vehicle.
-		this.pieceDocs = await Promise.all(Object.keys(index)
-			.filter((k) => k.startsWith('controllable_') && !k.includes('__'))
+		this.pieceDocs = await Promise.all((await listDocIds((k) => k.startsWith('controllable_')))
 			.map((k) => fetchDoc(k).catch(() => null)));
 		this.pieceDocs = this.pieceDocs.filter(Boolean);
 
@@ -145,18 +123,8 @@ class SurfaceEditor {
 
 	// ------------------------------------------------------------------------------------------ saving
 
-	async write(batch) {
-		const res = await fetch('/api/content/write', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(batch),
-		});
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) {
-			const detail = body.problems ? body.problems.join('\n') : body.error || res.statusText;
-			throw new Error(detail);
-		}
-		return body;
+	write(batch) {
+		return writeContent(batch);
 	}
 
 	async save() {

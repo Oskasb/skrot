@@ -1,0 +1,210 @@
+// Effect editor: the documents behind a particle effect, edited live and saved through the content write API.
+//
+//   effects:ParticleEffect    spawners: the spawner documents it runs
+//   effects:ParticleSpawner   geometry + material (the particle pool it draws into), sample_gain (emission speed
+//                             from the gain), curves (colour / alpha rows of the curve texture) and params
+//   effects:ParticleGeometry  max_instance_count, Sprite or Quad, shared_uniforms.gravity
+//
+// sample_gain, curves and params apply to the running particles at once: the client caches one config object per
+// document, so editing it reaches the spawner, and refreshParticleEffectConfig re-applies it to the particle
+// uniforms. A spawner's geometry or material, and the geometry documents, decide which particle pool is built, so
+// they apply after saving and reloading.
+
+import { ENUMS } from '../../client/js/application/ENUMS.js';
+import { jsonAsset } from '../../client/js/application/utils/AssetUtils.js';
+import { refreshParticleEffectConfig } from '../../client/js/3d/three/fx/NodeParticles.js';
+import { fetchDoc, listDocIds, writeContent } from '../shared/contentClient.js';
+
+// What the particle shader (ParticleNodes.js) does with each value; `unused` marks components it never reads.
+const PARAMS = [
+	['pSprite', 'Sprite tile in the 8×8 atlas: column, row', [0, 0], 1],
+	['pPosSpread', 'Spawn position spread, random between min and max (m)', [0, 0], 0.05],
+	['pVelSpread', 'Random velocity spread, min / max factor', [0, 0], 0.05],
+	['pVelInherit', 'x: share of the emitter velocity the particles take · y: drag over the lifetime', [0, 0], 0.05],
+	['pVelVariance', 'Speed variance, min / max (fraction of the emitter velocity)', [0, 0], 0.05],
+	['pLifeTime', 'Lifetime, random between min and max (s)', [0, 0], 0.01],
+	['pSizeFrom', 'x: start size (y is not read by the shader)', [0, 1], 0.05],
+	['pSizeTo', 'x: end size, as a factor of the grown size (y is not read by the shader)', [0, 1], 0.05],
+	['pSizeMod', 'Size growth over the lifetime, random between min and max', [0, 0], 0.5],
+	['pIntensity', 'x: colour intensity (y is not read by the shader)', [0, 1], 0.1],
+	['pScaleExp', 'x: exponent of the size growth over the lifetime (y is not read by the shader)', [0, 1], 0.05],
+];
+const CURVES = [
+	['color', 'Colour over the lifetime (row of the curve texture)', false],
+	['alpha', 'Opacity over the lifetime', false],
+	['spread', 'Not read by the particle shader at the moment', true],
+	['drag', 'Not read by the particle shader at the moment', true],
+];
+const CURVE_NAMES = Object.keys(ENUMS.ColorCurve).sort();
+const fmt = (v) => (Math.round(v * 1e6) / 1e6).toString();
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+function runtimeConfig(id) {
+	return new Promise((resolve) => jsonAsset(id, resolve));
+}
+
+class EffectEditor {
+	constructor(root, effectId, onInfo) {
+		this.root = root;
+		this.effectId = effectId;
+		this.onInfo = onInfo;
+		this.dirty = new Map(); // path -> doc
+		this.needsReload = false;
+	}
+
+	async load() {
+		this.effect = await fetchDoc(this.effectId);
+		const spawnerIds = this.effect.doc.data.spawners || [];
+		this.spawners = [];
+		for (const id of spawnerIds) {
+			const rec = await fetchDoc(id);
+			const geometry = await fetchDoc(rec.doc.data.geometry).catch(() => null);
+			this.spawners.push({ rec, geometry, runtime: await runtimeConfig(id) });
+		}
+		this.geometryIds = await listDocIds((id) => id.startsWith('geometry_particles_'));
+		this.materialIds = await listDocIds((id) => id.startsWith('material_particles_'));
+
+		// Where each spawner document is used, beyond this effect.
+		const effects = await Promise.all((await listDocIds((id) => id.startsWith('particles_'))).map((id) => fetchDoc(id).catch(() => null)));
+		this.usage = new Map();
+		for (const e of effects.filter(Boolean)) {
+			for (const s of e.doc.data.spawners || []) {
+				if (!this.usage.has(s)) this.usage.set(s, []);
+				this.usage.get(s).push(e.id);
+			}
+		}
+		this.render();
+		if (this.onInfo) this.onInfo(`${spawnerIds.length} spawner${spawnerIds.length === 1 ? '' : 's'}: ${spawnerIds.map((s) => s.replace('spawner_', '')).join(', ')}`);
+	}
+
+	hasUnsavedChanges() {
+		return this.dirty.size > 0;
+	}
+
+	markDirty(rec, needsReload) {
+		this.dirty.set(rec.path, rec.doc);
+		if (needsReload) this.needsReload = true;
+		this.updateSaveState();
+	}
+
+	updateSaveState() {
+		const save = this.root.querySelector('.se-save');
+		const revert = this.root.querySelector('.se-revert');
+		save.disabled = revert.disabled = this.dirty.size === 0;
+		save.textContent = this.dirty.size ? `Save (${this.dirty.size} file${this.dirty.size > 1 ? 's' : ''})` : 'Save';
+		this.root.querySelector('.fx-reload').hidden = !this.needsReload;
+	}
+
+	setStatus(text, kind) {
+		const el = this.root.querySelector('.se-status');
+		el.textContent = text;
+		el.dataset.kind = kind || '';
+	}
+
+	async save() {
+		const writes = [...this.dirty].map(([path, doc]) => ({ path, doc }));
+		try {
+			this.setStatus(`Saving ${writes.length} file(s)…`);
+			const result = await writeContent({ writes });
+			this.dirty.clear();
+			this.updateSaveState();
+			this.setStatus(`Saved ${result.written.length} file(s).`, 'ok');
+			if (this.needsReload && confirm('Geometry or material changes apply after a reload. Reload now?')) location.reload();
+		} catch (e) {
+			this.setStatus(`Save failed:\n${e.message}`, 'error');
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------ UI
+
+	render() {
+		const panels = this.spawners.map((s, i) => this.spawnerPanel(s, i)).join('');
+		this.root.innerHTML = `${panels || '<div class="muted small">This effect has no spawners.</div>'}
+			<div class="fx-reload" hidden>Geometry / material changes apply after saving and reloading.</div>
+			<div class="se-actions">
+				<button class="se-save" disabled>Save</button>
+				<button class="se-revert" disabled title="Reload the documents from disk">Revert</button>
+			</div>
+			<div class="se-status muted small"></div>`;
+		this.root.querySelector('.se-save').addEventListener('click', () => this.save());
+		this.root.querySelector('.se-revert').addEventListener('click', () => {
+			if (confirm('Discard the unsaved effect changes and reload?')) {
+				this.dirty.clear();
+				location.reload();
+			}
+		});
+		this.root.querySelectorAll('[data-edit]').forEach((input) => input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => this.onEdit(input)));
+		this.updateSaveState();
+	}
+
+	spawnerPanel(s, i) {
+		const d = s.rec.doc.data;
+		const g = s.geometry?.doc.data;
+		const others = (this.usage.get(d.id) || []).filter((e) => e !== this.effectId);
+		const num = (path, value, step, extra = '') => `<input type="number" step="${step}" value="${fmt(value)}" data-edit="${path}" data-s="${i}" ${extra}>`;
+		const select = (path, value, options) => `<select data-edit="${path}" data-s="${i}">${options.map((o) => `<option ${o === value ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+
+		const params = PARAMS.map(([key, tip, unusedY, step]) => {
+			const v = d.params?.[key] || [0, 0];
+			return `<div class="fx-pair"><span title="${esc(tip)}">${key.slice(1)}</span>${num(`params.${key}.0`, v[0], step)}${num(`params.${key}.1`, v[1], step, unusedY[1] ? 'class="unused" title="Not read by the particle shader"' : '')}</div>`;
+		}).join('');
+		const curves = CURVES.map(([key, tip, unused]) => {
+			const value = d.curves?.[key];
+			const options = value && !CURVE_NAMES.includes(value) ? [value, ...CURVE_NAMES] : CURVE_NAMES;
+			return `<div class="fx-pair"><span title="${esc(tip)}"${unused ? ' style="opacity:.55"' : ''}>${key}</span><div style="grid-column: 2 / 4">${select(`curves.${key}`, value, options)}</div></div>`;
+		}).join('');
+
+		return `<details class="fx-spawner" open>
+			<summary>${esc(d.id.replace('spawner_', ''))} <span class="muted">${esc(s.rec.path.split('/').pop())}</span></summary>
+			<div class="fx-body">
+				${others.length ? `<div class="se-warn small">Shared: also used by ${others.map(esc).join(', ')}.</div>` : ''}
+				<div class="fx-subhead">Emission</div>
+				<div class="fx-pair"><span title="Emission speed along the emitter's +Z: base + factor × gain (m/s)">speed</span>${num('sample_gain.velocity_base', d.sample_gain?.velocity_base ?? 0, 1)}${num('sample_gain.velocity_gain_factor', d.sample_gain?.velocity_gain_factor ?? 0, 1)}</div>
+				<div class="fx-subhead">Curves</div>
+				${curves}
+				<div class="fx-subhead">Particles <span class="muted" style="text-transform:none;letter-spacing:0">min / max or x / y, hover for details</span></div>
+				${params}
+				<div class="fx-subhead">Pool (after reload)</div>
+				<div class="fx-pair"><span title="Particle pool (effects:ParticleGeometry)">geometry</span><div style="grid-column: 2 / 4">${select('geometry', d.geometry, this.geometryIds.includes(d.geometry) ? this.geometryIds : [d.geometry, ...this.geometryIds])}</div></div>
+				<div class="fx-pair"><span title="Material (blending, atlas)">material</span><div style="grid-column: 2 / 4">${select('material', d.material, this.materialIds.includes(d.material) ? this.materialIds : [d.material, ...this.materialIds])}</div></div>
+				${g ? `
+				<div class="fx-pair"><span title="Sprite: camera-facing; Quad: flat instanced quads">${esc(s.geometry.id.replace('geometry_particles_', ''))}</span>${select('geo.geometry', g.geometry, ['Sprite', 'Quad'])}${num('geo.max_instance_count', g.max_instance_count ?? 0, 100, 'title="max_instance_count"')}</div>
+				<div class="fx-pair"><span title="shared_uniforms.gravity: vertical velocity added to every particle in this pool (m/s)">gravity</span>${num('geo.shared_uniforms.gravity', g.shared_uniforms?.gravity ?? 0, 0.1)}<span></span></div>` : ''}
+			</div>
+		</details>`;
+	}
+
+	onEdit(input) {
+		const s = this.spawners[+input.dataset.s];
+		let path = input.dataset.edit.split('.');
+		const isGeometry = path[0] === 'geo';
+		if (isGeometry) path = path.slice(1);
+		const value = input.tagName === 'SELECT' ? input.value : parseFloat(input.value);
+		if (input.tagName !== 'SELECT' && !isFinite(value)) return;
+
+		const set = (target) => {
+			let o = target;
+			for (let k = 0; k < path.length - 1; k++) {
+				const key = path[k];
+				if (o[key] === undefined) o[key] = /^\d+$/.test(path[k + 1]) ? [] : {};
+				o = o[key];
+			}
+			o[path[path.length - 1]] = value;
+		};
+
+		if (isGeometry) {
+			set(s.geometry.doc.data);
+			this.markDirty(s.geometry, true);
+			return;
+		}
+		set(s.rec.doc.data);
+		const structural = path[0] === 'geometry' || path[0] === 'material';
+		if (!structural) {
+			set(s.runtime);
+			refreshParticleEffectConfig(s.runtime);
+		}
+		this.markDirty(s.rec, structural);
+	}
+}
+
+export { EffectEditor };

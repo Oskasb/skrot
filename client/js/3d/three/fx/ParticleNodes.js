@@ -350,13 +350,9 @@ class ParticleNodes {
 
         const emittersLength = uniform( 0, 'uint' );
 
-        function setParticleEmitterGain(obj3d, config) {
-
-                if (emitterObjects.indexOf(obj3d) === -1) {
-                    emitterObjects.push(obj3d)
-                }
-
-                if (applyCfg === null) {
+        // Spawner config -> uniforms. Applied with the first emitter, and again when a tool edits the
+        // config (tools/effects).
+        function applyParticleConfig(config) {
                     applyCfg = config;
                     let curves = config.curves;
                     let colorCurve = ENUMS.ColorCurve[curves.color || 'brightMix']
@@ -392,6 +388,16 @@ class ParticleNodes {
                     pIntensity.value.set(params.pIntensity[0], params.pIntensity[1])
                     pScaleExp.value.set(params.pScaleExp[0], params.pScaleExp[1])
 
+        }
+
+        function setParticleEmitterGain(obj3d, config) {
+
+                if (emitterObjects.indexOf(obj3d) === -1) {
+                    emitterObjects.push(obj3d)
+                }
+
+                if (applyCfg === null) {
+                    applyParticleConfig(config);
                 }
 
             activeParticles++;
@@ -407,7 +413,8 @@ class ParticleNodes {
         }
 
         this.call = {
-            setParticleEmitterGain:setParticleEmitterGain
+            setParticleEmitterGain:setParticleEmitterGain,
+            applyParticleConfig:applyParticleConfig
         }
     }
 }

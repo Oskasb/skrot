@@ -147,7 +147,15 @@ class NodeParticleGeometry {
             }
         }
 
+        function refreshEffectConfig(config) {
+            let effect = geoMatEffects[config['material']];
+            if (effect) {
+                effect.material.particleNodes.call.applyParticleConfig(config);
+            }
+        }
+
         this.call = {
+            refreshEffectConfig:refreshEffectConfig,
             getMaterialByName:getMaterialByName,
             applyParticleGeoConfig:applyParticleGeoConfig,
             bindParticleMaterial:bindParticleMaterial,
