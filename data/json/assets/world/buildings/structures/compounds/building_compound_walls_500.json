@@ -1,9 +1,20 @@
 {
-  "structures": [
-    {"id": "structure_compound_wall_100",     "pos": [0, 1,-200], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-    {"id": "structure_compound_wall_100",     "pos": [0, 1,-100], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-    {"id": "structure_compound_wall_gate_100","pos": [0, 1, 0],   "rot": [0, 0, 0], "scale": [1, 1, 1]},
-    {"id": "structure_compound_wall_100",     "pos": [0, 1, 100], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-    {"id": "structure_compound_wall_100",     "pos": [0, 1, 200], "rot": [0, 0, 0], "scale": [1, 1, 1]}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-03-25T09:02:32.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_compound_walls_500",
+    "structures": [
+      {"id": "structure_compound_wall_100",     "pos": [0, 1,-200], "rot": [0, 0, 0], "scale": [1, 1, 1]},
+      {"id": "structure_compound_wall_100",     "pos": [0, 1,-100], "rot": [0, 0, 0], "scale": [1, 1, 1]},
+      {"id": "structure_compound_wall_gate_100","pos": [0, 1, 0],   "rot": [0, 0, 0], "scale": [1, 1, 1]},
+      {"id": "structure_compound_wall_100",     "pos": [0, 1, 100], "rot": [0, 0, 0], "scale": [1, 1, 1]},
+      {"id": "structure_compound_wall_100",     "pos": [0, 1, 200], "rot": [0, 0, 0], "scale": [1, 1, 1]}
+    ]
+  }
 }

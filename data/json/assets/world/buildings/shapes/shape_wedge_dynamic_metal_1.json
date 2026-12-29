@@ -1,4 +1,15 @@
 {
-  "batched": "batched_wedge_metal_1",
-  "physical": "physical_dynamic_wedge_1"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-21T12:00:24.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "shape_wedge_dynamic_metal_1",
+    "batched": "batched_wedge_metal_1",
+    "physical": "physical_dynamic_wedge_1"
+  }
 }

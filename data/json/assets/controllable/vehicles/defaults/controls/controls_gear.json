@@ -1,10 +1,23 @@
-[
-  {"id": "INPUT_GEAR",     "targets": [
-    {"dynamic": "DYNAMIC_GEAR_NOSE",  "factor":     1, "range": {"min": 0.3, "max": 0.99}},
-    {"dynamic": "DYNAMIC_GEAR_L",     "factor":     1, "range": {"min": 0.3, "max": 0.99}},
-    {"dynamic": "DYNAMIC_GEAR_R",     "factor":     1, "range": {"min": 0.3, "max": 0.99}},
-    {"dynamic": "DYNAMIC_DOORS_NOSE", "factor":     1, "range": {"min": 0.01, "max": 0.5}},
-    {"dynamic": "DYNAMIC_DOORS_L",    "factor":     1, "range": {"min": 0.01, "max": 0.5}},
-    {"dynamic": "DYNAMIC_DOORS_R",    "factor":     1, "range": {"min": 0.01, "max": 0.5}}
-  ]}
-]
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Controls",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_gear",
+    "items": [
+      {"id": "INPUT_GEAR",     "targets": [
+        {"dynamic": "DYNAMIC_GEAR_NOSE",  "factor":     1, "range": {"min": 0.3, "max": 0.99}},
+        {"dynamic": "DYNAMIC_GEAR_L",     "factor":     1, "range": {"min": 0.3, "max": 0.99}},
+        {"dynamic": "DYNAMIC_GEAR_R",     "factor":     1, "range": {"min": 0.3, "max": 0.99}},
+        {"dynamic": "DYNAMIC_DOORS_NOSE", "factor":     1, "range": {"min": 0.01, "max": 0.5}},
+        {"dynamic": "DYNAMIC_DOORS_L",    "factor":     1, "range": {"min": 0.01, "max": 0.5}},
+        {"dynamic": "DYNAMIC_DOORS_R",    "factor":     1, "range": {"min": 0.01, "max": 0.5}}
+      ]}
+    ]
+  }
+}

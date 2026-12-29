@@ -1,12 +1,23 @@
 {
-  "dynamic": "SURFACE_BRAKE_RIGHT",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
-  "sample": {"status": "STATUS_BRAKE"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "airbreak_right", "call": "setBoneRotation", "args": ["rotateX"], "factor":  -0.65}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j29_brake_r",
+    "dynamic": "SURFACE_BRAKE_RIGHT",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
+    "sample": {"status": "STATUS_BRAKE"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "airbreak_right", "call": "setBoneRotation", "args": ["rotateX"], "factor":  -0.65}
+        ]
+      }
+    ]
+  }
 }

@@ -1,13 +1,24 @@
 {
-  "dynamic": "SUSP_L",
-  "sample": {"status": "SUSP_COMP_WHEEL_1"},
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 50},
-  "condition": {"dynamic": "DYNAMIC_GEAR_L", "range": {"min":0.5, "max": 1.3}, "value": 1},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "right_suspend", "call": "setBonePosition", "args": ["y"], "factor":  0.6, "offset": -0.6}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j29_susp_l",
+    "dynamic": "SUSP_L",
+    "sample": {"status": "SUSP_COMP_WHEEL_1"},
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 50},
+    "condition": {"dynamic": "DYNAMIC_GEAR_L", "range": {"min":0.5, "max": 1.3}, "value": 1},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "right_suspend", "call": "setBonePosition", "args": ["y"], "factor":  0.6, "offset": -0.6}
+        ]
+      }
+    ]
+  }
 }

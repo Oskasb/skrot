@@ -1,7 +1,18 @@
 {
-  "label": "City Bridge",
-  "pos": [6000, 58, 13418],
-  "buildings": [
-    {"id": "building_bridge_city_center", "pos": [ 0,  2,  0], "rot": [0, 0, 0], "scale": [1, 1, 1]}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-21T12:00:24.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_city_bridge_center",
+    "label": "City Bridge",
+    "pos": [6000, 58, 13418],
+    "buildings": [
+      {"id": "building_bridge_city_center", "pos": [ 0,  2,  0], "rot": [0, 0, 0], "scale": [1, 1, 1]}
+    ]
+  }
 }

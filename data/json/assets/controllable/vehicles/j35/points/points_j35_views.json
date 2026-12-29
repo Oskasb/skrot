@@ -1,4 +1,17 @@
-[
-  {"id": "CREW_VIEW_PILOT",    "pos": [0, 1.05, 1.65],  "rot": [0, 0, 0]},
-  {"id": "VIEW_CAMERA_1",      "pos": [-1.7, 3.55 ,  6.95], "rot": [0, 3.14159, 0]}
-]
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j35_views",
+    "items": [
+      {"id": "CREW_VIEW_PILOT",    "pos": [0, 1.05, 1.65],  "rot": [0, 0, 0]},
+      {"id": "VIEW_CAMERA_1",      "pos": [-1.7, 3.55 ,  6.95], "rot": [0, 3.14159, 0]}
+    ]
+  }
+}

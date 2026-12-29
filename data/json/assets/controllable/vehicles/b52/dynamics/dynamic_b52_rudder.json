@@ -1,14 +1,25 @@
 {
-  "dynamic": "SURFACE_RUDDER",
-  "state": {"min": -1, "max": 1, "value": 0, "speed": 0.8},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "rudder", "call": "setBoneRotation", "args": ["rotateY"], "factor": 0.5}
-      ],
-      "status": [
-        {"key": "STEERING_YAW", "factor": -1}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_b52_rudder",
+    "dynamic": "SURFACE_RUDDER",
+    "state": {"min": -1, "max": 1, "value": 0, "speed": 0.8},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "rudder", "call": "setBoneRotation", "args": ["rotateY"], "factor": 0.5}
+        ],
+        "status": [
+          {"key": "STEERING_YAW", "factor": -1}
+        ]
+      }
+    ]
+  }
 }

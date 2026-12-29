@@ -1,6 +1,0 @@
-{ "exclude": ["index.json"],
-  "bindings": [
-    { "files": "parts/*.json", "schema": "urn:skrot:things:Part" },
-    { "files": "kits/*.json", "schema": "urn:skrot:things:Kit" },
-    { "files": "nowhere/**/*.json", "schema": "urn:skrot:things:Part" }
-  ] }

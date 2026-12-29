@@ -1,6 +1,17 @@
 {
-  "controllables": [
-    {"id": "controllable_b52", "pos": [828, 42, 1648], "rot": [0, 1.57, 0], "auto_launch": true}
-  ],
-  "terrain": true
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-10T15:56:13.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_launch_b52",
+    "controllables": [
+      {"id": "controllable_b52", "pos": [828, 42, 1648], "rot": [0, 1.57, 0], "auto_launch": true}
+    ],
+    "terrain": true
+  }
 }

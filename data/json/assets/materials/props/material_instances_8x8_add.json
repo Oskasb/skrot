@@ -1,21 +1,32 @@
 {
-  "material": "MeshBasicNodeMaterial",
-  "textures": [
-    { "slot":"map",           "tx": "texture_particles_8x8"}
-  ],
-  "settings": {
-    "emissive": {"r": 1, "g": 1,"b": 1},
-    "transparent": true,
-    "depthWrite": false,
-    "depthTest": true,
-    "generateMipmaps": false,
-    "opacity": 1,
-    "color": {"r": 5, "g": 5, "b": 5},
-    "emissiveIntensity": 1.0,
-    "blending": "CustomBlending",
-    "blendEquation": "AddEquation",
-    "blendSrc": "SrcAlphaFactor",
-    "blendDst": "OneFactor",
-    "side": "DoubleSide"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-10T15:59:21.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_instances_8x8_add",
+    "material": "MeshBasicNodeMaterial",
+    "textures": [
+      { "slot":"map",           "tx": "texture_particles_8x8"}
+    ],
+    "settings": {
+      "emissive": {"r": 1, "g": 1,"b": 1},
+      "transparent": true,
+      "depthWrite": false,
+      "depthTest": true,
+      "generateMipmaps": false,
+      "opacity": 1,
+      "color": {"r": 5, "g": 5, "b": 5},
+      "emissiveIntensity": 1.0,
+      "blending": "CustomBlending",
+      "blendEquation": "AddEquation",
+      "blendSrc": "SrcAlphaFactor",
+      "blendDst": "OneFactor",
+      "side": "DoubleSide"
+    }
   }
 }

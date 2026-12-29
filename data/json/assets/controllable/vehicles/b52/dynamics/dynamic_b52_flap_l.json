@@ -1,15 +1,26 @@
 {
-  "dynamic": "SURFACE_FLAP_L",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 1},
-  "sample": {"status": "FLAP_ENGAGE"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "flap_l_in", "call": "setBonePosition", "args": ["x", "y" ,"z"], "factor": [-0.7, -1.15,  0.25]},
-        {"bone": "flap_l_in", "call": "setBoneRotation", "args": ["rotateY"], "factor": -0.6},
-        {"bone": "flap_l_out", "call": "setBonePosition", "args": ["x", "y", "z"], "factor": [-0.7, -1.15,  0.45]},
-        {"bone": "flap_l_out", "call": "setBoneRotation", "args": ["rotateY"], "factor": -0.6}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_b52_flap_l",
+    "dynamic": "SURFACE_FLAP_L",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 1},
+    "sample": {"status": "FLAP_ENGAGE"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "flap_l_in", "call": "setBonePosition", "args": ["x", "y" ,"z"], "factor": [-0.7, -1.15,  0.25]},
+          {"bone": "flap_l_in", "call": "setBoneRotation", "args": ["rotateY"], "factor": -0.6},
+          {"bone": "flap_l_out", "call": "setBonePosition", "args": ["x", "y", "z"], "factor": [-0.7, -1.15,  0.45]},
+          {"bone": "flap_l_out", "call": "setBoneRotation", "args": ["rotateY"], "factor": -0.6}
+        ]
+      }
+    ]
+  }
 }

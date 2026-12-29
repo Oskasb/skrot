@@ -1,16 +1,27 @@
 {
-  "label": "Compound 2",
-  "pos": [1180, 175, 14750],
-  "buildings": [
-    {"id": "building_compound_walls_500", "pos": [ -280,  0, 0], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
-    {"id": "building_compound_walls_500", "pos": [  280,  0, 0], "rot": [0, 3.1416, 0], "scale": [1.0, 1.0, 1.0]},
-    {"id": "building_compound_walls_500", "pos": [  0,  0, -340], "rot": [0,-1.5708, 0], "scale": [1.0, 1.0, 1.0]},
-    {"id": "building_compound_walls_500", "pos": [  0,  0, 340], "rot": [0, 1.5708, 0], "scale": [1.0, 1.0, 1.0]},
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-03-25T10:23:53.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_compound_two",
+    "label": "Compound 2",
+    "pos": [1180, 175, 14750],
+    "buildings": [
+      {"id": "building_compound_walls_500", "pos": [ -280,  0, 0], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+      {"id": "building_compound_walls_500", "pos": [  280,  0, 0], "rot": [0, 3.1416, 0], "scale": [1.0, 1.0, 1.0]},
+      {"id": "building_compound_walls_500", "pos": [  0,  0, -340], "rot": [0,-1.5708, 0], "scale": [1.0, 1.0, 1.0]},
+      {"id": "building_compound_walls_500", "pos": [  0,  0, 340], "rot": [0, 1.5708, 0], "scale": [1.0, 1.0, 1.0]},
 
-    {"id": "building_compound_walls_corner", "pos": [ -271,  0, -300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
-    {"id": "building_compound_walls_corner", "pos": [  271,  0, -300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
-    {"id": "building_compound_walls_corner", "pos": [  271,  0,  300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
-    {"id": "building_compound_walls_corner", "pos": [ -271,  0,  300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]}
+      {"id": "building_compound_walls_corner", "pos": [ -271,  0, -300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+      {"id": "building_compound_walls_corner", "pos": [  271,  0, -300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+      {"id": "building_compound_walls_corner", "pos": [  271,  0,  300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+      {"id": "building_compound_walls_corner", "pos": [ -271,  0,  300], "rot": [0, 0, 0], "scale": [1.0, 1.0, 1.0]}
 
-  ]
+    ]
+  }
 }

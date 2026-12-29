@@ -1,21 +1,32 @@
 {
-  "material": "MeshLambertMaterial",
-  "textures": [
-    { "slot":"map",           "tx": "texture_cvn_65_lights_diffuse"},
-    { "slot":"emissiveMap",     "tx": "texture_cvn_65_lights_emit"}
-  ],
-  "settings": {
-    "emissive": {"r": 1, "g": 1,"b": 1},
-    "transparent": true,
-    "depthWrite": false,
-    "depthTest": true,
-    "generateMipmaps": false,
-    "opacity": 0.0,
-    "color": {"r": 0, "g": 0, "b": 0},
-    "emissiveIntensity": 5.0,
-    "blending": "CustomBlending",
-    "blendEquation": "AddEquation",
-    "blendSrc": "SrcColorFactor",
-    "blendDst": "OneFactor"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2024-12-15T16:12:40.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_cvn_65_lights",
+    "material": "MeshLambertMaterial",
+    "textures": [
+      { "slot":"map",           "tx": "texture_cvn_65_lights_diffuse"},
+      { "slot":"emissiveMap",     "tx": "texture_cvn_65_lights_emit"}
+    ],
+    "settings": {
+      "emissive": {"r": 1, "g": 1,"b": 1},
+      "transparent": true,
+      "depthWrite": false,
+      "depthTest": true,
+      "generateMipmaps": false,
+      "opacity": 0.0,
+      "color": {"r": 0, "g": 0, "b": 0},
+      "emissiveIntensity": 5.0,
+      "blending": "CustomBlending",
+      "blendEquation": "AddEquation",
+      "blendSrc": "SrcColorFactor",
+      "blendDst": "OneFactor"
+    }
   }
 }

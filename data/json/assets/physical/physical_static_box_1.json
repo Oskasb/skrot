@@ -1,7 +1,18 @@
-    {
-      "shape": "box",
-      "scale": [1.0, 1.0, 1.0],
-      "convex": false,
-      "mass": 0,
-      "friction": 2.9
-    }
+{
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-14T17:14:58.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physical_static_box_1",
+        "shape": "box",
+        "scale": [1.0, 1.0, 1.0],
+        "convex": false,
+        "mass": 0,
+        "friction": 2.9
+  }
+}

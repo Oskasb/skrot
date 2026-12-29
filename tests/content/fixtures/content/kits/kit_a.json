@@ -1,1 +1,1 @@
-{"parts": ["part_bolt", "part_missing", "loose_model"], "model": "loose_model"}
+{ "_meta": {"$schema": "urn:skrot:things:Kit", "lineage": {"author": "test", "createdAt": "2026-01-01T00:00:00.000Z"}, "status": "DRAFT"}, "data": {"id": "kit_a", "parts": ["part_bolt", "part_missing", "loose_model"], "model": "loose_model"} }

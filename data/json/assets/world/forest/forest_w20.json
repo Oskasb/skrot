@@ -1,24 +1,35 @@
 {
-    "density": 0.016,
-    "lod_distribution": [1],
-    "lod_selections": [
-      [
-        "lod_tree_large_2"
-      ],[
-        "lod_tree_large_2"
-      ],[
-        "lod_tree_large"
-      ],[
-        "lod_tree_large"
-      ],[
-        "lod_tree_medium"
-      ],[
-        "lod_tree_small"
-      ],[
-        "lod_tree_small"
-      ],[
-        "lod_tree_tiny"
-      ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-30T07:23:31.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "forest_w20",
+      "density": 0.016,
+      "lod_distribution": [1],
+      "lod_selections": [
+        [
+          "lod_tree_large_2"
+        ],[
+          "lod_tree_large_2"
+        ],[
+          "lod_tree_large"
+        ],[
+          "lod_tree_large"
+        ],[
+          "lod_tree_medium"
+        ],[
+          "lod_tree_small"
+        ],[
+          "lod_tree_small"
+        ],[
+          "lod_tree_tiny"
+        ]
 
-    ]
+      ]
+  }
 }

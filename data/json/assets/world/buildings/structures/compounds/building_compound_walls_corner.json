@@ -1,8 +1,19 @@
 {
-  "structures": [
-    {"id": "structure_compound_wall_100","pos": [-20, 1, 0],   "rot": [0, 0, 0], "scale": [1, 1, 1]},
-    {"id": "structure_compound_wall_100","pos": [20, 1, 0],   "rot": [0, 0, 0],  "scale": [1, 1, 1]},
-    {"id": "structure_compound_wall_corner","pos": [0, 1,-49],   "rot": [0, 1.5708, 0], "scale": [1, 1, 0.975]},
-    {"id": "structure_compound_wall_corner","pos": [0, 1, 49],   "rot": [0, 1.5708, 0],  "scale": [1, 1, 0.975]}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-03-25T09:02:32.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_compound_walls_corner",
+    "structures": [
+      {"id": "structure_compound_wall_100","pos": [-20, 1, 0],   "rot": [0, 0, 0], "scale": [1, 1, 1]},
+      {"id": "structure_compound_wall_100","pos": [20, 1, 0],   "rot": [0, 0, 0],  "scale": [1, 1, 1]},
+      {"id": "structure_compound_wall_corner","pos": [0, 1,-49],   "rot": [0, 1.5708, 0], "scale": [1, 1, 0.975]},
+      {"id": "structure_compound_wall_corner","pos": [0, 1, 49],   "rot": [0, 1.5708, 0],  "scale": [1, 1, 0.975]}
+    ]
+  }
 }

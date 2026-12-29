@@ -1,17 +1,28 @@
 {
-  "dynamic": "RADARS",
-  "state": {"min": 0, "max": 999999999, "value": 0, "speed": 99},
-  "sample": {"status": "RADAR_SPIN"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "radar_main",            "call": "setBoneRotation", "args": ["rotateZ"], "factor":  1.6},
-        {"bone": "radar_square",          "call": "setBoneRotation", "args": ["rotateZ"], "factor": -2.8},
-        {"bone": "radar_square_small",    "call": "setBoneRotation", "args": ["rotateZ"], "factor": -4.9},
-        {"bone": "radar_mast_1",          "call": "setBoneRotation", "args": ["rotateZ"], "factor": -2.4},
-        {"bone": "radar_mast_flat",       "call": "setBoneRotation", "args": ["rotateZ"], "factor":  4.4},
-        {"bone": "radar_mast_2",          "call": "setBoneRotation", "args": ["rotateZ"], "factor": -5.4}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-24T08:49:18.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_cvn65_radars",
+    "dynamic": "RADARS",
+    "state": {"min": 0, "max": 999999999, "value": 0, "speed": 99},
+    "sample": {"status": "RADAR_SPIN"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "radar_main",            "call": "setBoneRotation", "args": ["rotateZ"], "factor":  1.6},
+          {"bone": "radar_square",          "call": "setBoneRotation", "args": ["rotateZ"], "factor": -2.8},
+          {"bone": "radar_square_small",    "call": "setBoneRotation", "args": ["rotateZ"], "factor": -4.9},
+          {"bone": "radar_mast_1",          "call": "setBoneRotation", "args": ["rotateZ"], "factor": -2.4},
+          {"bone": "radar_mast_flat",       "call": "setBoneRotation", "args": ["rotateZ"], "factor":  4.4},
+          {"bone": "radar_mast_2",          "call": "setBoneRotation", "args": ["rotateZ"], "factor": -5.4}
+        ]
+      }
+    ]
+  }
 }

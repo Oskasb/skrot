@@ -1,4 +1,15 @@
 {
-  "max_instance_count": 1500,
-  "geometry": "Sprite"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-26T17:42:35.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "geometry_particles_smoke",
+    "max_instance_count": 1500,
+    "geometry": "Sprite"
+  }
 }

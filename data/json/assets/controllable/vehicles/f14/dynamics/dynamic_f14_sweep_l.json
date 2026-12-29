@@ -1,12 +1,23 @@
 {
-  "dynamic": "WING_SWEEP_L",
-  "state": {"min": 0, "max": 1, "value": 0.5, "speed": 0.2},
-  "sample": {"status": "SWEEP_ENGAGE"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "pivot_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": 0.85}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2024-12-18T14:39:41.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_f14_sweep_l",
+    "dynamic": "WING_SWEEP_L",
+    "state": {"min": 0, "max": 1, "value": 0.5, "speed": 0.2},
+    "sample": {"status": "SWEEP_ENGAGE"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "pivot_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": 0.85}
+        ]
+      }
+    ]
+  }
 }

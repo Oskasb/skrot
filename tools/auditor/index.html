@@ -71,6 +71,23 @@
 		<div id="data-file-lists" hidden></div>
 	</section>
 
+	<section class="list-container" data-section="deps">
+		<div class="section-header">
+			<button class="top-collapse-toggle" aria-expanded="false" aria-controls="dep-trace">▶</button>
+			<h2>Dependency Trace</h2>
+			<div class="header-right" id="deps-top-status"></div>
+		</div>
+		<div id="dep-trace" hidden>
+			<div class="dep-picker">
+				<label for="trace-id">data.id</label>
+				<input id="trace-id" type="search" list="trace-ids" placeholder="e.g. vehicle_b52" autocomplete="off">
+				<datalist id="trace-ids"></datalist>
+				<span class="muted">Solid: declared ref (x-ref in the schema). Dashed: implied ref (a string equal to another data.id). Red: unresolved.</span>
+			</div>
+			<div id="dep-trace-result"></div>
+		</div>
+	</section>
+
 	<section class="list-container" data-section="failures">
 		<div class="section-header">
 			<button class="top-collapse-toggle" aria-expanded="false" aria-controls="failure-list">▶</button>

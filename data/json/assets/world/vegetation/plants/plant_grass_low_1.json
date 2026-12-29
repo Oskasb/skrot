@@ -1,5 +1,16 @@
 {
-  "size": [0.65, 1.2],
-  "batch": "batch_vegetation",
-  "model": "grass_low_1"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-05T17:09:06.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "plant_grass_low_1",
+    "size": [0.65, 1.2],
+    "batch": "batch_vegetation",
+    "model": "grass_low_1"
+  }
 }

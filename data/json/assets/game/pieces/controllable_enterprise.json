@@ -1,16 +1,27 @@
 {
-  "label": "CVN65",
-  "controllable": "vehicle_enterprise",
-  "ui": [
-    {"id": "CAMERA",                "file": "ui_cvn65_camera"},
-    {"id": "ENV_SELECT",            "file": "ui_cvn65_env_select"},
-    {"id": "SCENARIO",              "file": "ui_cvn65_scenario"}
-  ],
-  "inputs": [
-    {"id": "INPUT_YAW",     "state": {"min":-1, "max": 1, "value": 0, "speed": 0.8}},
-    {"id": "INPUT_POWER",   "state": {"min": 0, "max": 1, "value": 0.5, "speed": 0.25}}
-  ],
-  "controls": [
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2024-12-27T09:04:49.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_enterprise",
+    "label": "CVN65",
+    "controllable": "vehicle_enterprise",
+    "ui": [
+      {"id": "CAMERA",                "file": "ui_cvn65_camera"},
+      {"id": "ENV_SELECT",            "file": "ui_cvn65_env_select"},
+      {"id": "SCENARIO",              "file": "ui_cvn65_scenario"}
+    ],
+    "inputs": [
+      {"id": "INPUT_YAW",     "state": {"min":-1, "max": 1, "value": 0, "speed": 0.8}},
+      {"id": "INPUT_POWER",   "state": {"min": 0, "max": 1, "value": 0.5, "speed": 0.25}}
+    ],
+    "controls": [
 
-  ]
+    ]
+  }
 }

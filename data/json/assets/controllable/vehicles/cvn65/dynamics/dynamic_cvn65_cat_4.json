@@ -1,9 +1,20 @@
 {
-  "dynamic": "CAT_4",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 100},
-  "targets": [
-    {
-      "points": ["CAT_4_READY"]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-24T13:25:03.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_cvn65_cat_4",
+    "dynamic": "CAT_4",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 100},
+    "targets": [
+      {
+        "points": ["CAT_4_READY"]
+      }
+    ]
+  }
 }

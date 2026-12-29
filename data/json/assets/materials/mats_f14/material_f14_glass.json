@@ -1,30 +1,41 @@
 {
-  "material": "MeshPhysicalMaterial",
-  "textures": [
-    { "slot":"map",           "tx": "texture_glass_surface"},
-    { "slot":"clearcoatMap",  "tx": "texture_glass_surface"},
-    { "slot":"normalMap",     "tx": "texture_canopy_normals"}
-  ],
-  "settings": {
-    "side": "DoubleSide",
-    "transparent": true,
-    "depthWrite": false,
-    "opacity": 1.62,
-    "roughness": 0.08,
-    "metalness": 1.6,
-    "normalScale": {"x": 0.2, "y":0.2},
-    "color": {"r": 0.65, "g": 0.6, "b": 0.4},
-    "blendColor": {"r": 0.2, "g": 0.8, "b": 0.4},
-    "blendAlpha": 0.5,
-    "alphaToCoverage": true,
-    "blendEquation": "SubtractEquation",
-    "blending": "CustomBlending",
-    "blendDstAlpha": "SrcAlphaFactor",
-    "blendSrc": "SrcAlphaFactor",
-    "blendDst": "OneMinusSrcAlphaFactor",
-    "envMapIntensity": 22,
-    "specularIntensity": 0.5,
-    "clearcoatRoughness": 0.81,
-    "specularColor": {"r": 2.4, "g": 1.6, "b": 0.1}
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2024-12-15T16:12:40.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_f14_glass",
+    "material": "MeshPhysicalMaterial",
+    "textures": [
+      { "slot":"map",           "tx": "texture_glass_surface"},
+      { "slot":"clearcoatMap",  "tx": "texture_glass_surface"},
+      { "slot":"normalMap",     "tx": "texture_canopy_normals"}
+    ],
+    "settings": {
+      "side": "DoubleSide",
+      "transparent": true,
+      "depthWrite": false,
+      "opacity": 1.62,
+      "roughness": 0.08,
+      "metalness": 1.6,
+      "normalScale": {"x": 0.2, "y":0.2},
+      "color": {"r": 0.65, "g": 0.6, "b": 0.4},
+      "blendColor": {"r": 0.2, "g": 0.8, "b": 0.4},
+      "blendAlpha": 0.5,
+      "alphaToCoverage": true,
+      "blendEquation": "SubtractEquation",
+      "blending": "CustomBlending",
+      "blendDstAlpha": "SrcAlphaFactor",
+      "blendSrc": "SrcAlphaFactor",
+      "blendDst": "OneMinusSrcAlphaFactor",
+      "envMapIntensity": 22,
+      "specularIntensity": 0.5,
+      "clearcoatRoughness": 0.81,
+      "specularColor": {"r": 2.4, "g": 1.6, "b": 0.1}
+    }
   }
 }

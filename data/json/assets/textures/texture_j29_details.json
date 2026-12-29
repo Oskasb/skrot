@@ -1,3 +1,14 @@
 {
-  "file": "tunnan_details"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T11:33:42.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_j29_details",
+    "file": "tunnan_details"
+  }
 }

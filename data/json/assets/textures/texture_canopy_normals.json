@@ -1,3 +1,14 @@
 {
-  "file": "canopy_normals"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2024-12-15T16:12:40.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_canopy_normals",
+    "file": "canopy_normals"
+  }
 }

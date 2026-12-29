@@ -1,35 +1,48 @@
-[
-  {
-    "id": "UI_CAMERA",
-    "ui": "DomControlButtonRow",
-    "html": "ui_cam_controls",
-    "class": "ui_cam_controls",
-    "selections": [
+{
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-15T17:44:45.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_camera",
+    "items": [
       {
-        "sample": "PRESS",
-        "select": "CAM_ORBIT",
-        "label": "Orbit",
-        "call": "APPLY_CAMERA_SELECTION",
-        "init": true,
-        "keyAdd": "1"
-      },
-      {
-        "sample": "PRESS",
-        "select": "CAM_FOLLOW",
-        "label": "Follow",
-        "call": "APPLY_CAMERA_SELECTION",
-        "init": false,
-        "keyAdd": "2"
-      },
-      {
-        "sample": "PRESS",
-        "select": "CAM_PILOT",
-        "label": "Pilot",
-        "call": "APPLY_CAMERA_SELECTION",
-        "init": false,
-        "keyAdd": "3"
+        "id": "UI_CAMERA",
+        "ui": "DomControlButtonRow",
+        "html": "ui_cam_controls",
+        "class": "ui_cam_controls",
+        "selections": [
+          {
+            "sample": "PRESS",
+            "select": "CAM_ORBIT",
+            "label": "Orbit",
+            "call": "APPLY_CAMERA_SELECTION",
+            "init": true,
+            "keyAdd": "1"
+          },
+          {
+            "sample": "PRESS",
+            "select": "CAM_FOLLOW",
+            "label": "Follow",
+            "call": "APPLY_CAMERA_SELECTION",
+            "init": false,
+            "keyAdd": "2"
+          },
+          {
+            "sample": "PRESS",
+            "select": "CAM_PILOT",
+            "label": "Pilot",
+            "call": "APPLY_CAMERA_SELECTION",
+            "init": false,
+            "keyAdd": "3"
+          }
+        ],
+        "input_targets": []
       }
-    ],
-    "input_targets": []
+    ]
   }
-]
+}

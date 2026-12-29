@@ -1,4 +1,15 @@
 {
-  "batched": "batched_box_metal_window_1",
-  "physical": "physical_dynamic_box_1"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-14T17:14:58.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "shape_box_dynamic_window_metal_1",
+    "batched": "batched_box_metal_window_1",
+    "physical": "physical_dynamic_box_1"
+  }
 }

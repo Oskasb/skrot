@@ -1,5 +1,16 @@
 {
-  "size": [1, 1, 1],
-  "batch": "batch_structure_shapes",
-  "model": "box_window_metal"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-14T17:14:58.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batched_box_metal_window_1",
+    "size": [1, 1, 1],
+    "batch": "batch_structure_shapes",
+    "model": "box_window_metal"
+  }
 }

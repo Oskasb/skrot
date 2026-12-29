@@ -1,11 +1,24 @@
-[
-  {
-    "id": "UI_POWER",
-    "ui": "DomPower",
-    "html": "ui_power",
-    "class": "ui_power",
-    "input_targets": [
-      {"sample":"AXIS_Y", "target":"INPUT_POWER", "init": 1}
+{
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2024-12-26T09:33:52.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_power",
+    "items": [
+      {
+        "id": "UI_POWER",
+        "ui": "DomPower",
+        "html": "ui_power",
+        "class": "ui_power",
+        "input_targets": [
+          {"sample":"AXIS_Y", "target":"INPUT_POWER", "init": 1}
+        ]
+      }
     ]
   }
-]
+}

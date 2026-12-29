@@ -1,6 +1,17 @@
 {
-  "size": [25, 30],
-  "batch": "batch_trees_leafy",
-  "trunks": ["leafy_trunk_1"],
-  "branches": ["leafy_branch_1"]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-31T15:08:02.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "lod_tree_small",
+    "size": [25, 30],
+    "batch": "batch_trees_leafy",
+    "trunks": ["leafy_trunk_1"],
+    "branches": ["leafy_branch_1"]
+  }
 }

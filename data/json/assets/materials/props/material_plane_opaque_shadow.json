@@ -1,19 +1,30 @@
 {
-  "material": "MeshStandardMaterial",
-  "textures": [
-    { "slot":"map",           "tx": "texture_plane_atlas"},
-    { "slot":"normalMap",     "tx": "texture_plane_atlas_normal"},
-    { "slot":"metalnessMap",  "tx": "texture_plane_atlas_metalness"},
-    { "slot":"roughnessMap",  "tx": "texture_plane_atlas_roughness"}
-  ],
-  "settings": {
-    "color": [1, 1, 1],
-    "metalness": 1.0,
-    "roughness": 1.0,
-    "envMapIntensity": 1.0
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
   },
-  "shadows": {
-    "cast": true,
-    "receive": true
+  "data": {
+    "id": "material_plane_opaque_shadow",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      { "slot":"map",           "tx": "texture_plane_atlas"},
+      { "slot":"normalMap",     "tx": "texture_plane_atlas_normal"},
+      { "slot":"metalnessMap",  "tx": "texture_plane_atlas_metalness"},
+      { "slot":"roughnessMap",  "tx": "texture_plane_atlas_roughness"}
+    ],
+    "settings": {
+      "color": [1, 1, 1],
+      "metalness": 1.0,
+      "roughness": 1.0,
+      "envMapIntensity": 1.0
+    },
+    "shadows": {
+      "cast": true,
+      "receive": true
+    }
   }
 }

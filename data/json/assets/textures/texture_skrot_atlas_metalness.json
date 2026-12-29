@@ -1,3 +1,14 @@
 {
-  "file": "skrot_physical"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-12T15:27:39.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_skrot_atlas_metalness",
+    "file": "skrot_physical"
+  }
 }

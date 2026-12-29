@@ -1,4 +1,15 @@
 {
-  "type": "jet",
-  "force": 93000
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "propulsion_jet_engine",
+    "type": "jet",
+    "force": 93000
+  }
 }

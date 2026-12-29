@@ -1,0 +1,3 @@
+{ "type": "object",
+  "properties": { "_meta": { "$ref": "urn:skrot:shared:Meta" }, "data": { "type": "object", "properties": { "id": { "type": "string" } }, "required": ["id"] } },
+  "required": ["_meta", "data"], "additionalProperties": false }

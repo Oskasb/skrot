@@ -1,3 +1,14 @@
 {
-  "file": "atlas_2k_diff"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-30T12:45:34.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_atlas_2k_diff",
+    "file": "atlas_2k_diff"
+  }
 }

@@ -1,17 +1,28 @@
 {
-  "attachments": [
-    {"attach": "WeaponCannon",
-      "options": {
-        "rate": 100,
-        "velocity":1030,
-        "bullet": {
-          "mass": 0.099,
-          "duration": 12,
-          "caliber": 0.02,
-          "spread":8,
-          "hit_fx": ["particles_hit_cannon"]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-10T08:36:09.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "cannon_vulcan",
+    "attachments": [
+      {"attach": "WeaponCannon",
+        "options": {
+          "rate": 100,
+          "velocity":1030,
+          "bullet": {
+            "mass": 0.099,
+            "duration": 12,
+            "caliber": 0.02,
+            "spread":8,
+            "hit_fx": ["particles_hit_cannon"]
+          }
         }
       }
-    }
-  ]
+    ]
+  }
 }

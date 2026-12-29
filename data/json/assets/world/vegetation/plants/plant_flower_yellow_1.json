@@ -1,5 +1,16 @@
 {
-  "size": [0.55, 0.7],
-  "batch": "batch_vegetation",
-  "model": "flower_yellow_1"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-05T17:09:06.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "plant_flower_yellow_1",
+    "size": [0.55, 0.7],
+    "batch": "batch_vegetation",
+    "model": "flower_yellow_1"
+  }
 }

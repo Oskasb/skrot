@@ -1,3 +1,14 @@
 {
-  "size": [1.5, 1.5, 8]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_fuselage",
+    "size": [1.5, 1.5, 8]
+  }
 }

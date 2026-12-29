@@ -1,5 +1,16 @@
 {
-  "spawners":[
-    "spawner_water_splash"
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-02-25T21:25:48.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "particles_splash_water",
+    "spawners":[
+      "spawner_water_splash"
+    ]
+  }
 }

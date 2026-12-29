@@ -1,5 +1,16 @@
 {
-  "shapes": [
-    {"id": "shape_box_dynamic_wood_borders_1", "pos": [  0, 0.25,  0], "rot": [0, 0, 0], "scale":  [12, 0.5, 12]}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-19T11:02:53.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_floor_x6y05z6",
+    "shapes": [
+      {"id": "shape_box_dynamic_wood_borders_1", "pos": [  0, 0.25,  0], "rot": [0, 0, 0], "scale":  [12, 0.5, 12]}
+    ]
+  }
 }

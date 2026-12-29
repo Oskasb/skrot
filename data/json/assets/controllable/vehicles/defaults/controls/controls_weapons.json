@@ -1,5 +1,18 @@
-[
-  {"id": "INPUT_CANNON",     "targets": [
-    {"dynamic": "DYNAMIC_CANNON", "factor":   1, "range": {"min": 0, "max": 1}}
-  ]}
-]
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Controls",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_weapons",
+    "items": [
+      {"id": "INPUT_CANNON",     "targets": [
+        {"dynamic": "DYNAMIC_CANNON", "factor":   1, "range": {"min": 0, "max": 1}}
+      ]}
+    ]
+  }
+}

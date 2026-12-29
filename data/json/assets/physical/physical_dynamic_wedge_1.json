@@ -1,9 +1,19 @@
-
-    {
-      "shape": "mesh",
-      "asset": "convex_wedge",
-      "scale": [1.0, 1.0, 1.0],
-      "convex": true,
-      "mass": 100,
-      "friction": 2.9
-    }
+{
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-21T12:00:24.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physical_dynamic_wedge_1",
+        "shape": "mesh",
+        "asset": "convex_wedge",
+        "scale": [1.0, 1.0, 1.0],
+        "convex": true,
+        "mass": 100,
+        "friction": 2.9
+  }
+}

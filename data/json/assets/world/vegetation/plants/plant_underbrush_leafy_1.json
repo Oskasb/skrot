@@ -1,5 +1,16 @@
 {
-  "size": [2, 4],
-  "batch": "batch_vegetation",
-  "model": "underbrush_leafy_1"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-05T17:09:06.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "plant_underbrush_leafy_1",
+    "size": [2, 4],
+    "batch": "batch_vegetation",
+    "model": "underbrush_leafy_1"
+  }
 }

@@ -1,10 +1,19 @@
-        {
-          "assets": [
-            {"file":"b52_fuselage",         "material": "material_plane_opaque_shadow"}
-          ],
-          "skeleton_file": "b52_fuselage",
-          "rotation": [0, 0, 0],
-          "scale": [1, 1, 1]
-        }
-
-
+{
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T11:33:42.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_b52",
+            "assets": [
+              {"file":"b52_fuselage",         "material": "material_plane_opaque_shadow"}
+            ],
+            "skeleton_file": "b52_fuselage",
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+  }
+}

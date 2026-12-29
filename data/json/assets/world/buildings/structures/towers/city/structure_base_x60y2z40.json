@@ -1,7 +1,18 @@
 {
-  "shapes": [
-    {"id": "shape_box_static_stone_1","pos": [0,    -2.0, 0], "rot": [0, 0, 0],    "scale": [60, 5, 40]},
-    {"id": "shape_box_static_stone_1", "pos": [-32,  -2, 0], "rot": [0, 0, 0],     "scale": [4,  5, 8]},
-    {"id": "shape_box_static_stone_1", "pos": [-37.5,-2.1, 0], "rot": [0, 0, 0.4],   "scale": [8.5,  2, 8]}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-20T16:30:34.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_base_x60y2z40",
+    "shapes": [
+      {"id": "shape_box_static_stone_1","pos": [0,    -2.0, 0], "rot": [0, 0, 0],    "scale": [60, 5, 40]},
+      {"id": "shape_box_static_stone_1", "pos": [-32,  -2, 0], "rot": [0, 0, 0],     "scale": [4,  5, 8]},
+      {"id": "shape_box_static_stone_1", "pos": [-37.5,-2.1, 0], "rot": [0, 0, 0.4],   "scale": [8.5,  2, 8]}
+    ]
+  }
 }

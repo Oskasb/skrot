@@ -1,12 +1,23 @@
 {
-  "dynamic": "DOORS_L",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
-  "condition": {"dynamic": "DYNAMIC_GEAR_L", "range": {"min":0, "max": 0.3}, "value": 1},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "door_left", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1.4}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T13:02:23.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j29_doors_l",
+    "dynamic": "DOORS_L",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
+    "condition": {"dynamic": "DYNAMIC_GEAR_L", "range": {"min":0, "max": 0.3}, "value": 1},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "door_left", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1.4}
+        ]
+      }
+    ]
+  }
 }

@@ -1,14 +1,25 @@
 {
-  "dynamic": "SHIELD_2",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 0.2},
-  "sample": {"status": "SHIELD_2"},
-  "targets": [
-    {
-      "joints": [
-        {
-          "bone": "catapult_2", "call": "setBoneRotation", "args": ["rotateY"], "factor": 1
-        }
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-24T13:25:03.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_cvn65_shield_2",
+    "dynamic": "SHIELD_2",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.2},
+    "sample": {"status": "SHIELD_2"},
+    "targets": [
+      {
+        "joints": [
+          {
+            "bone": "catapult_2", "call": "setBoneRotation", "args": ["rotateY"], "factor": 1
+          }
+        ]
+      }
+    ]
+  }
 }

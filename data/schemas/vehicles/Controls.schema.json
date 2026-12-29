@@ -2,33 +2,85 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Vehicle Controls",
   "description": "Maps player inputs to vehicle control dynamics.",
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
-      "targets": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "dynamic": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
-            "factor": { "type": "number" },
-            "range": { "$ref": "#/$defs/range" }
-          },
-          "required": ["dynamic"],
-          "additionalProperties": false
-        }
-      }
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
     },
-    "required": ["id", "targets"],
-    "additionalProperties": false
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "items": {
+          "description": "The list. Transitional: entries are expected to move into their own schema-governed documents.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]+$"
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "dynamic": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]+$"
+                    },
+                    "factor": {
+                      "type": "number"
+                    },
+                    "range": {
+                      "$ref": "#/$defs/range"
+                    }
+                  },
+                  "required": [
+                    "dynamic"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "targets"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "items"
+      ],
+      "additionalProperties": false
+    }
   },
+  "required": [
+    "_meta",
+    "data"
+  ],
+  "additionalProperties": false,
   "$defs": {
     "range": {
       "type": "object",
-      "properties": { "min": { "type": "number" }, "max": { "type": "number" } },
-      "required": ["min", "max"],
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
       "additionalProperties": false
     }
   }

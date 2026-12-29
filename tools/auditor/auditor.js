@@ -17,9 +17,9 @@ const TOOLBAR = {
 	],
 };
 const SCHEMA_CHECKS = ['index', 'add', 'refs', 'defs', 'valid'];
-const FILE_CHECKS = ['schema', 'meta', 'key', 'valid', 'refs'];
+const FILE_CHECKS = ['schema', 'meta', 'id', 'valid', 'refs'];
 
-const ui = { snap: null, busy: false, expanded: new Set(['schemas-indexed', 'schemas-meta', 'schemas-enums', 'schemas-fragments', 'schemas-roots']) };
+const ui = { snap: null, busy: false, traceId: null, expanded: new Set(['schemas-indexed', 'schemas-meta', 'schemas-enums', 'schemas-fragments', 'schemas-roots']) };
 
 // --- DOM helpers -----------------------------------------------------------------------
 
@@ -145,6 +145,7 @@ function render() {
 	renderPhase(snap);
 	renderSchemas(snap);
 	renderData(snap);
+	renderDepTrace(snap);
 	renderFailures(snap);
 	renderTrace(snap);
 	setBusy(ui.busy);
@@ -250,14 +251,17 @@ function schemaItem(s, snap) {
 		el('div', { class: 'status-indicators' }, SCHEMA_CHECKS.map((c) => checkBox(c, s.checks[c]))));
 }
 
+const UNTYPED_URN = 'urn:skrot:shared:Untyped';
+const shortUrn = (urn) => (urn === UNTYPED_URN ? 'untyped' : urn.replace('urn:skrot:', ''));
+
 function renderData(snap) {
 	const files = snap.files;
-	const bound = files.filter((f) => f.schema);
+	const typed = files.filter((f) => f.typed);
 	$('#data-top-status').replaceChildren(
-		countBox('bound', { passed: bound.length, failed: 0, total: files.length }, `${bound.length} of ${files.length} files have a schema`),
-		countBox('valid', tally(bound, (f) => f.checks.valid)),
-		countBox('keys', tally(files, (f) => f.checks.key), 'files with a unique key'),
-		countBox('refs', tally(bound, (f) => f.checks.refs)));
+		countBox('typed', { passed: typed.length, failed: 0, total: files.length }, `${typed.length} of ${files.length} files have a schema for their content type (the rest are on ${UNTYPED_URN})`),
+		countBox('valid', tally(files, (f) => f.checks.valid)),
+		countBox('ids', tally(files, (f) => f.checks.id), 'data.id present, equal to the file name and unique'),
+		countBox('refs', tally(files, (f) => f.checks.refs)));
 	const list = $('#data-file-lists');
 	if (files.length === 0) {
 		list.replaceChildren(el('div', { class: 'empty-note', text: 'Data files are indexed after the schema stages. Step, or click Data → Index.' }));
@@ -270,30 +274,95 @@ function renderData(snap) {
 		folders.get(dir).push(f);
 	}
 	list.replaceChildren(...[...folders].sort((a, b) => a[0].localeCompare(b[0])).map(([dir, items]) => {
-		const b = items.filter((f) => f.schema);
-		const schemasUsed = [...new Set(b.map((f) => f.schema.replace('urn:skrot:', '')))].join(', ');
+		const schemasUsed = [...new Set(items.filter((f) => f.schema).map((f) => shortUrn(f.schema)))].join(', ');
 		return collapsible(`data-${dir}`, [
 			el('h3', { class: 'mono', text: dir }),
 			el('span', { class: 'muted', text: schemasUsed || 'no schema' }),
 			el('div', { class: 'header-right' },
 				countBox('schema', tally(items, (f) => f.checks.schema)),
-				countBox('valid', tally(b, (f) => f.checks.valid)),
-				countBox('keys', tally(items, (f) => f.checks.key)),
-				countBox('refs', tally(b, (f) => f.checks.refs))),
+				countBox('valid', tally(items, (f) => f.checks.valid)),
+				countBox('ids', tally(items, (f) => f.checks.id)),
+				countBox('refs', tally(items, (f) => f.checks.refs))),
 		], () => el('ul', { class: 'audit-items' }, items.map((f) => fileItem(f, snap))));
 	}));
 }
 
+/** A clickable data.id that opens it in the Dependency Trace. */
+function idChip(id, extra = {}) {
+	return el('button', { type: 'button', class: `id-chip${extra.missing ? ' id-chip--missing' : ''}${extra.implied ? ' id-chip--implied' : ''}`, title: extra.title || `Trace ${id}`, onclick: () => traceId(id) }, id);
+}
+
+function uniqueIds(list) {
+	return [...new Map(list.map((d) => [d.id, d])).values()];
+}
+
 function fileItem(f, snap) {
 	const issues = issuesFor(snap, f.file);
+	const deps = uniqueIds(f.dependsOn || []);
+	const users = uniqueIds(f.usedBy || []);
 	return el('li', { class: `audit-item${issues.some((i) => i.severity === 'error') ? ' audit-item--has-issues' : ''}` },
 		el('div', { class: 'file-info' },
-			el('h4', { text: f.key }),
+			el('h4', {}, f.id ? idChip(f.id, { title: `Trace ${f.id}` }) : el('span', { text: f.file })),
 			el('span', { class: 'file-path' },
 				el('a', { href: `/data/json/${f.file}`, target: '_blank', rel: 'noopener', text: f.file }),
-				f.schema ? ` · ${f.schema} (${f.bindingSource})` : ''),
+				f.schema ? ` · ${shortUrn(f.schema)}` : ''),
+			deps.length || users.length ? el('div', { class: 'dep-line' },
+				deps.length ? [el('span', { class: 'dep-label', text: '→ depends on' }), deps.map((d) => idChip(d.id, { missing: !d.resolved, implied: d.kind === 'implied', title: `${d.kind} ref at ${d.path}` }))] : null,
+				users.length ? [el('span', { class: 'dep-label', text: '← used by' }), users.map((u) => idChip(u.id, { implied: u.kind === 'implied', title: `${u.kind} ref at ${u.path} in ${u.file}` }))] : null) : null,
 			issues.length ? el('ul', { class: 'item-issues' }, issues.map((i) => el('li', { text: `[${i.code}] ${i.message}` }))) : null),
 		el('div', { class: 'status-indicators' }, FILE_CHECKS.map((c) => checkBox(c, f.checks[c]))));
+}
+
+// --- Dependency trace ---------------------------------------------------------------------------
+
+function traceId(id) {
+	ui.traceId = id;
+	$('#trace-id').value = id;
+	const toggle = document.querySelector('[aria-controls="dep-trace"]');
+	if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+	renderDepTrace(ui.snap);
+	$('[data-section="deps"]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderDepTrace(snap) {
+	const ids = $('#trace-ids');
+	if (ids.childElementCount !== snap.files.length) {
+		ids.replaceChildren(...snap.files.filter((f) => f.id).map((f) => el('option', { value: f.id })));
+	}
+	const total = snap.files.reduce((n, f) => n + (f.dependsOn?.length || 0), 0);
+	$('#deps-top-status').replaceChildren(el('div', { class: 'status-box status-neutral', title: 'References between documents found so far (declared + implied)' }, 'deps', el('div', { class: 'subcount', text: String(total) })));
+	const out = $('#dep-trace-result');
+	const byId = new Map(snap.files.filter((f) => f.id).map((f) => [f.id, f]));
+	const doc = byId.get(ui.traceId);
+	if (!ui.traceId) {
+		out.replaceChildren(el('div', { class: 'empty-note', text: 'Pick a data.id, or click any id in the Data Files list. Dependencies appear after the Resolve Refs stage.' }));
+		return;
+	}
+	if (!doc) {
+		out.replaceChildren(el('div', { class: 'empty-note', text: `No document has data.id "${ui.traceId}" (yet).` }));
+		return;
+	}
+	const tree = (id, edges, seen, depth) => {
+		const node = byId.get(id);
+		const children = node ? uniqueIds(edges(node)) : [];
+		const cycle = seen.has(id);
+		const label = el('span', { class: 'tree-node' }, idChip(id, { missing: !node }), node ? el('span', { class: 'muted', text: ` ${shortUrn(node.schema || '')}` }) : el('span', { class: 'muted', text: ' (missing)' }), cycle ? el('span', { class: 'muted', text: ' ↺ cycle' }) : null);
+		if (!children.length || cycle) return el('li', {}, label);
+		if (depth >= 6) return el('li', {}, label, el('span', { class: 'muted', text: ` … ${children.length} more` }));
+		const next = new Set(seen).add(id);
+		return el('li', {}, el('details', { open: depth < 1 }, el('summary', {}, label, el('span', { class: 'muted', text: ` (${children.length})` })),
+			el('ul', { class: 'dep-tree' }, children.map((c) => tree(c.id, edges, next, depth + 1)))));
+	};
+	const column = (title, edges) => {
+		const children = uniqueIds(edges(doc));
+		return el('div', { class: 'dep-col' }, el('h3', { text: `${title} (${children.length})` }),
+			children.length ? el('ul', { class: 'dep-tree' }, children.map((c) => tree(c.id, edges, new Set([doc.id]), 0))) : el('div', { class: 'empty-note', text: 'none' }));
+	};
+	out.replaceChildren(
+		el('div', { class: 'dep-head' }, el('h4', { class: 'mono', text: doc.id }), el('span', { class: 'file-path' }, el('a', { href: `/data/json/${doc.file}`, target: '_blank', rel: 'noopener', text: doc.file }), ` · ${doc.schema}`)),
+		el('div', { class: 'dep-cols' },
+			column('Depends on', (n) => n.dependsOn || []),
+			column('Used by', (n) => n.usedBy || [])));
 }
 
 function renderFailures(snap) {
@@ -330,6 +399,7 @@ function init() {
 	$('#btn-step').addEventListener('click', step);
 	$('#btn-auto').addEventListener('click', auto);
 	$('#btn-reset').addEventListener('click', reset);
+	$('#trace-id').addEventListener('change', (e) => { ui.traceId = e.target.value.trim() || null; if (ui.snap) renderDepTrace(ui.snap); });
 	$('#btn-reset').dataset.run = 'reset';
 	for (const btn of document.querySelectorAll('.top-collapse-toggle')) {
 		btn.addEventListener('click', () => {

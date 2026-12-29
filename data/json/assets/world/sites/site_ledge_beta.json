@@ -1,7 +1,18 @@
 {
-  "label": "Ledge Beta",
-  "pos": [3590, 572, 10000],
-  "buildings": [
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-14T09:43:04.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_ledge_beta",
+    "label": "Ledge Beta",
+    "pos": [3590, 572, 10000],
+    "buildings": [
 
-  ]
+    ]
+  }
 }

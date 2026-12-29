@@ -1,6 +1,17 @@
 {
-  "controllables": [
-    {"id": "controllable_f14", "point": "CAT_1_READY", "auto_launch": true, "status": [{"key": "SHIELD_1", "value": 1}]}
-  ],
-  "terrain": true
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-23T15:51:10.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_launch_f14",
+    "controllables": [
+      {"id": "controllable_f14", "point": "CAT_1_READY", "auto_launch": true, "status": [{"key": "SHIELD_1", "value": 1}]}
+    ],
+    "terrain": true
+  }
 }

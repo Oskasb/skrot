@@ -1,4 +1,17 @@
-[
-  {"id": "CREW_VIEW_PILOT",    "pos": [0, 1.725, 6.51],  "rot": [0, 3.14159, 0]},
-  {"id": "VIEW_CAMERA_1",      "pos": [1.7, 3.55 ,  -7.05], "rot": [0, 0, 0]}
-]
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-02-16T05:55:34.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_views",
+    "items": [
+      {"id": "CREW_VIEW_PILOT",    "pos": [0, 1.725, 6.51],  "rot": [0, 3.14159, 0]},
+      {"id": "VIEW_CAMERA_1",      "pos": [1.7, 3.55 ,  -7.05], "rot": [0, 0, 0]}
+    ]
+  }
+}

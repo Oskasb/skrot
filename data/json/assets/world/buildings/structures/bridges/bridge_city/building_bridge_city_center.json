@@ -1,6 +1,17 @@
 {
-  "structures": [
-    {"id": "structure_base_bridge_center",    "pos": [-100, -60, 0], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-    {"id": "structure_base_bridge_center",    "pos": [ 100, -60, 0], "rot": [0, 3.1459, 0], "scale": [1, 1, 1]}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-21T12:00:24.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_bridge_city_center",
+    "structures": [
+      {"id": "structure_base_bridge_center",    "pos": [-100, -60, 0], "rot": [0, 0, 0], "scale": [1, 1, 1]},
+      {"id": "structure_base_bridge_center",    "pos": [ 100, -60, 0], "rot": [0, 3.1459, 0], "scale": [1, 1, 1]}
+    ]
+  }
 }

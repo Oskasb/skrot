@@ -1,51 +1,62 @@
 {
-  "buoyancy": [
-    {"pos": [0, 0, 4], "size": 1.4},
-    {"pos": [0, 0, -4], "size": 1.4},
-    {"pos": [3, 0, 0], "size": 1.4},
-    {"pos": [-3, 0, 0], "size": 1.4}
-  ],
-  "wheels": [
-    {"front": true,
-      "pos": [-3.0, 0, 7]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T11:33:42.000Z"
     },
-    {"front": true,
-      "pos": [ 3.0, 0, 7]
-    },
-    {
-      "pos": [-3.0, 0, -8]
-    },
-    {
-      "pos": [ 3.0, 0, -8]
-    }
-  ],
-  "tuning": {
-    "front": {"max_sus_force": 7950000, "sus_length": 4.2, "radius": 0.7},
-    "main":  {"max_sus_force": 7950000, "sus_length": 4.2, "radius": 0.7}
+    "status": "DRAFT"
   },
-  "shapes": [
-    {
-      "shape": "compound",
-      "scale": [55.0, 12.4, 48.0],
-      "rot": [0, -1.57, 0],
-      "pos": [810, 46, 1643],
-      "convex": false,
-      "mass": 100000,
-      "friction": 2.9,
-      "children": [
-        {
-          "shape": "box",
-          "scale": [4, 4, 45],
-          "rot": [0, 0, 0],
-          "pos": [0, 3, -2]
-        },
-        {
-          "shape": "box",
-          "scale": [46, 1, 8],
-          "rot": [0, 0, 0],
-          "pos": [0, 3, -5]
-        }
-      ]
-    }
-  ]
+  "data": {
+    "id": "physical_b52",
+    "buoyancy": [
+      {"pos": [0, 0, 4], "size": 1.4},
+      {"pos": [0, 0, -4], "size": 1.4},
+      {"pos": [3, 0, 0], "size": 1.4},
+      {"pos": [-3, 0, 0], "size": 1.4}
+    ],
+    "wheels": [
+      {"front": true,
+        "pos": [-3.0, 0, 7]
+      },
+      {"front": true,
+        "pos": [ 3.0, 0, 7]
+      },
+      {
+        "pos": [-3.0, 0, -8]
+      },
+      {
+        "pos": [ 3.0, 0, -8]
+      }
+    ],
+    "tuning": {
+      "front": {"max_sus_force": 7950000, "sus_length": 4.2, "radius": 0.7},
+      "main":  {"max_sus_force": 7950000, "sus_length": 4.2, "radius": 0.7}
+    },
+    "shapes": [
+      {
+        "shape": "compound",
+        "scale": [55.0, 12.4, 48.0],
+        "rot": [0, -1.57, 0],
+        "pos": [810, 46, 1643],
+        "convex": false,
+        "mass": 100000,
+        "friction": 2.9,
+        "children": [
+          {
+            "shape": "box",
+            "scale": [4, 4, 45],
+            "rot": [0, 0, 0],
+            "pos": [0, 3, -2]
+          },
+          {
+            "shape": "box",
+            "scale": [46, 1, 8],
+            "rot": [0, 0, 0],
+            "pos": [0, 3, -5]
+          }
+        ]
+      }
+    ]
+  }
 }

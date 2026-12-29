@@ -1,12 +1,23 @@
 {
-  "dynamic": "WHEEL_FR",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 10},
-  "sample": {"status": "ROTATION_WHEEL_1"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "right_f_wheel", "call": "setBoneRotation", "args": ["rotateY"], "factor":  -1}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-12T13:52:07.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_pv9031_wheel_fr",
+    "dynamic": "WHEEL_FR",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 10},
+    "sample": {"status": "ROTATION_WHEEL_1"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "right_f_wheel", "call": "setBoneRotation", "args": ["rotateY"], "factor":  -1}
+        ]
+      }
+    ]
+  }
 }

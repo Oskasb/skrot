@@ -1,14 +1,25 @@
 {
-  "count": 4000,
-  "geometries": [
-    "box_metal",
-    "box_wood",
-    "box_stone",
-    "box_window_grey",
-    "box_window_metal",
-    "box_window_wood",
-    "box_wood_borders",
-    "convex_wedge"
-  ],
-  "material":"material_props_opaque"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-14T17:14:58.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batch_structure_shapes",
+    "count": 4000,
+    "geometries": [
+      "box_metal",
+      "box_wood",
+      "box_stone",
+      "box_window_grey",
+      "box_window_metal",
+      "box_window_wood",
+      "box_wood_borders",
+      "convex_wedge"
+    ],
+    "material":"material_props_opaque"
+  }
 }

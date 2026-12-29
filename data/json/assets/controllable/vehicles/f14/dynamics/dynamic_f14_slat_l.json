@@ -1,12 +1,23 @@
 {
-  "dynamic": "SURFACE_SLAT_L",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 4},
-  "sample": {"status": "SLAT_ENGAGE"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "slat_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": 0.5}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2024-12-18T15:13:11.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_f14_slat_l",
+    "dynamic": "SURFACE_SLAT_L",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 4},
+    "sample": {"status": "SLAT_ENGAGE"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "slat_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": 0.5}
+        ]
+      }
+    ]
+  }
 }

@@ -1,14 +1,25 @@
 {
-  "dynamic": "SURFACE_PITCH_L",
-  "state": {"min": -1, "max": 1, "value": 0, "speed": 1.5},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "stab_pitch_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": 0.5}
-      ],
-      "status": [
-        {"key": "STATUS_PITCH_INPUT", "factor": 1}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2024-12-21T09:29:01.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_f14_pitch_l",
+    "dynamic": "SURFACE_PITCH_L",
+    "state": {"min": -1, "max": 1, "value": 0, "speed": 1.5},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "stab_pitch_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": 0.5}
+        ],
+        "status": [
+          {"key": "STATUS_PITCH_INPUT", "factor": 1}
+        ]
+      }
+    ]
+  }
 }

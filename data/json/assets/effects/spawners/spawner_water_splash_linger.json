@@ -1,27 +1,38 @@
 {
-  "geometry": "geometry_particles_splash_slow",
-  "material": "material_particles_8x8_quad",
-  "sample_gain": {
-    "velocity_base": 60,
-    "velocity_gain_factor":30
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-02-26T07:43:42.000Z"
+    },
+    "status": "DRAFT"
   },
-  "curves":{
-    "color": "flatCyan",
-    "alpha": "oneToZero",
-    "spread": "zeroOneZero",
-    "drag": "zeroToOne"
-  },
-  "params": {
-    "pSprite":      [5,     1],
-    "pPosSpread":   [0.01,   0.02],
-    "pVelSpread":   [0.001,  0.001],
-    "pVelInherit":  [0.03,   0.8],
-    "pVelVariance": [-0.001, 0.001],
-    "pLifeTime":    [118,   118],
-    "pSizeFrom":    [0.0,   0.0],
-    "pSizeTo":      [0.0,   55.0],
-    "pSizeMod":     [29.0, 142.3],
-    "pIntensity":   [0.1,    0.7],
-    "pScaleExp":    [0.18,   0.8]
+  "data": {
+    "id": "spawner_water_splash_linger",
+    "geometry": "geometry_particles_splash_slow",
+    "material": "material_particles_8x8_quad",
+    "sample_gain": {
+      "velocity_base": 60,
+      "velocity_gain_factor":30
+    },
+    "curves":{
+      "color": "flatCyan",
+      "alpha": "oneToZero",
+      "spread": "zeroOneZero",
+      "drag": "zeroToOne"
+    },
+    "params": {
+      "pSprite":      [5,     1],
+      "pPosSpread":   [0.01,   0.02],
+      "pVelSpread":   [0.001,  0.001],
+      "pVelInherit":  [0.03,   0.8],
+      "pVelVariance": [-0.001, 0.001],
+      "pLifeTime":    [118,   118],
+      "pSizeFrom":    [0.0,   0.0],
+      "pSizeTo":      [0.0,   55.0],
+      "pSizeMod":     [29.0, 142.3],
+      "pIntensity":   [0.1,    0.7],
+      "pScaleExp":    [0.18,   0.8]
+    }
   }
 }

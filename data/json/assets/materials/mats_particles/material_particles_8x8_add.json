@@ -1,22 +1,33 @@
 {
-  "material": "SpriteNodeMaterial",
-  "textures": [
-    { "slot":"map",           "tx": "texture_particles_8x8"},
-    { "slot":"alphaMap",      "tx": "texture_data_tx"}
-  ],
-  "settings": {
-    "emissive": {"r": 1, "g": 1,"b": 1},
-    "transparent": true,
-    "depthWrite": false,
-    "depthTest": true,
-    "generateMipmaps": false,
-    "opacity": 1,
-    "color": {"r": 5, "g": 5, "b": 5},
-    "emissiveIntensity": 1.0,
-    "blending": "CustomBlending",
-    "blendEquation": "AddEquation",
-    "blendSrc": "SrcAlphaFactor",
-    "blendDst": "OneFactor",
-    "side": "DoubleSide"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-26T17:42:35.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_particles_8x8_add",
+    "material": "SpriteNodeMaterial",
+    "textures": [
+      { "slot":"map",           "tx": "texture_particles_8x8"},
+      { "slot":"alphaMap",      "tx": "texture_data_tx"}
+    ],
+    "settings": {
+      "emissive": {"r": 1, "g": 1,"b": 1},
+      "transparent": true,
+      "depthWrite": false,
+      "depthTest": true,
+      "generateMipmaps": false,
+      "opacity": 1,
+      "color": {"r": 5, "g": 5, "b": 5},
+      "emissiveIntensity": 1.0,
+      "blending": "CustomBlending",
+      "blendEquation": "AddEquation",
+      "blendSrc": "SrcAlphaFactor",
+      "blendDst": "OneFactor",
+      "side": "DoubleSide"
+    }
   }
 }

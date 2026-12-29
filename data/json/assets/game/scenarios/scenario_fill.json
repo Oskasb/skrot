@@ -1,10 +1,21 @@
 {
-  "controllables": [
-    {"id": "controllable_f14", "point": "CAT_1_READY", "auto_launch": false, "status": [{"key": "SHIELD_1", "value": 1}]},
-    {"id": "controllable_f14", "point": "CAT_2_READY", "auto_launch": false, "status": [{"key": "SHIELD_2", "value": 1}]},
-    {"id": "controllable_f14", "point": "CAT_3_READY", "auto_launch": false, "status":  [{"key": "SHIELD_3", "value": 1}]},
-    {"id": "controllable_f14", "point": "CAT_4_READY", "auto_launch": false, "status": [{"key": "SHIELD_4", "value": 1}]}
-  ],
-  "terrain": true,
-  "keep_ui": true
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-24T16:49:59.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_fill",
+    "controllables": [
+      {"id": "controllable_f14", "point": "CAT_1_READY", "auto_launch": false, "status": [{"key": "SHIELD_1", "value": 1}]},
+      {"id": "controllable_f14", "point": "CAT_2_READY", "auto_launch": false, "status": [{"key": "SHIELD_2", "value": 1}]},
+      {"id": "controllable_f14", "point": "CAT_3_READY", "auto_launch": false, "status":  [{"key": "SHIELD_3", "value": 1}]},
+      {"id": "controllable_f14", "point": "CAT_4_READY", "auto_launch": false, "status": [{"key": "SHIELD_4", "value": 1}]}
+    ],
+    "terrain": true,
+    "keep_ui": true
+  }
 }

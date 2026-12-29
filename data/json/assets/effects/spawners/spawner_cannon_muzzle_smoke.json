@@ -1,27 +1,38 @@
 {
-  "geometry": "geometry_particles_muzzle_smoke",
-  "material": "material_particles_8x8",
-  "sample_gain": {
-    "velocity_base": 5,
-    "velocity_gain_factor":5
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-09T11:47:14.000Z"
+    },
+    "status": "DRAFT"
   },
-  "curves":{
-    "color": "darkSmoke",
-    "alpha": "oneToZero",
-    "spread": "zeroOneZero",
-    "drag": "zeroToOne"
-  },
-  "params": {
-    "pSprite":      [2,     1],
-    "pPosSpread":   [1,     2.4],
-    "pVelSpread":   [0.2,   1.5],
-    "pVelInherit":  [2.4,   4.1],
-    "pVelVariance": [-0.3,  0.8],
-    "pLifeTime":    [0.4,   1.52],
-    "pSizeFrom":    [0.8,   2.8],
-    "pSizeTo":      [3.0,   4.0],
-    "pSizeMod":     [2.3,   4.3],
-    "pIntensity":   [1.0,   0.5],
-    "pScaleExp":    [1.5,   1.9]
+  "data": {
+    "id": "spawner_cannon_muzzle_smoke",
+    "geometry": "geometry_particles_muzzle_smoke",
+    "material": "material_particles_8x8",
+    "sample_gain": {
+      "velocity_base": 5,
+      "velocity_gain_factor":5
+    },
+    "curves":{
+      "color": "darkSmoke",
+      "alpha": "oneToZero",
+      "spread": "zeroOneZero",
+      "drag": "zeroToOne"
+    },
+    "params": {
+      "pSprite":      [2,     1],
+      "pPosSpread":   [1,     2.4],
+      "pVelSpread":   [0.2,   1.5],
+      "pVelInherit":  [2.4,   4.1],
+      "pVelVariance": [-0.3,  0.8],
+      "pLifeTime":    [0.4,   1.52],
+      "pSizeFrom":    [0.8,   2.8],
+      "pSizeTo":      [3.0,   4.0],
+      "pSizeMod":     [2.3,   4.3],
+      "pIntensity":   [1.0,   0.5],
+      "pScaleExp":    [1.5,   1.9]
+    }
   }
 }

@@ -1,3 +1,14 @@
 {
-  "size": [7.0, 0, 2.5]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-01-02T13:39:02.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_f14_wing",
+    "size": [7.0, 0, 2.5]
+  }
 }

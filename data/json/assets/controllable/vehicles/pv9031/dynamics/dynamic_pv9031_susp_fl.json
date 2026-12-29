@@ -1,12 +1,23 @@
 {
-  "dynamic": "SUSP_FL",
-  "sample": {"status": "SUSP_COMP_WHEEL_0"},
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 80},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "left_f_susp", "call": "setBonePosition", "args": ["z"], "factor":   0.3, "offset": -0.7}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-12T13:52:07.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_pv9031_susp_fl",
+    "dynamic": "SUSP_FL",
+    "sample": {"status": "SUSP_COMP_WHEEL_0"},
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 80},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "left_f_susp", "call": "setBonePosition", "args": ["z"], "factor":   0.3, "offset": -0.7}
+        ]
+      }
+    ]
+  }
 }

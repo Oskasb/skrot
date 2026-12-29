@@ -1,27 +1,38 @@
 {
-  "side_tiles": 5,
-  "density": 15,
-  "tile_scale": 6,
-  "biomes": [
-    [
-      ["plant_shrub_small_1","plant_grass_low_sparse_dry_1"],
-      ["plant_grass_sparse_dry_1", "plant_grass_low_sparse_dry_1"],
-      ["plant_grass_sparse_1", "plant_grass_sparse_2"],
-      ["plant_underbrush_leafy_1"],
-      ["plant_shrub_flowery_1"],
-      ["plant_shrub_leafy_1"],
-      ["plant_shrub_leafy_1", "plant_shrub_large_leafy_1"],
-      ["plant_shrub_large_leafy_1"]
-    ],
-    [
-      ["plant_shrub_small_1","plant_grass_low_sparse_dry_1"],
-      ["plant_grass_low_sparse_dry_1", "plant_grass_sparse_dry_2"],
-      ["plant_grass_sparse_1", "plant_grass_sparse_2"],
-      ["plant_underbrush_leafy_1"],
-      ["plant_shrub_flowery_1"],
-      ["plant_shrub_leafy_1"],
-      ["plant_shrub_leafy_1", "plant_shrub_large_leafy_1"],
-      ["plant_shrub_large_leafy_1"]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-03T14:28:20.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vegetation_w20",
+    "side_tiles": 5,
+    "density": 15,
+    "tile_scale": 6,
+    "biomes": [
+      [
+        ["plant_shrub_small_1","plant_grass_low_sparse_dry_1"],
+        ["plant_grass_sparse_dry_1", "plant_grass_low_sparse_dry_1"],
+        ["plant_grass_sparse_1", "plant_grass_sparse_2"],
+        ["plant_underbrush_leafy_1"],
+        ["plant_shrub_flowery_1"],
+        ["plant_shrub_leafy_1"],
+        ["plant_shrub_leafy_1", "plant_shrub_large_leafy_1"],
+        ["plant_shrub_large_leafy_1"]
+      ],
+      [
+        ["plant_shrub_small_1","plant_grass_low_sparse_dry_1"],
+        ["plant_grass_low_sparse_dry_1", "plant_grass_sparse_dry_2"],
+        ["plant_grass_sparse_1", "plant_grass_sparse_2"],
+        ["plant_underbrush_leafy_1"],
+        ["plant_shrub_flowery_1"],
+        ["plant_shrub_leafy_1"],
+        ["plant_shrub_leafy_1", "plant_shrub_large_leafy_1"],
+        ["plant_shrub_large_leafy_1"]
+      ]
     ]
-  ]
+  }
 }

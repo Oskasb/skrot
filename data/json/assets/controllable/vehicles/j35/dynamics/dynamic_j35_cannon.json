@@ -1,9 +1,20 @@
 {
-  "dynamic": "CANNON",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 100},
-  "targets": [
-    {
-      "points": ["HARDPOINT_CANNON"]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j35_cannon",
+    "dynamic": "CANNON",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 100},
+    "targets": [
+      {
+        "points": ["HARDPOINT_CANNON"]
+      }
+    ]
+  }
 }

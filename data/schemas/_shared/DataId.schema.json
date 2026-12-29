@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data ID",
+  "description": "A document's data.id. It equals the file name without .json, because the client resolves content files by that name (data/json/index.json). References to other documents use this id.",
+  "type": "string",
+  "pattern": "^[A-Za-z0-9_-]+$"
+}

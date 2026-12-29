@@ -1,7 +1,18 @@
 {
-  "label": "Bridge Pass",
-  "pos": [10250, 30, 7790],
-  "buildings": [
-    {"id": "building_bridge_160", "pos": [0, 0, 0], "rot": [0, 1.92, 0], "scale": [1.0, 1.0, 1.0]}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-13T20:46:18.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_bridge_pass",
+    "label": "Bridge Pass",
+    "pos": [10250, 30, 7790],
+    "buildings": [
+      {"id": "building_bridge_160", "pos": [0, 0, 0], "rot": [0, 1.92, 0], "scale": [1.0, 1.0, 1.0]}
+    ]
+  }
 }

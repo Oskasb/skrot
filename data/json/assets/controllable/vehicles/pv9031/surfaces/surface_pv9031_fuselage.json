@@ -1,3 +1,14 @@
 {
-  "size": [2, 1, 2]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-12T13:52:07.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_pv9031_fuselage",
+    "size": [2, 1, 2]
+  }
 }

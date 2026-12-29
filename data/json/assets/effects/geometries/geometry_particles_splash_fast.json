@@ -1,7 +1,18 @@
 {
-  "max_instance_count": 800,
-  "geometry": "Sprite",
-  "shared_uniforms": {
-    "gravity": -12
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-02-25T21:25:48.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "geometry_particles_splash_fast",
+    "max_instance_count": 800,
+    "geometry": "Sprite",
+    "shared_uniforms": {
+      "gravity": -12
+    }
   }
 }

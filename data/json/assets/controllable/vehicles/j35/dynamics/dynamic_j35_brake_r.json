@@ -1,5 +1,16 @@
 {
-  "dynamic": "SURFACE_BRAKE_RIGHT",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
-  "targets": [  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j35_brake_r",
+    "dynamic": "SURFACE_BRAKE_RIGHT",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
+    "targets": [  ]
+  }
 }

@@ -1,3 +1,14 @@
 {
-  "file": "veg_2k"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-03T16:22:42.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_veg_2k_diff",
+    "file": "veg_2k"
+  }
 }

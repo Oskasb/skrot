@@ -1,27 +1,38 @@
 {
-  "geometry": "geometry_particles_sprites",
-  "material": "material_particles_8x8_add",
-  "sample_gain": {
-    "velocity_base": 1950,
-    "velocity_gain_factor":2780
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-22T13:58:09.000Z"
+    },
+    "status": "DRAFT"
   },
-  "curves":{
-    "color": "hotToCool",
-    "alpha": "earlyFadeOut",
-    "spread": "halfSin",
-    "drag": "darkBlue"
-  },
-  "params": {
-    "pSprite":      [3,     4],
-    "pPosSpread":   [0.2, 0.5],
-    "pVelSpread":   [0.0, 0.1],
-    "pVelInherit":  [0.9, 0.2],
-    "pVelVariance": [-0.1, 0.1],
-    "pLifeTime":    [0.15, 0.19],
-    "pSizeFrom":    [0.8, 0.8],
-    "pSizeTo":      [0.3, 2.2],
-    "pSizeMod":     [1, 6],
-    "pIntensity":   [2, 85],
-    "pScaleExp":    [1.2, 1.4]
+  "data": {
+    "id": "spawner_jet_exhaust_flame",
+    "geometry": "geometry_particles_sprites",
+    "material": "material_particles_8x8_add",
+    "sample_gain": {
+      "velocity_base": 1950,
+      "velocity_gain_factor":2780
+    },
+    "curves":{
+      "color": "hotToCool",
+      "alpha": "earlyFadeOut",
+      "spread": "halfSin",
+      "drag": "darkBlue"
+    },
+    "params": {
+      "pSprite":      [3,     4],
+      "pPosSpread":   [0.2, 0.5],
+      "pVelSpread":   [0.0, 0.1],
+      "pVelInherit":  [0.9, 0.2],
+      "pVelVariance": [-0.1, 0.1],
+      "pLifeTime":    [0.15, 0.19],
+      "pSizeFrom":    [0.8, 0.8],
+      "pSizeTo":      [0.3, 2.2],
+      "pSizeMod":     [1, 6],
+      "pIntensity":   [2, 85],
+      "pScaleExp":    [1.2, 1.4]
+    }
   }
 }

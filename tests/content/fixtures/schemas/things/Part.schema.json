@@ -1,1 +1,4 @@
-{ "type": "object", "properties": { "size": { "type": "integer", "minimum": 0 } }, "required": ["size"], "additionalProperties": false }
+{ "type": "object",
+  "properties": { "_meta": { "$ref": "urn:skrot:shared:Meta" },
+    "data": { "type": "object", "properties": { "id": { "type": "string" }, "size": { "type": "integer", "minimum": 0 } }, "required": ["id", "size"], "additionalProperties": false } },
+  "required": ["_meta", "data"], "additionalProperties": false }

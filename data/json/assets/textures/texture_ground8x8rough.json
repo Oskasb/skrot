@@ -1,3 +1,14 @@
 {
-  "file": "ground8x8phys"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-10T16:20:43.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_ground8x8rough",
+    "file": "ground8x8phys"
+  }
 }

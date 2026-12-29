@@ -1,14 +1,27 @@
-[{
-  "GAME":{
-    "ACTION_POINTS":[
-      {
-        "id":"ACTION_POINTS_FIGHTER",
-        "data":{
-          "maxActionPoints":16,
-          "refillRate":8,
-          "timePerPoint":0.35
-        }
+{
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2024-12-11T15:48:33.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "action_points",
+    "items": [{
+      "GAME":{
+        "ACTION_POINTS":[
+          {
+            "id":"ACTION_POINTS_FIGHTER",
+            "data":{
+              "maxActionPoints":16,
+              "refillRate":8,
+              "timePerPoint":0.35
+            }
+          }
+        ]
       }
-    ]
+    }]
   }
-}]
+}

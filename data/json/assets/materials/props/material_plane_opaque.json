@@ -1,15 +1,26 @@
 {
-  "material": "MeshStandardMaterial",
-  "textures": [
-    { "slot":"map",           "tx": "texture_plane_atlas"},
-    { "slot":"normalMap",     "tx": "texture_plane_atlas_normal"},
-    { "slot":"metalnessMap",  "tx": "texture_plane_atlas_metalness"},
-    { "slot":"roughnessMap",  "tx": "texture_plane_atlas_roughness"}
-  ],
-  "settings": {
-    "color": [1, 1, 1],
-    "metalness": 1.0,
-    "roughness": 1.0,
-    "envMapIntensity": 1.0
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2024-12-14T15:07:05.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_plane_opaque",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      { "slot":"map",           "tx": "texture_plane_atlas"},
+      { "slot":"normalMap",     "tx": "texture_plane_atlas_normal"},
+      { "slot":"metalnessMap",  "tx": "texture_plane_atlas_metalness"},
+      { "slot":"roughnessMap",  "tx": "texture_plane_atlas_roughness"}
+    ],
+    "settings": {
+      "color": [1, 1, 1],
+      "metalness": 1.0,
+      "roughness": 1.0,
+      "envMapIntensity": 1.0
+    }
   }
 }

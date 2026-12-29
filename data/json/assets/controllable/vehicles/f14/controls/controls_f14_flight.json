@@ -1,24 +1,37 @@
-[
-  {"id": "INPUT_YAW",     "targets": [
-    {"dynamic": "DYNAMIC_RUDDER_L", "factor": 1},
-    {"dynamic": "DYNAMIC_RUDDER_R", "factor": 1}
-  ]},
-  {"id": "INPUT_PITCH",   "targets": [
-    {"dynamic": "DYNAMIC_PITCH_L", "factor": 1},
-    {"dynamic": "DYNAMIC_PITCH_R", "factor": 1}
-  ]},
-  {"id": "INPUT_ROLL",   "targets": [
-    {"dynamic": "DYNAMIC_ROLL_L", "factor": 1},
-    {"dynamic": "DYNAMIC_ROLL_R", "factor": -1},
-    {"dynamic": "DYNAMIC_SPOILER_L", "factor":-1, "range": {"min": 0, "max": 1}},
-    {"dynamic": "DYNAMIC_SPOILER_R", "factor": 1, "range": {"min": 0, "max": 1}}
-  ]},
-  {"id": "INPUT_SWEEP",   "targets": [
-    {"dynamic": "DYNAMIC_SWEEP_L", "factor": 1},
-    {"dynamic": "DYNAMIC_SWEEP_R", "factor": 1}
-  ]},
-  {"id": "INPUT_POWER",   "targets": [
-    {"dynamic": "DYNAMIC_ENGINE_L", "factor": 1},
-    {"dynamic": "DYNAMIC_ENGINE_R", "factor": 1}
-  ]}
-]
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Controls",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2024-12-19T16:59:26.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_f14_flight",
+    "items": [
+      {"id": "INPUT_YAW",     "targets": [
+        {"dynamic": "DYNAMIC_RUDDER_L", "factor": 1},
+        {"dynamic": "DYNAMIC_RUDDER_R", "factor": 1}
+      ]},
+      {"id": "INPUT_PITCH",   "targets": [
+        {"dynamic": "DYNAMIC_PITCH_L", "factor": 1},
+        {"dynamic": "DYNAMIC_PITCH_R", "factor": 1}
+      ]},
+      {"id": "INPUT_ROLL",   "targets": [
+        {"dynamic": "DYNAMIC_ROLL_L", "factor": 1},
+        {"dynamic": "DYNAMIC_ROLL_R", "factor": -1},
+        {"dynamic": "DYNAMIC_SPOILER_L", "factor":-1, "range": {"min": 0, "max": 1}},
+        {"dynamic": "DYNAMIC_SPOILER_R", "factor": 1, "range": {"min": 0, "max": 1}}
+      ]},
+      {"id": "INPUT_SWEEP",   "targets": [
+        {"dynamic": "DYNAMIC_SWEEP_L", "factor": 1},
+        {"dynamic": "DYNAMIC_SWEEP_R", "factor": 1}
+      ]},
+      {"id": "INPUT_POWER",   "targets": [
+        {"dynamic": "DYNAMIC_ENGINE_L", "factor": 1},
+        {"dynamic": "DYNAMIC_ENGINE_R", "factor": 1}
+      ]}
+    ]
+  }
+}

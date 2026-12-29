@@ -1,12 +1,23 @@
 {
-  "dynamic": "SURFACE_BRAKE_BOTTOM",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
-  "sample": {"status": "STATUS_BRAKE"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "break_bottom", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1.05}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2024-12-18T15:13:11.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_f14_brake_bottom",
+    "dynamic": "SURFACE_BRAKE_BOTTOM",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
+    "sample": {"status": "STATUS_BRAKE"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "break_bottom", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1.05}
+        ]
+      }
+    ]
+  }
 }

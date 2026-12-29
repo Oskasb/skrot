@@ -1,6 +1,17 @@
 {
-  "controllables": [],
-  "edit_mode": true,
-  "terrain": true,
-  "keep_ui": false
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-13T12:08:48.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_edit",
+    "controllables": [],
+    "edit_mode": true,
+    "terrain": true,
+    "keep_ui": false
+  }
 }

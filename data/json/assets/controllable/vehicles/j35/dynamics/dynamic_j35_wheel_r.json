@@ -1,12 +1,23 @@
 {
-  "dynamic": "WHEEL_R",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 10},
-  "sample": {"status": "ROTATION_WHEEL_1"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "wheel_r", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j35_wheel_r",
+    "dynamic": "WHEEL_R",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 10},
+    "sample": {"status": "ROTATION_WHEEL_1"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "wheel_r", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1}
+        ]
+      }
+    ]
+  }
 }

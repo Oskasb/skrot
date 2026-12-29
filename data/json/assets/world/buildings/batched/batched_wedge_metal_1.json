@@ -1,5 +1,16 @@
 {
-  "size": [1, 1, 1],
-  "batch": "batch_structure_shapes",
-  "model": "convex_wedge"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-03-21T12:00:24.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batched_wedge_metal_1",
+    "size": [1, 1, 1],
+    "batch": "batch_structure_shapes",
+    "model": "convex_wedge"
+  }
 }

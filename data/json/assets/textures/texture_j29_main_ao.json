@@ -1,4 +1,15 @@
 {
-  "file": "tunnan_main_ao",
-  "channel": 1
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T11:33:42.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_j29_main_ao",
+    "file": "tunnan_main_ao",
+    "channel": 1
+  }
 }

@@ -1,13 +1,24 @@
 {
-  "dynamic": "SURFACE_FLAP_L",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 1},
-  "condition": {"dynamic": "DYNAMIC_SWEEP_L", "range": {"min":0.0, "max": 0.4}, "value": 0},
-  "sample": {"status": "FLAP_ENGAGE"},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "flap_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": -0.7}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j35_flap_l",
+    "dynamic": "SURFACE_FLAP_L",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 1},
+    "condition": {"dynamic": "DYNAMIC_SWEEP_L", "range": {"min":0.0, "max": 0.4}, "value": 0},
+    "sample": {"status": "FLAP_ENGAGE"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "flap_l", "call": "setBoneRotation", "args": ["rotateX"], "factor": -0.7}
+        ]
+      }
+    ]
+  }
 }

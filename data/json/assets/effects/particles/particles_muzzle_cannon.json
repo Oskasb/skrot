@@ -1,6 +1,17 @@
 {
-  "spawners":[
-    "spawner_cannon_muzzle_flame",
-    "spawner_cannon_muzzle_smoke"
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-09T11:47:14.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "particles_muzzle_cannon",
+    "spawners":[
+      "spawner_cannon_muzzle_flame",
+      "spawner_cannon_muzzle_smoke"
+    ]
+  }
 }

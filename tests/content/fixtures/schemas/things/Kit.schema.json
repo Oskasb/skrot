@@ -1,6 +1,10 @@
 { "type": "object",
-  "properties": {
-    "parts": { "type": "array", "items": { "type": "string", "x-ref": "urn:skrot:things:Part" } },
-    "model": { "type": "string", "x-ref": true }
-  },
-  "required": ["parts"], "additionalProperties": false }
+  "properties": { "_meta": { "$ref": "urn:skrot:shared:Meta" },
+    "data": { "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "parts": { "type": "array", "items": { "type": "string", "x-ref": "urn:skrot:things:Part" } },
+        "model": { "type": "string", "x-ref": true }
+      },
+      "required": ["id", "parts"], "additionalProperties": false } },
+  "required": ["_meta", "data"], "additionalProperties": false }

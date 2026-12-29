@@ -1,3 +1,14 @@
 {
-  "file": "heightmap_w01_20nm"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "oskar",
+      "createdAt": "2025-01-12T15:00:40.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_terrainNormals",
+    "file": "heightmap_w01_20nm"
+  }
 }

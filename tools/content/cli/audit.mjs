@@ -4,14 +4,14 @@
 //   npm run audit:content                         audit everything
 //   npm run audit:content -- <path> [<path>...]   only report issues for these files/folders
 //   npm run audit:content -- --json report.json   also write the full report as JSON
-//   npm run audit:content -- --coverage           list unbound files per folder
+//   npm run audit:content -- --coverage           list untyped files (no schema yet) per folder
 //
 // Paths may be given relative to the repo root (data/json/...) or to data/json.
 // Exit code: 0 clean, 1 errors in the reported set (schema errors always count), 2 usage error.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { runAudit, DEFAULTS } from '../audit.js';
+import { runAudit, DEFAULTS, UNTYPED_URN } from '../audit.js';
 
 const args = process.argv.slice(2);
 const filters = [];
@@ -56,21 +56,21 @@ for (const [file, list] of byFile) {
 }
 
 if (coverage) {
-	const unboundByDir = new Map();
+	const untypedByDir = new Map();
 	for (const f of report.files) {
-		if (f.schema || f.status === 'invalid') continue;
+		if (f.schema !== UNTYPED_URN) continue;
 		const dir = path.posix.dirname(f.file);
-		unboundByDir.set(dir, (unboundByDir.get(dir) || 0) + 1);
+		untypedByDir.set(dir, (untypedByDir.get(dir) || 0) + 1);
 	}
-	console.log('\nUnbound files by folder:');
-	for (const [dir, n] of [...unboundByDir].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${dir}`);
+	console.log(`\nFiles on ${UNTYPED_URN} (no schema for their content type yet), by folder:`);
+	for (const [dir, n] of [...untypedByDir].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${dir}`);
 }
 
 const s = report.summary;
 const errors = shown.filter((i) => i.severity === 'error').length;
 const warnings = shown.length - errors;
 console.log(
-	`\n${s.schemas} schemas · ${s.files} files · ${s.bound} bound (${s.valid} valid, ${s.invalid} invalid) · ${s.unbound} unbound · ${s.unparseable} unparseable · ${s.refsChecked} refs checked`,
+	`\n${s.schemas} schemas · ${s.files} files · ${s.typed} typed · ${s.untyped} untyped · ${s.valid} valid · ${s.invalid} invalid · ${s.refsChecked} declared refs · ${s.dependencies} dependencies`,
 );
 console.log(`${errors} error(s), ${warnings} warning(s)${prefixes.length ? ' in scope' : ''}`);
 

@@ -1,45 +1,56 @@
 {
-  "label": "F14",
-  "controllable": "vehicle_f14",
-  "ui": [
-    {"id": "FLIGHT_STICK",          "file": "ui_f14_stick"},
-    {"id": "YAW_PEDALS",            "file": "ui_f14_pedals"},
-    {"id": "GEAR",                  "file": "ui_f14_gear"  },
-    {"id": "POWER",                 "file": "ui_f14_power" },
-    {"id": "CANNON",                "file": "ui_f14_cannon"},
-    {"id": "CAMERA",                "file": "ui_f14_camera"},
-    {"id": "STATUS",                "file": "ui_f14_status"}
-  ],
-  "inputs": [
-    {"id": "INPUT_ROLL",    "state": {"min":-1, "max": 1, "value": 0, "speed": 5}},
-    {"id": "INPUT_PITCH",   "state": {"min":-1, "max": 1, "value": 0, "speed": 5}},
-    {"id": "INPUT_YAW",     "state": {"min":-1, "max": 1, "value": 0, "speed": 2.8}},
-    {"id": "INPUT_SWEEP",   "state": {"min": 0, "max": 1, "value": 0.5, "speed": 2}},
-    {"id": "INPUT_GEAR",    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5}},
-    {"id": "INPUT_POWER",   "state": {"min":-1, "max": 1, "value": 0, "speed": 0.5}},
-    {"id": "INPUT_CANNON",  "state": {"min":0,  "max": 1, "value": 0, "speed": 40}}
-  ],
-  "controls": [
-    {"id": "CONTROLS_FLIGHT",       "file": "controls_f14_flight"},
-    {"id": "CONTROLS_GEAR",         "file": "controls_f14_gear"},
-    {"id": "CONTROLS_WEAPONS",      "file": "controls_f14_weapons"}
-  ],
-  "propulsion": [
-    {"point": "ENGINE_L",     "file": "propulsion_f14_engine"},
-    {"point": "ENGINE_R",     "file": "propulsion_f14_engine"}
-  ],
-  "surfaces": [
-    {"point": "TAIL_L",     "file": "surface_f14_tail"},
-    {"point": "TAIL_R",     "file": "surface_f14_tail"},
-    {"point": "RUDDER_L",   "file": "surface_f14_rudder"},
-    {"point": "RUDDER_R",   "file": "surface_f14_rudder"},
-    {"point": "WING_L",     "file": "surface_f14_wing"},
-    {"point": "WING_R",     "file": "surface_f14_wing"},
-    {"point": "FUSELAGE",   "file": "surface_f14_fuselage"},
-    {"point": "BRAKE_TOP",   "file": "surface_2x2"},
-    {"point": "BRAKE_BOTTOM", "file": "surface_2x2"}
-  ],
-  "hardpoints": [
-    {"point": "HARDPOINT_CANNON", "file": "cannon_vulcan"}
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2024-12-18T08:13:53.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_f14",
+    "label": "F14",
+    "controllable": "vehicle_f14",
+    "ui": [
+      {"id": "FLIGHT_STICK",          "file": "ui_f14_stick"},
+      {"id": "YAW_PEDALS",            "file": "ui_f14_pedals"},
+      {"id": "GEAR",                  "file": "ui_f14_gear"  },
+      {"id": "POWER",                 "file": "ui_f14_power" },
+      {"id": "CANNON",                "file": "ui_f14_cannon"},
+      {"id": "CAMERA",                "file": "ui_f14_camera"},
+      {"id": "STATUS",                "file": "ui_f14_status"}
+    ],
+    "inputs": [
+      {"id": "INPUT_ROLL",    "state": {"min":-1, "max": 1, "value": 0, "speed": 5}},
+      {"id": "INPUT_PITCH",   "state": {"min":-1, "max": 1, "value": 0, "speed": 5}},
+      {"id": "INPUT_YAW",     "state": {"min":-1, "max": 1, "value": 0, "speed": 2.8}},
+      {"id": "INPUT_SWEEP",   "state": {"min": 0, "max": 1, "value": 0.5, "speed": 2}},
+      {"id": "INPUT_GEAR",    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5}},
+      {"id": "INPUT_POWER",   "state": {"min":-1, "max": 1, "value": 0, "speed": 0.5}},
+      {"id": "INPUT_CANNON",  "state": {"min":0,  "max": 1, "value": 0, "speed": 40}}
+    ],
+    "controls": [
+      {"id": "CONTROLS_FLIGHT",       "file": "controls_f14_flight"},
+      {"id": "CONTROLS_GEAR",         "file": "controls_f14_gear"},
+      {"id": "CONTROLS_WEAPONS",      "file": "controls_f14_weapons"}
+    ],
+    "propulsion": [
+      {"point": "ENGINE_L",     "file": "propulsion_f14_engine"},
+      {"point": "ENGINE_R",     "file": "propulsion_f14_engine"}
+    ],
+    "surfaces": [
+      {"point": "TAIL_L",     "file": "surface_f14_tail"},
+      {"point": "TAIL_R",     "file": "surface_f14_tail"},
+      {"point": "RUDDER_L",   "file": "surface_f14_rudder"},
+      {"point": "RUDDER_R",   "file": "surface_f14_rudder"},
+      {"point": "WING_L",     "file": "surface_f14_wing"},
+      {"point": "WING_R",     "file": "surface_f14_wing"},
+      {"point": "FUSELAGE",   "file": "surface_f14_fuselage"},
+      {"point": "BRAKE_TOP",   "file": "surface_2x2"},
+      {"point": "BRAKE_BOTTOM", "file": "surface_2x2"}
+    ],
+    "hardpoints": [
+      {"point": "HARDPOINT_CANNON", "file": "cannon_vulcan"}
+    ]
+  }
 }

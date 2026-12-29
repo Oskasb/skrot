@@ -1,11 +1,22 @@
 {
-  "dynamic": "SURFACE_PITCH_R",
-  "state": {"min": -1, "max": 1, "value": 0, "speed": 1.5},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "stab_pitch_r", "call": "setBoneRotation", "args": ["rotateX"], "factor": -0.5}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2024-12-18T15:13:11.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_f14_pitch_r",
+    "dynamic": "SURFACE_PITCH_R",
+    "state": {"min": -1, "max": 1, "value": 0, "speed": 1.5},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "stab_pitch_r", "call": "setBoneRotation", "args": ["rotateX"], "factor": -0.5}
+        ]
+      }
+    ]
+  }
 }

@@ -4,33 +4,80 @@
   "description": "Root config of a controllable vehicle: its model, physics and the point sets and control dynamics attached to it (read by AssetInstance).",
   "type": "object",
   "properties": {
-    "model": { "type": "string", "minLength": 1, "x-ref": true },
-    "physical": { "type": "string", "minLength": 1, "x-ref": true },
-    "points": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "file": { "type": "string", "x-ref": "urn:skrot:vehicles:Points" }
-        },
-        "required": ["id", "file"],
-        "additionalProperties": false
-      }
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
     },
-    "control_dynamics": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
-          "file": { "type": "string", "x-ref": "urn:skrot:vehicles:Dynamic" }
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
         },
-        "required": ["id", "file"],
-        "additionalProperties": false
-      }
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "x-ref": true
+        },
+        "physical": {
+          "type": "string",
+          "minLength": 1,
+          "x-ref": true
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "file": {
+                "type": "string",
+                "x-ref": "urn:skrot:vehicles:Points"
+              }
+            },
+            "required": [
+              "id",
+              "file"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "control_dynamics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]+$"
+              },
+              "file": {
+                "type": "string",
+                "x-ref": "urn:skrot:vehicles:Dynamic"
+              }
+            },
+            "required": [
+              "id",
+              "file"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "model",
+        "points",
+        "control_dynamics"
+      ],
+      "additionalProperties": false
     }
   },
-  "required": ["model", "points", "control_dynamics"],
+  "required": [
+    "_meta",
+    "data"
+  ],
   "additionalProperties": false
 }

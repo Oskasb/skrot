@@ -1,1 +1,1 @@
-{"size": -1, "color": "red"}
+{ "_meta": {"$schema": "urn:skrot:things:Part", "lineage": {"author": "test", "createdAt": "2026-01-01T00:00:00.000Z"}, "status": "DRAFT"}, "data": {"id": "part_bad", "size": -1, "color": "red"} }

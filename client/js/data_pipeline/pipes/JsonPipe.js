@@ -1,6 +1,7 @@
 "use strict";
 import { DataWorker } from '../DataWorker.js';
 import { ENUMS} from "../../application/ENUMS.js";
+import { unwrapContentEnvelope } from "../ContentEnvelope.js";
 
 class JsonPipe {
 
@@ -82,7 +83,8 @@ class JsonPipe {
 			};
 
             let onWorkerOk = function(resUrl, res) {
-				onLoaded(res, resUrl);
+				// Every JSON load (initial, cache and polled reloads) passes here: hand game code the payload.
+				onLoaded(unwrapContentEnvelope(res), resUrl);
 			};
 
             let onWorkerFail = function(res) {

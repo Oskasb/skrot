@@ -1,3 +1,14 @@
 {
-  "file": "particle_atlas_8x8"
+  "_meta": {
+    "$schema": "urn:skrot:shared:Untyped",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-01-22T13:58:09.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "texture_particles_8x8",
+    "file": "particle_atlas_8x8"
+  }
 }

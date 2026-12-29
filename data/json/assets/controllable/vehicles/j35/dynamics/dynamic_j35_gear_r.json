@@ -1,14 +1,25 @@
 {
-  "dynamic": "GEAR_R",
-  "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
-  "condition": {"dynamic": "DYNAMIC_DOORS_R", "range": {"min":0.8, "max": 1.0}, "value": 0},
-  "targets": [
-    {
-      "joints": [
-        {"bone": "gear_r", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1.25 , "offset": 0},
-        {"bone": "susp_r", "call": "setBoneRotation", "args": ["rotateX"], "factor": -0.1, "offset": 0},
-        {"bone": "susp_r", "call": "setBonePosition", "args": ["y"], "factor":  0.5, "offset": 0}
-      ]
-    }
-  ]
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2025-02-21T15:16:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j35_gear_r",
+    "dynamic": "GEAR_R",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
+    "condition": {"dynamic": "DYNAMIC_DOORS_R", "range": {"min":0.8, "max": 1.0}, "value": 0},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "gear_r", "call": "setBoneRotation", "args": ["rotateX"], "factor":  1.25 , "offset": 0},
+          {"bone": "susp_r", "call": "setBoneRotation", "args": ["rotateX"], "factor": -0.1, "offset": 0},
+          {"bone": "susp_r", "call": "setBonePosition", "args": ["y"], "factor":  0.5, "offset": 0}
+        ]
+      }
+    ]
+  }
 }
