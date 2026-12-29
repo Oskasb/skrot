@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runAudit } from '../../tools/content/audit.js';
+import { runAudit, AuditRun } from '../../tools/content/audit.js';
 import { urnFromSchemaPath } from '../../tools/content/schemaRegistry.js';
 import { matchesGlob } from '../../tools/content/glob.js';
 
@@ -83,4 +83,46 @@ test('summary', () => {
 		{ ...report.summary, errors: undefined, warnings: undefined },
 		{ schemas: 4, files: 9, unparseable: 1, bound: 6, unbound: 2, valid: 4, invalid: 2, refsChecked: 5, errors: undefined, warnings: undefined },
 	);
+});
+
+test('stepping one item at a time produces the same report as a full run', () => {
+	const opts = {
+		contentRoot: path.join(FIX, 'content'),
+		schemaRoot: path.join(FIX, 'schemas'),
+		bindingsFile: path.join(FIX, 'schemas', 'bindings.json'),
+	};
+	const run = new AuditRun(opts);
+	let steps = 0;
+	while (!run.finished) {
+		const events = run.step();
+		assert.ok(events.length <= 1, 'a single step processes at most one item');
+		steps++;
+	}
+	const stepped = run.report();
+	const full = runAudit(opts);
+	assert.deepEqual(stepped.summary, full.summary);
+	assert.deepEqual(stepped.issues.map((i) => i.code).sort(), full.issues.map((i) => i.code).sort());
+	assert.ok(steps >= run.trace.length - run.stages.length);
+	// Trace follows the stage order.
+	const order = run.stages.map((s) => s.id);
+	const seen = run.trace.map((t) => order.indexOf(t.stage));
+	assert.deepEqual(seen, [...seen].sort((a, b) => a - b));
+});
+
+test('schemas are grouped meta → enums → fragments → roots', () => {
+	const run = new AuditRun({
+		contentRoot: path.join(FIX, 'content'),
+		schemaRoot: path.join(FIX, 'schemas'),
+		bindingsFile: path.join(FIX, 'schemas', 'bindings.json'),
+	});
+	run.runThrough('schemas-index');
+	const groups = Object.fromEntries([...run.schemaReports.values()].map((r) => [r.urn, r.group]));
+	assert.deepEqual(groups, {
+		'urn:skrot:shared:Meta': 'meta',
+		'urn:skrot:things:Kit': 'roots',
+		'urn:skrot:things:Part': 'roots',
+		'urn:skrot:things:Wrapped': 'roots',
+	});
+	assert.equal(run.stages[0].status, 'fail'); // Wrapped has a mismatched $id
+	assert.equal(run.snapshot().current.id, 'schemas-add-meta');
 });

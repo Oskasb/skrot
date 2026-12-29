@@ -1,0 +1,81 @@
+// Dev tool routes mounted on the main server (server.js). Local authoring tools, not part of the deployed site.
+//
+//   GET  /launcher                 -> redirect to the launcher (root index.html)
+//   GET  /auditor                  -> redirect to the content auditor page (tools/auditor/)
+//   GET  /api/audit                -> run the whole audit in one go, return the report
+//
+// Stepped audit session (the auditor page traces the run through these; one session per server):
+//   GET  /api/audit/state          -> snapshot of the current session (starts one if none)
+//   POST /api/audit/step?batch=1   -> process one item of the current stage (batch: the rest of the stage)
+//   POST /api/audit/run?through=ID -> run until stage ID has completed (no ID: run to the end)
+//   POST /api/audit/reset          -> discard the session and start a new one (re-reads schemas and content)
+//
+// The API only answers loopback requests.
+
+import { runAudit, AuditRun } from '../content/audit.js';
+
+let session = null;
+const getSession = () => (session ||= new AuditRun());
+
+function isLoopback(request) {
+	const addr = request.socket.remoteAddress || '';
+	return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
+function sendJson(response, status, body) {
+	response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+	response.end(JSON.stringify(body));
+}
+
+function redirect(response, location) {
+	response.writeHead(302, { Location: location });
+	response.end();
+}
+
+const routes = {
+	'GET /api/audit': () => ({ ranAt: new Date().toISOString(), ...runAudit() }),
+	'GET /api/audit/state': () => getSession().snapshot(),
+	'POST /api/audit/step': (url) => {
+		const s = getSession();
+		const events = s.step({ batch: url.searchParams.get('batch') === '1' });
+		return { events, ...s.snapshot() };
+	},
+	'POST /api/audit/run': (url) => {
+		const s = getSession();
+		const through = url.searchParams.get('through');
+		if (through) s.runThrough(through);
+		else s.runToEnd();
+		return s.snapshot();
+	},
+	'POST /api/audit/reset': () => {
+		session = new AuditRun();
+		return session.snapshot();
+	},
+};
+
+/** Returns true when the request was handled here. */
+export function handleToolRequest(request, response) {
+	const url = new URL(request.url, 'http://localhost');
+	const { pathname } = url;
+
+	if (pathname === '/launcher' || pathname === '/launcher/') return redirect(response, '/'), true;
+	if (pathname === '/auditor' || pathname === '/auditor/') return redirect(response, '/tools/auditor/index.html'), true;
+
+	if (!pathname.startsWith('/api/')) return false;
+
+	if (!isLoopback(request)) {
+		sendJson(response, 403, { error: 'Tool API is only available from localhost' });
+		return true;
+	}
+	const handler = routes[`${request.method} ${pathname}`];
+	if (!handler) {
+		sendJson(response, 404, { error: `Unknown endpoint ${request.method} ${pathname}` });
+		return true;
+	}
+	try {
+		sendJson(response, 200, handler(url));
+	} catch (e) {
+		sendJson(response, 500, { error: e.message });
+	}
+	return true;
+}

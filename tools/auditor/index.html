@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Content Auditor</title>
+	<link rel="stylesheet" href="/tools/auditor/auditor.css">
+	<script type="module" src="/tools/auditor/auditor.js"></script>
+</head>
+<body>
+
+<!-- Toolbar: stage groups with state and progress, and run controls (Mimir auditor layout) -->
+<div class="auditor-toolbar" role="toolbar" aria-label="Auditor controls">
+	<section class="toolbar-group" aria-labelledby="tg-schemas-h">
+		<div class="toolbar-header">
+			<h4 id="tg-schemas-h" class="toolbar-title">Schemas</h4>
+			<div class="status-box status-neutral" id="state-schemas">idle</div>
+		</div>
+		<div class="toolbar-buttons" id="toolbar-schemas"></div>
+	</section>
+
+	<section class="toolbar-group" aria-labelledby="tg-data-h">
+		<div class="toolbar-header">
+			<h4 id="tg-data-h" class="toolbar-title">Data</h4>
+			<div class="status-box status-neutral" id="state-data">idle</div>
+		</div>
+		<div class="toolbar-buttons" id="toolbar-data"></div>
+	</section>
+
+	<section class="toolbar-group" aria-labelledby="tg-controls-h">
+		<div class="toolbar-header">
+			<h4 id="tg-controls-h" class="toolbar-title">Controls</h4>
+			<div class="status-box status-neutral" id="state-controls">ready</div>
+		</div>
+		<div class="toolbar-buttons">
+			<button class="toolbar-btn" type="button" id="btn-step" title="Process the next item (with Batch: the rest of the current stage)">Step</button>
+			<button class="toolbar-btn" type="button" id="btn-auto" title="Run every remaining stage, one stage at a time">Auto</button>
+			<button class="toolbar-btn" type="button" id="btn-reset" title="Start a new run (re-reads schemas and content)">Reset</button>
+			<label class="toolbar-check"><input type="checkbox" id="chk-batch" checked> Batch</label>
+		</div>
+	</section>
+</div>
+
+<header>
+	<div class="header-bar">
+		<h1>Skrot Content Auditor</h1>
+		<div id="phase-indicator" class="phase-indicator" aria-live="polite">
+			<span class="phase-indicator__label">Not started:</span>
+			<span class="phase-indicator__counts">0/0</span>
+		</div>
+		<a class="header-link" href="/" title="Back to the launcher">Launcher</a>
+	</div>
+</header>
+
+<main>
+	<section class="list-container" data-section="schemas">
+		<div class="section-header">
+			<button class="top-collapse-toggle" aria-expanded="true" aria-controls="schema-lists">▼</button>
+			<h2>Schemas</h2>
+			<div class="header-right" id="schemas-top-status"></div>
+		</div>
+		<div id="schema-lists"></div>
+	</section>
+
+	<section class="list-container" data-section="data">
+		<div class="section-header">
+			<button class="top-collapse-toggle" aria-expanded="false" aria-controls="data-file-lists">▶</button>
+			<h2>Data Files Audit</h2>
+			<div class="header-right" id="data-top-status"></div>
+		</div>
+		<div id="data-file-lists" hidden></div>
+	</section>
+
+	<section class="list-container" data-section="failures">
+		<div class="section-header">
+			<button class="top-collapse-toggle" aria-expanded="false" aria-controls="failure-list">▶</button>
+			<h2>Validation Failures</h2>
+			<div class="header-right" id="failures-top-status"></div>
+		</div>
+		<div id="failure-list" hidden></div>
+	</section>
+
+	<section class="list-container" data-section="trace">
+		<div class="section-header">
+			<button class="top-collapse-toggle" aria-expanded="true" aria-controls="trace-list">▼</button>
+			<h2>Audit Trace</h2>
+			<div class="header-right" id="trace-top-status"></div>
+		</div>
+		<ol id="trace-list" class="trace-list"></ol>
+	</section>
+</main>
+</body>
+</html>

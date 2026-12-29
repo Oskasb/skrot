@@ -1,18 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>REDIRECT</title>
-    <script>
-        let href =  window.location.href;
-        let loc = href.split(':');
-        if (loc[0] === 'https') {
-            window.location.href = "/skrot/skrot/html/app.html"
-        } else {
-            window.location.href = "/skrot/html/app.html"
-        }
-
-    </script>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Tools Launcher</title>
+	<script>
+		// The launcher is a local dev tool. The deployed (https) site has no tool API, so go straight to the client.
+		if (location.protocol === 'https:') location.replace('/skrot/skrot/html/app.html');
+	</script>
+	<link rel="stylesheet" href="/tools/launcher/public/launcher.css">
 </head>
+<body>
+<div class="launcher-shell">
+	<div class="launcher-container">
+		<div class="header">
+			<h1>Skrot Tools</h1>
+			<p>Click a button to open a tool in a new tab.</p>
+		</div>
 
-<body></body>
+		<div class="button-groups">
+			<div class="tool-card bg-blue">
+				<div class="button-wrapper">
+					<a class="launcher-button bg-blue has-tooltip" href="/skrot/html/app.html" target="_blank" rel="noopener"
+					   data-tooltip="Start the game client.">Launch Client</a>
+				</div>
+			</div>
+
+			<div class="tool-card bg-purple">
+				<div class="button-wrapper">
+					<a class="launcher-button bg-purple has-tooltip" href="/tools/auditor/index.html" target="_blank" rel="noopener"
+					   data-tooltip="Step through schema and content validation for data/json.">Content Auditor</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
 </html>

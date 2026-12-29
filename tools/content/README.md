@@ -1,11 +1,15 @@
 # Content schemas & audit
 
 Schema validation and auditing for the JSON content in `data/json`. Modelled on Mimir's `config_data`
-pipeline (AJV, JSON Schema 2020-12, URN schema ids, `_meta` envelope), cut down to the core loop:
+pipeline (AJV, JSON Schema 2020-12, URN schema ids, `_meta` envelope) and its auditor flow, cut down to the core:
 
 ```
-index files → bind to schema → validate (AJV) → cross-file checks → report
+Schemas  Index Schemas → for each group (Meta, Enums, Fragments, Roots): Add → Validate
+Content  Index Content (parse + bind) → Validate Content (AJV) → Resolve Refs (keys + x-ref)
 ```
+
+The run is an `AuditRun` (`tools/content/audit.js`) that can be stepped one item at a time. The CLI, the tests and
+the auditor page all execute the same stages; `runAudit()` just runs every stage to the end.
 
 ```bash
 npm run audit:content                              # whole tree, exit 1 on errors
@@ -15,15 +19,42 @@ npm run audit:content -- --json report.json        # machine-readable report (fo
 npm run test:content
 ```
 
+## Launcher and auditor page
+
+Start the server (`npm start`) and open `http://localhost:5006/`. The launcher (root `index.html`) has a button
+for the client and one for the **Content Auditor** (`/auditor` → `tools/auditor/`). On the https deployment the
+root page still goes straight to the client.
+
+The auditor page traces the run like the Mimir auditor:
+
+- **Toolbar**: Schemas and Data stage buttons with progress (click one to run through that stage), and
+  **Step** (next item; with **Batch**: the rest of the current stage), **Auto** (all remaining stages) and **Reset**.
+- **Schemas**: grouped Meta / Enums / Fragments / Roots, each schema with index, add, refs, defs and valid boxes.
+- **Data Files Audit**: grouped by folder, each file with schema, meta, key, valid and refs boxes. Hover a box
+  for its detail.
+- **Validation Failures** and **Audit Trace**: every issue, and every processed step in order.
+
+The page drives one server-side session through `tools/launcher/routes.js`. The API only answers localhost:
+
+| Endpoint | |
+|---|---|
+| `GET /api/audit/state` | Snapshot of the session (stages, schema and file reports, issues, trace) |
+| `POST /api/audit/step[?batch=1]` | Process one item, or the rest of the current stage |
+| `POST /api/audit/run[?through=<stage id>]` | Run through a stage, or to the end |
+| `POST /api/audit/reset` | New session (re-reads schemas and content) |
+| `GET /api/audit` | One-shot full run, returns the report |
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `schemas/**/*.schema.json` | Schemas. The id is derived from the path: `schemas/vehicles/Dynamic.schema.json` → `urn:skrot:vehicles:Dynamic`, `schemas/_shared/Vec3.schema.json` → `urn:skrot:shared:Vec3`. Don't write `$id` (if you do, it must match). |
 | `schemas/bindings.json` | Glob (relative to `data/json`) → schema URN. First match wins. `exclude` skips generated files such as `index.json`. |
-| `tools/content/schemaRegistry.js` | Loads all schemas into one AJV instance; cross-schema `$ref` by URN. |
-| `tools/content/audit.js` | `runAudit()`: the audit loop. Returns `{ ok, summary, issues, files }`. |
+| `tools/content/schemaRegistry.js` | One AJV instance; indexes, classifies, adds and validates schemas step by step; cross-schema `$ref` by URN. |
+| `tools/content/audit.js` | `AuditRun` (the staged run: `step()`, `runThrough()`, `snapshot()`) and `runAudit()`. |
 | `tools/content/cli/audit.mjs` | CLI wrapper. |
+| `tools/launcher/` | Launcher styles and the tool API routes mounted in `server.js`. |
+| `tools/auditor/` | The auditor page. |
 | `tests/content/` | Fixture tree exercising every check. |
 
 Schemas live outside `data/` on purpose: the editor server indexes and watches everything under `data/`.
@@ -59,7 +90,7 @@ Schemas mark string fields that name another document with `x-ref`:
 | `DUPLICATE_KEY` | error | Two files share a basename |
 | `REF_UNRESOLVED` | error | `x-ref` value names no document |
 | `REF_WRONG_TYPE` | error | `x-ref` value names a document of a different schema |
-| `SCHEMA_PARSE` / `SCHEMA_INVALID` / `SCHEMA_ID_MISMATCH` / `SCHEMA_REF_TARGET_UNKNOWN` | error | Problems in the schemas themselves |
+| `SCHEMA_PARSE` / `SCHEMA_INVALID` / `SCHEMA_ID_MISMATCH` / `SCHEMA_REF_UNRESOLVED` / `SCHEMA_DEF_UNRESOLVED` / `SCHEMA_REF_TARGET_UNKNOWN` | error | Problems in the schemas themselves |
 | `BINDING_CONFLICT` | warning | `_meta.$schema` disagrees with `bindings.json` (`_meta` wins) |
 | `BINDING_UNUSED` | warning | A binding glob matches no files |
 

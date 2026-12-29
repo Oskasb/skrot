@@ -17,11 +17,14 @@ const ws = WebSocketServer.Server;
 let localPort = 5006;
 const port = process.env.PORT || localPort;
 import {ServerMain} from "./Server/ServerMain.js";
+import {handleToolRequest} from "./tools/launcher/routes.js";
 let serverMain = new ServerMain();
 let publishedServer = false;
 let server = createServer(
 
     function (request, response) {
+
+        if (handleToolRequest(request, response)) return;
 
         let filePath = '.' + request.url;
         if (filePath.length === 2 || filePath[2] === '?') {
@@ -136,4 +139,5 @@ serverMain.indexContentData(server);
 serverMain.initServerConnection(wss);
 
 console.log('Server running at port: '+port);
+console.log('Launcher: http://localhost:'+port+'/');
 
