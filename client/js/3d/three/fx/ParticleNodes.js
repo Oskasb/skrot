@@ -260,6 +260,7 @@ class ParticleNodes {
             }
 
             emittersLength.value = emitterObjects.length;
+            const frameNow = getFrame().frame;
 
             for (let i = 0; i < emitterObjects.length; ++i) {
                 let obj = emitterObjects[i];
@@ -270,8 +271,13 @@ class ParticleNodes {
                 let gain = obj.userData.gain;
                 emitterPositions.array[i].set(obj.position.x, obj.position.y, obj.position.z, gain +1);
 
-                if (obj.position.lengthSq() < 100000) { //something isnt cleaning up right...
-                //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:obj.position, color:'RED'})
+                // An emitter lives while something keeps feeding it (setParticleEmitterGain, every frame for a
+                // running spawner, once for a burst). One that has not been fed since the previous frame was left
+                // behind by whatever drove it, so it is dropped instead of emitting from where it was left. This
+                // replaces a cut-off that muted every emitter within ~316 m of the world origin.
+                const stale = !(obj.userData.emitFrame >= frameNow - 1);
+                const invalid = !isFinite(obj.position.x + obj.position.y + obj.position.z);
+                if (stale || invalid) {
                     obj.userData.gain = 0;
                 } else {
                 //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:obj.position, color:'GREEN'})
@@ -392,6 +398,7 @@ class ParticleNodes {
 
         function setParticleEmitterGain(obj3d, config) {
 
+                obj3d.userData.emitFrame = getFrame().frame;
                 if (emitterObjects.indexOf(obj3d) === -1) {
                     emitterObjects.push(obj3d)
                 }

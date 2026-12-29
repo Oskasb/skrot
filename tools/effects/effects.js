@@ -7,7 +7,7 @@
 // the object's centre so rotation also moves it. Continuous effects run through NodeParticleEmitter with a gain, as
 // DynamicEffect does for engines; bursts go through activateWorldEffects, as splashes and hits do.
 //
-// The scene sits 1 km up: ParticleNodes ignores emitters within ~316 m of the world origin.
+// The scene is centred on the world origin (start of every path).
 
 import { Color, Euler, GridHelper, Object3D, Quaternion, Timer, Vector3 } from 'three';
 import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
@@ -28,7 +28,7 @@ import { listDocIds } from '../shared/contentClient.js';
 import { EffectEditor } from './effectEditor.js';
 
 const STATE_KEY = 'skrot.effects.state';
-const BASE = new Vector3(0, 1000, 0);
+const BASE = new Vector3(0, 0, 0);
 const BACKGROUNDS = { sky: 0x6f9fd6, dusk: 0x3a3550, dark: 0x111827, grey: 0x6b7280 };
 
 const settings = {

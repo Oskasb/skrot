@@ -54,8 +54,18 @@ class DynamicEffect {
             }
         }
 
+        // The asset is closing: stop the effect and drop a state still waiting for its point.
+        function close() {
+            pendingState = 0;
+            if (activeEmitter !== null) {
+                activeEmitter.detachNodeParticleEmitter();
+                activeEmitter = null;
+            }
+        }
+
         this.call = {
-            applyStateValue:applyStateValue
+            applyStateValue:applyStateValue,
+            close:close
         }
 
     }

@@ -150,6 +150,9 @@ class AssetInstance {
         }
 
         function closeInstance() {
+            for (let key in controlDynamics) {
+                controlDynamics[key].call.closeEffects();
+            }
             removeFromScene();
             closeAsset();
         }

@@ -29,6 +29,7 @@ class ControlDynamics {
         this.assetInstance = assetInstance;
         let controlTransition = new ControlTransition();
         let applyCalls = [];
+        const dynEffects = [];
 
 
         function attachDynamicTargets(targets) {
@@ -65,6 +66,7 @@ class ControlDynamics {
                     let pointKey = emitters[i]['point'];
                     let particleList = emitters[i]['particles'];
                     let dynEffect = new DynamicEffect(assetInstance, pointKey, particleList);
+                    dynEffects.push(dynEffect);
 
                     function applyFxCall() {
                         dynEffect.call.applyStateValue(state.value);
@@ -214,8 +216,15 @@ class ControlDynamics {
 
         }
 
+        function closeEffects() {
+            for (let i = 0; i < dynEffects.length; i++) {
+                dynEffects[i].call.close();
+            }
+        }
+
         this.call = {
-            applyTargetStateChange:applyTargetStateChange
+            applyTargetStateChange:applyTargetStateChange,
+            closeEffects:closeEffects
         }
 
     }
