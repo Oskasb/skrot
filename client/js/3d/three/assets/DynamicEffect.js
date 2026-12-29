@@ -1,13 +1,44 @@
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 
+const POINT_RETRY_MS = 100;
+const POINT_RETRY_LIMIT = 100; // 10 s
+
 class DynamicEffect {
     constructor(assetInstance, pointKey, particleList) {
 
         let activeEmitter = null;
 
+        // Points attach asynchronously, after the control dynamics that drive their effects. A state applied before
+        // the point exists (an engine already running when the vehicle spawns) is kept and applied once it does.
+        let pendingState = 0;
+        let waitingForPoint = false;
+
+        function waitForPoint(tries) {
+            setTimeout(function() {
+                if (assetInstance.call.getPointById(pointKey)) {
+                    waitingForPoint = false;
+                    applyStateValue(pendingState);
+                } else if (tries < POINT_RETRY_LIMIT) {
+                    waitForPoint(tries + 1);
+                } else {
+                    waitingForPoint = false;
+                    console.warn("DynamicEffect: no point", pointKey, "for effects", particleList);
+                }
+            }, POINT_RETRY_MS);
+        }
+
         function applyStateValue(stateValue) {
 
             let point = assetInstance.call.getPointById(pointKey);
+
+            if (!point) {
+                pendingState = stateValue;
+                if (stateValue !== 0 && waitingForPoint === false) {
+                    waitingForPoint = true;
+                    waitForPoint(0);
+                }
+                return;
+            }
 
             if (stateValue !== 0) {
                 if (activeEmitter === null) {

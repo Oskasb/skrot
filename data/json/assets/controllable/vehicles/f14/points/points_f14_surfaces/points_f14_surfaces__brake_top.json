@@ -7,7 +7,7 @@
   "data": {
     "id": "points_f14_surfaces__brake_top",
     "entry_id": "BRAKE_TOP",
-    "pos": [0, 0.85, -6.65],
+    "pos": [0, 0.5, -6.65],
     "rot": [-0.01, 0, 0],
     "sample": [{"dynamic": "SURFACE_BRAKE_TOP", "axis": "rotateX", "factor": 0.7}]
   }
