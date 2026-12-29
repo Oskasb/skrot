@@ -90,7 +90,10 @@ class ControllableForceProcessor {
             }
 
             // The engine torque is summed in the body frame (point offsets x local thrust); applyTorque takes world space.
+            // It is also built from the thrust impulse (force * stepTime), while applyTorque takes a torque that Bullet
+            // integrates over the step, so divide the step time back out.
             torqueSum.applyQuaternion(frameTransform.quaternion);
+            if (stepTime > 0) torqueSum.divideScalar(stepTime);
             AmmoAPI.applyForceAndTorqueToBody(forceSum, torqueSum, body);
 
         }
