@@ -1,38 +1,37 @@
 {
   "_meta": {
     "$schema": "urn:skrot:effects:ParticleSpawner",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-01-26T17:42:35.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-01-26T17:42:35.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "spawner_jet_exhaust_smoke",
     "geometry": "geometry_particles_smoke",
     "material": "material_particles_8x8",
-    "sample_gain": {
-      "velocity_base": 50,
-      "velocity_gain_factor":30
-    },
-    "curves":{
+    "sample_gain": {"velocity_base": 50, "velocity_gain_factor": 30},
+    "curves": {
       "color": "darkSmoke",
       "alpha": "oneToZero",
       "spread": "zeroOneZero",
       "drag": "zeroToOne"
     },
     "params": {
-      "pSprite":      [2,     1],
-      "pPosSpread":   [1,     2.4],
-      "pVelSpread":   [0.2,   0.5],
-      "pVelInherit":  [0.4,   1.1],
-      "pVelVariance": [-0.3,  0.3],
-      "pLifeTime":    [6.2,   15.22],
-      "pSizeFrom":    [0.1,   0.8],
-      "pSizeTo":      [0.0,  0.0],
-      "pSizeMod":     [48.3,  91.3],
-      "pIntensity":   [0.4,    1.8],
-      "pScaleExp":    [1.5,   1.9]
+      "pSprite": [2, 1],
+      "pPosSpread": [1, 2.4],
+      "pVelSpread": [0.2, 0.5],
+      "pVelInherit": [0.4, 1.1],
+      "pVelVariance": [-0.3, 0.3],
+      "pLifeTime": [6.2, 15.22],
+      "pSizeFrom": [2.5, 0.8],
+      "pSizeTo": [0, 0],
+      "pSizeMod": [48.3, 91.3],
+      "pIntensity": [0.4, 1.8],
+      "pScaleExp": [1.5, 1.9],
+      "pSpacing": [1.5, 0],
+      "pEmitRate": [0, 8],
+      "pRotation": [0, 360],
+      "pSpin": [-25, 25],
+      "pBrightness": [0.8, 1.1]
     }
   }
 }

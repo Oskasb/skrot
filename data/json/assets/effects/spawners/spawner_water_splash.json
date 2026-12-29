@@ -1,38 +1,36 @@
 {
   "_meta": {
     "$schema": "urn:skrot:effects:ParticleSpawner",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2025-02-25T21:25:48.000Z"
-    },
+    "lineage": {"author": "oskar", "createdAt": "2025-02-25T21:25:48.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "spawner_water_splash",
     "geometry": "geometry_particles_splash_fast",
     "material": "material_particles_8x8",
-    "sample_gain": {
-      "velocity_base": 60,
-      "velocity_gain_factor":30
-    },
-    "curves":{
+    "sample_gain": {"velocity_base": 60, "velocity_gain_factor": 30},
+    "curves": {
       "color": "flatCyan",
       "alpha": "oneToZero",
       "spread": "zeroOneZero",
       "drag": "nearBlack"
     },
     "params": {
-      "pSprite":      [1,     0],
-      "pPosSpread":   [0,     1.4],
-      "pVelSpread":   [0.1,   0.3],
-      "pVelInherit":  [1.4,   0.55],
-      "pVelVariance": [-0.2,  0.4],
-      "pLifeTime":    [1.2,   1.6],
-      "pSizeFrom":    [1.5,   2.8],
-      "pSizeTo":      [2.0,   3.0],
-      "pSizeMod":     [3.3,   11.3],
-      "pIntensity":   [0.6,    0.1],
-      "pScaleExp":    [0.2,   0.3]
+      "pSprite": [1, 0],
+      "pPosSpread": [0, 1.4],
+      "pVelSpread": [0.1, 0.3],
+      "pVelInherit": [1.4, 0.55],
+      "pVelVariance": [-0.2, 0.4],
+      "pLifeTime": [1.2, 1.6],
+      "pSizeFrom": [1.5, 2.8],
+      "pSizeTo": [2, 3],
+      "pSizeMod": [3.3, 11.3],
+      "pIntensity": [0.6, 0.1],
+      "pScaleExp": [0.2, 0.3],
+      "pBurst": [8, 12],
+      "pRotation": [0, 360],
+      "pSpin": [-90, 90],
+      "pBrightness": [0.85, 1.15]
     }
   }
 }

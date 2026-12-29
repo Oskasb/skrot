@@ -21,4 +21,5 @@
 .fx-pair input, .fx-pair select { width: 100%; min-width: 0; }
 .fx-pair input { text-align: right; }
 .fx-pair input.unused { opacity: 0.45; }
+.fx-pair input.default { color: var(--muted); font-style: italic; }
 .fx-reload { color: #fbbf24; font-size: 11px; margin-top: 4px; }

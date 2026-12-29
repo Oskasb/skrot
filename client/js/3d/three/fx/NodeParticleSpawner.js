@@ -26,6 +26,8 @@ class NodeParticleSpawner {
             particleConfig = config;
 
             if (point.isObject3D === true) {
+                // A plain Object3D is a one-shot emitter (activateWorldEffects): it emits pBurst particles once.
+                point.userData.oneShot = true;
                 point.userData.gain = 1;
                 point.userData.emitForce = 1;
                 updateEmitterGain(point, particleConfig)

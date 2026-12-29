@@ -45,7 +45,15 @@
             "pSizeTo": {"type": "array", "items": {"type": "number"}},
             "pSizeMod": {"type": "array", "items": {"type": "number"}},
             "pIntensity": {"type": "array", "items": {"type": "number"}},
-            "pScaleExp": {"type": "array", "items": {"type": "number"}}
+            "pScaleExp": {"type": "array", "items": {"type": "number"}},
+            "pEmitRate": {"description": "[particles per second, max particles per frame]. Optional; without pEmitRate and pSpacing an emitter emits one particle per frame.", "$ref": "#/$defs/pair"},
+            "pSpacing": {"description": "[max gap along the emitter path (m), max gap along the particle travel (m)]; 0 = off. Adds sub-frame particles so fast emitters and fast particles form a continuous stream.", "$ref": "#/$defs/pair"},
+            "pBurst": {"description": "[min, max] particles emitted at once by a one-shot emitter (activateWorldEffects). Default [1, 1].", "$ref": "#/$defs/pair"},
+            "pRotation": {"description": "Start rotation, random between min and max (degrees).", "$ref": "#/$defs/pair"},
+            "pSpin": {"description": "Rotation speed, random between min and max (degrees per second).", "$ref": "#/$defs/pair"},
+            "pBrightness": {"description": "Brightness multiplier, random between min and max. Default [1, 1].", "$ref": "#/$defs/pair"},
+            "pSpriteVar": {"description": "Atlas tiles to pick from at random: [columns, rows] starting at pSprite. Default [1, 1].", "$ref": "#/$defs/pair"},
+            "pGravity": {"description": "[acceleration (m/s², negative pulls down), unused].", "$ref": "#/$defs/pair"}
           },
           "required": [
             "pSprite",
@@ -66,6 +74,9 @@
       "required": ["id", "geometry", "material", "sample_gain", "curves", "params"],
       "additionalProperties": false
     }
+  },
+  "$defs": {
+    "pair": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
   },
   "required": ["_meta", "data"],
   "additionalProperties": false

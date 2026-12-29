@@ -29,6 +29,20 @@ const PARAMS = [
 	['pIntensity', 'x: colour intensity (y is not read by the shader)', [0, 1], 0.1],
 	['pScaleExp', 'x: exponent of the size growth over the lifetime (y is not read by the shader)', [0, 1], 0.05],
 ];
+// Optional params (ParticleNodes.js); a spawner without them behaves as before they existed. [key, tip, unused
+// components, step, default].
+const QUALITY_PARAMS = [
+	['pEmitRate', 'Particles per second · max particles per frame. Without this and pSpacing: one particle per frame.', [0, 0], 1, [0, 32]],
+	['pSpacing', 'Max gap along the emitter path (m) · max gap along the particle travel (m); 0 = off. Fills fast trails and flames with sub-frame particles.', [0, 0], 0.1, [0, 0]],
+	['pBurst', 'Particles at once for a one-shot emitter (bursts): min / max', [0, 0], 1, [1, 1]],
+	['pRotation', 'Start rotation, random between min and max (degrees)', [0, 0], 5, [0, 0]],
+	['pSpin', 'Rotation speed, random between min and max (degrees per second)', [0, 0], 5, [0, 0]],
+	['pBrightness', 'Brightness multiplier, random between min and max', [0, 0], 0.05, [1, 1]],
+	['pSpriteVar', 'Atlas tiles to pick from at random: columns · rows, starting at Sprite', [0, 0], 1, [1, 1]],
+	['pGravity', 'Acceleration (m/s², negative pulls down) · y unused', [0, 1], 0.5, [0, 0]],
+];
+const DEFAULTS = Object.fromEntries(QUALITY_PARAMS.map(([key, , , , def]) => [key, def]));
+
 const CURVES = [
 	['color', 'Colour over the lifetime (row of the curve texture)', false],
 	['alpha', 'Opacity over the lifetime', false],
@@ -148,6 +162,12 @@ class EffectEditor {
 			const v = d.params?.[key] || [0, 0];
 			return `<div class="fx-pair"><span title="${esc(tip)}">${key.slice(1)}</span>${num(`params.${key}.0`, v[0], step)}${num(`params.${key}.1`, v[1], step, unusedY[1] ? 'class="unused" title="Not read by the particle shader"' : '')}</div>`;
 		}).join('');
+		const quality = QUALITY_PARAMS.map(([key, tip, unused, step, def]) => {
+			const set = Array.isArray(d.params?.[key]);
+			const v = set ? d.params[key] : def;
+			const dim = (k) => (unused[k] ? 'class="unused" title="Not read by the particle shader"' : set ? '' : 'class="default" title="Default (not in the document yet)"');
+			return `<div class="fx-pair"><span title="${esc(tip)}">${key.slice(1)}</span>${num(`params.${key}.0`, v[0], step, dim(0))}${num(`params.${key}.1`, v[1], step, dim(1))}</div>`;
+		}).join('');
 		const curves = CURVES.map(([key, tip, unused]) => {
 			const value = d.curves?.[key];
 			const options = value && !CURVE_NAMES.includes(value) ? [value, ...CURVE_NAMES] : CURVE_NAMES;
@@ -164,6 +184,8 @@ class EffectEditor {
 				${curves}
 				<div class="fx-subhead">Particles <span class="muted" style="text-transform:none;letter-spacing:0">min / max or x / y, hover for details</span></div>
 				${params}
+				<div class="fx-subhead">Emission and variation <span class="muted" style="text-transform:none;letter-spacing:0">optional, dimmed = default</span></div>
+				${quality}
 				<div class="fx-subhead">Pool (after reload)</div>
 				<div class="fx-pair"><span title="Particle pool (effects:ParticleGeometry)">geometry</span><div style="grid-column: 2 / 4">${select('geometry', d.geometry, this.geometryIds.includes(d.geometry) ? this.geometryIds : [d.geometry, ...this.geometryIds])}</div></div>
 				<div class="fx-pair"><span title="Material (blending, atlas)">material</span><div style="grid-column: 2 / 4">${select('material', d.material, this.materialIds.includes(d.material) ? this.materialIds : [d.material, ...this.materialIds])}</div></div>
@@ -196,6 +218,15 @@ class EffectEditor {
 			set(s.geometry.doc.data);
 			this.markDirty(s.geometry, true);
 			return;
+		}
+		// An optional param the document does not have yet starts from its default pair, so it stays a full pair.
+		if (path[0] === 'params' && DEFAULTS[path[1]]) {
+			for (const target of [s.rec.doc.data, s.runtime]) {
+				target.params = target.params || {};
+				if (!Array.isArray(target.params[path[1]])) target.params[path[1]] = DEFAULTS[path[1]].slice();
+			}
+			input.classList.remove('default');
+			input.removeAttribute('title');
 		}
 		set(s.rec.doc.data);
 		const structural = path[0] === 'geometry' || path[0] === 'material';

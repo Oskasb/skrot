@@ -1,14 +1,10 @@
 import {
     min,
-    transformNormalToView,
     uniform,
     texture,
     vec2,
     vec4,
-    instance,
-    vertexColor,
-    storage,
-    attribute, uniformArray, ceil, hash, uint, transformDirection
+    uniformArray, ceil, hash, uint, float, mix, cos, sin, fract
 } from "three/tsl";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {
@@ -19,40 +15,45 @@ import {
     max,
     positionLocal,
     vec3,
-    time, uv, If, modelViewMatrix, varyingProperty, Loop, int
+    time, varyingProperty, Loop, int
 } from "../../../../../libs/three/Three.TSL.js";
-import {Color, StorageBufferAttribute, Vector2, Vector4} from "three/webgpu";
+import {Vector2, Vector4} from "three/webgpu";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {customSpriteUv8x8} from "./NodeParticleGeometry.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {MATH} from "../../../application/MATH.js";
-import {Object3D} from "../../../../../libs/three/core/Object3D.js";
-import {InstancedBufferAttribute} from "../../../../../libs/three/core/InstancedBufferAttribute.js";
-import {Matrix4} from "../../../../../libs/three/math/Matrix4.js";
-import {DynamicDrawUsage, Float32BufferAttribute} from "three";
-import {varying} from "../../../../../libs/three/nodes/core/VaryingNode.js";
-import {normalLocal} from "../../../../../libs/three/nodes/accessors/Normal.js";
 
-import {evt} from "../../../application/event/evt.js";
-
-let tempObj = new Object3D();
 let tempVec = new Vector3();
-let tempColor = new Color();
-let tempMatrix = new Matrix4();
-let tempVec4 = new Vector4();
+const DEG = Math.PI / 180;
+
+// GPU particles for one pool (a geometry + material pair, see NodeParticleGeometry). Particles live in storage
+// buffers; a compute pass writes the new ones each frame and the vertex / fragment nodes animate them from their
+// spawn data, so a particle costs nothing on the CPU after it is emitted.
+//
+// Emission. Every emitter (an Object3D fed through setParticleEmitterGain) emits `count` particles per frame,
+// spread over the frame: particle i of n starts where the emitter was at sub-frame time (i+1)/n (interpolated
+// between its previous and current position) and is backdated by the rest of the frame, so it has already
+// travelled as far as it would have. Fast emitters and fast particles (jet flames) therefore form a continuous
+// stream instead of one clump per frame. The count comes from the spawner params:
+//   pEmitRate  [particles per second, max per frame]
+//   pSpacing   [max gap along the emitter's path (m), max gap along the particles' travel (m)]; 0 = off
+//   pBurst     [min, max] particles for one-shot emitters (activateWorldEffects)
+// With none of them set an emitter emits one particle per frame, as before these existed.
+//
+// Per particle (random between the param's min and max): lifetime, size growth (pSizeMod), start rotation
+// (pRotation, degrees) and spin (pSpin, degrees per second), brightness (pBrightness) and an atlas tile offset
+// (pSpriteVar: tiles to pick from, right and down of pSprite). pGravity[0] is an acceleration (m/s², negative pulls
+// down), on top of the pool's shared constant gravity drift.
 
 class ParticleNodes {
     constructor(material, maxInstanceCount, mesh, sharedUniforms) {
 
-
-
         const gravity = uniform( sharedUniforms['gravity'] || 0, 'float')
-
-
 
         const emitterObjects = []
 
         const pIndex = uniform( 0, 'uint');
+        const frameSeed = uniform( 0, 'uint');
 
         const tpf = uniform(0)
 
@@ -60,9 +61,8 @@ class ParticleNodes {
 
         const positionBuffer = instancedArray( maxInstanceCount, 'vec3' );
         const velocityBuffer = instancedArray( maxInstanceCount, 'vec3' );
-        const customTimeBuffer = instancedArray( maxInstanceCount, 'vec3' );
-    //    const customCurveBuffer = instancedArray( maxInstanceCount, 'vec4' );
-    //    const customDimensionBuffer = instancedArray( maxInstanceCount, 'vec4' );
+        const customTimeBuffer = instancedArray( maxInstanceCount, 'vec3' );   // spawn time, lifetime, size growth
+        const customParamBuffer = instancedArray( maxInstanceCount, 'vec4' );  // rotation, spin, brightness, seed
 
         const ONE = uniform( 1);
         const ZERO = uniform( 0);
@@ -76,7 +76,6 @@ class ParticleNodes {
         const pCurves = uniform(new Vector4());
         const pDimensions = uniform(new Vector4());
 
-
         const pPosSpread = uniform(new Vector2()) // : [0, 0.4],
         const pVelSpread = uniform(new Vector2())// : [1, 0.1],
         const pVelInherit = uniform(new Vector2())// : [1, 0.1],
@@ -87,30 +86,44 @@ class ParticleNodes {
         const pSizeMod = uniform(new Vector2()) //:  [18.3, 4.3],
         const pIntensity = uniform(new Vector2()) //: [0.3, 1]
         const pScaleExp = uniform(new Vector2()) //: [0.3, 1]
+        const pRotation = uniform(new Vector2()) // radians (data: degrees)
+        const pSpin = uniform(new Vector2()) // radians per second (data: degrees per second)
+        const pBrightness = uniform(new Vector2(1, 1))
+        const pSpriteVar = uniform(new Vector2(1, 1))
+        const pGravity = uniform(new Vector2())
         const pSpriteX = uniform(0, 'uint')
         const pSpriteY = uniform(0, 'uint')
-        /*
-        const applyParticle = Fn( () => {
-            curvesBuffer.element( pIndex ).assign(pCurves);
-            positionBuffer.element( pIndex ).assign(pPosition);
-            velocityBuffer.element( pIndex ).assign(pVelocity);
-            sizeBuffer.element(pIndex).assign(pSizeFromToMod);
-            timeBuffer.element(pIndex).assign(vec2(0, pLifeTime));
-        } )().compute( 1 );
-*/
+
+        // CPU side of the emission settings (pEmitRate, pSpacing, pBurst).
+        const emission = { rate: 0, maxPerFrame: 32, spacingPath: 0, spacingTravel: 0, burstMin: 1, burstMax: 1 };
+        // Per emitter, per pool: the spawners of one effect share an emitter object, so its emission state
+        // (previous position, rate accumulator) must not live on the object itself.
+        const emitterState = new WeakMap();
+        function stateOf(obj) {
+            let st = emitterState.get(obj);
+            if (!st) {
+                st = { prevPos: new Vector3(), prevFrame: -10, accumulator: 0 };
+                emitterState.set(obj, st);
+            }
+            return st;
+        }
+
+        const particleAge = Fn( () => {
+            const timeValues = customTimeBuffer.element(instanceIndex)
+            return max(0, min(time.sub(timeValues.x), timeValues.y));
+        } );
+
         const computeScale = Fn( () => {
 
             const timeValues = customTimeBuffer.element(instanceIndex)
-            const spawnTime     = timeValues.x;
             const lifeTimeTotal = timeValues.y;
-            const age = max(0, min(time.sub(spawnTime), lifeTimeTotal)); // 12 = pSpawnTime
+            const age = particleAge();
             const lifeTimeFraction = min(age.div(lifeTimeTotal), 1);
             const forceFade = max(0, ONE.sub(lifeTimeFraction.pow(4.5)));
             const sizeFrom     = pSizeFrom.x;
             const sizeTo       = pSizeTo.x;
             const sizeModulate  = timeValues.z;
             const scaleExp = pScaleExp.x;
-            const activeOne = max(0, ceil(ONE.sub(lifeTimeFraction)));
             const sizeMod = sizeModulate.mul(lifeTimeFraction.pow(scaleExp));
             const lifecycleSize = sizeFrom.add(sizeMod).mul(ONE.sub(lifeTimeFraction).add(sizeTo.mul(lifeTimeFraction)))
             const fadedScale = forceFade.mul(lifecycleSize)
@@ -118,6 +131,10 @@ class ParticleNodes {
 
         } );
 
+        const particleRotation = Fn( () => {
+            const p = customParamBuffer.element(instanceIndex);
+            return p.x.add(p.y.mul(particleAge()));
+        } );
 
         material.scaleNode = Fn( () => {
             return computeScale()
@@ -125,17 +142,16 @@ class ParticleNodes {
 
         material.colorNode = Fn( () => {
 
-
             const timeValues = customTimeBuffer.element(instanceIndex)
-            const spawnTime     = timeValues.x;
             const lifeTimeTotal = timeValues.y;
-            const age = max(0, min(time.sub(spawnTime), lifeTimeTotal)); // 12 = pSpawnTime
+            const age = particleAge();
             const lifeTimeFraction = min(age.div(lifeTimeTotal), 1);
             const forceFade = max(0, ONE.sub(lifeTimeFraction.pow(3)))
+            const brightness = customParamBuffer.element(instanceIndex).z;
 
             const colorIntensity = pIntensity.x;
-            const colorCurve    = pCurves.x //ustomCurveBuffer.element(instanceIndex).x;
-            const alphaCurve    = pCurves.y // customCurveBuffer.element(instanceIndex).y;
+            const colorCurve    = pCurves.x
+            const alphaCurve    = pCurves.y
 
             const colorUvRow = colorCurve.mul(ROW_SELECT_FACTOR).sub(DATA_PX_OFFSET)
             const colorStrengthCurveRow = alphaCurve.mul(ROW_SELECT_FACTOR).sub(DATA_PX_OFFSET)
@@ -145,7 +161,7 @@ class ParticleNodes {
             const strengthColor = dataTx.sample(vec2(ltCoordX, ONE.sub(colorStrengthCurveRow))) ;
             const strengthMod = strengthColor.r.mul(forceFade);
 
-            const colorBoost = ONE.add(max(0, colorIntensity.sub(1)));
+            const colorBoost = ONE.add(max(0, colorIntensity.sub(1))).mul(brightness);
 
             const intensityColor = vec4(curveColor.r.mul(colorBoost).add(ONE.sub(forceFade)), curveColor.g.mul(colorBoost), curveColor.b.mul(colorBoost), strengthMod.mul(colorIntensity).mul(forceFade))
 
@@ -155,89 +171,104 @@ class ParticleNodes {
         } )();
 
         const computePosition = Fn( () => {
-            const x = pSpriteX;
-            const y = pSpriteY;
+            // Atlas tile: pSprite plus a per-particle offset within pSpriteVar tiles.
+            const seed = customParamBuffer.element(instanceIndex).w;
+            const x = float(pSpriteX).add(floor(seed.mul(pSpriteVar.x)));
+            const y = float(pSpriteY).add(floor(fract(seed.mul(13.37)).mul(pSpriteVar.y)));
             varyingProperty('vec2', 'pSpriteXY').assign( vec2(x, y) );
 
             const particlePosition = positionBuffer.element(instanceIndex)
             const particlevelocity = velocityBuffer.element(instanceIndex)
             const timeValues = customTimeBuffer.element(instanceIndex)
 
-            const dragrCurve    = pCurves.w // customCurveBuffer.element(instanceIndex).w;
             const pVelocityX    = particlevelocity.x;
             const pVelocityY    = gravity.add(particlevelocity.y);
             const pVelocityZ    = particlevelocity.z;
             const spawnTime     = timeValues.x;
             const lifeTimeTotal = timeValues.y.add(tpf);
-            const age = max(0, min(time.sub(spawnTime), lifeTimeTotal)); // 12 = pSpawnTime
+            const age = max(0, min(time.sub(spawnTime), lifeTimeTotal));
             const lifeTimeFraction = min(age.div(lifeTimeTotal), 1);
-            const velocityOffset = vec3(pVelocityX, pVelocityY, pVelocityZ).mul(age) // .mul(frictionMod);
+            const velocityOffset = vec3(pVelocityX, pVelocityY, pVelocityZ).mul(age)
             const frictionDrag = max(0, ONE.sub(lifeTimeFraction.mul(pVelInherit.y)))
+            const fall = vec3(0, pGravity.x.mul(age).mul(age).mul(0.5), 0);
 
-            return particlePosition.add(velocityOffset.mul(frictionDrag)) //
+            return particlePosition.add(velocityOffset.mul(frictionDrag)).add(fall)
 
         } );
 
         if (material.isSpriteNodeMaterial) {
             material.positionNode = Fn( () => {
                 return computePosition()
-
+            } )();
+            material.rotationNode = Fn( () => {
+                return particleRotation()
             } )();
         } else {
+            // Quads lie in the XZ plane; rotate them about Y.
             material.positionNode = Fn( () => {
-                const posLoc = vec3(positionLocal.x, positionLocal.z, positionLocal.y);
+                const angle = particleRotation();
+                const c = cos(angle);
+                const s = sin(angle);
+                const lx = positionLocal.x;
+                const lz = positionLocal.y;
+                const posLoc = vec3(lx.mul(c).sub(lz.mul(s)), positionLocal.z, lx.mul(s).add(lz.mul(c)));
                 return posLoc.mul(computeScale()).add(computePosition())
             } )();
         }
 
+        // A random number in [0, 1) per particle slot, frame and channel.
+        const rand = (index, channel) => hash(index.add(frameSeed.mul(uint(7919))).add(uint(channel * 104729)));
+
         const computeUpdate = Fn( () => {
 
                 const emitterPositionV4 = emitterPositions.element( instanceIndex );
+                const emitterPrevV4 = emitterPrevPositions.element( instanceIndex );
                 const emitterDirectionV3 = emitterDirections.element( instanceIndex );
                 const emitterVelV4 = emitterVelocities.element( instanceIndex );
                 const emittParamsV4 = emitterParams.element( instanceIndex );
-            //    const emittCurvesV4 = emitterCurves.element( instanceIndex );
-            //    const emittDimensionsV4 = emitterDimensions.element( instanceIndex );
-                const emitterPos = emitterPositionV4.xyz // vec3(1179,    emitterPositionV4.y, startIndex.add(3340))
-                const emitterSize = emitterPositionV4.w;
-                const emitterVel = emitterVelV4.xyz;
-                const velocityStretch = emitterVelV4.w;
+                const emitterPos = emitterPositionV4.xyz
+                const emitterPrev = emitterPrevV4.xyz
 
                 const inheritVelocity = pVelInherit.x;
 
-                const emitCountOffset = emittParamsV4.x;
+                const emitCountOffset = uint(emittParamsV4.x);
                 const emitCount = int(emittParamsV4.y)
-                const particleDuration = emittParamsV4.z
 
                 Loop ( emitCount, ( { i } ) => {
-                    const step =  ZERO.add(i);
-                    const particleIndex = pIndex.add(emitCountOffset.add(emitCount)).add(i)
-                    const emitFraction = step.div(emitCount)
-                    const offsetTime = emitFraction.mul(tpf)
+                    const particleIndex = pIndex.add(emitCountOffset).add(uint(i)).mod(uint(maxInstanceCount));
 
-                    const spread = emitterPositionV4.y.add(emitFraction.add(emitterPositionV4.x)).mod(1).mul(pPosSpread.y.sub(pPosSpread.x)).add(pPosSpread.x)
-                    const posRandom = vec3(
-                        emitterPositionV4.y.add(emitFraction).mod(1),
-                        emitterPositionV4.z.add(emitFraction).mod(1),
-                        emitterPositionV4.x.add(emitFraction).mod(1)
-                    ).sub( 0.5 ).mul( spread);
+                    // Sub-frame placement: where the emitter was at this particle's share of the frame, and how
+                    // long ago that was.
+                    const emitFraction = float(i).add(1).div(float(emitCount));
+                    const subFrameAge = ONE.sub(emitFraction).mul(tpf);
 
-                    const spreadVelocity = emitterPositionV4.z.add(emitFraction.add(emitterPositionV4.y)).mod(1).mul(pVelSpread.y.sub(pVelSpread.x)).add(pVelSpread.x)
+                    const spread = mix(pPosSpread.x, pPosSpread.y, rand(particleIndex, 1));
+                    const posRandom = vec3(rand(particleIndex, 2), rand(particleIndex, 3), rand(particleIndex, 4)).sub( 0.5 ).mul( spread);
 
-                    const velRandom = vec3(
-                        emitterPositionV4.z.add(emitFraction.add(spreadVelocity)).mod(1),
-                        emitterPositionV4.x.add(emitFraction.add(spreadVelocity)).mod(1),
-                        emitterPositionV4.y.add(emitFraction.add(spreadVelocity)).mod(1)
-                    ).sub( 0.5 ).mul( spreadVelocity);
+                    const spreadVelocity = mix(pVelSpread.x, pVelSpread.y, rand(particleIndex, 5));
+                    const velRandom = vec3(rand(particleIndex, 6), rand(particleIndex, 7), rand(particleIndex, 8)).sub( 0.5 ).mul( spreadVelocity);
 
-                    const varyVelocity = emitterPositionV4.x.add(emitFraction.add(spreadVelocity)).mod(1).mul(pVelVariance.y.sub(pVelVariance.x)).add(pVelVariance.x)
+                    const varyVelocity = mix(pVelVariance.x, pVelVariance.y, rand(particleIndex, 9));
                     const emitterVel = emitterVelV4.xyz.mul(ONE.add(varyVelocity))
-                    const spreadSizeMod = emitterPositionV4.x.add(emitFraction.add(emitterPositionV4.z)).mod(1).mul(pSizeMod.y.sub(pSizeMod.x)).add(pSizeMod.x)
 
-                    const offsetPos = emitterDirectionV3.mul(offsetTime).sub(emitterDirectionV3.mul(tpf))// .mul(-1)).add() // .add(vec3(offsetX, offsetY, offsetZ))
-                    positionBuffer.element(particleIndex).assign(emitterPos.add(offsetPos).add(posRandom))
+                    // Kept from the original emitter: the newest particle starts one frame of emission travel
+                    // back along the emit direction.
+                    const offsetPos = emitterDirectionV3.mul(tpf).negate();
+                    const startPos = mix(emitterPrev, emitterPos, emitFraction);
+
+                    positionBuffer.element(particleIndex).assign(startPos.add(offsetPos).add(posRandom))
                     velocityBuffer.element(particleIndex).assign(emitterVel.mul(inheritVelocity).add(emitterVel.mul(velRandom)))
-                    customTimeBuffer.element(particleIndex).assign(vec3(time.sub(offsetTime), particleDuration, spreadSizeMod))
+                    customTimeBuffer.element(particleIndex).assign(vec3(
+                        time.sub(subFrameAge),
+                        mix(pLifeTime.x, pLifeTime.y, rand(particleIndex, 10)),
+                        mix(pSizeMod.x, pSizeMod.y, rand(particleIndex, 11))
+                    ))
+                    customParamBuffer.element(particleIndex).assign(vec4(
+                        mix(pRotation.x, pRotation.y, rand(particleIndex, 12)),
+                        mix(pSpin.x, pSpin.y, rand(particleIndex, 13)),
+                        mix(pBrightness.x, pBrightness.y, rand(particleIndex, 14)),
+                        rand(particleIndex, 15)
+                    ))
 
                 } );
 
@@ -251,6 +282,30 @@ class ParticleNodes {
 
         const updateEmitters = computeUpdate().compute( emitterCount )
 
+        /** Particles an emitter adds this frame (see the emission notes at the top). */
+        function emitCountFor(obj, st, dt) {
+            if (obj.userData.oneShot === true) {
+                return MATH.clamp(Math.round(MATH.randomBetween(emission.burstMin, emission.burstMax)), 1, emission.maxPerFrame);
+            }
+            if (emission.rate <= 0 && emission.spacingPath <= 0 && emission.spacingTravel <= 0) {
+                return 1;
+            }
+            let count = 0;
+            if (emission.rate > 0) {
+                const due = st.accumulator + emission.rate * dt;
+                const whole = Math.floor(due);
+                st.accumulator = due - whole;
+                count = whole;
+            }
+            if (emission.spacingPath > 0) {
+                count = Math.max(count, Math.ceil(obj.position.distanceTo(st.prevPos) / emission.spacingPath));
+            }
+            if (emission.spacingTravel > 0) {
+                count = Math.max(count, Math.ceil(obj.up.length() * dt / emission.spacingTravel));
+            }
+            return Math.min(count, emission.maxPerFrame);
+        }
+
         function update() {
 
             let applyCount = 0;
@@ -261,37 +316,44 @@ class ParticleNodes {
 
             emittersLength.value = emitterObjects.length;
             const frameNow = getFrame().frame;
+            const dt = getFrame().tpf;
 
             for (let i = 0; i < emitterObjects.length; ++i) {
                 let obj = emitterObjects[i];
-
-                let intensity = pIntensity.value.y;
-                let lifeTime = MATH.randomBetween(pLifeTime.value.x, pLifeTime.value.y)
-                let sizeMod = pSizeMod.value.y;
-                let gain = obj.userData.gain;
+                let data = obj.userData;
+                let gain = data.gain;
                 emitterPositions.array[i].set(obj.position.x, obj.position.y, obj.position.z, gain +1);
 
                 // An emitter lives while something keeps feeding it (setParticleEmitterGain, every frame for a
                 // running spawner, once for a burst). One that has not been fed since the previous frame was left
-                // behind by whatever drove it, so it is dropped instead of emitting from where it was left. This
-                // replaces a cut-off that muted every emitter within ~316 m of the world origin.
-                const stale = !(obj.userData.emitFrame >= frameNow - 1);
+                // behind by whatever drove it, so it is dropped instead of emitting from where it was left.
+                const stale = !(data.emitFrame >= frameNow - 1);
                 const invalid = !isFinite(obj.position.x + obj.position.y + obj.position.z);
                 if (stale || invalid) {
-                    obj.userData.gain = 0;
+                    data.gain = 0;
+                    emitterParams.array[i].set(applyCount, 0, 0, 0);
                 } else {
-                //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:obj.position, color:'GREEN'})
-                    let emitCount = 1 //Math.ceil(MATH.curveSqrt(gain*intensity+Math.random()*intensity*gain*0.5));
-                    tempVec.set(0, 0, obj.userData.emitForce);
+                    // The previous position is only meaningful if the emitter emitted last frame too.
+                    const st = stateOf(obj);
+                    if (st.prevFrame !== frameNow - 1) {
+                        st.prevPos.copy(obj.position);
+                        st.accumulator = 0;
+                    }
+
+                    const emitCount = emitCountFor(obj, st, dt);
+                    emitterPrevPositions.array[i].set(st.prevPos.x, st.prevPos.y, st.prevPos.z, 0);
+                    tempVec.set(0, 0, data.emitForce);
                     tempVec.applyQuaternion(obj.quaternion);
                     emitterDirections.array[i].set(tempVec.x, tempVec.y, tempVec.z);
                     emitterVelocities.array[i].set(obj.up.x, obj.up.y, obj.up.z, emitCount);
-                    emitterParams.array[i].set(applyCount, emitCount, lifeTime, intensity)
+                    emitterParams.array[i].set(applyCount, emitCount, 0, 0)
                     applyCount += emitCount
+
+                    st.prevPos.copy(obj.position);
+                    st.prevFrame = frameNow;
                 }
 
-
-                if (obj.userData.gain === 0) {
+                if (data.gain === 0) {
                     clearEmitters.push(obj)
                 }
             }
@@ -302,15 +364,11 @@ class ParticleNodes {
             }
 
             pIndex.value = lastIndex;
-            lastIndex += applyCount;
-
-            if (lastIndex + applyCount > maxInstanceCount) {
-                lastIndex = 0;
-            }
+            lastIndex = (lastIndex + applyCount) % maxInstanceCount;
+            frameSeed.value = (frameSeed.value + 1) % 1000003;
 
             isActive = true;
-            tpf.value = getFrame().tpf;
-        //    now.value = getFrame().gameTime;
+            tpf.value = dt;
             if (emitterObjects.length !== 0) {
                 ThreeAPI.getRenderer().compute( updateEmitters );
             }
@@ -327,26 +385,22 @@ class ParticleNodes {
             update();
         }
 
-        console.log("P Nodes Geo: ", mesh);
-
         let positions = [];
+        let prevPositions = [];
         let velocities = [];
         let directions = [];
         let params = [];
 
-        let curves = [];
-        let dimensions = [];
-
         for (let i = 0; i < emitterCount; i++) {
             positions.push(new Vector4());
+            prevPositions.push(new Vector4());
             directions.push(new Vector3());
             velocities.push(new Vector4());
             params.push(new Vector4());
-        //    curves.push(new Vector4());
-       //     dimensions.push(new Vector4());
         }
 
         const emitterPositions = uniformArray(positions)
+        const emitterPrevPositions = uniformArray(prevPositions)
         const emitterDirections = uniformArray(directions)
         const emitterVelocities = uniformArray(velocities)
         const emitterParams = uniformArray(params)
@@ -357,43 +411,66 @@ class ParticleNodes {
         const emittersLength = uniform( 0, 'uint' );
 
         // Spawner config -> uniforms. Applied with the first emitter, and again when a tool edits the
-        // config (tools/effects).
+        // config (tools/effects). Params added after the original eleven are optional; their defaults keep the
+        // original behaviour.
         function applyParticleConfig(config) {
-                    applyCfg = config;
-                    let curves = config.curves;
-                    let colorCurve = ENUMS.ColorCurve[curves.color || 'brightMix']
-                    let alphaCurve = ENUMS.ColorCurve[curves.alpha || 'oneToZero']
-                    let spreadCurve  = ENUMS.ColorCurve[curves.spread  || 'oneToZero']
-                    let dragrCurve = ENUMS.ColorCurve[curves.drag  || 'zeroToOne']
+            applyCfg = config;
+            let curves = config.curves;
+            let colorCurve = ENUMS.ColorCurve[curves.color || 'brightMix']
+            let alphaCurve = ENUMS.ColorCurve[curves.alpha || 'oneToZero']
+            let spreadCurve  = ENUMS.ColorCurve[curves.spread  || 'oneToZero']
+            let dragrCurve = ENUMS.ColorCurve[curves.drag  || 'zeroToOne']
 
-                    pCurves.value.set(
-                        colorCurve,
-                        alphaCurve,
-                        spreadCurve,
-                        dragrCurve
-                    ); // color - alpha - size - drag
+            pCurves.value.set(
+                colorCurve,
+                alphaCurve,
+                spreadCurve,
+                dragrCurve
+            ); // color - alpha - size - drag
 
-                    let params = config.params;
-                    pDimensions.value.set(
-                        params.pSizeFrom[0],
-                        params.pSizeTo[0],
-                        params.pSizeMod[0],
-                        params.pSizeMod[1]
-                    );
+            let params = config.params;
+            const pair = (key, fallback) => (Array.isArray(params[key]) && params[key].length >= 2 ? params[key] : fallback);
 
-                    pSpriteX.value = params.pSprite[0];
-                    pSpriteY.value = params.pSprite[1];
-                    pPosSpread.value.set(params.pPosSpread[0], params.pPosSpread[1]) // = uniform(new Vector2()) // : [0, 0.4],
-                    pVelSpread.value.set(params.pVelSpread[0], params.pVelSpread[1])
-                    pVelInherit.value.set(params.pVelInherit[0], params.pVelInherit[1])
-                    pVelVariance.value.set(params.pVelVariance[0], params.pVelVariance[1])
-                    pLifeTime.value.set(params.pLifeTime[0], params.pLifeTime[1])
-                    pSizeFrom.value.set(params.pSizeFrom[0], params.pSizeFrom[1])
-                    pSizeTo.value.set(params.pSizeTo[0], params.pSizeTo[1])
-                    pSizeMod.value.set(params.pSizeMod[0], params.pSizeMod[1])
-                    pIntensity.value.set(params.pIntensity[0], params.pIntensity[1])
-                    pScaleExp.value.set(params.pScaleExp[0], params.pScaleExp[1])
+            pDimensions.value.set(
+                params.pSizeFrom[0],
+                params.pSizeTo[0],
+                params.pSizeMod[0],
+                params.pSizeMod[1]
+            );
 
+            pSpriteX.value = params.pSprite[0];
+            pSpriteY.value = params.pSprite[1];
+            pPosSpread.value.set(params.pPosSpread[0], params.pPosSpread[1])
+            pVelSpread.value.set(params.pVelSpread[0], params.pVelSpread[1])
+            pVelInherit.value.set(params.pVelInherit[0], params.pVelInherit[1])
+            pVelVariance.value.set(params.pVelVariance[0], params.pVelVariance[1])
+            pLifeTime.value.set(params.pLifeTime[0], params.pLifeTime[1])
+            pSizeFrom.value.set(params.pSizeFrom[0], params.pSizeFrom[1])
+            pSizeTo.value.set(params.pSizeTo[0], params.pSizeTo[1])
+            pSizeMod.value.set(params.pSizeMod[0], params.pSizeMod[1])
+            pIntensity.value.set(params.pIntensity[0], params.pIntensity[1])
+            pScaleExp.value.set(params.pScaleExp[0], params.pScaleExp[1])
+
+            const rotation = pair('pRotation', [0, 0]);
+            const spin = pair('pSpin', [0, 0]);
+            const brightness = pair('pBrightness', [1, 1]);
+            const spriteVar = pair('pSpriteVar', [1, 1]);
+            const fall = pair('pGravity', [0, 0]);
+            pRotation.value.set(rotation[0] * DEG, rotation[1] * DEG);
+            pSpin.value.set(spin[0] * DEG, spin[1] * DEG);
+            pBrightness.value.set(brightness[0], brightness[1]);
+            pSpriteVar.value.set(Math.max(1, Math.floor(spriteVar[0])), Math.max(1, Math.floor(spriteVar[1])));
+            pGravity.value.set(fall[0], fall[1]);
+
+            const rate = pair('pEmitRate', [0, 32]);
+            const spacing = pair('pSpacing', [0, 0]);
+            const burst = pair('pBurst', [1, 1]);
+            emission.rate = Math.max(0, rate[0]);
+            emission.maxPerFrame = Math.max(1, Math.floor(rate[1] || 32));
+            emission.spacingPath = Math.max(0, spacing[0]);
+            emission.spacingTravel = Math.max(0, spacing[1]);
+            emission.burstMin = Math.max(1, burst[0]);
+            emission.burstMax = Math.max(emission.burstMin, burst[1]);
         }
 
         function setParticleEmitterGain(obj3d, config) {
