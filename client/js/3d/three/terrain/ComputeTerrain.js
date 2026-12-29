@@ -13,6 +13,7 @@ import {
     Fn, If, instancedArray,
     instanceIndex,
     max,
+    positionGeometry,
     positionLocal,
     time, transformNormalToView,
     uv,
@@ -443,9 +444,13 @@ class ComputeTerrain {
 
 
 
+                // r188: on an InstancedMesh, positionLocal inside positionNode is already transformed by the
+                // instance matrix. Read the raw tile-grid vertex (positionGeometry) and apply the tile transform
+                // from the position/scale buffers here instead; the result is the final position.
                 tilesMaterial.positionNode = Fn( () => {
                     const scale = scaleBuffer.element(instanceIndex);
-                    const localPos = positionLocal.mul(scale);
+                    const gridPos = floor(positionGeometry);
+                    const localPos = gridPos.mul(scale);
                     const tileCenterPos = positionBuffer.element(instanceIndex);
                     const localFlip = vec3(localPos.x.mul(1), 0, localPos.z);
                     const pxX = floor(localFlip.x.div(TILE_SIZE)).add(tileCenterPos.x.div(TILE_SIZE)) // .add(camPos.x))
@@ -454,7 +459,7 @@ class ComputeTerrain {
                     const texelY = min(MAP_TEXELS_SIDE, max(0, pxY)).mul(MAP_TEXELS_SIDE); // floor(MAP_TEXELS_SIDE.sub(tileCenterPos.z.div(TEXEL_SIZE)));
                     const idx = texelY.add(texelX);
                     const height = heightBuffer.element(idx);
-                    return vec3(floor(positionLocal.x), height, floor(positionLocal.z));
+                    return vec3(localPos.x.add(tileCenterPos.x), height.add(tileCenterPos.y), localPos.z.add(tileCenterPos.z));
                 } )();
 
                 function detailsLayer() {
