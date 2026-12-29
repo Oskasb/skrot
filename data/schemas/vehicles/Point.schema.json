@@ -16,6 +16,11 @@
         },
         "pos": {"$ref": "urn:skrot:shared:Vec3"},
         "rot": {"$ref": "urn:skrot:shared:Vec3"},
+        "mirror": {
+          "description": "Point id of this point's left/right partner. The partner is not stored: it is derived at load by reflecting this point across X = 0 (client/js/game/pieces/PointMirror.js), and a surface on this point also gets one on the partner.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
         "bone": {"type": "string"},
         "factors": {"$ref": "urn:skrot:shared:Vec3"},
         "sample": {
@@ -25,7 +30,11 @@
             "properties": {
               "dynamic": {"type": "string"},
               "axis": {"type": "string"},
-              "factor": {"type": "number"}
+              "factor": {"type": "number"},
+              "mirror_factor": {
+                "description": "Multiplier for factor on the mirrored partner. Defaults to the reflection of a local rotation: 1 for rotateX, -1 for rotateY / rotateZ.",
+                "type": "number"
+              }
             },
             "required": ["dynamic", "axis", "factor"],
             "additionalProperties": false

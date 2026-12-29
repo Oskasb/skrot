@@ -41,10 +41,8 @@
     "surfaces": [
       {"point": "STABILISER", "file": "surface_b52_wing"},
       {"point": "AEILRON_L", "file": "surface_b52_tail"},
-      {"point": "AEILRON_R", "file": "surface_b52_tail"},
       {"point": "RUDDER", "file": "surface_b52_rudder"},
       {"point": "WING_L", "file": "surface_b52_wing"},
-      {"point": "WING_R", "file": "surface_b52_wing"},
       {"point": "FUSELAGE", "file": "surface_b52_fuselage"}
     ],
     "hardpoints": []

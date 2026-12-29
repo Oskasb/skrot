@@ -252,7 +252,24 @@ class DynamicPoint {
             trs.initScalarTransition(0, distance, time, transitionEnded, 'curveQuad', setForwardOffset)
         }
 
+        // Re-read pos / rot after the config was edited in place (tools: the windtunnel surface editor).
+        // rot is also read every update; pos is cached in offset and the local transform.
+        function refreshConfig() {
+            MATH.vec3FromArray(offset, config.pos);
+            if (hasBoneParent === false) {
+                MATH.vec3FromArray(localObj3d.position, config.pos);
+            }
+            localObj3d.quaternion.set(0, 0, 0, 1);
+            if (config.rot) {
+                hasRotarion = true;
+                MATH.rotateObj(localObj3d, config.rot);
+            }
+            originalTrxObj.position.copy(localObj3d.position);
+            originalTrxObj.quaternion.copy(localObj3d.quaternion);
+        }
+
         this.call = {
+            refreshConfig:refreshConfig,
             getObj3d:getObj3d,
             updateObj3d:updateObj3d,
             getLocalTransform:getLocalTransform,

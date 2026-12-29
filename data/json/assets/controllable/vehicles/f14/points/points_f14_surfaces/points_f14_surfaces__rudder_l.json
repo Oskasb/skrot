@@ -7,8 +7,11 @@
   "data": {
     "id": "points_f14_surfaces__rudder_l",
     "entry_id": "RUDDER_L",
-    "pos": [-1.7, 2.5, -7.05],
-    "rot": [0, 0, 0],
-    "sample": [{"dynamic": "SURFACE_RUDDER_L", "axis": "rotateY", "factor": 0.2}]
+    "pos": [-1.7, 2.2, -7.05],
+    "rot": [-0.44, 0, 0],
+    "mirror": "RUDDER_R",
+    "sample": [
+      {"dynamic": "SURFACE_RUDDER_L", "axis": "rotateY", "factor": 0.2, "mirror_factor": 1}
+    ]
   }
 }

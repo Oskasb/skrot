@@ -9,6 +9,7 @@
     "entry_id": "AEILRON_L",
     "pos": [-11, 1.45, 1.95],
     "rot": [0, 0, 0],
+    "mirror": "AEILRON_R",
     "sample": [{"dynamic": "SURFACE_ROLL_L", "axis": "rotateX", "factor": 0.32}]
   }
 }

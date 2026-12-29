@@ -8,11 +8,9 @@
     "id": "points_b52_surfaces",
     "items": [
       "points_b52_surfaces__aeilron_l",
-      "points_b52_surfaces__aeilron_r",
       "points_b52_surfaces__rudder",
       "points_b52_surfaces__stabiliser",
       "points_b52_surfaces__wing_l",
-      "points_b52_surfaces__wing_r",
       "points_b52_surfaces__fuselage"
     ]
   }

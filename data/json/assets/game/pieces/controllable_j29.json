@@ -34,10 +34,8 @@
     "surfaces": [
       {"point": "STABILISER", "file": "surface_wing"},
       {"point": "AEILRON_L", "file": "surface_tail"},
-      {"point": "AEILRON_R", "file": "surface_tail"},
       {"point": "RUDDER", "file": "surface_rudder"},
       {"point": "WING_L", "file": "surface_wing"},
-      {"point": "WING_R", "file": "surface_wing"},
       {"point": "FUSELAGE", "file": "surface_fuselage"}
     ],
     "hardpoints": [{"point": "HARDPOINT_CANNON", "file": "cannon_vulcan"}]

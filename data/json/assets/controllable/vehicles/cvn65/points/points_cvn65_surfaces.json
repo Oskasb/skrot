@@ -8,11 +8,9 @@
     "id": "points_cvn65_surfaces",
     "items": [
       "points_cvn65_surfaces__aeilron_l",
-      "points_cvn65_surfaces__aeilron_r",
       "points_cvn65_surfaces__rudder",
       "points_cvn65_surfaces__stabiliser",
       "points_cvn65_surfaces__wing_l",
-      "points_cvn65_surfaces__wing_r",
       "points_cvn65_surfaces__fuselage"
     ]
   }

@@ -26,6 +26,7 @@ import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
 import { bodyTransformToObj3d, getBodyVelocity, setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
+import { SurfaceEditor } from './surfaceEditor.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.windtunnel.state';
@@ -82,6 +83,7 @@ function saveSettings() {
 let AmmoLib = null;
 let physicsWorld = null;
 let piece = null;
+let editor = null; // SurfaceEditor, once the vehicle and its mirrored surfaces have loaded
 let body = null;
 let btTransform = null;
 let btVec = null;
@@ -257,7 +259,8 @@ function drawPlate(row) {
 		corner.set((i & 1 ? 0.5 : -0.5) * s.scale.x, (i & 2 ? 0.5 : -0.5) * s.scale.y, (i & 4 ? 0.5 : -0.5) * s.scale.z);
 		plateCorners[i].copy(corner).applyQuaternion(tmpQuat).add(row.pos);
 	}
-	for (const [a, b] of PLATE_EDGES) drawLine(plateCorners[a], plateCorners[b], 'GREY');
+	const color = editor && editor.highlighted().includes(row.id) ? 'ORANGE' : 'GREY';
+	for (const [a, b] of PLATE_EDGES) drawLine(plateCorners[a], plateCorners[b], color);
 }
 
 // Flow streaks: short dashes around the vehicle, carried along the air's motion relative to the body (-Z on the
@@ -297,7 +300,7 @@ function drawDebug(rows, dt) {
 		crossEvt.size = 0.15;
 		crossEvt.color = 'RED';
 		evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, crossEvt);
-		if (d.plates) drawPlate(row);
+		if (d.plates || (editor && editor.highlighted().includes(row.id))) drawPlate(row);
 		if (d.lift) drawVector(row.pos, row.lift, metresPerN, 'YELLOW');
 		if (d.side) drawVector(row.pos, row.side, metresPerN, 'GREEN');
 		if (d.drag) drawVector(row.pos, row.drag, metresPerN, 'RED');
@@ -605,6 +608,11 @@ async function buildVehicleList() {
 	select.value = settings.vehicle;
 	// Pieces own physics bodies and step callbacks that are not torn down, so a new vehicle starts a fresh page.
 	select.addEventListener('change', () => {
+		if (editor && editor.hasUnsavedChanges() && !confirm('Discard the unsaved surface changes?')) {
+			select.value = settings.vehicle;
+			return;
+		}
+		if (editor) editor.dirty.clear();
 		settings.vehicle = select.value;
 		saveSettings();
 		location.hash = encodeURIComponent(select.value);
@@ -741,13 +749,29 @@ function loadVehicle() {
 		releaseFree = true;
 		buildInputs();
 		buildHud();
-		const surfaces = Object.keys(loaded.surfaces).length;
-		const engines = Object.keys(loaded.propulsion).length;
-		document.getElementById('vehicle-info').textContent =
-			`${loaded.getLabel()} · ${surfaces} surfaces · ${engines} engines · ${(loaded.getMass() || 0).toLocaleString()} kg`;
-		setLoadState(surfaces ? 'Running' : 'Running (no aerodynamic surfaces on this piece)');
+		// Mirrored surfaces are added once their points have loaded (ControllablePiece.resolveMirroredSurfaces).
+		const ready = setInterval(() => {
+			if (!loaded.mirrorsResolved) return;
+			clearInterval(ready);
+			const surfaces = Object.keys(loaded.surfaces).length;
+			const engines = Object.keys(loaded.propulsion).length;
+			document.getElementById('vehicle-info').textContent =
+				`${loaded.getLabel()} · ${surfaces} surfaces · ${engines} engines · ${(loaded.getMass() || 0).toLocaleString()} kg`;
+			setLoadState(surfaces ? 'Running' : 'Running (no aerodynamic surfaces on this piece)');
+			editor = new SurfaceEditor(document.getElementById('surface-editor'), loaded, settings.vehicle);
+			editor.load().catch((e) => {
+				document.getElementById('surface-editor').innerHTML = `<div class="se-status small" data-kind="error">Surface editor: ${e.message}</div>`;
+			});
+		}, 100);
 	}, [mountPos.x, mountPos.y, mountPos.z], [0, 0, 0]);
 }
+
+window.addEventListener('beforeunload', (e) => {
+	if (editor && editor.hasUnsavedChanges()) {
+		e.preventDefault();
+		e.returnValue = '';
+	}
+});
 
 // ---------------------------------------------------------------------------------------------- boot
 

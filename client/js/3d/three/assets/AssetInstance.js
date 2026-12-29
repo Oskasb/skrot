@@ -5,6 +5,7 @@ import {SimpleStatus} from "../../../application/setup/SimpleStatus.js";
 import {ControlDynamics} from "../../../game/controls/ControlDynamics.js";
 import {MATH} from "../../../application/MATH.js";
 import {DynamicPoint} from "../../../game/pieces/DynamicPoint.js";
+import {mirrorPointConfig} from "../../../game/pieces/PointMirror.js";
 import {PhysicalModel} from "../../../application/physics/PhysicalModel.js";
 import {
     bodyTransformToObj3d,
@@ -43,16 +44,23 @@ class AssetInstance {
             }
         }
 
+        function addPoint(config, groupId) {
+            let existingPoint = getPointById(config.id)
+            if (existingPoint) {
+                MATH.splice(dynamicPoints, existingPoint);
+            }
+            dynamicPoints.push(new DynamicPoint(settings.assetInstance, config, groupId))
+        }
+
         function attachPoints(groupId, fileName) {
             function attachPointList(data) {
                 console.log("Attach Point List", data)
                 for (let i = 0; i < data.length; i++) {
-                    let id = data[i].id;
-                    let existingPoint = getPointById(id)
-                    if (existingPoint) {
-                        MATH.splice(dynamicPoints, existingPoint);
+                    addPoint(data[i], groupId);
+                    // A mirrored pair is stored once; its partner is derived by reflecting across X = 0.
+                    if (data[i].mirror) {
+                        addPoint(mirrorPointConfig(data[i]), groupId);
                     }
-                    dynamicPoints.push(new DynamicPoint(settings.assetInstance, data[i], groupId))
                 }
             }
 

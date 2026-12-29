@@ -8,11 +8,8 @@
     "id": "points_f14_surfaces",
     "items": [
       "points_f14_surfaces__tail_l",
-      "points_f14_surfaces__tail_r",
       "points_f14_surfaces__rudder_l",
-      "points_f14_surfaces__rudder_r",
       "points_f14_surfaces__wing_l",
-      "points_f14_surfaces__wing_r",
       "points_f14_surfaces__fuselage",
       "points_f14_surfaces__brake_top",
       "points_f14_surfaces__brake_bottom"

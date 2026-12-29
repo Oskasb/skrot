@@ -7,8 +7,9 @@
   "data": {
     "id": "points_f14_surfaces__tail_l",
     "entry_id": "TAIL_L",
-    "pos": [4, 0.45, -6.95],
-    "rot": [0.005, 0, 0],
+    "pos": [3.7, 0.4, -7.1],
+    "rot": [0.005, 0.3, 0],
+    "mirror": "TAIL_R",
     "sample": [
       {"dynamic": "SURFACE_ROLL_L", "axis": "rotateX", "factor": -0.12},
       {"dynamic": "SURFACE_PITCH_L", "axis": "rotateX", "factor": 0.23},

@@ -80,6 +80,7 @@ class ControllablePiece {
 
         index++;
         this.setStatusKey(ENUMS.ControllableStatus.CONTROLLABLE_ID, id+'_'+index);
+        this.mirrorsResolved = false;
 
         let _this = this;
 
@@ -174,6 +175,7 @@ class ControllablePiece {
             }
 
             let surfaces = json['surfaces']
+            _this.surfaceEntryCount = surfaces ? surfaces.length : 0;
                 if (surfaces) {
                     for (let i = 0; i < surfaces.length; i++) {
                         attachSurface(surfaces[i].point, surfaces[i].file);
@@ -192,6 +194,43 @@ class ControllablePiece {
 
         jsonAsset(id, onData)
 
+    }
+
+    // A surface on a mirrored point (Point "mirror") also acts on the point's derived partner. The piece lists the
+    // surface once; the partner surface is added here once the surface and its point have both loaded. Called by
+    // the force processor every step until everything is resolved.
+    resolveMirroredSurfaces() {
+        if (this.mirrorsResolved === true || !this.assetInstance) {
+            return;
+        }
+        let pending = false;
+        let owners = 0;
+        for (let key in this.surfaces) {
+            let surface = this.surfaces[key];
+            if (surface.mirrorOf) {
+                continue;
+            }
+            owners++;
+            if (surface.mirrorChecked === true) {
+                continue;
+            }
+            let point = this.getDynamicPoint(key);
+            if (!point) {
+                pending = true;
+                continue;
+            }
+            surface.mirrorChecked = true;
+            let mirrorId = point.json['mirror'];
+            if (mirrorId && !this.surfaces[mirrorId]) {
+                let mirrored = new PieceSurface(this, mirrorId, surface.json);
+                mirrored.mirrorOf = key;
+                mirrored.mirrorChecked = true;
+                this.surfaces[mirrorId] = mirrored;
+            }
+        }
+        if (pending === false && owners >= (this.surfaceEntryCount || 0)) {
+            this.mirrorsResolved = true;
+        }
     }
 
     getInputState(id) {

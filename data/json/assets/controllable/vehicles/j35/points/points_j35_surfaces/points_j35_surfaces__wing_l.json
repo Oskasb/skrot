@@ -8,6 +8,7 @@
     "id": "points_j35_surfaces__wing_l",
     "entry_id": "WING_L",
     "pos": [4.5, 0.6, -0.5],
-    "rot": [-0.002, 0, 0]
+    "rot": [-0.002, 0, 0],
+    "mirror": "WING_R"
   }
 }

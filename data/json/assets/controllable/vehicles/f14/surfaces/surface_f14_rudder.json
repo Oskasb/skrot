@@ -1,14 +1,8 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Surface",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2025-01-02T13:39:02.000Z"
-    },
+    "lineage": {"author": "oskar", "createdAt": "2025-01-02T13:39:02.000Z"},
     "status": "DRAFT"
   },
-  "data": {
-    "id": "surface_f14_rudder",
-    "size": [0, 3, 2]
-  }
+  "data": {"id": "surface_f14_rudder", "size": [0.1, 3, 2]}
 }

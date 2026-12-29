@@ -108,6 +108,7 @@ class ControllableForceProcessor {
             if (!body) {
                 return;
             }
+            controllablePiece.resolveMirroredSurfaces();
             stepTime = AmmoAPI.getStepTime();
             let airDensity = MATH.valueFromCurve(controllablePiece.getStatus(ENUMS.ControllableStatus.STATUS_ELEVATION), MATH.curves["densityByAlt"]);
             let liftCoeff = 1;

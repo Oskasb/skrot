@@ -11,9 +11,16 @@
 //   POST /api/audit/run?through=ID -> run until stage ID has completed (no ID: run to the end)
 //   POST /api/audit/reset          -> discard the session and start a new one (re-reads schemas and content)
 //
+// Content writes (the windtunnel surface editor):
+//   POST /api/content/write        -> body {writes: [{path, doc}], deletes: [path]}: validate every document
+//                                     against its schema, then write / delete (tools/content/contentWrite.js)
+//
 // The API only answers loopback requests.
 
 import { runAudit, AuditRun } from '../content/audit.js';
+import { writeContent } from '../content/contentWrite.js';
+
+const MAX_BODY = 4 * 1024 * 1024;
 
 let session = null;
 const getSession = () => (session ||= new AuditRun());
@@ -52,7 +59,35 @@ const routes = {
 		session = new AuditRun();
 		return session.snapshot();
 	},
+	'POST /api/content/write': (url, body) => {
+		const result = writeContent(body);
+		session = null; // the stepped audit session describes the old content
+		return result;
+	},
 };
+
+function readJsonBody(request) {
+	return new Promise((resolve, reject) => {
+		let size = 0;
+		const chunks = [];
+		request.on('data', (chunk) => {
+			size += chunk.length;
+			if (size > MAX_BODY) {
+				reject(new Error('request body too large'));
+				request.destroy();
+			} else chunks.push(chunk);
+		});
+		request.on('end', () => {
+			if (!chunks.length) return resolve(null);
+			try {
+				resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+			} catch (e) {
+				reject(new Error(`invalid JSON body: ${e.message}`));
+			}
+		});
+		request.on('error', reject);
+	});
+}
 
 /** Returns true when the request was handled here. */
 export function handleToolRequest(request, response) {
@@ -74,10 +109,17 @@ export function handleToolRequest(request, response) {
 		sendJson(response, 404, { error: `Unknown endpoint ${request.method} ${pathname}` });
 		return true;
 	}
-	try {
-		sendJson(response, 200, handler(url));
-	} catch (e) {
-		sendJson(response, 500, { error: e.message });
+	const respond = (body) => {
+		try {
+			sendJson(response, 200, handler(url, body));
+		} catch (e) {
+			sendJson(response, e.problems ? 422 : 500, { error: e.message, problems: e.problems });
+		}
+	};
+	if (request.method === 'POST' && pathname.startsWith('/api/content/')) {
+		readJsonBody(request).then(respond, (e) => sendJson(response, 400, { error: e.message }));
+	} else {
+		respond(null);
 	}
 	return true;
 }
