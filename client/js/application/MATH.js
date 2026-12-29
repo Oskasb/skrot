@@ -1154,7 +1154,12 @@ MATH.curveLift = function(AoA) {
 		return AoA*3.14;
 	} else if (Math.abs(AoA) < preSeparationAngle) {
 		const preStallFraction = MATH.calcFraction(linearAngle, preSeparationAngle, Math.abs(AoA))
-		return AoA*3.14*(1-preStallFraction) + (Math.sin(AoA * 3.14*1.5)*0.9)*preStallFraction;
+		const stallShape = Math.sin(AoA * 3.14*1.5)*0.9;
+		// The stall shape ends slightly below where the post-separation curve starts (0.637 vs 0.682 at 0.5 rad).
+		// Ease that gap in over the transition so the curve is continuous at the separation angle.
+		const sign = Math.sign(AoA);
+		const separationGap = postSeparationLift(preSeparationAngle * sign, preSeparationAngle) - Math.sin(preSeparationAngle * sign * 3.14*1.5)*0.9;
+		return AoA*3.14*(1-preStallFraction) + (stallShape + separationGap*preStallFraction)*preStallFraction;
 
 	} else {
 		return postSeparationLift(AoA, preSeparationAngle);
