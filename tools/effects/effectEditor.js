@@ -13,7 +13,7 @@
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { jsonAsset } from '../../client/js/application/utils/AssetUtils.js';
 import { refreshParticleEffectConfig } from '../../client/js/3d/three/fx/NodeParticles.js';
-import { fetchDoc, listDocIds, writeContent } from '../shared/contentClient.js';
+import { fetchDoc, filePath, listDocIds, writeContent } from '../shared/contentClient.js';
 
 // What the particle shader (ParticleNodes.js) does with each value; `unused` marks components it never reads.
 const PARAMS = [
@@ -53,6 +53,74 @@ const CURVE_NAMES = Object.keys(ENUMS.ColorCurve).sort();
 const fmt = (v) => (Math.round(v * 1e6) / 1e6).toString();
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
+// Curve strips. A curve is a row of the material's data texture (its alphaMap, a 128 x 128 image): the shader
+// samples row ENUMS.ColorCurve[name] - 1 from the top (the texture is flipped on upload), lifetime left to right.
+// Colour curves use the row's RGB, the alpha curve its red channel.
+const curveImages = new Map(); // image path -> Promise<ImageData | null>
+
+function loadCurveImage(path) {
+	if (!curveImages.has(path)) {
+		curveImages.set(path, new Promise((resolve) => {
+			const img = new Image();
+			img.onload = () => {
+				const canvas = document.createElement('canvas');
+				canvas.width = img.naturalWidth;
+				canvas.height = img.naturalHeight;
+				const ctx = canvas.getContext('2d', { willReadFrequently: true });
+				ctx.drawImage(img, 0, 0);
+				resolve(ctx.getImageData(0, 0, canvas.width, canvas.height));
+			};
+			img.onerror = () => resolve(null);
+			img.src = '/' + path;
+		}));
+	}
+	return curveImages.get(path);
+}
+
+/** The data texture image a spawner's material samples its curves from. */
+async function curveImageFor(materialId) {
+	try {
+		const material = await fetchDoc(materialId);
+		const slot = (material.doc.data.textures || []).find((t) => t.slot === 'alphaMap');
+		if (!slot) return null;
+		const tx = await fetchDoc(slot.tx);
+		const path = filePath(tx.doc.data.file);
+		return path ? { path, data: await loadCurveImage(path) } : null;
+	} catch (e) {
+		return null;
+	}
+}
+
+function drawCurveStrip(canvas, image, curveName, channel) {
+	const ctx = canvas.getContext('2d');
+	const row = ENUMS.ColorCurve[curveName];
+	if (!image || !image.data || typeof row !== 'number') {
+		ctx.clearRect(0, 0, canvas.width, canvas.height);
+		canvas.title = 'No curve data';
+		return;
+	}
+	const { width, height, data } = image.data;
+	const y = Math.min(height - 1, Math.max(0, row - 1));
+	canvas.width = width;
+	canvas.height = 1;
+	const out = ctx.createImageData(width, 1);
+	for (let x = 0; x < width; x++) {
+		const i = (y * width + x) * 4;
+		const r = data[i], g = data[i + 1], b = data[i + 2];
+		const o = x * 4;
+		if (channel === 'alpha') {
+			out.data[o] = out.data[o + 1] = out.data[o + 2] = r;
+		} else {
+			out.data[o] = r;
+			out.data[o + 1] = g;
+			out.data[o + 2] = b;
+		}
+		out.data[o + 3] = 255;
+	}
+	ctx.putImageData(out, 0, 0);
+	canvas.title = `${curveName}: row ${y} of ${image.path.split('/').pop()}${channel === 'alpha' ? ' (red channel = opacity)' : ''}; birth at the left, end of life at the right`;
+}
+
 function runtimeConfig(id) {
 	return new Promise((resolve) => jsonAsset(id, resolve));
 }
@@ -73,7 +141,7 @@ class EffectEditor {
 		for (const id of spawnerIds) {
 			const rec = await fetchDoc(id);
 			const geometry = await fetchDoc(rec.doc.data.geometry).catch(() => null);
-			this.spawners.push({ rec, geometry, runtime: await runtimeConfig(id) });
+			this.spawners.push({ rec, geometry, runtime: await runtimeConfig(id), curveImage: await curveImageFor(rec.doc.data.material) });
 		}
 		this.geometryIds = await listDocIds((id) => id.startsWith('geometry_particles_'));
 		this.materialIds = await listDocIds((id) => id.startsWith('material_particles_'));
@@ -148,6 +216,7 @@ class EffectEditor {
 			}
 		});
 		this.root.querySelectorAll('[data-edit]').forEach((input) => input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => this.onEdit(input)));
+		this.root.querySelectorAll('canvas.fx-curve-strip').forEach((canvas) => this.drawStrip(canvas));
 		this.updateSaveState();
 	}
 
@@ -171,7 +240,7 @@ class EffectEditor {
 		const curves = CURVES.map(([key, tip, unused]) => {
 			const value = d.curves?.[key];
 			const options = value && !CURVE_NAMES.includes(value) ? [value, ...CURVE_NAMES] : CURVE_NAMES;
-			return `<div class="fx-pair"><span title="${esc(tip)}"${unused ? ' style="opacity:.55"' : ''}>${key}</span><div style="grid-column: 2 / 4">${select(`curves.${key}`, value, options)}</div></div>`;
+			return `<div class="fx-pair"><span title="${esc(tip)}"${unused ? ' style="opacity:.55"' : ''}>${key}</span><div class="fx-curve" style="grid-column: 2 / 4">${select(`curves.${key}`, value, options)}<canvas class="fx-curve-strip${unused ? ' unused' : ''}" data-curve="${key}" data-s="${i}"></canvas></div></div>`;
 		}).join('');
 
 		return `<details class="fx-spawner" open>
@@ -194,6 +263,12 @@ class EffectEditor {
 				<div class="fx-pair"><span title="shared_uniforms.gravity: vertical velocity added to every particle in this pool (m/s)">gravity</span>${num('geo.shared_uniforms.gravity', g.shared_uniforms?.gravity ?? 0, 0.1)}<span></span></div>` : ''}
 			</div>
 		</details>`;
+	}
+
+	drawStrip(canvas) {
+		const s = this.spawners[+canvas.dataset.s];
+		const key = canvas.dataset.curve;
+		drawCurveStrip(canvas, s.curveImage, s.rec.doc.data.curves?.[key], key === 'alpha' ? 'alpha' : 'color');
 	}
 
 	onEdit(input) {
@@ -229,6 +304,10 @@ class EffectEditor {
 			input.removeAttribute('title');
 		}
 		set(s.rec.doc.data);
+		if (path[0] === 'curves') {
+			const strip = input.parentElement.querySelector('canvas.fx-curve-strip');
+			if (strip) this.drawStrip(strip);
+		}
 		const structural = path[0] === 'geometry' || path[0] === 'material';
 		if (!structural) {
 			set(s.runtime);

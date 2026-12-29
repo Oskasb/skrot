@@ -2,6 +2,7 @@
 //
 //   loadIndex()          the editor server's data/json/index.json (cached)
 //   docPath(id)          repository-relative path of a document, e.g. data/json/assets/.../surface_f14_wing.json
+//   filePath(id)         repository-relative path of any indexed file, e.g. data/assets/images/effects/data_texture.png
 //   fetchDoc(id)         {id, path, doc}: the raw envelope as stored on disk (not the client's assembled data)
 //   listDocIds(test)     ids in the index (entry documents excluded) for which test(id) is true
 //   writeContent(batch)  POST /api/content/write {writes: [{path, doc}], deletes: [path]}; the server validates
@@ -17,7 +18,14 @@ async function loadIndex() {
 function docPath(id) {
 	const e = index && index[id];
 	if (!e || e.format !== 'json' || e.deleted) return null;
-	return ['data', e.path.replace(/\/$/, ''), e.root, e.folder, `${id}.json`].filter(Boolean).join('/').replace(/\/+/g, '/');
+	return filePath(id);
+}
+
+/** Repository-relative path of any indexed file (documents, images: data/assets/images/.../<id>.png). */
+function filePath(id) {
+	const e = index && index[id];
+	if (!e || e.deleted) return null;
+	return ['data', e.path.replace(/\/$/, ''), e.root, e.folder, `${id}.${e.format}`].filter(Boolean).join('/').replace(/\/+/g, '/');
 }
 
 async function fetchDoc(id) {
@@ -45,4 +53,4 @@ async function writeContent(batch) {
 	return body;
 }
 
-export { loadIndex, docPath, fetchDoc, listDocIds, writeContent };
+export { loadIndex, docPath, filePath, fetchDoc, listDocIds, writeContent };

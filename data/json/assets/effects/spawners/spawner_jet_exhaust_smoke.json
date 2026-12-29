@@ -11,7 +11,7 @@
     "sample_gain": {"velocity_base": 50, "velocity_gain_factor": 30},
     "curves": {
       "color": "darkSmoke",
-      "alpha": "oneToZero",
+      "alpha": "pulseSlowOut",
       "spread": "zeroOneZero",
       "drag": "zeroToOne"
     },
