@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Windtunnel</title>
+	<link rel="stylesheet" href="./windtunnel.css">
+	<!-- Same runtime as the client (skrot/html/app.html). This page is two folders deep like app.html, so the
+	     client's relative paths (data worker, glTF and image loaders) resolve the same way. -->
+	<script src="../../libs/ammo/ammo.wasm.js"></script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./windtunnel.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>Windtunnel</h1>
+		<div id="load-state" class="muted">Starting physics…</div>
+	</header>
+
+	<section>
+		<h2>Vehicle</h2>
+		<label class="row">
+			<span>Piece</span>
+			<select id="vehicle"></select>
+		</label>
+		<div id="vehicle-info" class="muted small"></div>
+	</section>
+
+	<section>
+		<h2>Airflow</h2>
+		<div class="slider" data-key="speed" data-min="0" data-max="500" data-step="1" data-unit="m/s" data-label="Velocity"></div>
+		<div class="muted small" id="speed-info"></div>
+		<div class="slider" data-key="aoa" data-min="-30" data-max="30" data-step="0.5" data-unit="°" data-label="Angle of attack"></div>
+		<div class="slider" data-key="slip" data-min="-30" data-max="30" data-step="0.5" data-unit="°" data-label="Sideslip"></div>
+		<div class="slider" data-key="roll" data-min="-90" data-max="90" data-step="1" data-unit="°" data-label="Roll"></div>
+		<div class="slider" data-key="altitude" data-min="20" data-max="15000" data-step="10" data-unit="m" data-label="Altitude"></div>
+		<div class="muted small" id="density-info"></div>
+	</section>
+
+	<section>
+		<h2>Mount</h2>
+		<div class="segmented" id="mount">
+			<button data-mount="fixed" class="active" title="Position and attitude held; the vehicle only reads forces.">Fixed</button>
+			<button data-mount="gimbal" title="Position held, rotation free: shows how the forces trim or tumble the vehicle.">Gimbal</button>
+			<button data-mount="free" title="Released at the current airflow velocity and attitude.">Free</button>
+		</div>
+		<label class="check"><input type="checkbox" id="gravity"> Gravity</label>
+		<button id="reset-mount" class="wide">Reset vehicle</button>
+	</section>
+
+	<section>
+		<h2>Controls</h2>
+		<div id="inputs"></div>
+		<button id="reset-inputs" class="wide">Center controls</button>
+	</section>
+
+	<section>
+		<h2>Debug views</h2>
+		<div id="debug-toggles"></div>
+		<div class="slider" data-key="vectorScale" data-min="-3" data-max="0.5" data-step="0.05" data-unit="" data-label="Vector scale" data-format="scale"></div>
+	</section>
+
+	<section>
+		<h2>Forces</h2>
+		<table class="totals" id="totals"></table>
+		<div class="table-wrap"><table class="surfaces" id="surface-table"></table></div>
+		<p class="muted small">AoA and slip are the values the flight model feeds its lift curves: PieceSurface derives them as sin(angle)·3.14, so they read about 3× the geometric angle. Rows turn red past the linear part of the lift curve (0.2 rad). Hover a row for the induced/base drag split.</p>
+	</section>
+</aside>
+
+<div id="legend"></div>
+</body>
+</html>

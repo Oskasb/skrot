@@ -88,6 +88,31 @@ body {
 .tool-card.bg-dark-cyan { background-color: var(--theme-dark-cyan-card-bg); }
 .launcher-button.bg-dark-cyan { background-color: var(--theme-dark-cyan-base); --focus-ring-color: rgba(8, 145, 178, 0.5); }
 
+/* Smaller tools that belong to a main button, as in the Mimir launcher. */
+.sub-button-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	margin-top: 0.5rem;
+}
+.sub-button-row .button-wrapper { padding: 0.1rem; border-width: 1px; border-radius: 0.5rem; }
+.sub-button {
+	display: inline-block;
+	padding: 0.2rem 0.6rem;
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: #e5e7eb;
+	text-decoration: none;
+	border: 1px solid transparent;
+	border-radius: 0.375rem;
+	cursor: pointer;
+	transition: all 0.15s ease-in-out;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.sub-button:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); }
+.sub-button.bg-cyan { background-color: #0e8a9f; border-color: #0b7082; }
+.sub-button.bg-cyan:hover { background-color: #0b7082; }
+
 /* Tooltips from data-tooltip, as in the Mimir launcher. */
 .has-tooltip { position: relative; }
 .has-tooltip::after {

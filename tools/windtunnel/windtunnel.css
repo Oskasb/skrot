@@ -1,0 +1,127 @@
+:root {
+	--bg: #0b1220;
+	--panel: rgba(17, 24, 39, 0.97);
+	--panel-border: rgba(255, 255, 255, 0.1);
+	--text: #e5e7eb;
+	--muted: #9ca3af;
+	--accent: #0e8a9f;
+	--accent-hover: #0b7082;
+	--field: #1f2937;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: var(--bg);
+	color: var(--text);
+	font: 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* The client's GameScreen sets a tiny body font-size as a scale unit for the game UI; the tool panels set their own. */
+#sidebar, #legend { font-size: 13px; }
+
+/* The client's asset-loading notice iframe points at skrot/html/, which has no copy next to this page. */
+.asynch_queue_feedback { display: none !important; }
+
+#viewport { position: fixed; inset: 0; }
+#viewport canvas { display: block; }
+
+#sidebar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	bottom: 0;
+	width: 330px;
+	max-width: 100vw;
+	overflow-y: auto;
+	overflow-x: hidden;
+	background: var(--panel);
+	border-right: 1px solid var(--panel-border);
+	padding: 12px 14px 24px;
+	z-index: 10;
+}
+
+header h1 { margin: 0; font-size: 20px; }
+h2 {
+	margin: 0 0 6px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+section { padding: 10px 0; border-top: 1px solid var(--panel-border); }
+header { padding-bottom: 8px; }
+
+.muted { color: var(--muted); }
+.small { font-size: 11px; margin: 2px 0 6px; }
+
+.row { display: flex; align-items: center; gap: 8px; }
+.row > span { flex: 0 0 auto; }
+select, input[type=number] {
+	background: var(--field);
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	padding: 3px 5px;
+	font: inherit;
+}
+select { flex: 1; min-width: 0; }
+
+.slider { margin: 4px 0 6px; }
+.slider .head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.slider .head input[type=number] { width: 78px; text-align: right; }
+.slider input[type=range] { width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+
+button {
+	background: var(--field);
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	padding: 4px 8px;
+	font: inherit;
+	cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.wide { width: 100%; margin-top: 6px; }
+
+.segmented { display: flex; gap: 0; margin-bottom: 6px; }
+.segmented button { flex: 1; border-radius: 0; }
+.segmented button:first-child { border-radius: 4px 0 0 4px; }
+.segmented button:last-child { border-radius: 0 4px 4px 0; }
+.segmented button.active { background: var(--accent); border-color: var(--accent-hover); }
+
+.check { display: flex; align-items: center; gap: 6px; margin: 3px 0; cursor: pointer; }
+.check .swatch { width: 14px; height: 3px; border-radius: 2px; flex: 0 0 auto; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.totals td { padding: 1px 0; }
+table.totals td:last-child { text-align: right; }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table.surfaces { font-size: 11px; }
+table.surfaces th, table.surfaces td { padding: 2px 3px; text-align: right; white-space: nowrap; }
+table.surfaces th:first-child, table.surfaces td:first-child { text-align: left; }
+table.surfaces th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--panel-border); }
+table.surfaces tr.stall td { color: #fca5a5; }
+
+#legend {
+	position: fixed;
+	left: 342px;
+	right: 12px;
+	bottom: 12px;
+	background: var(--panel);
+	border: 1px solid var(--panel-border);
+	border-radius: 6px;
+	padding: 6px 10px;
+	font-size: 11px;
+	color: var(--muted);
+	z-index: 5;
+}
+
+@media (max-width: 700px) {
+	#sidebar { width: 100vw; bottom: auto; max-height: 55vh; border-right: 0; border-bottom: 1px solid var(--panel-border); }
+	#legend { display: none; }
+}

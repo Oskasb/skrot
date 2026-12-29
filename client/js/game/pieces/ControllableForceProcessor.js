@@ -196,7 +196,9 @@ class ControllableForceProcessor {
                         liftY = liftY*0.5 + surface.getStatus(ENUMS.SurfaceStatus.LIFT_Y)*0.5
 
                         let inducedForcesSQ = liftY*liftY;
-                        inducedDrag += inducedForcesSQ / (4.5 * airDensity * speedSq * surface.scale.x * 3.14)
+                        if (speedSq > 0.0001) { // 0/0 at standstill would turn every force into NaN
+                            inducedDrag += inducedForcesSQ / (4.5 * airDensity * speedSq * surface.scale.x * 3.14)
+                        }
                         baseDrag += surface.scale.x*surface.scale.y * speedSq * airDensity * 0.1;
                     }
 

@@ -2,6 +2,7 @@
 //
 //   GET  /launcher                 -> redirect to the launcher (root index.html)
 //   GET  /auditor                  -> redirect to the content auditor page (tools/auditor/)
+//   GET  /windtunnel               -> redirect to the windtunnel (tools/windtunnel/)
 //   GET  /api/audit                -> run the whole audit in one go, return the report
 //
 // Stepped audit session (the auditor page traces the run through these; one session per server):
@@ -60,6 +61,7 @@ export function handleToolRequest(request, response) {
 
 	if (pathname === '/launcher' || pathname === '/launcher/') return redirect(response, '/'), true;
 	if (pathname === '/auditor' || pathname === '/auditor/') return redirect(response, '/tools/auditor/index.html'), true;
+	if (pathname === '/windtunnel' || pathname === '/windtunnel/') return redirect(response, '/tools/windtunnel/index.html'), true;
 
 	if (!pathname.startsWith('/api/')) return false;
 

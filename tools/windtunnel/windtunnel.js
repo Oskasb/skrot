@@ -1,0 +1,654 @@
+// Windtunnel: runs a vehicle's real flight model (ControllablePiece + ControllableForceProcessor on Ammo) against a
+// configurable airflow, without the game world, and draws the per-surface aerodynamic forces.
+//
+// The flight model has no wind input: it reads airspeed from the rigid body's own velocity. The tunnel therefore
+// moves the body through still air: every physics step, before the force processor runs, it puts the body back on
+// the mount and sets its velocity to -airflow (Fixed), or keeps the rotation the forces produced (Gimbal). In Free
+// mode the vehicle is released at the airflow velocity and flies on its own.
+//
+// Vehicles face +Z (nose/cannon at +Z, engines and tail at -Z, left wing at +X; engine points are turned 180° so
+// their local -Z thrust pushes along +Z). Air therefore flows along -Z through the tunnel, from nose to tail.
+
+import {
+	Color, DirectionalLight, Euler, GridHelper, HemisphereLight, Object3D, Quaternion, Timer, Vector3
+} from 'three';
+import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
+
+import { ENUMS } from '../../client/js/application/ENUMS.js';
+import { evt } from '../../client/js/application/event/evt.js';
+import { MATH } from '../../client/js/application/MATH.js';
+import { initPools, poolFetch } from '../../client/js/application/utils/PoolUtils.js';
+import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
+import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
+import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
+import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
+import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
+import { bodyTransformToObj3d, getBodyVelocity, setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
+import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
+import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
+
+const DEFAULT_VEHICLE = 'controllable_f14';
+const STATE_KEY = 'skrot.windtunnel.state';
+
+// ---------------------------------------------------------------------------------------------- settings
+
+const DEBUG_VIEWS = [
+	{ key: 'plates', label: 'Surface plates', color: 'GREY', css: '#9ca3af', on: true },
+	{ key: 'lift', label: 'Lift (surface Y)', color: 'YELLOW', css: '#ffff66', on: true },
+	{ key: 'side', label: 'Side force (surface X)', color: 'GREEN', css: '#00ff00', on: true },
+	{ key: 'drag', label: 'Drag (induced + base)', color: 'RED', css: '#ff0000', on: true },
+	{ key: 'flow', label: 'Local airflow per surface', color: 'CYAN', css: '#80ffff', on: false },
+	{ key: 'normal', label: 'Surface normals', color: 'BLUE', css: '#3b82f6', on: false },
+	{ key: 'thrust', label: 'Engine thrust', color: 'ORANGE', css: '#ffcc4d', on: true },
+	{ key: 'total', label: 'Total aero force at CoM', color: 'WHITE', css: '#ffffff', on: true },
+	{ key: 'torque', label: 'Aero torque (axis)', color: 'MAGENTA', css: '#ff00ff', on: false },
+	{ key: 'points', label: 'Dynamic points', color: null, css: null, on: false },
+	{ key: 'streaks', label: 'Flow streaks', color: 'AQUA', css: '#00ffff', on: true },
+];
+
+const settings = {
+	vehicle: DEFAULT_VEHICLE,
+	speed: 120,
+	aoa: 4,
+	slip: 0,
+	roll: 0,
+	altitude: 1000,
+	mount: 'fixed',
+	gravity: false,
+	vectorScale: -1.3, // log10 of metres per kN
+	debug: Object.fromEntries(DEBUG_VIEWS.map((d) => [d.key, d.on])),
+};
+
+function loadSettings() {
+	try {
+		const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+		if (saved) Object.assign(settings, saved, { debug: { ...settings.debug, ...(saved.debug || {}) } });
+	} catch (e) { /* private window or blocked storage: defaults */ }
+	const hashVehicle = decodeURIComponent(location.hash.slice(1));
+	if (hashVehicle) settings.vehicle = hashVehicle;
+}
+
+function saveSettings() {
+	try { localStorage.setItem(STATE_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+}
+
+// ---------------------------------------------------------------------------------------------- tunnel state
+
+let AmmoLib = null;
+let physicsWorld = null;
+let piece = null;
+let body = null;
+let btTransform = null;
+let btVec = null;
+let btQuat = null;
+
+const mountPos = new Vector3();
+const mountQuat = new Quaternion();
+const mountEuler = new Euler(0, 0, 0, 'YXZ');
+const bodyObj = new Object3D();
+const airVel = new Vector3(); // velocity of the body through the air (= -airflow)
+let releaseFree = true; // apply the release state on the next step (entering Free, or Reset)
+
+// What the force processor applied this step (captured from AmmoAPI.applyForceAndTorqueToBody; see hookForceCapture).
+const captured = {
+	calls: 0,
+	thrust: new Vector3(), // N (world)
+	thrustTorque: new Vector3(),
+	aero: new Vector3(), // N (world)
+	aeroTorque: new Vector3(), // N·m (world)
+};
+
+function updateMount() {
+	mountPos.set(0, settings.altitude, 0);
+	// Facing +Z: a negative X rotation lifts the nose (+AoA); a positive Y rotation turns the nose to the left
+	// (+X), so the air arrives from the right (+sideslip); a positive Z rotation lifts the left wing, i.e. right
+	// wing down (+roll).
+	const rad = Math.PI / 180;
+	mountEuler.set(-settings.aoa * rad, settings.slip * rad, settings.roll * rad, 'YXZ');
+	mountQuat.setFromEuler(mountEuler);
+	airVel.set(0, 0, settings.speed);
+}
+
+function setBodyPose(pos, quat) {
+	btTransform.setIdentity();
+	btTransform.getOrigin().setValue(pos.x, pos.y, pos.z);
+	btQuat.setValue(quat.x, quat.y, quat.z, quat.w);
+	btTransform.setRotation(btQuat);
+	body.setWorldTransform(btTransform);
+	body.getMotionState().setWorldTransform(btTransform);
+}
+
+function setBodyLinearVelocity(v) {
+	btVec.setValue(v.x, v.y, v.z);
+	body.setLinearVelocity(btVec);
+}
+
+function setBodyAngularVelocity(x, y, z) {
+	btVec.setValue(x, y, z);
+	body.setAngularVelocity(btVec);
+}
+
+// Registered before the vehicle is fetched from its pool, so it runs before the piece's ControllableForceProcessor.
+function tunnelStep() {
+	captured.calls = 0;
+	if (!body) return;
+	body.activate(true);
+
+	if (settings.mount === 'fixed') {
+		setBodyPose(mountPos, mountQuat);
+		setBodyLinearVelocity(airVel);
+		setBodyAngularVelocity(0, 0, 0);
+	} else if (settings.mount === 'gimbal') {
+		bodyTransformToObj3d(body, bodyObj);
+		if (releaseFree) {
+			bodyObj.quaternion.copy(mountQuat);
+			setBodyAngularVelocity(0, 0, 0);
+			releaseFree = false;
+		}
+		setBodyPose(mountPos, bodyObj.quaternion);
+		setBodyLinearVelocity(airVel);
+	} else if (releaseFree) {
+		// Free: release once at the airflow velocity and the mount attitude, then let it fly.
+		setBodyPose(mountPos, mountQuat);
+		setBodyLinearVelocity(airVel);
+		setBodyAngularVelocity(0, 0, 0);
+		releaseFree = false;
+	}
+}
+
+// The processor applies propulsion first, then the summed surface forces, each as an impulse (force * stepTime).
+function hookForceCapture() {
+	const apply = window.AmmoAPI.applyForceAndTorqueToBody;
+	window.AmmoAPI.applyForceAndTorqueToBody = function (force, torque, targetBody) {
+		if (targetBody === body) {
+			const dt = window.AmmoAPI.getStepTime();
+			if (captured.calls === 0) {
+				captured.thrust.copy(force).divideScalar(dt);
+				captured.thrustTorque.copy(torque);
+			} else if (captured.calls === 1) {
+				captured.aero.copy(force).divideScalar(dt);
+				captured.aeroTorque.copy(torque);
+			}
+			captured.calls++;
+		}
+		return apply.call(this, force, torque, targetBody);
+	};
+}
+
+function applyGravity() {
+	if (!physicsWorld || !AmmoLib) return;
+	const g = new AmmoLib.btVector3(0, settings.gravity ? -9.81 : 0, 0);
+	physicsWorld.setGravity(g);
+	if (body) body.setGravity(g);
+	AmmoLib.destroy(g);
+}
+
+// ---------------------------------------------------------------------------------------------- force readout
+
+const tmp = new Vector3();
+const tmp2 = new Vector3();
+const tmpQuat = new Quaternion();
+const corner = new Vector3();
+const lineEvt = { from: new Vector3(), to: new Vector3(), color: 'WHITE' };
+const crossEvt = { pos: new Vector3(), size: 0.15, color: 'RED' };
+
+function airDensity() {
+	const elevation = piece.getStatus(ENUMS.ControllableStatus.STATUS_ELEVATION) || mountPos.y;
+	return MATH.valueFromCurve(elevation, MATH.curves['densityByAlt']);
+}
+
+/** Per-surface forces as the processor computed them in the last step, in world space (N). */
+function readSurfaceForces() {
+	const rho = airDensity();
+	const rows = [];
+	for (const id in piece.surfaces) {
+		const s = piece.surfaces[id];
+		if (!piece.getDynamicPoint(id)) continue;
+		const pos = s.trxLocalObj.position.clone().applyQuaternion(bodyObj.quaternion).add(bodyObj.position);
+		const liftX = s.getStatus(ENUMS.SurfaceStatus.LIFT_X) || 0;
+		const liftY = s.getStatus(ENUMS.SurfaceStatus.LIFT_Y) || 0;
+		const lift = new Vector3(0, liftY, 0).applyQuaternion(bodyObj.quaternion);
+		const side = new Vector3(liftX, 0, 0).applyQuaternion(bodyObj.quaternion);
+		const speedSq = s.velocity.lengthSq();
+		const induced = s.getStatus(ENUMS.SurfaceStatus.DRAG_N) || 0;
+		const base = s.scale.x > 0 ? s.scale.x * s.scale.y * speedSq * rho * 0.1 : 0;
+		const drag = s.velocity.clone().normalize().multiplyScalar(-(induced + base));
+		rows.push({
+			id, s, pos, lift, side, drag, liftX, liftY, induced, base,
+			speed: Math.sqrt(speedSq),
+			aoaX: (s.getStatus(ENUMS.SurfaceStatus.AOA_X) || 0) * 180 / Math.PI,
+			aoaY: (s.getStatus(ENUMS.SurfaceStatus.AOA_Y) || 0) * 180 / Math.PI,
+		});
+	}
+	return rows;
+}
+
+// ---------------------------------------------------------------------------------------------- debug drawing
+
+function drawLine(from, to, color) {
+	lineEvt.from.copy(from);
+	lineEvt.to.copy(to);
+	lineEvt.color = color;
+	evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, lineEvt);
+}
+
+function drawVector(from, vec, metresPerN, color) {
+	if (!isFinite(vec.x + vec.y + vec.z) || vec.lengthSq() === 0) return;
+	tmp.copy(vec).multiplyScalar(metresPerN).add(from);
+	drawLine(from, tmp, color);
+	crossEvt.pos.copy(tmp);
+	crossEvt.size = 0.08;
+	crossEvt.color = color;
+	evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, crossEvt);
+}
+
+const PLATE_EDGES = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+const plateCorners = Array.from({ length: 8 }, () => new Vector3());
+
+function drawPlate(row) {
+	const { s } = row;
+	tmpQuat.copy(bodyObj.quaternion).multiply(s.quat);
+	for (let i = 0; i < 8; i++) {
+		corner.set((i & 1 ? 0.5 : -0.5) * s.scale.x, (i & 2 ? 0.5 : -0.5) * s.scale.y, (i & 4 ? 0.5 : -0.5) * s.scale.z);
+		plateCorners[i].copy(corner).applyQuaternion(tmpQuat).add(row.pos);
+	}
+	for (const [a, b] of PLATE_EDGES) drawLine(plateCorners[a], plateCorners[b], 'GREY');
+}
+
+// Flow streaks: short dashes around the vehicle, carried along the air's motion relative to the body (-Z on the
+// mount; against the flight path in Free) at a scaled-down speed so they stay readable.
+const streaks = Array.from({ length: 90 }, () => new Vector3(Math.random(), Math.random(), Math.random()));
+const TUNNEL = { w: 36, h: 18, l: 90 };
+const flowDir = new Vector3(0, 0, -1); // direction the air moves relative to the body, world space
+const flowQuat = new Quaternion();
+const AXIS_Z = new Vector3(0, 0, 1);
+let airSpeed = 0;
+
+function updateFlow() {
+	const v = getBodyVelocity(body);
+	airSpeed = v.length();
+	if (airSpeed > 0.01) flowDir.copy(v).multiplyScalar(-1 / airSpeed);
+	else flowDir.set(0, 0, -1);
+	flowQuat.setFromUnitVectors(AXIS_Z, flowDir);
+}
+
+function drawStreaks(dt) {
+	const visualSpeed = Math.min(airSpeed, 400) * 0.25;
+	const dash = 1 + airSpeed * 0.01;
+	for (const p of streaks) {
+		p.z = (p.z + (visualSpeed * dt) / TUNNEL.l) % 1;
+		tmp.set((p.x - 0.5) * TUNNEL.w, (p.y - 0.5) * TUNNEL.h, (p.z - 0.5) * TUNNEL.l).applyQuaternion(flowQuat).add(bodyObj.position);
+		tmp2.copy(flowDir).multiplyScalar(dash).add(tmp);
+		drawLine(tmp, tmp2, 'AQUA');
+	}
+}
+
+function drawDebug(rows, dt) {
+	const d = settings.debug;
+	const metresPerN = Math.pow(10, settings.vectorScale) / 1000;
+
+	for (const row of rows) {
+		crossEvt.pos.copy(row.pos);
+		crossEvt.size = 0.15;
+		crossEvt.color = 'RED';
+		evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, crossEvt);
+		if (d.plates) drawPlate(row);
+		if (d.lift) drawVector(row.pos, row.lift, metresPerN, 'YELLOW');
+		if (d.side) drawVector(row.pos, row.side, metresPerN, 'GREEN');
+		if (d.drag) drawVector(row.pos, row.drag, metresPerN, 'RED');
+		if (d.flow && row.speed > 0) {
+			// Air relative to the surface, drawn arriving at the surface point.
+			tmp2.copy(row.s.velocity).normalize().multiplyScalar(Math.min(6, 1 + row.speed * 0.02));
+			tmp.copy(row.pos).add(tmp2);
+			drawLine(tmp, row.pos, 'CYAN');
+		}
+		if (d.normal) {
+			tmp2.copy(row.s.normal).applyQuaternion(bodyObj.quaternion).multiplyScalar(2);
+			drawLine(row.pos, tmp.copy(row.pos).add(tmp2), 'BLUE');
+		}
+	}
+
+	if (d.thrust) {
+		for (const id in piece.propulsion) {
+			const point = piece.getDynamicPoint(id);
+			const ctrl = piece.getControlByName(id);
+			if (!point || !ctrl) continue;
+			const force = piece.propulsion[id].force !== undefined ? piece.propulsion[id].force : 0;
+			tmp2.set(0, 0, -(ctrl.state.value || 0) * force).applyQuaternion(point.getObj3d().quaternion);
+			drawVector(point.getObj3d().position, tmp2, metresPerN, 'ORANGE');
+		}
+	}
+	if (d.total) drawVector(bodyObj.position, captured.aero, metresPerN, 'WHITE');
+	if (d.torque) drawVector(bodyObj.position, captured.aeroTorque, metresPerN * 0.1, 'MAGENTA');
+	if (d.points) debugDrawControllable(piece);
+	if (d.streaks) drawStreaks(dt);
+}
+
+// ---------------------------------------------------------------------------------------------- readouts
+
+const fmtN = (n) => {
+	if (!isFinite(n)) return 'NaN';
+	const a = Math.abs(n);
+	if (a >= 1e6) return (n / 1e6).toFixed(2) + ' MN';
+	if (a >= 1e3) return (n / 1e3).toFixed(1) + ' kN';
+	return n.toFixed(0) + ' N';
+};
+const fmt1 = (n) => (isFinite(n) ? n.toFixed(1) : 'NaN');
+
+let lastReadout = 0;
+
+function updateReadouts(rows, now) {
+	if (now - lastReadout < 200) return;
+	lastReadout = now;
+
+	// Body axes for a vehicle facing +Z: up +Y, right -X, forward +Z. Lift along body up, drag along the airflow,
+	// side force along body right. Torque components are signed nose up / nose right / right wing down.
+	const up = new Vector3(0, 1, 0).applyQuaternion(bodyObj.quaternion);
+	const right = new Vector3(-1, 0, 0).applyQuaternion(bodyObj.quaternion);
+	const forward = new Vector3(0, 0, 1).applyQuaternion(bodyObj.quaternion);
+	const a = captured.aero;
+	const mass = piece.getMass() || 0;
+	const weight = mass * 9.81;
+	const lift = a.dot(up);
+	const totals = [
+		['Mount AoA / sideslip', `${settings.aoa}° / ${settings.slip}°`],
+		['Airspeed', `${airSpeed.toFixed(1)} m/s`],
+		['Lift (body up)', fmtN(lift)],
+		['Drag (along flow)', fmtN(a.dot(flowDir))],
+		['Side (body right)', fmtN(a.dot(right))],
+		['Lift / weight', weight ? (lift / weight).toFixed(2) : '–'],
+		['Thrust', fmtN(captured.thrust.length())],
+		['Torque pitch / yaw / roll', [right, up.clone().negate(), forward]
+			.map((ax) => fmtN(captured.aeroTorque.dot(ax)).replace(' N', ' N·m').replace('kN', 'kN·m').replace('MN', 'MN·m')).join(' / ')],
+		['Mass', mass ? `${mass.toLocaleString()} kg` : '–'],
+	];
+	document.getElementById('totals').innerHTML = totals
+		.map(([k, v]) => `<tr><td class="muted">${k}</td><td>${v}</td></tr>`).join('');
+
+	const head = '<tr><th>Surface</th><th title="Flight model AoA (AOA_X)">AoA°</th><th title="Flight model sideslip (AOA_Y)">Slip°</th><th>Lift</th><th>Side</th><th>Drag</th><th>m/s</th></tr>';
+	document.getElementById('surface-table').innerHTML = head + rows.map((r) =>
+		`<tr class="${Math.abs(r.aoaX) > 11.5 ? 'stall' : ''}" title="Induced ${fmtN(r.induced)}, base ${fmtN(r.base)}">` +
+		`<td>${r.id}</td><td>${fmt1(r.aoaX)}</td><td>${fmt1(r.aoaY)}</td><td>${fmtN(r.liftY)}</td>` +
+		`<td>${fmtN(r.liftX)}</td><td>${fmtN(r.induced + r.base)}</td><td>${fmt1(r.speed)}</td></tr>`).join('');
+
+	const rho = airDensity();
+	document.getElementById('density-info').textContent =
+		`Air density ${rho.toFixed(3)} kg/m³ · dynamic pressure ${fmtN(0.5 * rho * settings.speed * settings.speed).replace('N', 'Pa')}`;
+}
+
+// ---------------------------------------------------------------------------------------------- sidebar
+
+function buildSlider(el) {
+	const key = el.dataset.key;
+	const fmt = el.dataset.format === 'scale'
+		? (v) => `${Math.pow(10, v).toPrecision(2)} m/kN`
+		: (v) => `${v} ${el.dataset.unit}`.trim();
+	el.innerHTML = `<div class="head"><span>${el.dataset.label}</span>` +
+		(el.dataset.format === 'scale' ? '<span class="value muted"></span>' : '<input type="number">') +
+		`</div><input type="range" min="${el.dataset.min}" max="${el.dataset.max}" step="${el.dataset.step}">`;
+	const range = el.querySelector('input[type=range]');
+	const num = el.querySelector('input[type=number]');
+	const label = el.querySelector('.value');
+	const show = (v) => {
+		range.value = v;
+		if (num) num.value = v;
+		if (label) label.textContent = fmt(v);
+	};
+	const set = (v) => {
+		v = Math.min(+el.dataset.max, Math.max(+el.dataset.min, +v));
+		if (!isFinite(v)) return;
+		settings[key] = v;
+		show(v);
+		onSettingsChanged(key);
+	};
+	range.addEventListener('input', () => set(range.value));
+	if (num) num.addEventListener('change', () => set(num.value));
+	show(settings[key]);
+}
+
+function onSettingsChanged(key) {
+	updateMount();
+	if (key === 'speed') updateSpeedInfo();
+	saveSettings();
+}
+
+function updateSpeedInfo() {
+	const v = settings.speed;
+	document.getElementById('speed-info').textContent = `${(v * 3.6).toFixed(0)} km/h · ${(v * 1.94384).toFixed(0)} kn · Mach ${(v / 340).toFixed(2)}`;
+}
+
+function buildSidebar() {
+	document.querySelectorAll('#sidebar .slider').forEach(buildSlider);
+	updateSpeedInfo();
+
+	const mountButtons = document.querySelectorAll('#mount button');
+	const showMount = () => mountButtons.forEach((b) => b.classList.toggle('active', b.dataset.mount === settings.mount));
+	mountButtons.forEach((b) => b.addEventListener('click', () => {
+		settings.mount = b.dataset.mount;
+		releaseFree = true;
+		showMount();
+		saveSettings();
+	}));
+	showMount();
+
+	const gravity = document.getElementById('gravity');
+	gravity.checked = settings.gravity;
+	gravity.addEventListener('change', () => {
+		settings.gravity = gravity.checked;
+		applyGravity();
+		saveSettings();
+	});
+
+	document.getElementById('reset-mount').addEventListener('click', () => { releaseFree = true; });
+
+	const toggles = document.getElementById('debug-toggles');
+	for (const d of DEBUG_VIEWS) {
+		const label = document.createElement('label');
+		label.className = 'check';
+		label.innerHTML = `<input type="checkbox"> <span class="swatch" style="background:${d.css || 'transparent'}"></span> ${d.label}`;
+		const box = label.querySelector('input');
+		box.checked = !!settings.debug[d.key];
+		box.addEventListener('change', () => {
+			settings.debug[d.key] = box.checked;
+			saveSettings();
+		});
+		toggles.appendChild(label);
+	}
+
+	document.getElementById('legend').innerHTML =
+		'Air flows along -Z (nose to tail). Vectors: ' +
+		DEBUG_VIEWS.filter((d) => d.css && d.key !== 'plates' && d.key !== 'streaks')
+			.map((d) => `<span style="color:${d.css}">■</span> ${d.label.split(' (')[0]}`).join(' · ');
+}
+
+async function buildVehicleList() {
+	const select = document.getElementById('vehicle');
+	let ids = [];
+	try {
+		const index = await (await fetch('/data/json/index.json', { cache: 'no-store' })).json();
+		const files = index.json || index.files?.json || index;
+		ids = Object.keys(files).filter((k) => k.startsWith('controllable_') && !k.includes('__')).sort();
+	} catch (e) {
+		ids = [DEFAULT_VEHICLE];
+	}
+	if (!ids.includes(settings.vehicle)) ids.unshift(settings.vehicle);
+	select.innerHTML = ids.map((id) => `<option value="${id}">${id.replace('controllable_', '')}</option>`).join('');
+	select.value = settings.vehicle;
+	// Pieces own physics bodies and step callbacks that are not torn down, so a new vehicle starts a fresh page.
+	select.addEventListener('change', () => {
+		settings.vehicle = select.value;
+		saveSettings();
+		location.hash = encodeURIComponent(select.value);
+		location.reload();
+	});
+}
+
+function buildInputs() {
+	const box = document.getElementById('inputs');
+	const ids = Object.keys(piece.inputs);
+	if (!ids.length) {
+		box.innerHTML = '<div class="muted small">This vehicle has no inputs.</div>';
+		return;
+	}
+	const sliders = [];
+	for (const id of ids) {
+		const st = piece.inputs[id].state;
+		const el = document.createElement('div');
+		el.className = 'slider';
+		const step = (st.max - st.min) / 200;
+		el.innerHTML = `<div class="head"><span>${id.replace(/^INPUT_/, '')}</span><span class="value muted"></span></div>` +
+			`<input type="range" min="${st.min}" max="${st.max}" step="${step}" value="${st.value}">`;
+		const range = el.querySelector('input');
+		const value = el.querySelector('.value');
+		const set = (v) => {
+			range.value = v;
+			value.textContent = (+v).toFixed(2);
+			piece.setInputTargetState(id, +v);
+		};
+		range.addEventListener('input', () => set(range.value));
+		value.textContent = (+st.value).toFixed(2);
+		sliders.push({ id, set, center: st.min < 0 ? 0 : st.value });
+		box.appendChild(el);
+	}
+	document.getElementById('reset-inputs').addEventListener('click', () => sliders.forEach((s) => s.set(s.center)));
+}
+
+function setLoadState(text) {
+	document.getElementById('load-state').textContent = text;
+}
+
+// ---------------------------------------------------------------------------------------------- scene and loop
+
+let controls = null;
+let store = null;
+
+function initScene() {
+	window.ThreeAPI = window.ThreeAPI || new ThreeAPI();
+	store = window.ThreeAPI.initThreeScene(document.getElementById('viewport'), 1, true);
+	const { scene, camera, renderer } = store;
+	scene.background = new Color(0x1b2433);
+
+	const hemi = new HemisphereLight(0xdde6ff, 0x30343c, 2.2);
+	const sun = new DirectionalLight(0xffffff, 2.5);
+	sun.position.set(-40, 80, 30);
+	sun.target.position.copy(mountPos);
+	window.ThreeAPI.addToScene(hemi);
+	window.ThreeAPI.addToScene(sun);
+	window.ThreeAPI.addToScene(sun.target);
+
+	const grid = new GridHelper(200, 40, 0x5b6b85, 0x2c3647);
+	grid.position.set(0, mountPos.y - 8, 0);
+	window.ThreeAPI.addToScene(grid);
+
+	new DebugLines();
+
+	camera.position.set(28, mountPos.y + 10, 26); // front left quarter
+	controls = new OrbitControls(camera, renderer.domElement);
+	controls.target.copy(mountPos);
+	controls.enableDamping = true;
+	controls.update();
+
+	window.addEventListener('resize', () => {
+		camera.aspect = window.innerWidth / window.innerHeight;
+		camera.updateProjectionMatrix();
+		renderer.setSize(window.innerWidth, window.innerHeight);
+	});
+
+	return grid;
+}
+
+function startLoop(grid) {
+	const timer = new Timer();
+	const frame = getFrame();
+	const lastTarget = new Vector3().copy(mountPos);
+
+	function tick() {
+		requestAnimationFrame(tick);
+		timer.update();
+		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.5);
+		frame.elapsedTime = timer.getElapsed();
+		frame.frame++;
+		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.gameTime = frame.systemTime;
+		frame.systemTime += frame.tpf;
+
+		window.AmmoAPI.updatePhysicsSimulation(frame.tpf);
+
+		if (piece && body) {
+			bodyTransformToObj3d(body, bodyObj);
+			updateFlow();
+			// Follow the vehicle (altitude changes, Free flight) without fighting the orbit.
+			tmp.copy(bodyObj.position).sub(lastTarget);
+			controls.target.add(tmp);
+			store.camera.position.add(tmp);
+			lastTarget.copy(bodyObj.position);
+			grid.position.set(Math.round(bodyObj.position.x / 5) * 5, mountPos.y - 8, Math.round(bodyObj.position.z / 5) * 5);
+
+			const rows = readSurfaceForces();
+			drawDebug(rows, frame.tpf);
+			updateReadouts(rows, performance.now());
+		}
+		controls.update();
+
+		window.ThreeAPI.updateCamera();
+		window.ThreeAPI.requestFrameRender(frame);
+		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
+		window.ThreeAPI.applyDynamicGlobalUniforms();
+		window.ThreeAPI.updateAnimationMixers(frame.tpf);
+		window.ThreeAPI.updateSceneMatrixWorld();
+		window.ThreeAPI.applyPostrenderUpdates();
+	}
+	tick();
+}
+
+function loadVehicle() {
+	setLoadState(`Loading ${settings.vehicle}…`);
+	piece = poolFetch('ControllablePiece');
+	piece.initControllable(settings.vehicle, (loaded) => {
+		loaded.addToScene();
+		body = loaded.getAmmoBody();
+		applyGravity();
+		releaseFree = true;
+		buildInputs();
+		const surfaces = Object.keys(loaded.surfaces).length;
+		const engines = Object.keys(loaded.propulsion).length;
+		document.getElementById('vehicle-info').textContent =
+			`${loaded.getLabel()} · ${surfaces} surfaces · ${engines} engines · ${(loaded.getMass() || 0).toLocaleString()} kg`;
+		setLoadState(surfaces ? 'Running' : 'Running (no aerodynamic surfaces on this piece)');
+	}, [mountPos.x, mountPos.y, mountPos.z], [0, 0, 0]);
+}
+
+// ---------------------------------------------------------------------------------------------- boot
+
+loadSettings();
+updateMount();
+buildSidebar();
+buildVehicleList();
+
+evt.setEventKeys(ENUMS.Event);
+initPools();
+window.GameScreen = new GameScreen();
+window.GameScreen.registerAppContainer(document.body);
+window.ThreeAPI = new ThreeAPI();
+setRefDiv(document.body);
+
+window.AMMO = new Ammo();
+window.AmmoAPI = new AmmoAPI(() => {
+	physicsWorld = window.AmmoAPI.initPhysics();
+	setPhysicalWorld(physicsWorld);
+	window.AMMO.then((lib) => {
+		AmmoLib = lib;
+		btTransform = new lib.btTransform();
+		btVec = new lib.btVector3(0, 0, 0);
+		btQuat = new lib.btQuaternion(0, 0, 0, 1);
+		applyGravity();
+		hookForceCapture();
+		window.AmmoAPI.registerPhysicsStepCallback(tunnelStep);
+		setLoadState('Loading content index…');
+		initPipelineAPI(() => loadEditIndex('data/json/index.json', () => {
+			const grid = initScene();
+			startLoop(grid);
+			loadVehicle();
+		}));
+	});
+});
