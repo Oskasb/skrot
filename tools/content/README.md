@@ -48,8 +48,8 @@ The page drives one server-side session through `tools/launcher/routes.js`. The 
 
 | Path | What |
 |---|---|
-| `schemas/**/*.schema.json` | Schemas. The id is derived from the path: `schemas/vehicles/Dynamic.schema.json` → `urn:skrot:vehicles:Dynamic`, `schemas/_shared/Vec3.schema.json` → `urn:skrot:shared:Vec3`. Don't write `$id` (if you do, it must match). |
-| `schemas/bindings.json` | Glob (relative to `data/json`) → schema URN. First match wins. `exclude` skips generated files such as `index.json`. |
+| `data/schemas/**/*.schema.json` | Schemas, a sibling of `data/json`. The id is derived from the path under `data/schemas`: `vehicles/Dynamic.schema.json` → `urn:skrot:vehicles:Dynamic`, `_shared/Vec3.schema.json` → `urn:skrot:shared:Vec3`. Don't write `$id` (if you do, it must match). |
+| `data/schemas/bindings.json` | Glob (relative to `data/json`) → schema URN. First match wins. `exclude` skips generated files such as `index.json`. |
 | `tools/content/schemaRegistry.js` | One AJV instance; indexes, classifies, adds and validates schemas step by step; cross-schema `$ref` by URN. |
 | `tools/content/audit.js` | `AuditRun` (the staged run: `step()`, `runThrough()`, `snapshot()`) and `runAudit()`. |
 | `tools/content/cli/audit.mjs` | CLI wrapper. |
@@ -57,14 +57,18 @@ The page drives one server-side session through `tools/launcher/routes.js`. The 
 | `tools/auditor/` | The auditor page. |
 | `tests/content/` | Fixture tree exercising every check. |
 
-Schemas live outside `data/` on purpose: the editor server indexes and watches everything under `data/`.
+The editor server indexes and watches everything under `data/`, including the schemas. It keys its index by the
+file name before the first dot, so `Dynamic.schema.json` is indexed as `Dynamic` (format `schema`) and
+`bindings.json` as `bindings`. The client only loads JSON assets by name on demand, so the schemas are never loaded
+as content, but their names share the index with content files. The audit reports a content file named like a
+schema (for example `Dynamic.json`) as `DUPLICATE_KEY`.
 
 ## Binding a document to a schema
 
 1. Its own envelope, `{ "_meta": { "$schema": "urn:skrot:..." }, "data": {...} }` (the Mimir style; the schema
    should `$ref` `urn:skrot:shared:Meta`). No existing content uses this yet, because the client reads the
    files as they are.
-2. Otherwise, the first matching glob in `schemas/bindings.json`.
+2. Otherwise, the first matching glob in `data/schemas/bindings.json`.
 
 Unbound files are not errors. They show up as coverage, so schemas can be added one content type at a time.
 
@@ -87,7 +91,7 @@ Schemas mark string fields that name another document with `x-ref`:
 | `JSON_PARSE` | error | File is not valid JSON |
 | `VALIDATION` | error | Document fails its schema (message has the instance path) |
 | `SCHEMA_UNKNOWN` | error | Bound to a URN that doesn't exist or failed to compile |
-| `DUPLICATE_KEY` | error | Two files share a basename |
+| `DUPLICATE_KEY` | error | Two files share a basename, or a content file takes a name a schema file or `bindings.json` uses |
 | `REF_UNRESOLVED` | error | `x-ref` value names no document |
 | `REF_WRONG_TYPE` | error | `x-ref` value names a document of a different schema |
 | `SCHEMA_PARSE` / `SCHEMA_INVALID` / `SCHEMA_ID_MISMATCH` / `SCHEMA_REF_UNRESOLVED` / `SCHEMA_DEF_UNRESOLVED` / `SCHEMA_REF_TARGET_UNKNOWN` | error | Problems in the schemas themselves |
@@ -97,7 +101,7 @@ Schemas mark string fields that name another document with `x-ref`:
 ## Adding a schema for a new content type
 
 1. Run `npm run audit:content -- --coverage` and pick a folder.
-2. Write `schemas/<category>/<Name>.schema.json`. Look at a few real files first, and use the client
+2. Write `data/schemas/<category>/<Name>.schema.json`. Look at a few real files first, and use the client
    code that reads them as the source of truth for enums (for example, `Dynamic.call` mirrors `jointCalls` in
    `ControlUtils.js`).
 3. Add a binding, run the audit, and fix either the schema or the content until it's clean.

@@ -206,7 +206,7 @@ function renderSchemas(snap) {
 	$('#schemas-top-status').replaceChildren(countBox('valid', tally(schemas, (s) => s.checks.valid)));
 	const list = $('#schema-lists');
 	if (schemas.length === 0) {
-		list.replaceChildren(el('div', { class: 'empty-note', text: 'Step or run Index to discover the schemas under schemas/.' }));
+		list.replaceChildren(el('div', { class: 'empty-note', text: 'Step or run Index to discover the schemas under data/schemas/.' }));
 		return;
 	}
 	const unclassified = schemas.filter((s) => !s.group);

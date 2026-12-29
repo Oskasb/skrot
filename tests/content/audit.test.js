@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runAudit, AuditRun } from '../../tools/content/audit.js';
@@ -125,4 +127,18 @@ test('schemas are grouped meta → enums → fragments → roots', () => {
 	});
 	assert.equal(run.stages[0].status, 'fail'); // Wrapped has a mismatched $id
 	assert.equal(run.snapshot().current.id, 'schemas-add-meta');
+});
+
+test('a content key that a schema file also takes in the server index is a duplicate', () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'skrot-audit-'));
+	try {
+		fs.writeFileSync(path.join(dir, 'Kit.json'), '{}');
+		fs.writeFileSync(path.join(dir, 'bindings.json'), '{}');
+		const r = runAudit({ contentRoot: dir, schemaRoot: path.join(FIX, 'schemas'), bindingsFile: path.join(FIX, 'schemas', 'bindings.json') });
+		const dupes = r.issues.filter((i) => i.code === 'DUPLICATE_KEY');
+		assert.deepEqual(dupes.map((i) => i.file).sort(), ['Kit.json', 'bindings.json']);
+		assert.ok(dupes.find((i) => i.file === 'Kit.json').message.includes('schemas/things/Kit.schema.json'));
+	} finally {
+		fs.rmSync(dir, { recursive: true, force: true });
+	}
 });

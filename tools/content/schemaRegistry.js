@@ -1,8 +1,8 @@
 // Schema registry: one AJV (JSON Schema 2020-12) instance holding every *.schema.json under a schema root.
 //
 // Schema ids are URNs derived from the file path, so a schema never has to be renamed in two places:
-//   schemas/vehicles/Dynamic.schema.json  ->  urn:skrot:vehicles:Dynamic
-//   schemas/_shared/Meta.schema.json      ->  urn:skrot:shared:Meta   (leading `_` dropped)
+//   data/schemas/vehicles/Dynamic.schema.json  ->  urn:skrot:vehicles:Dynamic
+//   data/schemas/_shared/Meta.schema.json      ->  urn:skrot:shared:Meta   (leading `_` dropped)
 // A schema may declare its own `$id`, but it must equal the derived URN (otherwise it is reported).
 //
 // The registry is driven in explicit steps by the audit run (tools/content/audit.js), mirroring the

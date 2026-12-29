@@ -5,11 +5,13 @@
 //   Content  Index Content (parse + bind) → Validate Content (AJV) → Resolve Refs (keys + x-ref)
 //
 // A document's key is its file basename without `.json`. The client resolves JSON assets by that
-// name through data/json/index.json, so keys must be unique across the whole content tree.
+// name through data/json/index.json, so keys must be unique across the whole content tree. The editor
+// server builds that index from everything under data/, using the file name before its first dot, so
+// schema files (Dynamic.schema.json -> "Dynamic") and bindings.json take names in the same index.
 //
 // A document is bound to a schema by, in order:
 //   1. its own envelope:  { "_meta": { "$schema": "urn:skrot:..." }, ... }
-//   2. the first matching entry in schemas/bindings.json
+//   2. the first matching entry in data/schemas/bindings.json
 // Unbound documents are not errors; they are reported as coverage so schemas can be adopted gradually.
 
 import fs from 'node:fs';
@@ -22,8 +24,8 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 export const DEFAULTS = {
 	contentRoot: path.join(REPO_ROOT, 'data', 'json'),
-	schemaRoot: path.join(REPO_ROOT, 'schemas'),
-	bindingsFile: path.join(REPO_ROOT, 'schemas', 'bindings.json'),
+	schemaRoot: path.join(REPO_ROOT, 'data', 'schemas'),
+	bindingsFile: path.join(REPO_ROOT, 'data', 'schemas', 'bindings.json'),
 };
 
 const toPosix = (p) => p.replace(/\\/g, '/');
@@ -86,6 +88,7 @@ export class AuditRun {
 		this.docs = []; // file reports (with parsed doc)
 		this.refs = [];
 		this.byKey = new Map();
+		this.reservedKeys = new Map();
 		this.bindingHits = new Map();
 		const { exclude, bindings } = readBindings(this.opts.bindingsFile);
 		this.exclude = exclude;
@@ -129,6 +132,12 @@ export class AuditRun {
 			for (const d of this.docs) {
 				if (!this.byKey.has(d.key)) this.byKey.set(d.key, []);
 				this.byKey.get(d.key).push(d);
+			}
+			// Names the schema side takes in the editor server's index (see the header comment).
+			this.reservedKeys = new Map();
+			const schemaFiles = [...this.registry.schemas.values()].map((s) => s.file);
+			for (const f of [...schemaFiles, this.opts.bindingsFile]) {
+				this.reservedKeys.set(path.basename(f).split('.')[0], this.relSchema(f));
 			}
 			stage.items = this.docs.filter((d) => d.doc !== undefined).map((d) => d.file);
 		}
@@ -255,8 +264,10 @@ export class AuditRun {
 		const problems = [];
 
 		const sameKey = this.byKey.get(entry.key) || [];
-		if (sameKey.length > 1) {
+		const reserved = this.reservedKeys.get(entry.key);
+		if (sameKey.length > 1 || reserved) {
 			const others = sameKey.filter((o) => o !== entry).map((o) => o.file);
+			if (reserved) others.push(reserved);
 			const msg = `key "${entry.key}" is also used by ${others.join(', ')} — the client index can only resolve one of them`;
 			this.issue('error', 'DUPLICATE_KEY', file, msg);
 			entry.checks.key = fail(msg);
