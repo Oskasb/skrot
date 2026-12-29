@@ -272,6 +272,12 @@ class Storage {
 
     set(key, value) {
     //    console.log("DB set", this.settings.name, key, value)
+        // The key names both the object store and the record (out-of-line key); without one, put() throws a
+        // DataError, and the store would be created as "undefined" with a database version bump.
+        if (typeof (key) !== 'string' || key === '') {
+            console.warn("Storage.set without a key, not stored:", this.settings.name, key, value);
+            return;
+        }
         let settings = this.settings;
         let putQueue = this.putQueue;
         putQueue.push(key)

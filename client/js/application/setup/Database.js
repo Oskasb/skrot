@@ -71,7 +71,11 @@ function storeLocalAccountStatus(key, value) {
     db.account[key] = value;
     localStorage.setItem('account', JSON.stringify(db.account));
     console.log("Store Account Data ", db.account);
-    dbs['account'].set(db.account['PLAYER_ID'], db.account);
+    // The IndexedDB copy is keyed by the player id; without a player (no account yet) localStorage holds it alone.
+    // getLoadedAccount only reads it back for a string PLAYER_ID, same as savePlayerStatus only writes with an id.
+    if (typeof (db.account['PLAYER_ID']) === 'string') {
+        dbs['account'].set(db.account['PLAYER_ID'], db.account);
+    }
 }
 
 function getLocalAccountStatus(key) {
