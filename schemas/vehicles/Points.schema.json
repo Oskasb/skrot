@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vehicle Points",
+  "description": "A named set of attachment points (views, lights, engines, surfaces, hardpoints) on a vehicle model.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+      "pos": { "$ref": "urn:skrot:shared:Vec3" },
+      "rot": { "$ref": "urn:skrot:shared:Vec3" },
+      "bone": { "type": "string" },
+      "factors": { "type": "array", "items": { "type": "number" } },
+      "sample": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dynamic": { "type": "string" },
+            "axis": { "type": "string" },
+            "factor": { "type": "number" }
+          },
+          "required": ["dynamic"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["id"],
+    "additionalProperties": false
+  }
+}

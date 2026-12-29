@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vehicle Dynamic",
+  "description": "A driven state (surface, engine, wheel, ...) and the joints, statuses, points and emitters it moves.",
+  "type": "object",
+  "properties": {
+    "dynamic": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+    "state": {
+      "type": "object",
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "value": { "type": "number" },
+        "speed": { "type": "number" }
+      },
+      "required": ["min", "max", "value", "speed"],
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "status": { "type": "string" },
+        "point_status": {
+          "type": "object",
+          "properties": { "point": { "type": "string" }, "status": { "type": "string" } },
+          "required": ["point", "status"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "dynamic": { "type": "string" },
+        "range": { "$ref": "#/$defs/range" },
+        "value": { "type": "number" }
+      },
+      "required": ["dynamic"],
+      "additionalProperties": false
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "joints": { "type": "array", "items": { "$ref": "#/$defs/joint" } },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "key": { "type": "string" }, "factor": { "type": "number" } },
+              "required": ["key"],
+              "additionalProperties": false
+            }
+          },
+          "points": { "type": "array", "items": { "type": "string" } },
+          "emitters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "point": { "type": "string" },
+                "particles": { "type": "array", "items": { "type": "string" } }
+              },
+              "required": ["point", "particles"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["dynamic", "state", "targets"],
+  "additionalProperties": false,
+  "$defs": {
+    "range": {
+      "type": "object",
+      "properties": { "min": { "type": "number" }, "max": { "type": "number" } },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    },
+    "joint": {
+      "type": "object",
+      "properties": {
+        "bone": { "type": "string", "minLength": 1 },
+        "call": {
+          "description": "Must be a key of jointCalls in client/js/application/utils/ControlUtils.js.",
+          "type": "string",
+          "enum": ["applyBoneScale", "applyBoneRotation", "setBoneRotation", "setBonePosition"]
+        },
+        "args": {
+          "description": "Axis names for the call, or a {min, max} range.",
+          "oneOf": [
+            { "type": "array", "items": { "type": "string" } },
+            { "$ref": "#/$defs/range" }
+          ]
+        },
+        "factor": {
+          "oneOf": [
+            { "type": "number" },
+            { "type": "array", "items": { "type": "number" } }
+          ]
+        },
+        "offset": { "type": "number" }
+      },
+      "required": ["bone", "call"],
+      "additionalProperties": false
+    }
+  }
+}

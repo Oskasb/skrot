@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vec3",
+  "description": "An [x, y, z] triple.",
+  "type": "array",
+  "items": { "type": "number" },
+  "minItems": 3,
+  "maxItems": 3
+}

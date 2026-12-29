@@ -5,9 +5,13 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "audit:content": "node tools/content/cli/audit.mjs",
+    "test:content": "node --test tests/content/"
   },
   "dependencies": {
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
     "three": "^0.172.0",
     "ws": "^8.18.0"
   }

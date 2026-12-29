@@ -1,0 +1,3 @@
+{ "$id": "urn:skrot:things:WrongName", "type": "object",
+  "properties": { "_meta": { "$ref": "urn:skrot:shared:Meta" }, "data": { "type": "object", "properties": { "label": { "type": "string" } }, "required": ["label"] } },
+  "required": ["_meta", "data"], "additionalProperties": false }

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vehicle Controls",
+  "description": "Maps player inputs to vehicle control dynamics.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+      "targets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dynamic": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+            "factor": { "type": "number" },
+            "range": { "$ref": "#/$defs/range" }
+          },
+          "required": ["dynamic"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["id", "targets"],
+    "additionalProperties": false
+  },
+  "$defs": {
+    "range": {
+      "type": "object",
+      "properties": { "min": { "type": "number" }, "max": { "type": "number" } },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    }
+  }
+}

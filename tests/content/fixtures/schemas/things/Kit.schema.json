@@ -1,0 +1,6 @@
+{ "type": "object",
+  "properties": {
+    "parts": { "type": "array", "items": { "type": "string", "x-ref": "urn:skrot:things:Part" } },
+    "model": { "type": "string", "x-ref": true }
+  },
+  "required": ["parts"], "additionalProperties": false }

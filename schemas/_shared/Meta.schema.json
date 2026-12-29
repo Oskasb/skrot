@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Metadata",
+  "description": "Optional envelope block. A document of the form { \"_meta\": {...}, \"data\": {...} } binds itself to a schema through _meta.$schema instead of schemas/bindings.json. Not used by existing content yet.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The URN of the schema that validates this file.",
+      "type": "string",
+      "pattern": "^urn:skrot:"
+    },
+    "lineage": {
+      "type": "object",
+      "properties": {
+        "author": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "modifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["author", "createdAt"],
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "string",
+      "enum": ["DRAFT", "IN_REVIEW", "APPROVED", "ARCHIVED"]
+    }
+  },
+  "required": ["$schema"],
+  "additionalProperties": false
+}

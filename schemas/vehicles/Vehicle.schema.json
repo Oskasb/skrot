@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vehicle",
+  "description": "Root config of a controllable vehicle: its model, physics and the point sets and control dynamics attached to it (read by AssetInstance).",
+  "type": "object",
+  "properties": {
+    "model": { "type": "string", "minLength": 1, "x-ref": true },
+    "physical": { "type": "string", "minLength": 1, "x-ref": true },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "file": { "type": "string", "x-ref": "urn:skrot:vehicles:Points" }
+        },
+        "required": ["id", "file"],
+        "additionalProperties": false
+      }
+    },
+    "control_dynamics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+          "file": { "type": "string", "x-ref": "urn:skrot:vehicles:Dynamic" }
+        },
+        "required": ["id", "file"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["model", "points", "control_dynamics"],
+  "additionalProperties": false
+}
