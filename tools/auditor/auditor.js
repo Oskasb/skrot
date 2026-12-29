@@ -1,6 +1,8 @@
 // Content auditor page. Drives the stepped audit session on the server (tools/launcher/routes.js)
 // and renders its snapshot: stage progress, schema and data file reports, failures and the trace.
 
+import { parentIdOf } from '/client/js/data_pipeline/ContentEnvelope.js';
+
 const $ = (sel) => document.querySelector(sel);
 
 const SCHEMA_GROUPS = ['meta', 'enums', 'fragments', 'roots'];
@@ -267,24 +269,71 @@ function renderData(snap) {
 		list.replaceChildren(el('div', { class: 'empty-note', text: 'Data files are indexed after the schema stages. Step, or click Data → Index.' }));
 		return;
 	}
-	const folders = new Map();
-	for (const f of files) {
-		const dir = f.file.includes('/') ? f.file.slice(0, f.file.lastIndexOf('/')) : '.';
-		if (!folders.has(dir)) folders.set(dir, []);
-		folders.get(dir).push(f);
+	// Mimir-style: sections per root schema URN (the schema of top-level documents), grouped by URN category.
+	// Entry documents are not listed on their own: they open as a tree under the document that lists them.
+	const tree = documentTree(snap);
+	const byUrn = new Map();
+	for (const root of tree.roots) {
+		const urn = root.schema || '(not indexed)';
+		if (!byUrn.has(urn)) byUrn.set(urn, []);
+		byUrn.get(urn).push(root);
 	}
-	list.replaceChildren(...[...folders].sort((a, b) => a[0].localeCompare(b[0])).map(([dir, items]) => {
-		const schemasUsed = [...new Set(items.filter((f) => f.schema).map((f) => shortUrn(f.schema)))].join(', ');
-		return collapsible(`data-${dir}`, [
-			el('h3', { class: 'mono', text: dir }),
-			el('span', { class: 'muted', text: schemasUsed || 'no schema' }),
-			el('div', { class: 'header-right' },
-				countBox('schema', tally(items, (f) => f.checks.schema)),
-				countBox('valid', tally(items, (f) => f.checks.valid)),
-				countBox('ids', tally(items, (f) => f.checks.id)),
-				countBox('refs', tally(items, (f) => f.checks.refs))),
-		], () => el('ul', { class: 'audit-items' }, items.map((f) => fileItem(f, snap))));
+	const byCategory = new Map();
+	for (const urn of [...byUrn.keys()].sort()) {
+		const cat = urn.startsWith('urn:skrot:') ? urn.slice('urn:skrot:'.length).split(':').slice(0, -1).join(':') || '(root)' : urn;
+		if (!byCategory.has(cat)) byCategory.set(cat, []);
+		byCategory.get(cat).push(urn);
+	}
+	const statusBoxes = (docs) => [
+		countBox('valid', tally(docs, (f) => f.checks.valid)),
+		countBox('ids', tally(docs, (f) => f.checks.id)),
+		countBox('refs', tally(docs, (f) => f.checks.refs)),
+	];
+	list.replaceChildren(...[...byCategory].map(([cat, urns]) => {
+		const catRoots = urns.flatMap((u) => byUrn.get(u));
+		const catAll = catRoots.flatMap((r) => [r, ...tree.descendants(r)]);
+		return collapsible(`data-cat-${cat}`, [
+			el('h3', { class: 'mono', text: cat }),
+			el('span', { class: 'muted', text: `${urns.length} schema${urns.length === 1 ? '' : 's'} · ${catRoots.length} files · ${catAll.length - catRoots.length} entries` }),
+			el('div', { class: 'header-right' }, statusBoxes(catAll)),
+		], () => el('div', { class: 'urn-sections' }, urns.map((urn) => {
+			const roots = byUrn.get(urn);
+			const all = roots.flatMap((r) => [r, ...tree.descendants(r)]);
+			const entryTypes = [...new Set(all.filter((d) => !roots.includes(d)).map((d) => shortUrn(d.schema || '')))];
+			return collapsible(`data-urn-${urn}`, [
+				el('h3', { class: 'mono', text: shortUrn(urn) }),
+				el('span', { class: 'muted', title: entryTypes.length ? `Entry types: ${entryTypes.join(', ')}` : '', text: `${roots.length} file${roots.length === 1 ? '' : 's'}${all.length > roots.length ? ` · ${all.length - roots.length} entries (${entryTypes.length} type${entryTypes.length === 1 ? '' : 's'})` : ''}` }),
+				el('div', { class: 'header-right' }, statusBoxes(all)),
+			], () => el('ul', { class: 'audit-items' }, roots.map((f) => fileItem(f, snap, tree))));
+		})));
 	}));
+}
+
+/**
+ * Documents as a tree: top-level documents, and each document's entry documents in the order its lists hold them.
+ * An entry whose parent does not exist is shown as a top-level document (the audit reports it).
+ */
+function documentTree(snap) {
+	if (ui.treeFor === snap) return ui.tree;
+	const byId = new Map(snap.files.filter((f) => f.id).map((f) => [f.id, f]));
+	const children = new Map();
+	const roots = [];
+	for (const f of snap.files) {
+		const parentId = f.id ? parentIdOf(f.id) : null;
+		if (parentId && byId.has(parentId)) {
+			if (!children.has(parentId)) children.set(parentId, []);
+			children.get(parentId).push(f);
+		} else roots.push(f);
+	}
+	for (const [parentId, list] of children) {
+		const order = new Map((byId.get(parentId).dependsOn || []).map((d, i) => [d.id, i]));
+		list.sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9) || a.id.localeCompare(b.id));
+	}
+	const childrenOf = (f) => (f.id && children.get(f.id)) || [];
+	const descendants = (f) => childrenOf(f).flatMap((c) => [c, ...descendants(c)]);
+	ui.treeFor = snap;
+	ui.tree = { roots, childrenOf, descendants };
+	return ui.tree;
 }
 
 /** A clickable data.id that opens it in the Dependency Trace. */
@@ -296,21 +345,45 @@ function uniqueIds(list) {
 	return [...new Map(list.map((d) => [d.id, d])).values()];
 }
 
-function fileItem(f, snap) {
+function fileItem(f, snap, tree) {
 	const issues = issuesFor(snap, f.file);
-	const deps = uniqueIds(f.dependsOn || []);
+	const entries = tree ? tree.childrenOf(f) : [];
+	const entryIds = new Set(entries.map((e) => e.id));
+	// Entries are shown in the tree below; list only the other documents this one depends on.
+	const deps = uniqueIds((f.dependsOn || []).filter((d) => !entryIds.has(d.id)));
 	const users = uniqueIds(f.usedBy || []);
-	return el('li', { class: `audit-item${issues.some((i) => i.severity === 'error') ? ' audit-item--has-issues' : ''}` },
-		el('div', { class: 'file-info' },
-			el('h4', {}, f.id ? idChip(f.id, { title: `Trace ${f.id}` }) : el('span', { text: f.file })),
-			el('span', { class: 'file-path' },
-				el('a', { href: `/data/json/${f.file}`, target: '_blank', rel: 'noopener', text: f.file }),
-				f.schema ? ` · ${shortUrn(f.schema)}` : ''),
-			deps.length || users.length ? el('div', { class: 'dep-line' },
-				deps.length ? [el('span', { class: 'dep-label', text: '→ depends on' }), deps.map((d) => idChip(d.id, { missing: !d.resolved, implied: d.kind === 'implied', title: `${d.kind} ref at ${d.path}` }))] : null,
-				users.length ? [el('span', { class: 'dep-label', text: '← used by' }), users.map((u) => idChip(u.id, { implied: u.kind === 'implied', title: `${u.kind} ref at ${u.path} in ${u.file}` }))] : null) : null,
-			issues.length ? el('ul', { class: 'item-issues' }, issues.map((i) => el('li', { text: `[${i.code}] ${i.message}` }))) : null),
-		el('div', { class: 'status-indicators' }, FILE_CHECKS.map((c) => checkBox(c, f.checks[c]))));
+	const key = `doc-${f.id || f.file}`;
+	const open = ui.expanded.has(key);
+	const subtree = tree ? tree.descendants(f) : [];
+	const entryFailures = subtree.filter((d) => FILE_CHECKS.some((c) => d.checks[c]?.pass === false)).length;
+	const item = el('li', { class: `audit-item-wrap${entries.length ? ' has-entries' : ''}` },
+		el('div', { class: `audit-item${issues.some((i) => i.severity === 'error') ? ' audit-item--has-issues' : ''}` },
+			entries.length ? el('button', {
+				class: 'collapse-toggle entry-toggle',
+				type: 'button',
+				'aria-expanded': String(open),
+				title: `${open ? 'Hide' : 'Show'} the entry documents`,
+				text: open ? '▼' : '▶',
+				onclick: () => {
+					if (ui.expanded.has(key)) ui.expanded.delete(key);
+					else ui.expanded.add(key);
+					render();
+				},
+			}) : el('span', { class: 'entry-toggle-spacer' }),
+			el('div', { class: 'file-info' },
+				el('h4', {}, f.id ? idChip(f.id, { title: `Trace ${f.id}` }) : el('span', { text: f.file }),
+					f.entry_id ? el('span', { class: 'muted entry-id', text: ` entry ${f.entry_id}` }) : null),
+				el('span', { class: 'file-path' },
+					el('a', { href: `/data/json/${f.file}`, target: '_blank', rel: 'noopener', text: f.file }),
+					f.schema ? ` · ${shortUrn(f.schema)}` : '',
+					entries.length ? el('span', { class: entryFailures ? 'entry-count entry-count--fail' : 'entry-count', text: ` · ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${subtree.length > entries.length ? ` (${subtree.length} with nested)` : ''}${entryFailures ? `, ${entryFailures} failing` : ''}` }) : null),
+				deps.length || users.length ? el('div', { class: 'dep-line' },
+					deps.length ? [el('span', { class: 'dep-label', text: '→ depends on' }), deps.map((d) => idChip(d.id, { missing: !d.resolved, implied: d.kind === 'implied', title: `${d.kind} ref at ${d.path}` }))] : null,
+					users.length ? [el('span', { class: 'dep-label', text: '← used by' }), users.map((u) => idChip(u.id, { implied: u.kind === 'implied', title: `${u.kind} ref at ${u.path} in ${u.file}` }))] : null) : null,
+				issues.length ? el('ul', { class: 'item-issues' }, issues.map((i) => el('li', { text: `[${i.code}] ${i.message}` }))) : null),
+			el('div', { class: 'status-indicators' }, FILE_CHECKS.map((c) => checkBox(c, f.checks[c])))),
+		open && entries.length ? el('ul', { class: 'audit-items entry-items' }, entries.map((e) => fileItem(e, snap, tree))) : null);
+	return item;
 }
 
 // --- Dependency trace ---------------------------------------------------------------------------

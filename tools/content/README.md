@@ -115,8 +115,11 @@ The auditor page traces the run like the Mimir auditor:
 - **Toolbar**: Schemas and Data stage buttons with progress (click one to run through that stage), and
   **Step** (next item; with **Batch**: the rest of the current stage), **Auto** (all remaining stages) and **Reset**.
 - **Schemas**: grouped Meta / Enums / Fragments / Roots, each schema with index, add, refs, defs and valid boxes.
-- **Data Files Audit**: grouped by folder, each file with schema, meta, id, valid and refs boxes (hover a box for its
-  detail) and its depends-on / used-by data.ids. Click any id to trace it.
+- **Data Files Audit**: like the Mimir auditor, files are listed by their root schema URN (the schema of the top-level
+  document), grouped by URN category (`vehicles`, `world`, `config:files`, …). Each section's valid / ids / refs boxes
+  count its files and all their entries. Entry documents are not listed on their own: expand a file to see its entries
+  as a tree, each with its entry schema and `entry_id`. Every file has schema, meta, id, valid and refs boxes (hover a
+  box for its detail) and its depends-on / used-by data.ids. Click any id to trace it.
 - **Dependency Trace**: pick a data.id to see what it depends on and what uses it, recursively.
 - **Validation Failures** and **Audit Trace**: every issue, and every processed step in order.
 

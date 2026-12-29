@@ -235,6 +235,7 @@ export class AuditRun {
 			return failIndex('ENVELOPE_MISSING', 'not a { "_meta": {...}, "data": {...} } document');
 		}
 		if (typeof entry.doc.data.id === 'string') entry.id = entry.doc.data.id;
+		if (typeof entry.doc.data.entry_id === 'string') entry.entry_id = entry.doc.data.entry_id;
 
 		const meta = this.registry.has(META_URN) ? this.registry.validateDoc(META_URN, entry.doc._meta) : null;
 		entry.checks.meta = !meta ? na('meta schema not available') : meta.ok ? pass('_meta valid') : fail(meta.errors.map(formatAjvError).join('; '));
