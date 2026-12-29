@@ -32,7 +32,7 @@ function el(tag, attrs = {}, ...children) {
 		else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
 		else node.setAttribute(k, v === true ? '' : v);
 	}
-	for (const c of children.flat()) if (c != null && c !== false) node.append(c);
+	for (const c of children.flat(Infinity)) if (c != null && c !== false) node.append(c);
 	return node;
 }
 
@@ -342,21 +342,22 @@ function renderDepTrace(snap) {
 		out.replaceChildren(el('div', { class: 'empty-note', text: `No document has data.id "${ui.traceId}" (yet).` }));
 		return;
 	}
-	const tree = (id, edges, seen, depth) => {
+	const tree = (edge, edges, seen, depth) => {
+		const id = edge.id;
 		const node = byId.get(id);
 		const children = node ? uniqueIds(edges(node)) : [];
 		const cycle = seen.has(id);
-		const label = el('span', { class: 'tree-node' }, idChip(id, { missing: !node }), node ? el('span', { class: 'muted', text: ` ${shortUrn(node.schema || '')}` }) : el('span', { class: 'muted', text: ' (missing)' }), cycle ? el('span', { class: 'muted', text: ' ↺ cycle' }) : null);
+		const label = el('span', { class: 'tree-node' }, idChip(id, { missing: !node || edge.resolved === false, implied: edge.kind === 'implied', title: `${edge.kind} ref at ${edge.path}${edge.file ? ` in ${edge.file}` : ''}` }), node ? el('span', { class: 'muted', text: ` ${shortUrn(node.schema || '')}` }) : el('span', { class: 'muted', text: ' (missing)' }), cycle ? el('span', { class: 'muted', text: ' ↺ cycle' }) : null);
 		if (!children.length || cycle) return el('li', {}, label);
 		if (depth >= 6) return el('li', {}, label, el('span', { class: 'muted', text: ` … ${children.length} more` }));
 		const next = new Set(seen).add(id);
 		return el('li', {}, el('details', { open: depth < 1 }, el('summary', {}, label, el('span', { class: 'muted', text: ` (${children.length})` })),
-			el('ul', { class: 'dep-tree' }, children.map((c) => tree(c.id, edges, next, depth + 1)))));
+			el('ul', { class: 'dep-tree' }, children.map((c) => tree(c, edges, next, depth + 1)))));
 	};
 	const column = (title, edges) => {
 		const children = uniqueIds(edges(doc));
 		return el('div', { class: 'dep-col' }, el('h3', { text: `${title} (${children.length})` }),
-			children.length ? el('ul', { class: 'dep-tree' }, children.map((c) => tree(c.id, edges, new Set([doc.id]), 0))) : el('div', { class: 'empty-note', text: 'none' }));
+			children.length ? el('ul', { class: 'dep-tree' }, children.map((c) => tree(c, edges, new Set([doc.id]), 0))) : el('div', { class: 'empty-note', text: 'none' }));
 	};
 	out.replaceChildren(
 		el('div', { class: 'dep-head' }, el('h4', { class: 'mono', text: doc.id }), el('span', { class: 'file-path' }, el('a', { href: `/data/json/${doc.file}`, target: '_blank', rel: 'noopener', text: doc.file }), ` · ${doc.schema}`)),
