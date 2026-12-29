@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehiclePoint",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T12:12:28.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "vehicle_j35__points_lights", "entry_id": "LIGHTS", "file": "points_j35_lights"}
+}

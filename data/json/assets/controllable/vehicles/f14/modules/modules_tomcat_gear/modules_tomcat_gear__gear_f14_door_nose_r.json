@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:GearF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_gear__gear_f14_door_nose_r",
+    "entry_id": "door_nose_r",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.01, "factor": -2.1},
+      "source": "gear",
+      "sampleSource": "sampleControl",
+      "applyState": "limitByTargetModuleState",
+      "target": {"id": "gear_nose", "min": 0.25, "max": 1.1, "factor": 7},
+      "effectFunction": "applyBoneRotation",
+      "feedback": {"id": "door_nose_r", "rot": "rotateX", "factor": 1}
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_visuals:Action",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_actions__actions_visual_freeze_bolt",
+    "entry_id": "VISUAL_FREEZE_BOLT",
+    "data": {
+      "name": "Freeze",
+      "icon_key": "frostball",
+      "effects": {
+        "fx_selected": "combat_effect_hands_magic_power",
+        "fx_precast": "combat_effect_hands_frost",
+        "fx_active": "combat_effect_frost_missile",
+        "fx_apply": "combat_effect_target_freeze",
+        "fx_post_hit": "damage_effect_stay_frozen",
+        "anim_selected": "GUARD_LOW",
+        "anim_precast": "GUARD_HIGH",
+        "anim_active": "SW_L_T_R",
+        "anim_apply": "GUARD_BACK",
+        "anim_post_hit": "GUARD_SHORT"
+      }
+    }
+  }
+}

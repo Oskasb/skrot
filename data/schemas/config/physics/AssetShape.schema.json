@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Asset Shape",
+  "description": "Entry document: one element of config:files:Physics at /items/[]/PHYSICS/ASSET_SHAPES.",
+  "$comment": "Generated from 77 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "shape": {"type": "string"},
+                  "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                  "pos": {"$ref": "urn:skrot:shared:Vec3"},
+                  "scale": {"$ref": "urn:skrot:shared:Vec3"},
+                  "asset": {"type": ["string", "null"]},
+                  "convex": {"type": "boolean"},
+                  "mass": {"type": "integer"},
+                  "friction": {"type": "number"}
+                },
+                "required": ["shape", "rot", "pos", "scale", "asset", "convex", "mass"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["shapes"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:world_systems:Level",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "world_systems__levels_05",
+    "entry_id": "05",
+    "asset": "asset_ground_big_05",
+    "unit": 8,
+    "name": "Third Underworld",
+    "env": "cave_dusty",
+    "spawns": 640,
+    "level_min": 25,
+    "level_max": 45,
+    "y_min": -20,
+    "y_max": 25
+  }
+}

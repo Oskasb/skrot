@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_b52_engines__engine_g",
+    "entry_id": "ENGINE_G",
+    "pos": [-18, -1.8, -4.75],
+    "rot": [3.142, 0, 0]
+  }
+}

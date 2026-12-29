@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:SurfacesF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_surfaces__surfaces_f14_sweep_l",
+    "entry_id": "sweep_l",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.01, "factor": 0.85},
+      "source": "sweep",
+      "target": "pivot_l",
+      "sampleSource": "sampleControl",
+      "applyState": "applyRotationY",
+      "effectFunction": "applyBoneRotation",
+      "feedback": {
+        "id": "pivot_l",
+        "rot": "rotateX",
+        "factor": 1,
+        "light": {"id": "wing_sweep", "gain": 1}
+      }
+    }
+  }
+}

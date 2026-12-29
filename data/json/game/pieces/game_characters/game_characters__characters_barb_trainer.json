@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Character",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_characters__characters_barb_trainer",
+    "entry_id": "BARB_TRAINER",
+    "data": {
+      "status": {
+        "name": "Joe",
+        "faction": "GOOD",
+        "icon_key": "face_6",
+        "level_table": "level_table_human_default",
+        "level": 9,
+        "height": 2.3,
+        "size": 1.3,
+        "maxHP": 56,
+        "hp": 16,
+        "dmg": 1,
+        "FAST": 1,
+        "xp_value": 50
+      },
+      "actor": "ACTOR_BARB",
+      "equipment": ["AXE_SLICER", "HELMET_VIKING", "BARB_BREASTPLATE", "BARB_GREAVES", "BELT_PLATE"]
+    }
+  }
+}

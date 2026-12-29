@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Character",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_characters__characters_companion_one",
+    "entry_id": "COMPANION_ONE",
+    "data": {
+      "status": {
+        "name": "Victor",
+        "faction": "GOOD",
+        "icon_key": "face_2",
+        "level_table": "level_table_human_default",
+        "level": 6,
+        "companion": 1,
+        "following": null,
+        "aggro_range": 39,
+        "height": 1.85,
+        "size": 1,
+        "hp": 20,
+        "maxHP": 20,
+        "dmg": 1,
+        "FAST": 1,
+        "xp_value": 20,
+        "ability_slots": 2
+      },
+      "abilities": {"magic_missiles": {"level": 5}, "heal_minor": {"level": 8}},
+      "actor": "ACTOR_FIGHTER",
+      "equipment": [
+        "AXE_SLICER",
+        "HELMET_VIKING_GREEN",
+        "BELT_PLATE_GREEN",
+        "SHIRT_CHAIN",
+        "LEGS_CHAIN",
+        "BOOTS_SCALE_GREEN",
+        "GLOVES_SCALE_GREEN",
+        "BREASTPLATE_GREEN"
+      ],
+      "inventory": []
+    }
+  }
+}

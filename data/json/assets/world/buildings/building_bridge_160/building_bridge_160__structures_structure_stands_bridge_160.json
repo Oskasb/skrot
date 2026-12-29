@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BuildingStructure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T18:43:13.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_bridge_160__structures_structure_stands_bridge_160",
+    "entry_id": "structure_stands_bridge_160",
+    "pos": [9, 0, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

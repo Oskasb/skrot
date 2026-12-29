@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_b52_surfaces__rudder",
+    "entry_id": "RUDDER",
+    "pos": [0, 3.5, -20],
+    "rot": [0, 0, 0],
+    "sample": [{"dynamic": "SURFACE_RUDDER", "axis": "rotateY", "factor": 0.1}]
+  }
+}

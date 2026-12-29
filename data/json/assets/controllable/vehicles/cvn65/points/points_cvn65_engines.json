@@ -1,23 +1,20 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Points",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-23T11:15:01.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-23T11:15:01.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "points_cvn65_engines",
     "items": [
-      {"id": "ENGINE_A",         "pos": [20, -1.8,  4.75],      "rot": [0, 0, 0]},
-      {"id": "ENGINE_B",         "pos": [18, -1.8,  4.75],      "rot": [0, 0, 0]},
-      {"id": "ENGINE_C",         "pos": [11.6, -1.5,  -2.75],   "rot": [0, 0, 0]},
-      {"id": "ENGINE_D",         "pos": [9.8,  -1.5,  -2.75],   "rot": [0, 0, 0]},
-      {"id": "ENGINE_E",         "pos": [-9.8, -1.5,  -2.75],   "rot": [0, 0, 0]},
-      {"id": "ENGINE_F",         "pos": [-11.6, -1.5, -2.75],   "rot": [0, 0, 0]},
-      {"id": "ENGINE_G",         "pos": [-18, -1.8, 4.75],      "rot": [0, 0, 0]},
-      {"id": "ENGINE_H",         "pos": [-20, -1.8, 4.75],      "rot": [0, 0, 0]}
+      "points_cvn65_engines__engine_a",
+      "points_cvn65_engines__engine_b",
+      "points_cvn65_engines__engine_c",
+      "points_cvn65_engines__engine_d",
+      "points_cvn65_engines__engine_e",
+      "points_cvn65_engines__engine_f",
+      "points_cvn65_engines__engine_g",
+      "points_cvn65_engines__engine_h"
     ]
   }
 }

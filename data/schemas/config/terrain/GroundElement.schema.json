@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ground Element",
+  "description": "Entry document: one element of config:files:ThreedataTerrain at /items/[]/TERRAIN/GROUND_ELEMENTS.",
+  "$comment": "Generated from 1 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "data_key": {
+                "type": "string",
+                "$refSchema": "urn:skrot:config:files:ThreedataTerrain"
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "lod_map": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x_min": {"type": "number"},
+                          "x_max": {"type": "number"},
+                          "y_min": {"type": "number"},
+                          "y_max": {"type": "number"},
+                          "asset": {"type": "string"},
+                          "shade": {"type": "integer"}
+                        },
+                        "required": ["x_min", "x_max", "y_min", "y_max", "asset", "shade"],
+                        "additionalProperties": false
+                      }
+                    }
+                  }
+                },
+                "required": ["lod_map"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["data_key", "config"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

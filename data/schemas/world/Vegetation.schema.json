@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vegetation",
+  "description": "Documents in assets/world/vegetation.",
+  "$comment": "Generated from 2 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "side_tiles": {"type": "integer"},
+        "density": {"type": "integer"},
+        "tile_scale": {"type": "number"},
+        "biomes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {"type": "string", "$refSchema": "urn:skrot:world:Plant"}
+            }
+          }
+        }
+      },
+      "required": ["id", "side_tiles", "density", "tile_scale", "biomes"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

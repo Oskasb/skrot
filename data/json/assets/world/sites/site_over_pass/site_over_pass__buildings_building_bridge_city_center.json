@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T19:42:17.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_over_pass__buildings_building_bridge_city_center",
+    "entry_id": "building_bridge_city_center",
+    "pos": [0, 40, -240],
+    "rot": [0, 1.574, 0],
+    "scale": [1.2, 1.2, 1.2]
+  }
+}

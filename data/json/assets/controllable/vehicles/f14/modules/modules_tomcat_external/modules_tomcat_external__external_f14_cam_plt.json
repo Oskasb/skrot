@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:ExternalF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_external__external_f14_cam_plt",
+    "entry_id": "cam_plt",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.05, "factor": 0.6},
+      "source": "cam_pilot",
+      "feedback": {},
+      "sampleSource": "sampleControl",
+      "target": {"id": "cam_plt", "zero_ctrl": ["cam_ext"], "slerp": 0.91},
+      "applyState": "cameraMode",
+      "effectFunction": "zeroEffect"
+    }
+  }
+}

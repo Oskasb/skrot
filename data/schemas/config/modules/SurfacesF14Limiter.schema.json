@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Surfaces F14 Limiter",
+  "description": "Entry document: one element of config:modules:SurfacesF14 at /data/target/limiters.",
+  "$comment": "Generated from 2 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "min": {"type": "number"},
+        "max": {"type": "integer"},
+        "factor": {"type": "integer"}
+      },
+      "required": ["id", "entry_id", "min", "max", "factor"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

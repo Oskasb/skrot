@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_weapons__items_item_staff_basic",
+    "entry_id": "ITEM_STAFF_BASIC",
+    "data": {
+      "visual_id": "VISUAL_STAFF_BASIC",
+      "equip_slot": "SLOT_HAND_R",
+      "status_add_modifiers": [{"status": "ACTIONS", "value": "ACTION_SWORD_SLASH"}],
+      "status": {"NAME": "Simple Staff", "ITEM_LEVEL": 1, "ITEM_TYPE": "STAVE", "RARITY": "PLAIN"}
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:SpriteFontData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "text_elements__sprite_font_font_16x16__data_sprite_font_debug",
+    "entry_id": "sprite_font_debug",
+    "config": {"letter_width": 0.0011, "letter_height": 0.0025, "row_spacing": 1e-8}
+  }
+}

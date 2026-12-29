@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_collision_lights",
+    "entry_id": "collision_lights",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.15, "factor": 1},
+      "source": "collision_lights",
+      "sampleSource": "sampleControl",
+      "applyState": "lightMasterSystem",
+      "target": {
+        "lights": [
+          "modules_tomcat_cockpit__cockpit_f14_collision_lights__lights_collision_l",
+          "modules_tomcat_cockpit__cockpit_f14_collision_lights__lights_coll_low_l",
+          "modules_tomcat_cockpit__cockpit_f14_collision_lights__lights_coll_low_r"
+        ],
+        "curve": "centerBlipp",
+        "cycle_time": 1
+      },
+      "effectFunction": "applyLightState",
+      "feedback": {"light": {"id": "xx_99", "gain": 1}}
+    }
+  }
+}

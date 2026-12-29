@@ -1,10 +1,7 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Vehicle",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-12T13:52:07.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -12,22 +9,22 @@
     "model": "model_pv9031",
     "physical": "physical_pv_9031",
     "points": [
-      {"id": "VIEWS",           "file": "points_pv9031_views"},
-      {"id": "LIGHTS",          "file": "points_pv9031_lights"},
-      {"id": "ENGINES",         "file": "points_pv9031_engines"},
-      {"id": "SURFACES",        "file": "points_pv9031_surfaces"}
+      "vehicle_pv9031__points_views",
+      "vehicle_pv9031__points_lights",
+      "vehicle_pv9031__points_engines",
+      "vehicle_pv9031__points_surfaces"
     ],
     "control_dynamics": [
-      {"id": "DYNAMIC_RUDDER",          "file": "dynamic_pv9031_rudder"},
-      {"id": "DYNAMIC_ENGINE_A",        "file": "dynamic_pv9031_engine_a"},
-      {"id": "DYNAMIC_WHEEL_FL",        "file": "dynamic_pv9031_wheel_fl"},
-      {"id": "DYNAMIC_WHEEL_FR",        "file": "dynamic_pv9031_wheel_fr"},
-      {"id": "DYNAMIC_WHEEL_RL",        "file": "dynamic_pv9031_wheel_l"},
-      {"id": "DYNAMIC_WHEEL_RR",        "file": "dynamic_pv9031_wheel_r"},
-      {"id": "DYNAMIC_SUSP_FL",         "file": "dynamic_pv9031_susp_fl"},
-      {"id": "DYNAMIC_SUSP_FR",         "file": "dynamic_pv9031_susp_fr"},
-      {"id": "DYNAMIC_SUSP_RL",         "file": "dynamic_pv9031_susp_l"},
-      {"id": "DYNAMIC_SUSP_RR",         "file": "dynamic_pv9031_susp_r"}
+      "vehicle_pv9031__control_dynamics_dynamic_rudder",
+      "vehicle_pv9031__control_dynamics_dynamic_engine_a",
+      "vehicle_pv9031__control_dynamics_dynamic_wheel_fl",
+      "vehicle_pv9031__control_dynamics_dynamic_wheel_fr",
+      "vehicle_pv9031__control_dynamics_dynamic_wheel_rl",
+      "vehicle_pv9031__control_dynamics_dynamic_wheel_rr",
+      "vehicle_pv9031__control_dynamics_dynamic_susp_fl",
+      "vehicle_pv9031__control_dynamics_dynamic_susp_fr",
+      "vehicle_pv9031__control_dynamics_dynamic_susp_rl",
+      "vehicle_pv9031__control_dynamics_dynamic_susp_rr"
     ]
   }
 }

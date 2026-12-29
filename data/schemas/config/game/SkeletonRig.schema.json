@@ -1,0 +1,1208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Skeleton Rig",
+  "description": "Entry document: one element of config:files:GameSkeletons at /items/[]/GAME/SKELETON_RIGS.",
+  "$comment": "Generated from 3 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "joints": {
+              "type": "object",
+              "properties": {
+                "SKIN": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "HEAD": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "PELVIS": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "GRIP_R": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "GRIP_L": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "FOOT_R": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "FOOT_L": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "PROP_1": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "PROP_2": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "PROP_3": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "HAND_L": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "HAND_R": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "SPINE_0": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "SPINE_1": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "SPINE_2": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "UPPER_ARM_R": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "UPPER_ARM_L": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "FOREARM_R": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "FOREARM_L": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "CLAVICLE_R": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "CLAVICLE_L": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "NECK": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "CALF_R": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                },
+                "CALF_L": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {"$ref": "urn:skrot:shared:Vec3"},
+                    "rot": {"$ref": "urn:skrot:shared:Vec3"},
+                    "scale": {"$ref": "urn:skrot:shared:Vec3"}
+                  },
+                  "required": ["offset", "rot", "scale"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["SKIN", "HEAD", "PELVIS", "GRIP_R", "GRIP_L", "FOOT_R", "FOOT_L"],
+              "additionalProperties": false
+            },
+            "animations": {
+              "type": "object",
+              "properties": {
+                "IDLE": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "WALK": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "RUN": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "IDL_LO_CB": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "IDL_HI_CB": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "ATTACK_1": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "ATTACK_2": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "DEAD": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "FALL": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "SET_LFT_FF": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_LFT_FF": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "SET_RT_FF": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_RT_FF": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_HI_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_MID_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_LOW_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_LNG_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_SHT_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_BCK_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_HNG_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_INS_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "GD_SID_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "SW_BCK_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "SW_SID_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "CT_TR_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "CT_MR_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "CT_TC_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "CT_ML_R": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "number"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "WALK_BODY": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "WALK_COMBAT": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "SIT": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "SLEEP": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "DANCE_1": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "DANCE_2": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "DANCE_3": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "DANCE_4": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "BK_SWING": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "HI_SWING": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "JMP_SWING": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "MLE_SLSH_HI": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                },
+                "MLE_SLS_LO": {
+                  "type": "object",
+                  "properties": {
+                    "time_scale": {"type": "integer"},
+                    "weight": {"type": "integer"},
+                    "fade": {"type": "number"},
+                    "channel": {"type": "integer"},
+                    "loop": {"type": "integer"},
+                    "clamp": {"type": "integer"},
+                    "sync": {"type": "integer"}
+                  },
+                  "required": ["time_scale", "weight", "fade", "channel", "loop", "clamp", "sync"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["IDLE", "RUN"],
+              "additionalProperties": false
+            },
+            "action_maps": {
+              "type": "object",
+              "properties": {
+                "IDLE_LEGS": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "active": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "active"],
+                    "additionalProperties": false
+                  }
+                },
+                "IDLE_HANDS": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "active"],
+                    "additionalProperties": false
+                  }
+                },
+                "MOVE": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "active": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "active"],
+                    "additionalProperties": false
+                  }
+                },
+                "MOVE_COMBAT": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "active": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "active"],
+                    "additionalProperties": false
+                  }
+                },
+                "STAND_COMBAT": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "active": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "active"],
+                    "additionalProperties": false
+                  }
+                },
+                "ENGAGING": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "DISENGAGING": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "COMBAT": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "_COMBAT": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "LIE_DEAD": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "FALL_DOWN": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_SHORT": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_HIGH": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_SIDE": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "CUT": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "SW_BK_R": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "SW_L_T_R": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "SW_M_R_R": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_INSIDE": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_HANG": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_LONG": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_LOW": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                },
+                "GUARD_BACK": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {"type": "string"},
+                      "source": {"type": "array", "items": {"type": "string"}},
+                      "init": {"type": "array", "items": {"type": "string"}},
+                      "active": {"type": "array", "items": {"type": "string"}},
+                      "end": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["name", "source", "init", "active", "end"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "IDLE_LEGS",
+                "IDLE_HANDS",
+                "MOVE",
+                "MOVE_COMBAT",
+                "STAND_COMBAT",
+                "ENGAGING",
+                "DISENGAGING",
+                "COMBAT"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": ["joints", "animations", "action_maps"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

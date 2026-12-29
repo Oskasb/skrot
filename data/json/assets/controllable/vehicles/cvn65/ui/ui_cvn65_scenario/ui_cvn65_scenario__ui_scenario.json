@@ -1,0 +1,73 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-23T15:51:10.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_cvn65_scenario__ui_scenario",
+    "entry_id": "UI_SCENARIO",
+    "ui": "DomControlButtonRow",
+    "html": "ui_cam_controls",
+    "class": "ui_scenario_cvn65",
+    "selections": [
+      {
+        "sample": "PRESS",
+        "select": "scenario_idle",
+        "label": "Idle",
+        "call": "APPLY_SCENARIO",
+        "init": true
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_solo_f14",
+        "label": " F14 OCEAN",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_launch_f14",
+        "label": "F14 ISLAND",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_launch_j29",
+        "label": "J29 ISLAND",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_launch_b52",
+        "label": "B52 ISLAND",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_drive_pv9031",
+        "label": "CAR",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_fill",
+        "label": "MAX",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_edit",
+        "label": "EDIT WORLD",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      }
+    ],
+    "input_targets": []
+  }
+}

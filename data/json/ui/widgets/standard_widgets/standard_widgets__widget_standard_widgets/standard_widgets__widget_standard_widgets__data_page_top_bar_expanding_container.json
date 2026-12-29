@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:WidgetData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "standard_widgets__widget_standard_widgets__data_page_top_bar_expanding_container",
+    "entry_id": "page_top_bar_expanding_container",
+    "layout": "layout_top_bar_expanding_container",
+    "surface": {
+      "nineslice": "nineslice_surface_debug",
+      "feedback": "feedback_surface_header_text_box"
+    }
+  }
+}

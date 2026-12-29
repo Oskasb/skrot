@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-13T13:07:28.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_airport_alpha__buildings_building_block_alpha",
+    "entry_id": "building_block_alpha",
+    "pos": [-110, 0, -130],
+    "rot": [0, -1.87079, 0],
+    "scale": [1.5, 1.5, 1.5]
+  }
+}

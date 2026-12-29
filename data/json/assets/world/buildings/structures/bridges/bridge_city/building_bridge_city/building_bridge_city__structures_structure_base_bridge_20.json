@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureGroupStructure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-21T12:00:24.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_bridge_city__structures_structure_base_bridge_20",
+    "entry_id": "structure_base_bridge_20",
+    "pos": [0, 0, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

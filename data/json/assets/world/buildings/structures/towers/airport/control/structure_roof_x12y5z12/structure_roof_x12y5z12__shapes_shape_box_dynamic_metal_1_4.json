@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "oskar", "createdAt": "2025-03-24T07:59:50.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_roof_x12y5z12__shapes_shape_box_dynamic_metal_1_4",
+    "entry_id": "shape_box_dynamic_metal_1",
+    "pos": [-7, 2.135, -7.25],
+    "rot": [-0.405, 0, 0],
+    "scale": [14, 0.5, 14.95]
+  }
+}

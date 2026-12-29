@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor_purple__visuals_boots_scale_purple",
+    "entry_id": "BOOTS_SCALE_PURPLE",
+    "data": {"model_asset": "asset_scale_purple_boots"}
+  }
+}

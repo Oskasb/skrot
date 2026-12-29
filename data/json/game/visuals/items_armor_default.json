@@ -1,134 +1,37 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameVisuals",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "items_armor_default",
-    "items": [{
-      "GAME":{
-        "VISUALS":[
-          {
-            "id":"LEGS_BRONZE",
-            "data":{
-              "model_asset":"asset_bronze_legs"
-            }
-          },
-          {
-            "id":"BREASTPLATE_BRONZE",
-            "data":{
-              "model_asset":"asset_bronze_bp"
-            }
-          },
-          {
-            "id":"HELMET_BRONZE",
-            "data":{
-              "model_asset":"asset_helmet_bronze"
-            }
-          },
-          {
-            "id":"HAT_CLOTH_WHITE",
-            "data":{
-              "model_asset":"asset_hat_cloth_white"
-            }
-          },
-          {
-            "id":"HAT_CLOTH_YELLOW",
-            "data":{
-              "model_asset":"asset_hat_cloth_yellow"
-            }
-          },
-          {
-            "id":"HAT_POINTY_WHITE",
-            "data":{
-              "model_asset":"asset_hat_pointy_white"
-            }
-          },
-          {
-            "id":"HAT_CLOTH_BLUE",
-            "data":{
-              "model_asset":"asset_hat_cloth_blue"
-            }
-          },
-          {
-            "id":"HAT_CLOTH_RED",
-            "data":{
-              "model_asset":"asset_hat_cloth_red"
-
-            }
-          },
-          {
-            "id":"HAT_LEATHER_BROWN",
-            "data":{
-              "model_asset":"asset_hat_leather_brown"
-            }
-          },
-          {
-            "id":"BRACER_BRONZE",
-            "data":{
-              "model_asset":"asset_bracer_bronze"
-            }
-          },
-          {
-            "id":"BELT_BRONZE",
-            "data":{
-              "model_asset":"asset_belt_bronze"
-            }
-          },
-          {
-            "id":"HELMET_VIKING",
-            "data":{
-              "model_asset":"asset_helmetviking"
-            }
-          },
-          {
-            "id":"BELT_PLATE",
-            "data":{
-              "model_asset":"asset_beltplate"
-            }
-          },
-          {
-            "id":"SHIRT_CHAIN",
-            "data":{
-              "model_asset":"asset_chain_shirt"
-            }
-          },
-          {
-            "id":"SHIRT_SCALE",
-            "data":{
-              "model_asset":"asset_scale_shirt"
-            }
-          },
-          {
-            "id":"LEGS_CHAIN",
-            "data":{
-              "model_asset":"asset_chain_legs"
-            }
-          },
-          {
-            "id":"LEGS_SCALE",
-            "data":{
-              "model_asset":"asset_scale_legs"
-            }
-          },
-          {
-            "id":"BOOTS_SCALE",
-            "data":{
-              "model_asset":"asset_scale_boots"
-            }
-          },
-          {
-            "id":"GLOVES_SCALE",
-            "data":{
-              "model_asset":"asset_scale_gloves"
-            }
-          }
-        ]
+    "items": [
+      {
+        "GAME": {
+          "VISUALS": [
+            "items_armor_default__visuals_legs_bronze",
+            "items_armor_default__visuals_breastplate_bronze",
+            "items_armor_default__visuals_helmet_bronze",
+            "items_armor_default__visuals_hat_cloth_white",
+            "items_armor_default__visuals_hat_cloth_yellow",
+            "items_armor_default__visuals_hat_pointy_white",
+            "items_armor_default__visuals_hat_cloth_blue",
+            "items_armor_default__visuals_hat_cloth_red",
+            "items_armor_default__visuals_hat_leather_brown",
+            "items_armor_default__visuals_bracer_bronze",
+            "items_armor_default__visuals_belt_bronze",
+            "items_armor_default__visuals_helmet_viking",
+            "items_armor_default__visuals_belt_plate",
+            "items_armor_default__visuals_shirt_chain",
+            "items_armor_default__visuals_shirt_scale",
+            "items_armor_default__visuals_legs_chain",
+            "items_armor_default__visuals_legs_scale",
+            "items_armor_default__visuals_boots_scale",
+            "items_armor_default__visuals_gloves_scale"
+          ]
+        }
       }
-    }]
+    ]
   }
 }

@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:physics:AssetShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T12:25:04.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physics_parameters__asset_shapes_asset_table_3",
+    "entry_id": "asset_table_3",
+    "data": {
+      "shapes": [
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 0.45, 0],
+          "scale": [90, 90, 290],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:WidgetData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "standard_widgets__widget_standard_widgets__data_widget_hostile_portrait_button",
+    "entry_id": "widget_hostile_portrait_button",
+    "layout": "layout_companion_portrait_button",
+    "text": {"sprite_font": "sprite_font_button_big", "feedback": "feedback_text_action_button"},
+    "icon": {"icon_config": "button_icon_config", "feedback": "feedback_button_icon"},
+    "surface": {
+      "nineslice": "nineslice_surface_portrait_button",
+      "feedback": "feedback_opponent_icon_button"
+    }
+  }
+}

@@ -1,28 +1,22 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2025-03-25T09:02:32.000Z"
-    },
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "oskar", "createdAt": "2025-03-25T09:02:32.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "structure_compound_wall_corner",
     "shapes": [
-
-      {"id": "shape_box_static_stone_1",  "pos": [0, -1.0, 10], "rot": [0, 0, 0],   "scale":[3,   2, 20]},
-      {"id": "shape_box_static_stone_1",  "pos": [0, -1.0,-10], "rot": [0, 0, 0],   "scale":[3,   2, 20]},
-
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 7, -15], "rot": [0, 0, 0], "scale":  [2,   2, 10]},
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 7,  -5], "rot": [0, 0, 0], "scale":  [2,   2, 10]},
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 3,-15], "rot": [0, 0, 0], "scale":  [2,   6, 10]},
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 3, -5], "rot": [0, 0, 0], "scale":  [2,   6, 10]},
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 3,  5], "rot": [0, 0, 0], "scale":  [2,   6, 10]},
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 3, 15], "rot": [0, 0, 0], "scale":  [2,   6, 10]},
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 7,   5], "rot": [0, 0, 0], "scale":  [2,   2, 10]},
-      {"id": "shape_box_dynamic_stone_1", "pos": [0, 7,  15], "rot": [0, 0, 0], "scale":  [2,   2, 10]}
-
+      "structure_compound_wall_corner__shapes_shape_box_static_stone_1",
+      "structure_compound_wall_corner__shapes_shape_box_static_stone_1_2",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1_2",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1_3",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1_4",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1_5",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1_6",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1_7",
+      "structure_compound_wall_corner__shapes_shape_box_dynamic_stone_1_8"
     ]
   }
 }

@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:IconElementData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "icon_elements__icon_elements_gui_16x16__data_icon_full_size",
+    "entry_id": "icon_full_size",
+    "config": {
+      "innersize": {"x": 1, "y": 1, "z": 0},
+      "offset": {"x": 0.5, "y": 0.5, "z": 0},
+      "atlas_key": "GUI_16x16",
+      "stretch": false
+    }
+  }
+}

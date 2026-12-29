@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_belt_plate_black",
+    "entry_id": "ITEM_BELT_PLATE_BLACK",
+    "data": {
+      "visual_id": "VISUAL_BELT_PLATE_BLACK",
+      "equip_slot": "SLOT_WAIST",
+      "status_add_modifiers": [{"status": "MAX_HP", "value": 5}],
+      "status": {
+        "NAME": "Helmet",
+        "ITEM_LEVEL": 20,
+        "ITEM_TYPE": "PLATE_MAIL",
+        "RARITY": "UNCOMMON",
+        "QUALITY": "GOOD"
+      }
+    }
+  }
+}

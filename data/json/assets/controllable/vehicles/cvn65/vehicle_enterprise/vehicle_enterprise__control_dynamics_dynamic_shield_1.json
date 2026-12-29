@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-27T09:04:49.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_enterprise__control_dynamics_dynamic_shield_1",
+    "entry_id": "DYNAMIC_SHIELD_1",
+    "file": "dynamic_cvn65_shield_1"
+  }
+}

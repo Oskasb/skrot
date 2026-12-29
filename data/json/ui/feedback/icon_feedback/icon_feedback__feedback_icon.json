@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:Feedback",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "icon_feedback__feedback_icon",
+    "entry_id": "ICON",
+    "data": [
+      "icon_feedback__feedback_icon__data_feedback_icon_action_point_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_swing_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_hp_bar_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_portrait_swing_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_portrait_hp_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_xp_bar_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_action_status_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_action_progress",
+      "icon_feedback__feedback_icon__data_feedback_button_icon",
+      "icon_feedback__feedback_icon__data_feedback_button_icon_grey",
+      "icon_feedback__feedback_icon__data_feedback_icon_action",
+      "icon_feedback__feedback_icon__data_feedback_attack_icon",
+      "icon_feedback__feedback_icon__data_feedback_icon_button",
+      "icon_feedback__feedback_icon__data_feedback_icon_button_friendly",
+      "icon_feedback__feedback_icon__data_feedback_icon_button_neutral",
+      "icon_feedback__feedback_icon__data_feedback_icon_button_item",
+      "icon_feedback__feedback_icon__data_feedback_icon_progress",
+      "icon_feedback__feedback_icon__data_feedback_icon_item",
+      "icon_feedback__feedback_icon__data_feedback_action_button_disabled",
+      "icon_feedback__feedback_icon__data_feedback_action_button_unavailable",
+      "icon_feedback__feedback_icon__data_feedback_action_button_available",
+      "icon_feedback__feedback_icon__data_feedback_action_button_enabled",
+      "icon_feedback__feedback_icon__data_feedback_action_button_activating",
+      "icon_feedback__feedback_icon__data_feedback_action_button_active",
+      "icon_feedback__feedback_icon__data_feedback_action_button_cooldown",
+      "icon_feedback__feedback_icon__data_feedback_stick_icon",
+      "icon_feedback__feedback_icon__data_feedback_axis_icon"
+    ]
+  }
+}

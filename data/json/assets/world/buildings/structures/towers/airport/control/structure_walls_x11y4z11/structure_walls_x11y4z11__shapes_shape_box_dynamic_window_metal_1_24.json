@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T17:14:58.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_walls_x11y4z11__shapes_shape_box_dynamic_window_metal_1_24",
+    "entry_id": "shape_box_dynamic_window_metal_1",
+    "pos": [-3, 1.5, -11.5],
+    "rot": [0, 0, 0],
+    "scale": [3, 3, 0.5]
+  }
+}

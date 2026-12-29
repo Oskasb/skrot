@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j35_surfaces__aeilron_l",
+    "entry_id": "AEILRON_L",
+    "pos": [4, 0.45, -1.95],
+    "rot": [0, 0, 0],
+    "sample": [{"dynamic": "SURFACE_ROLL_L", "axis": "rotateX", "factor": -0.42}]
+  }
+}

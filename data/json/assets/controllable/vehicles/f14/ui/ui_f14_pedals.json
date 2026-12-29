@@ -1,24 +1,8 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2024-12-25T07:29:35.000Z"
-    },
+    "$schema": "urn:skrot:vehicles:Ui",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-25T07:29:35.000Z"},
     "status": "DRAFT"
   },
-  "data": {
-    "id": "ui_f14_pedals",
-    "items": [
-      {
-        "id": "UI_PEDALS",
-        "ui": "DomYawPedals",
-        "html": "ui_yaw_pedals",
-        "class": "ui_yaw_pedals",
-        "input_targets": [
-          {"sample":"AXIS_X", "target":"INPUT_YAW", "init": 0}
-        ]
-      }
-    ]
-  }
+  "data": {"id": "ui_f14_pedals", "items": ["ui_f14_pedals__ui_pedals"]}
 }

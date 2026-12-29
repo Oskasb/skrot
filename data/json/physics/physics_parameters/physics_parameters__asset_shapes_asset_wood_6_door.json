@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:physics:AssetShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T12:25:04.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physics_parameters__asset_shapes_asset_wood_6_door",
+    "entry_id": "asset_wood_6_door",
+    "data": {
+      "shapes": [
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 0, 0],
+          "scale": [80, 20, 200],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 4, 0],
+          "scale": [80, 60, 200],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 2.5, -2],
+          "scale": [80, 500, 200],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 2.5, 2],
+          "scale": [80, 500, 200],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        }
+      ]
+    }
+  }
+}

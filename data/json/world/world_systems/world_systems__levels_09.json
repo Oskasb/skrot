@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:world_systems:Level",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "world_systems__levels_09",
+    "entry_id": "09",
+    "asset": "asset_ground_big_09",
+    "unit": 8,
+    "name": "Lower Caverns",
+    "env": "cave_dusty",
+    "spawns": 440,
+    "level_min": 5,
+    "level_max": 15,
+    "y_min": -20,
+    "y_max": 25
+  }
+}

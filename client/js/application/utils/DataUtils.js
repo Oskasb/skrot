@@ -2,6 +2,7 @@ import { PipelineAPI } from "../../data_pipeline/PipelineAPI.js";
 import {isDev} from "./DebugUtils.js";
 import {poolFetch} from "./PoolUtils.js";
 import {loadAsset} from "./AssetUtils.js";
+import {ENTRY_SEPARATOR} from "../../data_pipeline/ContentEnvelope.js";
 
 let pipelineAPI = new PipelineAPI();
 
@@ -150,6 +151,8 @@ function getJsonUrlByFileName(fileName) {
 function listJsonFilesByFirstSubstring(substr, splitBy, store, ext) {
     let files = configs.files[ext]
     for (let key in files) {
+        // Entry documents (site_x__buildings_y) are parts of their parent file, not files of their own kind.
+        if (key.indexOf(ENTRY_SEPARATOR) !== -1) continue;
         if (!substr) {
             store.push(key);
         } else {

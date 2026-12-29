@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:SurfaceNineslice",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_elements__surface_nineslice_gui_16x16",
+    "entry_id": "GUI_16x16",
+    "data": [
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_anchor",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_world_nameplate_frame",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_action_button",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_actor_action_portrait_frame",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_actor_action_portrait_button",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_world_nameplate",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_sequencer_button",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_portrait_button",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_portrait_hp_container",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_hp_bar_container",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_xp_bar_container",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_attack_point_icon",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_attack_points_container",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_action_status_container",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_small_text",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_stat_elem",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_header_text_box",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_debug",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_debug_tiny",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_hint",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_main_text",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_thumbstick",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_axis_feedback",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_button_sharp",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_button_big",
+      "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_progress_button_big"
+    ]
+  }
+}

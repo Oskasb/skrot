@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j35_surfaces__stabiliser",
+    "entry_id": "STABILISER",
+    "pos": [0, 0.5, -5.55],
+    "rot": [0.02, 0, 0],
+    "sample": [{"dynamic": "SURFACE_PITCH", "axis": "rotateX", "factor": 0.2}]
+  }
+}

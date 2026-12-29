@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cockpit F14",
+  "description": "Entry document: one element of config:files:VehicleModules at /items/[]/MODULES/COCKPIT_F14.",
+  "$comment": "Generated from 14 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "object",
+              "properties": {
+                "value": {"type": "integer"},
+                "min": {"type": "integer"},
+                "max": {"type": "integer"},
+                "speed": {"type": "number"},
+                "factor": {"type": "number"},
+                "offset": {"type": "integer"}
+              },
+              "required": ["value", "min", "max", "speed", "factor"],
+              "additionalProperties": false
+            },
+            "source": {"type": "string"},
+            "sampleSource": {"type": "string"},
+            "applyState": {"type": "string"},
+            "target": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "lights": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "$refSchema": "urn:skrot:config:modules:CockpitF14Light"
+                      }
+                    },
+                    "curve": {"type": "string"},
+                    "cycle_time": {"type": "number"},
+                    "id": {"type": "string"},
+                    "min": {"type": "number"},
+                    "max": {"type": "integer"},
+                    "factor": {"type": "number"}
+                  },
+                  "additionalProperties": false
+                },
+                {"type": "string"}
+              ]
+            },
+            "effectFunction": {"type": "string"},
+            "feedback": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "light": {
+                      "type": "object",
+                      "properties": {"id": {"type": "string"}, "gain": {"type": "integer"}},
+                      "required": ["id", "gain"],
+                      "additionalProperties": false
+                    },
+                    "id": {"type": "string"},
+                    "rot": {"type": "string"},
+                    "factor": {"type": "integer"},
+                    "offset": {"type": "integer"}
+                  },
+                  "additionalProperties": false
+                },
+                {"type": "string"}
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "source",
+            "sampleSource",
+            "applyState",
+            "target",
+            "effectFunction",
+            "feedback"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BuildingStructure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-19T11:02:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_block_alpha__structures_structure_floor_x11y05z11_3",
+    "entry_id": "structure_floor_x11y05z11",
+    "pos": [0, 14.5, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

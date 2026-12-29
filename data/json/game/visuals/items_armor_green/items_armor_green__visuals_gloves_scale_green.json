@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor_green__visuals_gloves_scale_green",
+    "entry_id": "GLOVES_SCALE_GREEN",
+    "data": {"model_asset": "asset_scale_green_gloves"}
+  }
+}

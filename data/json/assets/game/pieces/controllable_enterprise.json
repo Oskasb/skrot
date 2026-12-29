@@ -1,10 +1,7 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2024-12-27T09:04:49.000Z"
-    },
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-27T09:04:49.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -12,16 +9,14 @@
     "label": "CVN65",
     "controllable": "vehicle_enterprise",
     "ui": [
-      {"id": "CAMERA",                "file": "ui_cvn65_camera"},
-      {"id": "ENV_SELECT",            "file": "ui_cvn65_env_select"},
-      {"id": "SCENARIO",              "file": "ui_cvn65_scenario"}
+      "controllable_enterprise__ui_camera",
+      "controllable_enterprise__ui_env_select",
+      "controllable_enterprise__ui_scenario"
     ],
     "inputs": [
-      {"id": "INPUT_YAW",     "state": {"min":-1, "max": 1, "value": 0, "speed": 0.8}},
-      {"id": "INPUT_POWER",   "state": {"min": 0, "max": 1, "value": 0.5, "speed": 0.25}}
+      "controllable_enterprise__inputs_input_yaw",
+      "controllable_enterprise__inputs_input_power"
     ],
-    "controls": [
-
-    ]
+    "controls": []
   }
 }

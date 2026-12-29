@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:Page",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "gui_page_status__pages_page_status",
+    "entry_id": "page_status",
+    "data": [
+      {
+        "containers": [
+          {
+            "widget_id": "page_system_container",
+            "widget_class": "GuiExpandingContainer",
+            "widget_config_id": "widget_hidden_container",
+            "options": {"offset_x": -0.17, "offset_y": -0.374}
+          },
+          {
+            "widget_id": "page_system_container_cpu",
+            "widget_class": "GuiExpandingContainer",
+            "widget_config_id": "widget_hidden_container",
+            "options": {"offset_x": 0.15, "offset_y": -0.374}
+          }
+        ],
+        "buttons": []
+      }
+    ]
+  }
+}

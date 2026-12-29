@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_items__visuals_j35_draken",
+    "entry_id": "J35_DRAKEN",
+    "data": {"model_asset": "asset_svigg"}
+  }
+}

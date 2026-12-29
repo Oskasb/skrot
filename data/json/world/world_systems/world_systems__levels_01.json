@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:world_systems:Level",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "world_systems__levels_01",
+    "entry_id": "01",
+    "asset": "asset_ground_big_01",
+    "unit": 8,
+    "name": "Prison of the Gods",
+    "env": "cave_dusty",
+    "spawns": 1240,
+    "level_min": 45,
+    "level_max": 50,
+    "y_min": -20,
+    "y_max": 90
+  }
+}

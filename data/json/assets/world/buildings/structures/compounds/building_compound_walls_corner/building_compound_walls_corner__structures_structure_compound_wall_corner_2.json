@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureGroupStructure",
+    "lineage": {"author": "oskar", "createdAt": "2025-03-25T09:02:32.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_compound_walls_corner__structures_structure_compound_wall_corner_2",
+    "entry_id": "structure_compound_wall_corner",
+    "pos": [0, 1, 49],
+    "rot": [0, 1.5708, 0],
+    "scale": [1, 1, 0.975]
+  }
+}

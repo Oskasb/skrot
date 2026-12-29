@@ -1,17 +1,14 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-21T12:00:24.000Z"
-    },
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-21T12:00:24.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "structure_base_bridge_20",
     "shapes": [
-      {"id": "shape_box_static_stone_1", "pos": [0,   -0.5,    0],   "rot": [0, 0, 0],   "scale": [26, 2, 20]},
-      {"id": "shape_box_static_stone_1", "pos": [100, -100.5,  0],   "rot": [0, 0, 0],   "scale": [24,200,  34]}
+      "structure_base_bridge_20__shapes_shape_box_static_stone_1",
+      "structure_base_bridge_20__shapes_shape_box_static_stone_1_2"
     ]
   }
 }

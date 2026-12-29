@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_chest_scale_red",
+    "entry_id": "ITEM_CHEST_SCALE_RED",
+    "data": {
+      "visual_id": "VISUAL_SHIRT_SCALE_RED",
+      "equip_slot": "SLOT_CHEST",
+      "status_add_modifiers": [{"status": "MAX_HP", "value": 5}],
+      "status": {
+        "NAME": "Fire God Scales",
+        "ITEM_LEVEL": 53,
+        "ITEM_TYPE": "SCALE_MAIL",
+        "RARITY": "LEGENDARY",
+        "QUALITY": "EXCEPTIONAL"
+      }
+    }
+  }
+}

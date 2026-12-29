@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_f14__ui_flight_stick",
+    "entry_id": "FLIGHT_STICK",
+    "file": "ui_f14_stick"
+  }
+}

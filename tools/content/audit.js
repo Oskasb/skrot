@@ -10,7 +10,7 @@
 // _meta.$schema binds the document to its schema. data.id is the document's identity: it must equal the
 // file name (the client resolves files by name through data/json/index.json) and be unique. References
 // between documents are data.ids:
-//   declared  string fields marked "x-ref" in a schema (checked: must resolve, and to the right schema)
+//   declared  string fields marked "$refSchema" in a schema (checked: must resolve, and to the right schema)
 //   implied   any other string in data that equals another document's data.id (reported, not checked)
 // Each document records what it depends on and what uses it, so dependencies can be traced by data.id.
 //
@@ -22,6 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SchemaRegistry, SCHEMA_GROUPS, META_URN } from './schemaRegistry.js';
 import { matchesGlob } from './glob.js';
+import { directEntryRefs, entryUrl, parentIdOf } from '../../client/js/data_pipeline/ContentEnvelope.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -103,6 +104,7 @@ export class AuditRun {
 		this.byFile = new Map();
 		this.byId = new Map(); // data.id -> [doc]
 		this.reservedIds = new Map(); // names schema files take in the server index -> schema file
+		this.entryRefs = new Map(); // doc -> Set of entry ids it lists
 		this.refCount = 0;
 	}
 
@@ -147,6 +149,10 @@ export class AuditRun {
 			this.reservedIds = new Map();
 			for (const { file } of this.registry.schemas.values()) {
 				this.reservedIds.set(path.basename(file).split('.')[0], this.relSchema(file));
+			}
+			this.entryRefs = new Map();
+			for (const d of this.docs) {
+				if (isEnvelope(d.doc) && typeof d.id === 'string') this.entryRefs.set(d, new Set(directEntryRefs(d.doc)));
 			}
 			stage.items = this.docs.filter((d) => d.doc !== undefined).map((d) => d.file);
 		}
@@ -269,13 +275,28 @@ export class AuditRun {
 			const reserved = this.reservedIds.get(entry.id);
 			if (reserved) same.push(reserved);
 			if (same.length) idProblems.push(['DUPLICATE_ID', `data.id "${entry.id}" is also used by ${same.join(', ')}`]);
+
+			// Entry documents: the client finds an entry next to its parent and only through the parent's list.
+			const parentId = parentIdOf(entry.id);
+			if (parentId) {
+				const parent = (this.byId.get(parentId) || [])[0];
+				if (!parent) {
+					idProblems.push(['ENTRY_PARENT_MISSING', `entry document of "${parentId}", which does not exist`]);
+				} else {
+					const expectedFile = entryUrl(parent.file, entry.id);
+					if (file !== expectedFile) idProblems.push(['ENTRY_PATH', `entry document must be at ${expectedFile} (the client derives it from the parent's path)`]);
+					if (!this.entryRefs.get(parent)?.has(entry.id)) idProblems.push(['ENTRY_ORPHAN', `not listed by its parent "${parentId}", so it is never loaded`]);
+				}
+			}
+			const missing = [...(this.entryRefs.get(entry) || [])].filter((id) => !this.byId.has(id));
+			for (const id of missing) idProblems.push(['ENTRY_MISSING', `lists entry "${id}", which does not exist (expected at ${entryUrl(file, id)})`]);
 		}
 		for (const [code, msg] of idProblems) this.issue('error', code, file, msg);
 		if (entry.id === null && !isEnvelope(entry.doc)) entry.checks.id = na('no envelope');
 		else entry.checks.id = idProblems.length ? fail(idProblems.map(([, m]) => m).join('\n')) : pass(`unique id "${entry.id}"`);
 		if (idProblems.length) problems.push(idProblems.map(([c]) => c).join(', '));
 
-		// Declared refs (x-ref): must resolve, and to a document of the expected schema.
+		// Declared refs ($refSchema): must resolve, and to a document of the expected schema.
 		const refFailures = [];
 		const declaredPaths = new Set();
 		for (const r of entry.declaredRefs) {

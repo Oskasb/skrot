@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T13:02:23.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j29_lights__light_chinpod",
+    "entry_id": "LIGHT_CHINPOD",
+    "pos": [0, -0.38, -8.95],
+    "rot": [2.8, 0, 0]
+  }
+}

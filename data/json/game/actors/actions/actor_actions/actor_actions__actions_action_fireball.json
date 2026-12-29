@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actors:Action",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "actor_actions__actions_action_fireball",
+    "entry_id": "ACTION_FIREBALL",
+    "data": {
+      "visual_action": "VISUAL_FIREBALL",
+      "statistical_actions": ["STATISTICAL_FIREBALL"],
+      "sequencing": {
+        "SELECTED": {"time": 0.5},
+        "PRECAST": {"time": 0.45},
+        "ACTIVE": {"time": 8},
+        "APPLY_HIT": {"time": 0.25},
+        "POST_HIT": {"time": 0.75}
+      }
+    }
+  }
+}

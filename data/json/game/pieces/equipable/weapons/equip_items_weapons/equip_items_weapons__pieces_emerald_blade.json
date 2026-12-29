@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_items_weapons__pieces_emerald_blade",
+    "entry_id": "EMERALD_BLADE",
+    "data": {
+      "model_asset": "asset_emerald_blade",
+      "slot": "SLOT_HAND_R",
+      "status": {
+        "name": "Emerald Blade",
+        "item_type": "Weapon",
+        "level_table": "level_table_sword_default",
+        "level": 20
+      }
+    }
+  }
+}

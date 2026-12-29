@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:GameStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_item_stats__game_stats_level_table_armor_light",
+    "entry_id": "level_table_armor_light",
+    "data": [
+      {
+        "data_key": "level_table",
+        "config": {
+          "level_up_status_modifiers": {
+            "maxHP": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+          }
+        }
+      }
+    ]
+  }
+}

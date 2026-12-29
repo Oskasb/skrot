@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:SurfaceLayoutData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_layout__surface_layout_surfaces__data_layout_indicator_action_portrait_hp",
+    "entry_id": "layout_indicator_action_portrait_hp",
+    "config": {
+      "text": {"x": 1, "y": 0, "fontsize": 8},
+      "anchor": {"x": 0, "y": 0, "z": 0},
+      "offset": {"x": 0, "y": 0, "z": 0},
+      "size": {"x": 0.07, "y": 0.0001, "z": 0}
+    }
+  }
+}

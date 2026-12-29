@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14Light",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_navigation_lights__lights_wing_l",
+    "entry_id": "wing_l",
+    "gain": 1,
+    "offset": 0.4
+  }
+}

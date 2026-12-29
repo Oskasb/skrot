@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_throttle_l",
+    "entry_id": "throttle_l",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.004, "factor": 1, "offset": 0},
+      "source": "throttle_l",
+      "sampleSource": "sampleControl",
+      "applyState": "applyModuleTargetState",
+      "target": {"id": "turbine_l", "min": 0.25, "max": 1},
+      "effectFunction": "applyBoneRotation",
+      "feedback": {"id": "throttle_l", "rot": "rotateX", "factor": -2, "offset": 1}
+    }
+  }
+}

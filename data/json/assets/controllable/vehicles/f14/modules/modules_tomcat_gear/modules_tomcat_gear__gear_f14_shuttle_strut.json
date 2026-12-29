@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:GearF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_gear__gear_f14_shuttle_strut",
+    "entry_id": "shuttle_strut",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 1, "factor": 50000},
+      "source": "hook",
+      "target": "comp_1",
+      "sampleSource": "sampleControl",
+      "applyState": "applyForce",
+      "feedback": {
+        "id": "shuttle_strut",
+        "threshold": 0.01,
+        "factor": 1,
+        "scale": 0.5,
+        "effects": ["turbine_effect"],
+        "color": "yellow_3"
+      },
+      "effectFunction": "moduleAttachedEffect"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Character",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_characters__characters_companion_two",
+    "entry_id": "COMPANION_TWO",
+    "data": {
+      "status": {
+        "name": "Hugo",
+        "faction": "GOOD",
+        "icon_key": "face_3",
+        "level_table": "level_table_human_default",
+        "level": 6,
+        "companion": 1,
+        "following": null,
+        "aggro_range": 39,
+        "height": 1.85,
+        "size": 1,
+        "hp": 10,
+        "maxHP": 10,
+        "dmg": 1,
+        "FAST": 1,
+        "xp_value": 20,
+        "ability_slots": 2
+      },
+      "abilities": {"freeze_minor": {"level": 8}, "heal_minor": {"level": 4}},
+      "actor": "ACTOR_FIGHTER",
+      "equipment": [
+        "EMERALD_BLADE",
+        "HELMET_VIKING_RED",
+        "BELT_PLATE_RED",
+        "SHIRT_CHAIN",
+        "LEGS_CHAIN",
+        "BOOTS_SCALE_RED",
+        "GLOVES_SCALE_RED",
+        "BREASTPLATE_RED"
+      ],
+      "inventory": []
+    }
+  }
+}

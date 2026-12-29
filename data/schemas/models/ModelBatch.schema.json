@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model Batch",
+  "description": "Documents in assets/models/batches.",
+  "$comment": "Generated from 3 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "count": {"type": "integer"},
+        "geometries": {"type": "array", "items": {"type": "string"}},
+        "material": {"type": "string", "$refSchema": "urn:skrot:materials:Material"}
+      },
+      "required": ["id", "count", "geometries", "material"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

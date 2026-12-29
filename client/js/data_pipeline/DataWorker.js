@@ -34,6 +34,12 @@ class DataWorker {
     }
 
 
+        /** The absolute URL the worker fetches for a pipeline url (WorkerMain resolves against its baseUrl). */
+        resolveUrl = function(url) {
+            const workerScript = new URL('../../client/js/data_pipeline/worker/WorkerMain.js', document.baseURI);
+            return new URL('./../../../../' + url, workerScript).href;
+        };
+
         fetchJsonData = function(url, onDataUpdate, fail) {
             this.onUpdateCallbacks[url] = [onDataUpdate, fail];
             this.worker.postMessage(['json', url]);

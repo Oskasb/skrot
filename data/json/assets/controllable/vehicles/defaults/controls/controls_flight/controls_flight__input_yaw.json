@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T13:02:23.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_flight__input_yaw",
+    "entry_id": "INPUT_YAW",
+    "targets": [{"dynamic": "DYNAMIC_RUDDER", "factor": 1}]
+  }
+}

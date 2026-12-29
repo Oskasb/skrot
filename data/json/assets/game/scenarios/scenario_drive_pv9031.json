@@ -1,17 +1,12 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-12T13:52:07.000Z"
-    },
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "scenario_drive_pv9031",
-    "controllables": [
-      {"id": "controllable_pv9031", "pos": [2080, 39, 2270], "rot": [0, 1.57, 0], "auto_launch": true}
-    ],
+    "controllables": ["scenario_drive_pv9031__controllables_controllable_pv9031"],
     "terrain": true
   }
 }

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character",
+  "description": "Entry document: one element of config:files:GamePieces at /items/[]/GAME/CHARACTERS.",
+  "$comment": "Generated from 15 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "faction": {"type": "string"},
+                "icon_key": {"type": "string"},
+                "level_table": {"type": "string"},
+                "aggro_range": {"type": "integer"},
+                "height": {"type": "number"},
+                "level": {"type": "integer"},
+                "size": {"type": "number"},
+                "maxHP": {"type": "integer"},
+                "hp": {"type": "integer"},
+                "dmg": {"type": "integer"},
+                "FAST": {"type": "number"},
+                "xp_value": {"type": "integer"},
+                "companion": {"type": "integer"},
+                "following": {"type": "null"},
+                "ability_slots": {"type": "integer"},
+                "move_speed": {"type": "integer"},
+                "ability_slots_max": {"type": "integer"}
+              },
+              "required": [
+                "name",
+                "faction",
+                "icon_key",
+                "level_table",
+                "height",
+                "level",
+                "size",
+                "maxHP",
+                "hp",
+                "dmg",
+                "FAST",
+                "xp_value"
+              ],
+              "additionalProperties": false
+            },
+            "actor": {"type": "string"},
+            "equipment": {"type": "array", "items": {"type": "string"}},
+            "inventory": {"type": "array"},
+            "abilities": {
+              "type": "object",
+              "properties": {
+                "magic_missiles": {
+                  "type": "object",
+                  "properties": {"level": {"type": "integer"}},
+                  "required": ["level"],
+                  "additionalProperties": false
+                },
+                "heal_minor": {
+                  "type": "object",
+                  "properties": {"level": {"type": "integer"}},
+                  "required": ["level"],
+                  "additionalProperties": false
+                },
+                "fire_ball": {
+                  "type": "object",
+                  "properties": {"level": {"type": "integer"}},
+                  "required": ["level"],
+                  "additionalProperties": false
+                },
+                "freeze_minor": {
+                  "type": "object",
+                  "properties": {"level": {"type": "integer"}},
+                  "required": ["level"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["heal_minor"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["status", "actor", "equipment"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

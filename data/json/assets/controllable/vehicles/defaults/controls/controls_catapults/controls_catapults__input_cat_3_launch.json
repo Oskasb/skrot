@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-24T13:25:03.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_catapults__input_cat_3_launch",
+    "entry_id": "INPUT_CAT_3_LAUNCH",
+    "targets": [{"dynamic": "DYNAMIC_CAT_3", "factor": 1}]
+  }
+}

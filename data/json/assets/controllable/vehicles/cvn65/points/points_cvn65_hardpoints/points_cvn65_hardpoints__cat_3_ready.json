@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-23T11:15:01.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_cvn65_hardpoints__cat_3_ready",
+    "entry_id": "CAT_3_READY",
+    "pos": [-15.85, 23.6, 35],
+    "rot": [0, 3.32, 0]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Actor",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_actors__actors_actor_bandit_0",
+    "entry_id": "ACTOR_BANDIT_0",
+    "data": {
+      "visual_id": "VISUAL_FIGHTER",
+      "stats_id": "STATS_BANDIT_0",
+      "equip_slots": "SLOTS_FIGHTER"
+    }
+  }
+}

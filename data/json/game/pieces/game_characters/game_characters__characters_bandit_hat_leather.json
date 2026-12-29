@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Character",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_characters__characters_bandit_hat_leather",
+    "entry_id": "BANDIT_HAT_LEATHER",
+    "data": {
+      "status": {
+        "name": "Bandit Leather Hat",
+        "faction": "EVIL",
+        "icon_key": "face_3",
+        "level_table": "level_table_human_default",
+        "aggro_range": 5,
+        "height": 1.65,
+        "level": 1,
+        "size": 0.89,
+        "maxHP": 5,
+        "hp": 5,
+        "dmg": 1,
+        "FAST": 1,
+        "xp_value": 18
+      },
+      "actor": "ACTOR_FIGHTER",
+      "equipment": ["HAT_LEATHER_BROWN", "HATCHET_NICE"],
+      "inventory": []
+    }
+  }
+}

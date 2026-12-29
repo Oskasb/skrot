@@ -1,97 +1,31 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameVisuals",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "items_armor_purple",
-    "items": [{
-      "GAME":{
-        "VISUALS":[
-          {
-            "id":"LEGS_PURPLE",
-            "data":{
-              "model_asset":"asset_purple_legs"
-            }
-          },
-          {
-            "id":"BREASTPLATE_PURPLE",
-            "data":{
-              "model_asset":"asset_purple_bp"
-            }
-          },
-          {
-            "id":"HELMET_PURPLE",
-            "data":{
-              "model_asset":"asset_helmet_purple"
-            }
-          },
-          {
-            "id":"BRACER_PURPLE",
-            "data":{
-              "model_asset":"asset_bracer_purple"
-            }
-          },
-          {
-            "id":"BELT_PURPLE",
-            "data":{
-              "model_asset":"asset_belt_purple"
-            }
-          },
-          {
-            "id":"HELMET_VIKING_PURPLE",
-            "data":{
-              "model_asset":"asset_helmetviking_purple"
-            }
-          },
-          {
-            "id":"BELT_PLATE_PURPLE",
-            "data":{
-              "model_asset":"asset_beltplate_purple"
-            }
-          },
-          {
-            "id":"SHIRT_CHAIN_PURPLE",
-            "data":{
-              "model_asset":"asset_chain_shirt_purple"
-            }
-          },
-          {
-            "id":"SHIRT_SCALE_PURPLE",
-            "data":{
-              "model_asset":"asset_scale_purple_shirt"
-            }
-          },
-          {
-            "id":"LEGS_CHAIN_PURPLE",
-            "data":{
-              "model_asset":"asset_chain_legs_purple"
-            }
-          },
-          {
-            "id":"LEGS_SCALE_PURPLE",
-            "data":{
-              "model_asset":"asset_scale_purple_legs"
-            }
-          },
-          {
-            "id":"BOOTS_SCALE_PURPLE",
-            "data":{
-              "model_asset":"asset_scale_purple_boots"
-            }
-          },
-          {
-            "id":"GLOVES_SCALE_PURPLE",
-            "data":{
-              "model_asset":"asset_scale_purple_gloves"
-            }
-          }
-        ]
+    "items": [
+      {
+        "GAME": {
+          "VISUALS": [
+            "items_armor_purple__visuals_legs_purple",
+            "items_armor_purple__visuals_breastplate_purple",
+            "items_armor_purple__visuals_helmet_purple",
+            "items_armor_purple__visuals_bracer_purple",
+            "items_armor_purple__visuals_belt_purple",
+            "items_armor_purple__visuals_helmet_viking_purple",
+            "items_armor_purple__visuals_belt_plate_purple",
+            "items_armor_purple__visuals_shirt_chain_purple",
+            "items_armor_purple__visuals_shirt_scale_purple",
+            "items_armor_purple__visuals_legs_chain_purple",
+            "items_armor_purple__visuals_legs_scale_purple",
+            "items_armor_purple__visuals_boots_scale_purple",
+            "items_armor_purple__visuals_gloves_scale_purple"
+          ]
+        }
       }
-    }]
+    ]
   }
 }

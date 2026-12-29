@@ -1,20 +1,17 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-19T11:02:53.000Z"
-    },
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-19T11:02:53.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "structure_mast_x3y20z3",
     "shapes": [
-      {"id": "shape_box_dynamic_metal_1",  "pos": [  0    , 3,  -0], "rot": [0, 0.785398, 0], "scale": [2.5, 6, 2.5]},
-      {"id": "shape_box_dynamic_metal_1",  "pos": [ -0    , 11,  -0], "rot": [0, 0, 0], "scale": [2.0, 10, 2.0]},
-      {"id": "shape_box_dynamic_metal_1",  "pos": [  0    , 16.25,   0], "rot": [0, 0.785398, 0], "scale": [6.5, 0.25, 6.5]},
-      {"id": "shape_box_dynamic_metal_1",  "pos": [ -0    , 21.0,    0], "rot": [0, 0, 0], "scale": [1.2, 10, 1.2]},
-      {"id": "shape_box_dynamic_metal_1",  "pos": [ -0    , 31.0,    0], "rot": [0, 0, 0], "scale": [0.8, 10, 0.8]}
+      "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1",
+      "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1_2",
+      "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1_3",
+      "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1_4",
+      "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1_5"
     ]
   }
 }

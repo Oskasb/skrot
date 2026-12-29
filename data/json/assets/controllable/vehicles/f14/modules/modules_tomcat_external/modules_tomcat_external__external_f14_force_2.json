@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:ExternalF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_external__external_f14_force_2",
+    "entry_id": "force_2",
+    "data": {
+      "state": {"value": 0, "min": -10000, "max": 10000, "speed": 0.5, "factor": 1},
+      "source": {"id": "elev_2", "key": "ACTING_FORCE_Y", "factor": 1.5e-7},
+      "target": "stab_flex_r",
+      "feedback": "stab_flex_r",
+      "sampleSource": "sampleShape",
+      "applyState": "effectEmitter",
+      "effectFunction": "setBoneRotationY"
+    }
+  }
+}

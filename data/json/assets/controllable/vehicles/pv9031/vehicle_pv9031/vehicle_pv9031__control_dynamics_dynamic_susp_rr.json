@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_pv9031__control_dynamics_dynamic_susp_rr",
+    "entry_id": "DYNAMIC_SUSP_RR",
+    "file": "dynamic_pv9031_susp_r"
+  }
+}

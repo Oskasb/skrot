@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Site",
+  "description": "Documents in assets/world/sites.",
+  "$comment": "Generated from 20 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "pos": {"$ref": "urn:skrot:shared:Vec3"},
+        "buildings": {
+          "type": "array",
+          "items": {"type": "string", "$refSchema": "urn:skrot:world:SiteBuilding"}
+        }
+      },
+      "required": ["id", "label", "pos"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

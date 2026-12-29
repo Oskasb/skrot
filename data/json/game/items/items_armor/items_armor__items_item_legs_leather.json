@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_legs_leather",
+    "entry_id": "ITEM_LEGS_LEATHER",
+    "data": {
+      "visual_id": "VISUAL_LEGS_LEATHER",
+      "equip_slot": "SLOT_LEGS",
+      "status_add_modifiers": [{"status": "MAX_HP", "value": 5}],
+      "status": {"NAME": "Leather Leggings", "ITEM_LEVEL": 1, "ITEM_TYPE": "LEATHER_ARMOR"}
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_mst_light",
+    "entry_id": "mst_light",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.15, "factor": 1},
+      "source": "master_light",
+      "target": "master_light",
+      "sampleSource": "sampleControl",
+      "applyState": "flightComputerMasterSystem",
+      "effectFunction": "applyLightState",
+      "feedback": {"light": {"id": "zz_99", "gain": 1}}
+    }
+  }
+}

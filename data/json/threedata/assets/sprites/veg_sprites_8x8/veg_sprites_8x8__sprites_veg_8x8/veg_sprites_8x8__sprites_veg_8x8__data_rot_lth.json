@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:assets:SpriteData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "veg_sprites_8x8__sprites_veg_8x8__data_rot_lth",
+    "entry_id": "rot_lth",
+    "tiles": [[0, 8]]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor_default__visuals_hat_cloth_yellow",
+    "entry_id": "HAT_CLOTH_YELLOW",
+    "data": {"model_asset": "asset_hat_cloth_yellow"}
+  }
+}

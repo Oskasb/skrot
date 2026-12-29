@@ -3,8 +3,8 @@
     "data": { "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "parts": { "type": "array", "items": { "type": "string", "x-ref": "urn:skrot:things:Part" } },
-        "model": { "type": "string", "x-ref": true }
+        "parts": { "type": "array", "items": { "type": "string", "$refSchema": "urn:skrot:things:Part" } },
+        "model": { "type": "string", "$refSchema": true }
       },
       "required": ["id", "parts"], "additionalProperties": false } },
   "required": ["_meta", "data"], "additionalProperties": false }

@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_purple_armor__pieces_belt_purple",
+    "entry_id": "BELT_PURPLE",
+    "data": {
+      "model_asset": "asset_belt_purple",
+      "slot": "SLOT_WAIST",
+      "status": {
+        "name": "Jade Belt",
+        "item_type": "Armor",
+        "level_table": "level_table_armor_default",
+        "level": 16
+      }
+    }
+  }
+}

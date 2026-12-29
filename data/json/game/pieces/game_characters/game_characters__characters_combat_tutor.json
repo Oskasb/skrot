@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Character",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_characters__characters_combat_tutor",
+    "entry_id": "COMBAT_TUTOR",
+    "data": {
+      "status": {
+        "name": "Ingvar",
+        "faction": "NEUTRAL",
+        "icon_key": "face_5",
+        "level_table": "level_table_human_boss",
+        "level": 6,
+        "height": 1.85,
+        "size": 1,
+        "hp": 12,
+        "maxHP": 12,
+        "dmg": 1,
+        "FAST": 1,
+        "xp_value": 25
+      },
+      "actor": "ACTOR_FIGHTER",
+      "equipment": [
+        "SWORD_FANCY",
+        "GLOVES_SCALE",
+        "BELT_PLATE_RED",
+        "BOOTS_SCALE",
+        "LEGS_SCALE_RED",
+        "SHIRT_SCALE_RED"
+      ],
+      "inventory": []
+    }
+  }
+}

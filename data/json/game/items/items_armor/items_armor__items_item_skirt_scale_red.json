@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_skirt_scale_red",
+    "entry_id": "ITEM_SKIRT_SCALE_RED",
+    "data": {
+      "visual_id": "VISUAL_LEGS_SCALE_RED",
+      "equip_slot": "SLOT_SKIRT",
+      "status_add_modifiers": [{"status": "MAX_HP", "value": 5}],
+      "status": {
+        "NAME": "Fire God Scale Kilt",
+        "ITEM_LEVEL": 53,
+        "ITEM_TYPE": "SCALE_MAIL",
+        "RARITY": "LEGENDARY",
+        "QUALITY": "EXCEPTIONAL"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_items_weapons__pieces_hatchet_nice",
+    "entry_id": "HATCHET_NICE",
+    "data": {
+      "model_asset": "asset_hatchet_nice",
+      "slot": "SLOT_HAND_R",
+      "status": {
+        "name": "Nice Hatchet",
+        "item_type": "Weapon",
+        "level_table": "level_table_axe_default",
+        "level": 1
+      }
+    }
+  }
+}

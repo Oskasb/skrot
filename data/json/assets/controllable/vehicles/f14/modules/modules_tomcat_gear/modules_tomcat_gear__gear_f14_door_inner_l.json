@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:GearF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_gear__gear_f14_door_inner_l",
+    "entry_id": "door_inner_l",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.01, "factor": -1.6},
+      "source": "gear",
+      "feedback": "door_inner_l",
+      "sampleSource": "sampleControl",
+      "applyState": "limitByTargetModuleState",
+      "target": {"id": "gear_l", "min": 0.03, "max": 1.99, "factor": 9},
+      "effectFunction": "setBoneRotationX"
+    }
+  }
+}

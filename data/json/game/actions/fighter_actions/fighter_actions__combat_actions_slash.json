@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:CombatAction",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "fighter_actions__combat_actions_slash",
+    "entry_id": "SLASH",
+    "data": {
+      "activationTime": 0.25,
+      "activeTime": 0.24,
+      "recoverTime": 0.35,
+      "cooldownTime": 3.35,
+      "action_points": 2,
+      "name": "SLASH",
+      "icon": "rot_ccw",
+      "action_type": "ATTACK_GREATSWORD_SLASH"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T17:14:58.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_floor_x11y05z11__shapes_shape_box_dynamic_wood_borders_1_2",
+    "entry_id": "shape_box_dynamic_wood_borders_1",
+    "pos": [-6, 0.25, 6],
+    "rot": [0, 0, 0],
+    "scale": [12, 0.5, 12]
+  }
+}

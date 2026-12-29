@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Building Shape",
+  "description": "Documents in assets/world/buildings/shapes.",
+  "$comment": "Generated from 11 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "batched": {"type": "string", "$refSchema": "urn:skrot:world:BatchedBuilding"},
+        "physical": {"type": "string", "$refSchema": "urn:skrot:physics:PhysicalShape"}
+      },
+      "required": ["id", "batched", "physical"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Action",
+  "description": "Entry document: one element of config:files:GameVisuals at /items/[]/GAME_VISUALS/ACTIONS.",
+  "$comment": "Generated from 16 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "icon_key": {"type": "string"},
+            "effects": {
+              "type": "object",
+              "properties": {
+                "fx_selected": {"type": "string"},
+                "fx_precast": {"type": "string"},
+                "fx_active": {"type": "string"},
+                "fx_apply": {"type": "string"},
+                "fx_post_hit": {"type": "string"},
+                "anim_selected": {"type": "string"},
+                "anim_precast": {"type": "string"},
+                "anim_active": {"type": "string"},
+                "anim_apply": {"type": "string"},
+                "anim_post_hit": {"type": "string"}
+              },
+              "required": ["fx_selected", "fx_precast", "fx_active", "fx_apply", "fx_post_hit"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["name", "icon_key", "effects"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

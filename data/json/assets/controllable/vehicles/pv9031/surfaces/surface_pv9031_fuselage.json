@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
+    "$schema": "urn:skrot:vehicles:Surface",
     "lineage": {
       "author": "Oskar Åsbrink",
       "createdAt": "2025-03-12T13:52:07.000Z"

@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceControl",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T11:33:42.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j29__controls_controls_gear",
+    "entry_id": "CONTROLS_GEAR",
+    "file": "controls_gear"
+  }
+}

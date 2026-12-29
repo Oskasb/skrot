@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:EquipSlot",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_slots__equip_slots_slots_none",
+    "entry_id": "SLOTS_NONE",
+    "data": {"slots": []}
+  }
+}

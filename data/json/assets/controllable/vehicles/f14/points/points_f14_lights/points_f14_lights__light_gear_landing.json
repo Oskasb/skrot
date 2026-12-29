@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-19T14:17:12.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_lights__light_gear_landing",
+    "entry_id": "LIGHT_GEAR_LANDING",
+    "bone": "gear_nose",
+    "pos": [-0.35, 0.2, 0.65],
+    "rot": [-2.2, 0, 0]
+  }
+}

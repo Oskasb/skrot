@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-26T09:33:52.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_power__ui_power",
+    "entry_id": "UI_POWER",
+    "ui": "DomPower",
+    "html": "ui_power",
+    "class": "ui_power",
+    "input_targets": [{"sample": "AXIS_Y", "target": "INPUT_POWER", "init": 1}]
+  }
+}

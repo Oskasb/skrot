@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_lore__items_item_lore_note_scribbled_poor",
+    "entry_id": "ITEM_LORE_NOTE_SCRIBBLED_POOR",
+    "data": {
+      "visual_id": "VISUAL_LORE_NOTE_SCRIBBLED",
+      "status": {
+        "NAME": "Letter from a friend",
+        "ITEM_LEVEL": 0,
+        "ITEM_TYPE": "LORE",
+        "RARITY": "PLAIN",
+        "QUALITY": "POOR",
+        "TEXT": "I won't be coming back.<br><br>The estate is yours now.<br><br>  /Your Friend"
+      }
+    }
+  }
+}

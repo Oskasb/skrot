@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_buildings__items_item_kit_keep",
+    "entry_id": "ITEM_KIT_KEEP",
+    "data": {
+      "visual_id": "VISUAL_ICON_KIT_HOVEL",
+      "building_template": "KEEP MAIN",
+      "status": {
+        "NAME": "Kit: Main Keep",
+        "ITEM_LEVEL": 0,
+        "ITEM_TYPE": "KIT",
+        "RARITY": "LEGENDARY",
+        "QUALITY": "POOR",
+        "TEXT": "Construction kit for building a Main Keep on a private estate."
+      }
+    }
+  }
+}

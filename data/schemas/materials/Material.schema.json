@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Material",
+  "description": "Documents in assets/materials/mats_enterprise, assets/materials/mats_f14, assets/materials/mats_j29 and 3 more folders.",
+  "$comment": "Generated from 25 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "material": {"type": "string"},
+        "textures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot": {"type": "string"},
+              "tx": {"type": "string", "$refSchema": "urn:skrot:textures:Texture"}
+            },
+            "required": ["slot", "tx"],
+            "additionalProperties": false
+          }
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "anyOf": [
+                {"$ref": "urn:skrot:shared:Vec3"},
+                {
+                  "type": "object",
+                  "properties": {
+                    "r": {"type": "number"},
+                    "g": {"type": "number"},
+                    "b": {"type": "number"}
+                  },
+                  "required": ["r", "g", "b"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "metalness": {"type": "number"},
+            "roughness": {"type": "number"},
+            "aoMapIntensity": {"type": "number"},
+            "side": {"type": "string"},
+            "alphaTest": {"type": "number"},
+            "transparent": {"type": "boolean"},
+            "depthWrite": {"type": "boolean"},
+            "opacity": {"type": "number"},
+            "normalScale": {
+              "type": "object",
+              "properties": {"x": {"type": "number"}, "y": {"type": "number"}},
+              "required": ["x", "y"],
+              "additionalProperties": false
+            },
+            "blendColor": {
+              "type": "object",
+              "properties": {
+                "r": {"type": "number"},
+                "g": {"type": "number"},
+                "b": {"type": "number"}
+              },
+              "required": ["r", "g", "b"],
+              "additionalProperties": false
+            },
+            "blendAlpha": {"type": "number"},
+            "alphaToCoverage": {"type": "boolean"},
+            "blendEquation": {"type": "string"},
+            "blending": {"type": "string"},
+            "blendDstAlpha": {"type": "string"},
+            "blendSrc": {"type": "string"},
+            "blendDst": {"type": "string"},
+            "envMapIntensity": {"type": "integer"},
+            "specularIntensity": {"type": "number"},
+            "clearcoatRoughness": {"type": "number"},
+            "specularColor": {
+              "type": "object",
+              "properties": {
+                "r": {"type": "number"},
+                "g": {"type": "number"},
+                "b": {"type": "number"}
+              },
+              "required": ["r", "g", "b"],
+              "additionalProperties": false
+            },
+            "emissive": {
+              "type": "object",
+              "properties": {
+                "r": {"type": "integer"},
+                "g": {"type": "integer"},
+                "b": {"type": "integer"}
+              },
+              "required": ["r", "g", "b"],
+              "additionalProperties": false
+            },
+            "depthTest": {"type": "boolean"},
+            "generateMipmaps": {"type": "boolean"},
+            "emissiveIntensity": {"type": "integer"},
+            "_alphaTest": {"type": "number"},
+            "specular": {
+              "type": "object",
+              "properties": {
+                "r": {"type": "number"},
+                "g": {"type": "number"},
+                "b": {"type": "number"}
+              },
+              "required": ["r", "g", "b"],
+              "additionalProperties": false
+            },
+            "shininess": {"type": "integer"}
+          },
+          "additionalProperties": false
+        },
+        "shadows": {
+          "type": "object",
+          "properties": {"cast": {"type": "boolean"}, "receive": {"type": "boolean"}},
+          "required": ["cast", "receive"],
+          "additionalProperties": false
+        },
+        "textures_": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot": {"type": "string"},
+              "tx": {"type": "string", "$refSchema": "urn:skrot:textures:Texture"}
+            },
+            "required": ["slot", "tx"],
+            "additionalProperties": false
+          }
+        },
+        "material__": {"type": "string"},
+        "material_": {"type": "string"},
+        "settings_": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "type": "object",
+              "properties": {
+                "r": {"type": "integer"},
+                "g": {"type": "integer"},
+                "b": {"type": "integer"}
+              },
+              "required": ["r", "g", "b"],
+              "additionalProperties": false
+            },
+            "specular": {
+              "type": "object",
+              "properties": {
+                "r": {"type": "integer"},
+                "g": {"type": "integer"},
+                "b": {"type": "integer"}
+              },
+              "required": ["r", "g", "b"],
+              "additionalProperties": false
+            },
+            "reflectivity": {"type": "integer"}
+          },
+          "required": ["color", "specular", "reflectivity"],
+          "additionalProperties": false
+        },
+        "nodes": {
+          "type": "object",
+          "properties": {"positionNode": {"type": "string"}, "colorNode_": {"type": "string"}},
+          "required": ["positionNode", "colorNode_"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "material", "textures", "settings"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

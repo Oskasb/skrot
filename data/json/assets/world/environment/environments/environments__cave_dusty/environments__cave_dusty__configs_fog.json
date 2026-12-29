@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:EnvironmentConfig",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-19T06:45:24.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "environments__cave_dusty__configs_fog",
+    "entry_id": "fog",
+    "color": [0.04, 0.12, 0.01],
+    "density": 0.11
+  }
+}

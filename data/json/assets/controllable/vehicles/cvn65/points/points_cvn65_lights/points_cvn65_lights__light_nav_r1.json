@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-23T11:15:01.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_cvn65_lights__light_nav_r1",
+    "entry_id": "LIGHT_NAV_R1",
+    "pos": [2.4, 1.05, -2.65],
+    "rot": [4.3, 0.4, 0]
+  }
+}

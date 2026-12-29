@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_boots_leather",
+    "entry_id": "ITEM_BOOTS_LEATHER",
+    "data": {
+      "visual_id": "VISUAL_BOOTS_LEATHER",
+      "equip_slot": "SLOT_FEET",
+      "status_add_modifiers": [
+        {"status": "MAX_HP", "value": 1},
+        {"status": "TRAVEL", "value": "ACTION_TRAVEL_LEAP"}
+      ],
+      "status": {"NAME": "Leather Boots", "ITEM_LEVEL": 2, "ITEM_TYPE": "ARMOR", "RARITY": "COMMON"}
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Environment",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-19T06:45:24.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "environments__current",
+    "entry_id": "current",
+    "sky": {"inclination": 0.25, "azimuth": 0.22, "distance": 100},
+    "configs": [
+      "environments__current__configs_sun",
+      "environments__current__configs_ambient",
+      "environments__current__configs_fog"
+    ]
+  }
+}

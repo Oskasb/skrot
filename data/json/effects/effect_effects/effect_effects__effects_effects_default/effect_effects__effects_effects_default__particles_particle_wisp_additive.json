@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:effect:EffectParticle",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "effect_effects__effects_effects_default__particles_particle_wisp_additive",
+    "entry_id": "particle_wisp_additive",
+    "count": [3, 5]
+  }
+}

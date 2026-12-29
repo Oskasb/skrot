@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:physics:AssetShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T12:25:04.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physics_parameters__asset_shapes_asset_scraper_10",
+    "entry_id": "asset_scraper_10",
+    "data": {
+      "shapes": [
+        {
+          "shape": "mesh",
+          "rot": [0, 0, 0],
+          "pos": [0, 0, 0],
+          "scale": [100, 100, 100],
+          "asset": "asset_scraper_10",
+          "convex": false,
+          "mass": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actors:Action",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "actor_travel__actions_action_travel_walk",
+    "entry_id": "ACTION_TRAVEL_WALK",
+    "data": {"visual_action": "VISUAL_TRAVEL_WALK", "status": {"TRAVEL_MODE": "TRAVEL_MODE_WALK"}}
+  }
+}

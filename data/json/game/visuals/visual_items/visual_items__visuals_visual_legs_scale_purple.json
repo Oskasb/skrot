@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_items__visuals_visual_legs_scale_purple",
+    "entry_id": "VISUAL_LEGS_SCALE_PURPLE",
+    "data": {"model_asset": "asset_scale_purple_legs", "icon_class": "icon_legs_scale"}
+  }
+}

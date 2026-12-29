@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:EnvironmentConfig",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-19T06:45:24.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "environments__current__configs_sun",
+    "entry_id": "sun",
+    "color": [1.47, 0.95, 0.4]
+  }
+}

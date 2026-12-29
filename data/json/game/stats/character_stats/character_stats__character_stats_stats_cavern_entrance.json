@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:CharacterStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "character_stats__character_stats_stats_cavern_entrance",
+    "entry_id": "STATS_CAVERN_ENTRANCE",
+    "data": {
+      "status": {
+        "EQUIPPED_ITEMS": ["ITEM_HATCHET"],
+        "PASSIVE_ACTIONS": ["ACTION_FREEHACK_MELEE"],
+        "ACTIONS": ["ACTION_MELEE_BASH", "ACTION_THROW"],
+        "TRAVEL": ["ACTION_TRAVEL_WALK", "ACTION_TRAVEL_RUN"],
+        "MOVEMENT_SPEED": 4,
+        "HEIGHT": 0.8,
+        "SIZE": 1,
+        "HAND_SIZE": 0.4,
+        "ICON_KEY": "entrance_1",
+        "DEAD": false,
+        "NAME": "Caves",
+        "MAX_HP": 2,
+        "ENGAGE_MAX": 1,
+        "IN_COMBAT": false,
+        "TRAVEL_MODE": "TRAVEL_MODE_WALK",
+        "ATTITUDE": "NEUTRAL"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actions:StatisticalAction",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "statistical_actions__statistical_actions_statistical_fireball",
+    "entry_id": "STATISTICAL_FIREBALL",
+    "data": {
+      "status": {"RANGE_MIN": 1, "RANGE_MAX": 15, "REQUIRES_TARGET": true},
+      "on_hit_apply": {"to_target": [{"modifier": "APPLY_DAMAGE", "value": 3}]}
+    }
+  }
+}

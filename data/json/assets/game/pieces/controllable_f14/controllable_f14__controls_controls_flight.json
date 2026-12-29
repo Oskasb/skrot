@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceControl",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_f14__controls_controls_flight",
+    "entry_id": "CONTROLS_FLIGHT",
+    "file": "controls_f14_flight"
+  }
+}

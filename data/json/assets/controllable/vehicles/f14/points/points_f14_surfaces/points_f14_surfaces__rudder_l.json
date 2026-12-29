@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "oskar", "createdAt": "2025-01-02T06:32:34.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_surfaces__rudder_l",
+    "entry_id": "RUDDER_L",
+    "pos": [-1.7, 2.5, -7.05],
+    "rot": [0, 0, 0],
+    "sample": [{"dynamic": "SURFACE_RUDDER_L", "axis": "rotateY", "factor": 0.2}]
+  }
+}

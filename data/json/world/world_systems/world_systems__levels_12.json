@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:world_systems:Level",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "world_systems__levels_12",
+    "entry_id": "12",
+    "asset": "asset_ground_big_12",
+    "unit": 8,
+    "name": "Peak Caves",
+    "env": "cave_dusty",
+    "spawns": 40,
+    "level_min": 15,
+    "level_max": 25,
+    "y_min": -20,
+    "y_max": 25
+  }
+}

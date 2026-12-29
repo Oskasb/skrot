@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "oskar", "createdAt": "2025-02-09T06:27:39.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_hardpoints__hardpoint_cannon",
+    "entry_id": "HARDPOINT_CANNON",
+    "pos": [0.7, 0.22, 8.05],
+    "rot": [-0.02, 0, 0]
+  }
+}

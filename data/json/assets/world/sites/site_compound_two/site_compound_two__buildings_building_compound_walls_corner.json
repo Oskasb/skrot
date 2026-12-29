@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "oskar", "createdAt": "2025-03-25T10:23:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_compound_two__buildings_building_compound_walls_corner",
+    "entry_id": "building_compound_walls_corner",
+    "pos": [-271, 0, -300],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

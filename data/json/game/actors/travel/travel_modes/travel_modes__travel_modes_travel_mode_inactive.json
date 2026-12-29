@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actors:TravelMode",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "travel_modes__travel_modes_travel_mode_inactive",
+    "entry_id": "TRAVEL_MODE_INACTIVE",
+    "data": {"status": {}, "inputs": [], "feedback": []}
+  }
+}

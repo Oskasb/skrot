@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_estates__items_item_estate_city_20_020",
+    "entry_id": "ITEM_ESTATE_CITY_20:020",
+    "data": {
+      "visual_id": "VISUAL_ICON_ESTATE",
+      "status": {
+        "NAME": "City - 1:1",
+        "ITEM_LEVEL": 0,
+        "ITEM_TYPE": "ESTATE",
+        "RARITY": "LEGENDARY",
+        "QUALITY": "POOR",
+        "TEXT": "Inventory link to the Estate.",
+        "WORLD_LEVEL": "20",
+        "POS": [810, 3.5, -232],
+        "SIZE_XYZ": [60, 55, 60],
+        "QUAT": [0, 0, 0, 1]
+      }
+    }
+  }
+}

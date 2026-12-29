@@ -130,9 +130,9 @@
                     "particles": {
                       "type": "array",
                       "items": {
-                        "description": "data.id of a particle effect document (assets/effects/particles). x-ref: true until particles have their own schema.",
+                        "description": "data.id of a particle effect document (assets/effects/particles).",
                         "type": "string",
-                        "x-ref": true
+                        "$refSchema": "urn:skrot:effects:ParticleEffect"
                       }
                     }
                   },

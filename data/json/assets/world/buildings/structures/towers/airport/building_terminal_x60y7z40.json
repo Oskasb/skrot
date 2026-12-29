@@ -1,18 +1,15 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-20T16:30:34.000Z"
-    },
+    "$schema": "urn:skrot:world:StructureGroup",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-20T16:30:34.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "building_terminal_x60y7z40",
     "structures": [
-      {"id": "structure_base_x60y2z40",     "pos": [0, 0.5, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_f0", "pos": [0, 1.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_terminal_roof_x60y6z40",    "pos": [0, 7.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]}
+      "building_terminal_x60y7z40__structures_structure_base_x60y2z40",
+      "building_terminal_x60y7z40__structures_structure_walls_x60y6z40_f0",
+      "building_terminal_x60y7z40__structures_structure_terminal_roof_x60y6z40"
     ]
   }
 }

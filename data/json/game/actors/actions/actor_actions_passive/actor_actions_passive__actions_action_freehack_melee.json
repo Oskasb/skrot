@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actors:Action",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "actor_actions_passive__actions_action_freehack_melee",
+    "entry_id": "ACTION_FREEHACK_MELEE",
+    "data": {
+      "visual_action": "VISUAL_FREEHACK_MELEE",
+      "statistical_actions": ["STATISTICAL_FREEHACK_MELEE"],
+      "sequencing": {
+        "SELECTED": {"time": 0.1},
+        "PRECAST": {"time": 0.2},
+        "ACTIVE": {"time": 8},
+        "APPLY_HIT": {"time": 0.25},
+        "POST_HIT": {"time": 0.15}
+      }
+    }
+  }
+}

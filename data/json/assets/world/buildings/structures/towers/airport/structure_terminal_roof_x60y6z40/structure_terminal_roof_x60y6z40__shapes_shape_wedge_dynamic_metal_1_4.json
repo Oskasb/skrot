@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-21T12:00:24.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_4",
+    "entry_id": "shape_wedge_dynamic_metal_1",
+    "pos": [-29.5, 3, -10],
+    "rot": [0, 1.5707963, 0],
+    "scale": [20, 6, 0.5]
+  }
+}

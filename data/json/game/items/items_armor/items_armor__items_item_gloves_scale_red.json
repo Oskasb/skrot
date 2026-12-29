@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_gloves_scale_red",
+    "entry_id": "ITEM_GLOVES_SCALE_RED",
+    "data": {
+      "visual_id": "VISUAL_GLOVES_SCALE_RED",
+      "equip_slot": "SLOT_HANDS",
+      "status_add_modifiers": [{"status": "MAX_HP", "value": 10}],
+      "status": {
+        "NAME": "Fire God Gloves",
+        "ITEM_LEVEL": 53,
+        "ITEM_TYPE": "SCALE_MAIL",
+        "RARITY": "LEGENDARY",
+        "QUALITY": "EXCEPTIONAL"
+      }
+    }
+  }
+}

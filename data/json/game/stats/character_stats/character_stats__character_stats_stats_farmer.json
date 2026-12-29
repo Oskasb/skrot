@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:CharacterStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "character_stats__character_stats_stats_farmer",
+    "entry_id": "STATS_FARMER",
+    "data": {
+      "status": {
+        "PASSIVE_ACTIONS": [],
+        "ACTIONS": ["ACTION_CHARGE"],
+        "TRAVEL": ["ACTION_TRAVEL_WALK", "ACTION_TRAVEL_RUN"],
+        "MOVEMENT_SPEED": 4,
+        "HEIGHT": 1.8,
+        "SIZE": 1,
+        "HAND_SIZE": 0.4,
+        "ICON_KEY": "face_12",
+        "DEAD": false,
+        "NAME": "Farmer",
+        "MAX_HP": 12,
+        "ENGAGE_MAX": 1,
+        "IN_COMBAT": false,
+        "TRAVEL_MODE": "TRAVEL_MODE_INACTIVE"
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actors:TravelMode",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "travel_modes__travel_modes_travel_mode_grid",
+    "entry_id": "TRAVEL_MODE_GRID",
+    "data": {
+      "status": {"MOVEMENT_SPEED": 4, "ACTOR_SPEED": 0, "ACTOR_YAW_RATE": 4, "STATUS_FORWARD": 0},
+      "inputs": [
+        {
+          "class_name": "GuiAxisSlider",
+          "widget_config": "widget_thumbstick",
+          "controls": ["CONTROL_TILE_X", "CONTROL_TILE_Z"],
+          "on_active": ["CONTROL_MOVE_ACTION"],
+          "options": {
+            "anchor": "stick_bottom_right",
+            "icon": "directional_arrows",
+            "axis": [-1, 1],
+            "settings": {"axis": ["OFFSET_CONTROL_STICK_X", "OFFSET_CONTROL_STICK_Y"]},
+            "release": [1, 1],
+            "range": [0.1, 0.1],
+            "offsets": [-0.05, 0.05]
+          }
+        }
+      ],
+      "feedback": [
+        {
+          "class_name": "GuiAxisFeedback",
+          "widget_config": "widget_axis_feedback",
+          "status": ["STATUS_ANGLE_WEST", null],
+          "options": {
+            "anchor": "bottom_center",
+            "icon": "horizon_indicator",
+            "axis": [1, 0],
+            "range": [0.07, 0.1],
+            "offsets": [0, 0.01],
+            "text": "W",
+            "curve_colors": [[0.2, 1, 0.2, 1], [0, 0, 0, 0]],
+            "color_rgba": {"r": 0.49, "g": 0.99, "b": 0.49, "a": 0.5},
+            "color_curves": ["radialFade", null]
+          }
+        },
+        {
+          "class_name": "GuiAxisFeedback",
+          "widget_config": "widget_axis_feedback",
+          "status": ["STATUS_ANGLE_SOUTH", null],
+          "options": {
+            "anchor": "bottom_center",
+            "icon": "horizon_indicator",
+            "axis": [1, 0],
+            "range": [0.07, 0.1],
+            "offsets": [0, 0.01],
+            "text": "S",
+            "curve_colors": [[0.2, 1, 0.2, 1], [0, 0, 0, 0]],
+            "color_rgba": {"r": 0.49, "g": 0.99, "b": 0.49, "a": 0.5},
+            "color_curves": ["radialFade", null]
+          }
+        },
+        {
+          "class_name": "GuiAxisFeedback",
+          "widget_config": "widget_axis_feedback",
+          "status": ["STATUS_ANGLE_EAST", null],
+          "options": {
+            "anchor": "bottom_center",
+            "icon": "horizon_indicator",
+            "axis": [1, 0],
+            "range": [0.07, 0.1],
+            "offsets": [0, 0.01],
+            "text": "E",
+            "curve_colors": [[0.2, 1, 0.2, 1], [0, 0, 0, 0]],
+            "color_rgba": {"r": 0.49, "g": 0.99, "b": 0.49, "a": 0.5},
+            "color_curves": ["radialFade", null]
+          }
+        },
+        {
+          "class_name": "GuiAxisFeedback",
+          "widget_config": "widget_axis_feedback",
+          "status": ["STATUS_ANGLE_NORTH", null],
+          "options": {
+            "anchor": "bottom_center",
+            "icon": "horizon_indicator",
+            "axis": [1, 0],
+            "range": [0.07, 0.1],
+            "offsets": [0, 0.01],
+            "text": "N",
+            "curve_colors": [[0.2, 1, 0.2, 1], [0, 0, 0, 0]],
+            "color_rgba": {"r": 0.49, "g": 0.99, "b": 0.49, "a": 0.5},
+            "color_curves": ["radialFade", null]
+          }
+        }
+      ]
+    }
+  }
+}

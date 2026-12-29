@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:FeedbackData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_feedback__feedback_surface__data_feedback_icon_button_neutral",
+    "entry_id": "feedback_icon_button_neutral",
+    "config": {
+      "NONE": {"color_rgba": {"r": 0.7, "g": 0.7, "b": 0.1, "a": 1}, "sprite": "icon_button"},
+      "HOVER": {"color_rgba": {"r": 0.75, "g": 0.75, "b": 0.2, "a": 1}, "sprite": "icon_button"},
+      "PRESS": {
+        "color_rgba": {"r": 0.8, "g": 0.8, "b": 0.3, "a": 1},
+        "sprite": "icon_button_pressed"
+      },
+      "ACTIVE": {"color_rgba": {"r": 0.85, "g": 0.85, "b": 0.4, "a": 1}, "sprite": "icon_button"},
+      "ACTIVE_HOVER": {
+        "color_rgba": {"r": 0.9, "g": 0.9, "b": 0.5, "a": 1},
+        "sprite": "icon_button"
+      },
+      "ACTIVE_PRESS": {
+        "color_rgba": {"r": 0.95, "g": 0.95, "b": 0.6, "a": 1},
+        "sprite": "icon_button_pressed"
+      },
+      "DISABLED": {"color_rgba": {"r": 0.3, "g": 0.3, "b": 0.3, "a": 1}, "sprite": "icon_button"}
+    }
+  }
+}

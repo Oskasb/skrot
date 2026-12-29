@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_utilities__items_item_wrist_computer_white",
+    "entry_id": "ITEM_WRIST_COMPUTER_WHITE",
+    "data": {
+      "visual_id": "VISUAL_WRIST_COMPUTER_WHITE",
+      "equip_slot": "SLOT_WRIST_L",
+      "status": {"NAME": "Computer", "ITEM_LEVEL": 1, "ITEM_TYPE": "GADGET"}
+    }
+  }
+}

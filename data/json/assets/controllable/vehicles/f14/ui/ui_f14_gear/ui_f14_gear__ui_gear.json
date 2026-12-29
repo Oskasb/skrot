@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-25T17:02:41.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_gear__ui_gear",
+    "entry_id": "UI_GEAR",
+    "ui": "DomGear",
+    "html": "ui_control_gear",
+    "class": "ui_gear",
+    "input_targets": [
+      {"sample": "AXIS_Y", "target": "INPUT_GEAR", "init": 1, "keyAdd": "g", "keySub": "h"}
+    ]
+  }
+}

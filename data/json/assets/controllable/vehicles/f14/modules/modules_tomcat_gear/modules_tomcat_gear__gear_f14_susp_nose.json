@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:GearF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_gear__gear_f14_susp_nose",
+    "entry_id": "susp_nose",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 1, "factor": -2},
+      "source": "force",
+      "target": "susp_nose",
+      "feedback": "susp_nose",
+      "sampleSource": "sampleControl",
+      "applyState": "effectEmitter",
+      "effectFunction": "setBoneTranslationZ"
+    }
+  }
+}

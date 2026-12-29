@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_items__visuals_visual_axe_slicer_blue",
+    "entry_id": "VISUAL_AXE_SLICER_BLUE",
+    "data": {
+      "model_asset": "asset_slicer_axe_2h",
+      "palette": "ITEMS_BLUE",
+      "icon_class": "icon_weapon_2h_axe_slicer"
+    }
+  }
+}

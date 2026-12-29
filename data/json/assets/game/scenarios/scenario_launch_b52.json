@@ -1,17 +1,12 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-10T15:56:13.000Z"
-    },
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-10T15:56:13.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "scenario_launch_b52",
-    "controllables": [
-      {"id": "controllable_b52", "pos": [828, 42, 1648], "rot": [0, 1.57, 0], "auto_launch": true}
-    ],
+    "controllables": ["scenario_launch_b52__controllables_controllable_b52"],
     "terrain": true
   }
 }

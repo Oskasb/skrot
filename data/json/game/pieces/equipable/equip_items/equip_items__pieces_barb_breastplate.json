@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_items__pieces_barb_breastplate",
+    "entry_id": "BARB_BREASTPLATE",
+    "data": {
+      "model_asset": "skinned_barb_bp",
+      "slot": "SLOT_BODY",
+      "status": {
+        "name": "Big Armor",
+        "item_type": "Junk",
+        "level_table": "level_table_armor_default",
+        "level": 5
+      }
+    }
+  }
+}

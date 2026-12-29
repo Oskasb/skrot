@@ -1,46 +1,39 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-20T16:30:34.000Z"
-    },
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-20T16:30:34.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "building_city_highrise_x60y90z40",
     "structures": [
-      {"id": "structure_base_x60y2z40",     "pos": [0, 0.5, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_f0", "pos": [0, 1.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 7.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 8.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 14.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 15.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 21.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 22.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 28.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 29.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 35.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 36.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 42.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 43.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 49.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 50.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 56.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 57.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 63.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 64.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 70.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 71.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 77.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 78.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 84.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_walls_x60y6z40_fn", "pos": [0, 85.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_floor_x60y1z40",    "pos": [0, 91.0, 0],  "rot": [0, 0, 0], "scale": [1, 1, 1]}
-
+      "building_city_highrise_x60y90z40__structures_structure_base_x60y2z40",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_f0",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_2",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_2",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_3",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_3",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_4",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_4",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_5",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_5",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_6",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_6",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_7",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_7",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_8",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_8",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_9",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_9",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_10",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_10",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_11",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_11",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_12",
+      "building_city_highrise_x60y90z40__structures_structure_walls_x60y6z40_fn_12",
+      "building_city_highrise_x60y90z40__structures_structure_floor_x60y1z40_13"
     ]
   }
 }

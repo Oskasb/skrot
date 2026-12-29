@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-09T11:47:14.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_cannon__ui_cannon",
+    "entry_id": "UI_CANNON",
+    "ui": "DomControlButton",
+    "html": "ui_control_cannon",
+    "class": "ui_cannon",
+    "input_targets": [{"sample": "PRESS", "target": "INPUT_CANNON", "init": 0, "keyAdd": " "}]
+  }
+}

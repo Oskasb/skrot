@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T11:33:42.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_j29__control_dynamics_dynamic_flap_l",
+    "entry_id": "DYNAMIC_FLAP_L",
+    "file": "dynamic_j29_flap_l"
+  }
+}

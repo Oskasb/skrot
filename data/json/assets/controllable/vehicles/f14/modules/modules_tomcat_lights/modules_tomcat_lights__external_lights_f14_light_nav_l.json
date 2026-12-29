@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:ExternalLightsF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_lights__external_lights_f14_light_nav_l",
+    "entry_id": "light_nav_l",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 1, "factor": 1},
+      "source": "coll_low_l",
+      "sampleSource": "sampleLight",
+      "target": "light_nav_l",
+      "applyState": "effectEmitter",
+      "feedback": {
+        "id": "light_nav_l",
+        "threshold": 0.4,
+        "factor": 1,
+        "scale": 3,
+        "effects": ["flare_dot_light_effect"],
+        "color": "red_3"
+      },
+      "effectFunction": "moduleAttachedLightEffect"
+    }
+  }
+}

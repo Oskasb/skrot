@@ -1,99 +1,31 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameVisuals",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "items_armor_green",
-    "items": [{
-      "GAME":{
-        "VISUALS":[
-          {
-            "id":"LEGS_GREEN",
-            "data":{
-              "model_asset":"asset_green_legs"
-            }
-          },
-          {
-            "id":"BREASTPLATE_GREEN",
-            "data":{
-              "model_asset":"asset_green_bp"
-            }
-          },
-          {
-            "id":"HELMET_GREEN",
-            "data":{
-              "model_asset":"asset_helmet_green"
-            }
-          },
-          {
-            "id":"BRACER_GREEN",
-            "data":{
-              "model_asset":"asset_bracer_green"
-            }
-          },
-          {
-            "id":"BELT_GREEN",
-            "data":{
-              "model_asset":"asset_belt_green"
-            }
-          },
-
-
-          {
-            "id":"HELMET_VIKING_GREEN",
-            "data":{
-              "model_asset":"asset_helmetviking_green"
-            }
-          },
-          {
-            "id":"BELT_PLATE_GREEN",
-            "data":{
-              "model_asset":"asset_beltplate_green"
-            }
-          },
-          {
-            "id":"SHIRT_CHAIN_GREEN",
-            "data":{
-              "model_asset":"asset_chain_shirt_green"
-            }
-          },
-          {
-            "id":"SHIRT_SCALE_GREEN",
-            "data":{
-              "model_asset":"asset_scale_green_shirt"
-            }
-          },
-          {
-            "id":"LEGS_CHAIN_GREEN",
-            "data":{
-              "model_asset":"asset_chain_legs_green"
-            }
-          },
-          {
-            "id":"LEGS_SCALE_GREEN",
-            "data":{
-              "model_asset":"asset_scale_green_legs"
-            }
-          },
-          {
-            "id":"BOOTS_SCALE_GREEN",
-            "data":{
-              "model_asset":"asset_scale_green_boots"
-            }
-          },
-          {
-            "id":"GLOVES_SCALE_GREEN",
-            "data":{
-              "model_asset":"asset_scale_green_gloves"
-            }
-          }
-        ]
+    "items": [
+      {
+        "GAME": {
+          "VISUALS": [
+            "items_armor_green__visuals_legs_green",
+            "items_armor_green__visuals_breastplate_green",
+            "items_armor_green__visuals_helmet_green",
+            "items_armor_green__visuals_bracer_green",
+            "items_armor_green__visuals_belt_green",
+            "items_armor_green__visuals_helmet_viking_green",
+            "items_armor_green__visuals_belt_plate_green",
+            "items_armor_green__visuals_shirt_chain_green",
+            "items_armor_green__visuals_shirt_scale_green",
+            "items_armor_green__visuals_legs_chain_green",
+            "items_armor_green__visuals_legs_scale_green",
+            "items_armor_green__visuals_boots_scale_green",
+            "items_armor_green__visuals_gloves_scale_green"
+          ]
+        }
       }
-    }]
+    ]
   }
 }

@@ -4,8 +4,12 @@ import {
     loadJsonFile,
     loadModelAsset, pipeMsgCB,
     pipeMsgLoadInitCB,
+    pipelineAPI,
     urlFromIndexEntry, urlFromMessageEntry
 } from "./DataUtils.js";
+import {parentIdOf} from "../../data_pipeline/ContentEnvelope.js";
+
+const isEntryDocumentId = (id) => parentIdOf(id) !== null;
 import {getLoader} from "./LoaderUtils.js";
 import {poolFetch} from "./PoolUtils.js";
 import {ENUMS} from "../ENUMS.js";
@@ -44,6 +48,11 @@ function notifyAssetUpdated(url, entry) {
     let fileType = entry[1];
 
     if (fileType === 'json') {
+
+        // An entry document changed: reassemble the documents that inline it (see ContentEnvelope.js).
+        if (isEntryDocumentId(entry[0]) && pipelineAPI.configCache.gameDataPipeline.jsonPipe.refreshEntry(entry[0])) {
+            return;
+        }
 
         if (!jsonAssets[entry[0]]) {
             console.log("No JsonAsset")

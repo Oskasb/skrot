@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character Stat",
+  "description": "Entry document: one element of config:files:GameStats at /items/[]/GAME/CHARACTER_STATS.",
+  "$comment": "Generated from 24 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "object",
+              "properties": {
+                "EQUIPPED_ITEMS": {"type": "array", "items": {"type": "string"}},
+                "PASSIVE_ACTIONS": {"type": "array", "items": {"type": "string"}},
+                "ACTIONS": {"type": "array", "items": {"type": "string"}},
+                "TRAVEL": {"type": "array", "items": {"type": "string"}},
+                "MOVEMENT_SPEED": {"type": "integer"},
+                "HEIGHT": {"type": "number"},
+                "SIZE": {"type": "number"},
+                "HAND_SIZE": {"type": "number"},
+                "ICON_KEY": {"type": "string"},
+                "DEAD": {"type": "boolean"},
+                "NAME": {"type": "string"},
+                "MAX_HP": {"type": "integer"},
+                "ENGAGE_MAX": {"type": "integer"},
+                "IN_COMBAT": {"type": "boolean"},
+                "TRAVEL_MODE": {"type": "string"},
+                "ATTITUDE": {"type": "string"},
+                "INVENTORY_ITEMS": {"type": "array"}
+              },
+              "required": [
+                "PASSIVE_ACTIONS",
+                "ACTIONS",
+                "TRAVEL",
+                "MOVEMENT_SPEED",
+                "HEIGHT",
+                "SIZE",
+                "HAND_SIZE",
+                "ICON_KEY",
+                "DEAD",
+                "NAME",
+                "MAX_HP"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": ["status"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

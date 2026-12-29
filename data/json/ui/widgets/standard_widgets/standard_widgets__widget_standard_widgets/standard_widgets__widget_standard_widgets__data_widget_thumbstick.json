@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:WidgetData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "standard_widgets__widget_standard_widgets__data_widget_thumbstick",
+    "entry_id": "widget_thumbstick",
+    "layout": "layout_thumbstick",
+    "icon": {"icon_config": "stick_center_icon", "feedback": "feedback_stick_icon"},
+    "surface": {
+      "nineslice": "nineslice_surface_thumbstick",
+      "feedback": "feedback_surface_thumbstick"
+    }
+  }
+}

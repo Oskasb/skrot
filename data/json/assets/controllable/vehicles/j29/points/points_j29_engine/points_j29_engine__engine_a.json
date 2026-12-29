@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T13:02:23.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j29_engine__engine_a",
+    "entry_id": "ENGINE_A",
+    "pos": [0, -0.3, -5.45],
+    "rot": [3.14, 0, 0]
+  }
+}

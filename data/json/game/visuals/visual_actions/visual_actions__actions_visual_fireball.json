@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_visuals:Action",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_actions__actions_visual_fireball",
+    "entry_id": "VISUAL_FIREBALL",
+    "data": {
+      "name": "Burn",
+      "icon_key": "fire_ball",
+      "effects": {
+        "fx_selected": "combat_effect_hands_magic_power",
+        "fx_precast": "combat_effect_hands_fire",
+        "fx_active": "combat_effect_fire_missile",
+        "fx_apply": "combat_effect_fireball",
+        "fx_post_hit": "damage_effect_catch_on_fire",
+        "anim_selected": "GUARD_LOW",
+        "anim_precast": "GUARD_HIGH",
+        "anim_active": "SW_L_T_R",
+        "anim_apply": "GUARD_BACK",
+        "anim_post_hit": "GUARD_SHORT"
+      }
+    }
+  }
+}

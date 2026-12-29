@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actors:Action",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "actor_actions__actions_action_heal_bolt",
+    "entry_id": "ACTION_HEAL_BOLT",
+    "data": {
+      "visual_action": "VISUAL_HEAL_BOLT",
+      "statistical_actions": ["STATISTICAL_HEAL_BOLT"],
+      "sequencing": {
+        "SELECTED": {"time": 0.35},
+        "PRECAST": {"time": 0.85},
+        "ACTIVE": {"time": 8},
+        "APPLY_HIT": {"time": 0.35},
+        "POST_HIT": {"time": 0.75}
+      }
+    }
+  }
+}

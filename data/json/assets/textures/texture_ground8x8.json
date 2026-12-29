@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
+    "$schema": "urn:skrot:textures:Texture",
     "lineage": {
       "author": "Oskar Åsbrink",
       "createdAt": "2025-01-10T16:20:43.000Z"

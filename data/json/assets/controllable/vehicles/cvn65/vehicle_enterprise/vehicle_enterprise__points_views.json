@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehiclePoint",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-27T09:04:49.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_enterprise__points_views",
+    "entry_id": "VIEWS",
+    "file": "points_cvn65_views"
+  }
+}

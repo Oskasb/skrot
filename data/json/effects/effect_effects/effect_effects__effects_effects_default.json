@@ -1,0 +1,115 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:effect:Effect",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "effect_effects__effects_effects_default",
+    "entry_id": "effects_default",
+    "data": {
+      "effect_footstep": {
+        "effect_class": "DurableStamp",
+        "max_active": 100,
+        "spread_pos": [0.001, 0.0001, 0.001],
+        "particles": ["effect_effects__effects_effects_default__particles_stamp_footprint"]
+      },
+      "effect_target_selection": {
+        "effect_class": "GameEffect",
+        "max_active": 25,
+        "spread_pos": [0.001, 0.001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_particle_wisp_additive"]
+      },
+      "effect_damage_taken": {
+        "effect_class": "GameEffect",
+        "max_active": 250,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_stamp_footprint_2"]
+      },
+      "fire_missile_particle_additive_pool": {
+        "effect_class": "GameEffect",
+        "max_active": 50,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": [
+          "effect_effects__effects_effects_default__particles_multi_particle_fire_missile"
+        ]
+      },
+      "residual_magic_damage_effect": {
+        "effect_class": "GameEffect",
+        "max_active": 150,
+        "spread_pos": [0.01, 0.01, 0.01],
+        "particles": [
+          "effect_effects__effects_effects_default__particles_particle_blue_bullet",
+          "effect_effects__effects_effects_default__particles_particle_blue_sparkle"
+        ]
+      },
+      "magic_missile_projectile_effect": {
+        "effect_class": "GameEffect",
+        "max_active": 150,
+        "spread_pos": [0.01, 0.01, 0.01],
+        "particles": [
+          "effect_effects__effects_effects_default__particles_particle_blue_bullet_2",
+          "effect_effects__effects_effects_default__particles_particle_blue_sparkle_2"
+        ]
+      },
+      "five_particle_additive_pool": {
+        "effect_class": "GameEffect",
+        "max_active": 250,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": [
+          "effect_effects__effects_effects_default__particles_multi_particle_additive_pool"
+        ]
+      },
+      "particle_additive_pool": {
+        "effect_class": "GameEffect",
+        "max_active": 1500,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_particle_additive_pool"]
+      },
+      "particle_normal_pool": {
+        "effect_class": "GameEffect",
+        "max_active": 400,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_particle_normal_pool"]
+      },
+      "stamp_normal_pool": {
+        "effect_class": "GameEffect",
+        "max_active": 600,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_stamp_normal_pool"]
+      },
+      "stamp_additive_pool": {
+        "effect_class": "GameEffect",
+        "max_active": 2500,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_stamp_additive_pool"]
+      },
+      "stamp_overlay_pool": {
+        "effect_class": "GameEffect",
+        "max_active": 600,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_stamp_overlay_pool"]
+      },
+      "effect_health_recovered": {
+        "effect_class": "GameEffect",
+        "max_active": 200,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": [
+          "effect_effects__effects_effects_default__particles_health_recovered_particle"
+        ]
+      },
+      "effect_character_indicator": {
+        "effect_class": "GameEffect",
+        "max_active": 50,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_indicator_particle"]
+      },
+      "effect_action_point_wisp": {
+        "effect_class": "GameEffect",
+        "max_active": 200,
+        "spread_pos": [0.00001, 0.00001, 0.00001],
+        "particles": ["effect_effects__effects_effects_default__particles_particle_wisp_additive_2"]
+      }
+    }
+  }
+}

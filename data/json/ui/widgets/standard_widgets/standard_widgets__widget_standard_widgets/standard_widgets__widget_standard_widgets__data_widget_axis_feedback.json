@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:WidgetData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "standard_widgets__widget_standard_widgets__data_widget_axis_feedback",
+    "entry_id": "widget_axis_feedback",
+    "layout": "layout_thumbstick",
+    "icon": {"icon_config": "feedback_axis_icon", "feedback": "feedback_axis_icon"},
+    "text": {"sprite_font": "sprite_font_main_text", "feedback": "feedback_hud_text"},
+    "surface": {"nineslice": "nineslice_surface_axis_feedback", "feedback": "feedback_surface_axis"}
+  }
+}

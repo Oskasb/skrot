@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Travel Mode",
+  "description": "Entry document: one element of config:files:GameActorsTravel at /items/[]/GAME_ACTORS/TRAVEL_MODES.",
+  "$comment": "Generated from 9 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "object",
+              "properties": {
+                "MOVEMENT_SPEED": {"type": "integer"},
+                "ACTOR_SPEED": {"type": "integer"},
+                "ACTOR_YAW_RATE": {"type": "integer"},
+                "STATUS_FORWARD": {"type": "integer"}
+              },
+              "additionalProperties": false
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "class_name": {"type": "string"},
+                  "widget_config": {"type": "string"},
+                  "controls": {"type": "array", "items": {"type": ["string", "null"]}},
+                  "on_active": {"type": "array", "items": {"type": "string"}},
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "anchor": {"type": "string"},
+                      "icon": {"type": "string"},
+                      "axis": {"type": "array", "items": {"type": "integer"}},
+                      "settings": {
+                        "type": "object",
+                        "properties": {"axis": {"type": "array", "items": {"type": "string"}}},
+                        "required": ["axis"],
+                        "additionalProperties": false
+                      },
+                      "axis_keys": {
+                        "type": "array",
+                        "items": {"type": "array", "items": {"type": "string"}}
+                      },
+                      "release": {"type": "array", "items": {"type": "integer"}},
+                      "range": {"type": "array", "items": {"type": "number"}},
+                      "offsets": {"type": "array", "items": {"type": "number"}}
+                    },
+                    "required": ["anchor", "icon", "axis", "release", "range"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["class_name", "widget_config", "controls", "options"],
+                "additionalProperties": false
+              }
+            },
+            "feedback": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "class_name": {"type": "string"},
+                  "widget_config": {"type": "string"},
+                  "status": {"type": "array", "items": {"type": ["null", "string"]}},
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "anchor": {"type": "string"},
+                      "icon": {"type": "string"},
+                      "axis": {"type": "array", "items": {"type": "integer"}},
+                      "range": {"type": "array", "items": {"type": "number"}},
+                      "offsets": {"type": "array", "items": {"type": "number"}},
+                      "value_text": {"type": "array", "items": {"type": ["null", "integer"]}},
+                      "color_rgba": {
+                        "type": "object",
+                        "properties": {
+                          "r": {"type": "number"},
+                          "g": {"type": "number"},
+                          "b": {"type": "number"},
+                          "a": {"type": "number"}
+                        },
+                        "required": ["r", "g", "b", "a"],
+                        "additionalProperties": false
+                      },
+                      "curve_colors": {
+                        "type": "array",
+                        "items": {"type": "array", "items": {"type": "number"}}
+                      },
+                      "color_curves": {"type": "array", "items": {"type": ["null", "string"]}},
+                      "rotation": {"type": "array", "items": {"type": "integer"}},
+                      "text": {"type": "string"}
+                    },
+                    "required": ["anchor", "icon", "axis", "range", "offsets"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["class_name", "widget_config", "status", "options"],
+                "additionalProperties": false
+              }
+            },
+            "camera_mode": {"type": "string"}
+          },
+          "required": ["status", "inputs", "feedback"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

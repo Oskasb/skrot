@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:world_systems:Active",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "world_systems__active_test_hard", "entry_id": "test_hard"}
+}

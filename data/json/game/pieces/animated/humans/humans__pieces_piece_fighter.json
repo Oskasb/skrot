@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "humans__pieces_piece_fighter",
+    "entry_id": "PIECE_FIGHTER",
+    "data": {"model_asset": "animated_fighter_male", "skeleton_rig": "FIGHTER_RIG"}
+  }
+}

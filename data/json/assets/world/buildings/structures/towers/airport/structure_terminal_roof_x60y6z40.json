@@ -1,36 +1,29 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-21T12:00:24.000Z"
-    },
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-21T12:00:24.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "structure_terminal_roof_x60y6z40",
     "shapes": [
-
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [  29.5    , 3,  10], "rot": [0, -1.5707963, 0], "scale": [20, 6, 0.5]},
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [  29.5    , 3, -10], "rot": [0, 1.5707963, 0], "scale":  [20, 6, 0.5]},
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [ -29.5    , 3,  10], "rot": [0, -1.5707963, 0], "scale": [20, 6, 0.5]},
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [ -29.5    , 3, -10], "rot": [0, 1.5707963, 0], "scale":  [20, 6, 0.5]},
-
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [  10    , 3,  10], "rot": [0, -1.5707963, 0], "scale": [20, 6, 0.5]},
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [  10    , 3, -10], "rot": [0, 1.5707963, 0], "scale":  [20, 6, 0.5]},
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [ -10    , 3,  10], "rot": [0, -1.5707963, 0], "scale": [20, 6, 0.5]},
-      {"id": "shape_wedge_dynamic_metal_1", "pos": [ -10    , 3, -10], "rot": [0, 1.5707963, 0], "scale":  [20, 6, 0.5]},
-
-      {"id": "shape_box_dynamic_metal_1", "pos": [  20    , 3.25,  10.75], "rot": [ 0.29, 0, 0], "scale": [20, 1, 22.2]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  20    , 3.25, -10.75], "rot": [-0.29, 0, 0], "scale": [20, 1, 22.2]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  0     , 3.25,  10.75], "rot": [ 0.29, 0, 0], "scale": [20, 1, 22.2]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  0     , 3.25, -10.75], "rot": [-0.29, 0, 0], "scale": [20, 1, 22.2]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -20    , 3.25,  10.75], "rot": [ 0.29, 0, 0], "scale": [20, 1, 22.2]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -20    , 3.25, -10.75], "rot": [-0.29, 0, 0], "scale": [20, 1, 22.2]},
-
-      {"id": "shape_box_dynamic_metal_1", "pos": [  20    , 7.05, 0], "rot": [0.78539, 0, 0], "scale": [20, 0.6, 0.6]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  0     , 7.05, 0], "rot": [0.78539, 0, 0], "scale": [20, 0.6, 0.6]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -20    , 7.05, 0], "rot": [0.78539, 0, 0], "scale": [20, 0.6, 0.6]}
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1",
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_2",
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_3",
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_4",
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_5",
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_6",
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_7",
+      "structure_terminal_roof_x60y6z40__shapes_shape_wedge_dynamic_metal_1_8",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_2",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_3",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_4",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_5",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_6",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_7",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_8",
+      "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_9"
     ]
   }
 }

@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "oskar", "createdAt": "2025-01-02T06:32:34.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_surfaces__fuselage",
+    "entry_id": "FUSELAGE",
+    "pos": [0, 0.4, 0.5],
+    "rot": [-0.01, 0, 0]
+  }
+}

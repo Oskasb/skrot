@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "oskar", "createdAt": "2025-02-16T05:55:34.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_views__crew_view_pilot",
+    "entry_id": "CREW_VIEW_PILOT",
+    "pos": [0, 1.725, 6.51],
+    "rot": [0, 3.14159, 0]
+  }
+}

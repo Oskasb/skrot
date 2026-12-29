@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
+    "$schema": "urn:skrot:materials:Material",
     "lineage": {
       "author": "oskar",
       "createdAt": "2025-02-26T10:04:49.000Z"

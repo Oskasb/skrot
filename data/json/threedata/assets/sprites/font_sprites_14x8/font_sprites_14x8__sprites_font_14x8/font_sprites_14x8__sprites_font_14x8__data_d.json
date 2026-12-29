@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:assets:SpriteData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "font_sprites_14x8__sprites_font_14x8__data_d", "entry_id": "D", "tiles": [[4, 1]]}
+}

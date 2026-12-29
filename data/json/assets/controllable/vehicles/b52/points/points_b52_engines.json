@@ -1,23 +1,20 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Points",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-21T15:16:00.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "points_b52_engines",
     "items": [
-      {"id": "ENGINE_A",         "pos": [20, -1.8,  -4.75],      "rot": [3.142, 0, 0]},
-      {"id": "ENGINE_B",         "pos": [18, -1.8,  -4.75],      "rot": [3.142, 0, 0]},
-      {"id": "ENGINE_C",         "pos": [11.6, -1.5,  2.75],   "rot": [3.142, 0, 0]},
-      {"id": "ENGINE_D",         "pos": [9.8,  -1.5,  2.75],   "rot": [3.142, 0, 0]},
-      {"id": "ENGINE_E",         "pos": [-9.8, -1.5,  2.75],   "rot": [3.142, 0, 0]},
-      {"id": "ENGINE_F",         "pos": [-11.6,-1.5, 2.75],    "rot": [3.142, 0, 0]},
-      {"id": "ENGINE_G",         "pos": [-18, -1.8, -4.75],      "rot": [3.142, 0, 0]},
-      {"id": "ENGINE_H",         "pos": [-20, -1.8, -4.75],      "rot": [3.142, 0, 0]}
+      "points_b52_engines__engine_a",
+      "points_b52_engines__engine_b",
+      "points_b52_engines__engine_c",
+      "points_b52_engines__engine_d",
+      "points_b52_engines__engine_e",
+      "points_b52_engines__engine_f",
+      "points_b52_engines__engine_g",
+      "points_b52_engines__engine_h"
     ]
   }
 }

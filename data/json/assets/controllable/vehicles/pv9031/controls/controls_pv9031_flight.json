@@ -1,27 +1,16 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Controls",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-12T13:52:07.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "controls_pv9031_flight",
     "items": [
-      {"id": "INPUT_YAW",     "targets": [
-        {"dynamic": "DYNAMIC_RUDDER", "factor": 1}
-      ]},
-      {"id": "INPUT_PITCH",   "targets": [
-        {"dynamic": "DYNAMIC_ENGINE_A", "factor": -1}
-      ]},
-      {"id": "INPUT_ROLL",   "targets": [
-        {"dynamic": "DYNAMIC_RUDDER", "factor": 1}
-      ]},
-      {"id": "INPUT_POWER",   "targets": [
-        {"dynamic": "DYNAMIC_ENGINE_A", "factor": 1}
-      ]}
+      "controls_pv9031_flight__input_yaw",
+      "controls_pv9031_flight__input_pitch",
+      "controls_pv9031_flight__input_roll",
+      "controls_pv9031_flight__input_power"
     ]
   }
 }

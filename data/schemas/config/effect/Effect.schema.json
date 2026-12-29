@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effect",
+  "description": "Entry document: one element of config:files:Effects at /items/[]/EFFECT/EFFECTS.",
+  "$comment": "Generated from 1 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "effect_footstep": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "effect_target_selection": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "effect_damage_taken": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "fire_missile_particle_additive_pool": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "residual_magic_damage_effect": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "magic_missile_projectile_effect": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "five_particle_additive_pool": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "particle_additive_pool": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "particle_normal_pool": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "stamp_normal_pool": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "stamp_additive_pool": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "stamp_overlay_pool": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "effect_health_recovered": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "effect_character_indicator": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            },
+            "effect_action_point_wisp": {
+              "type": "object",
+              "properties": {
+                "effect_class": {"type": "string"},
+                "max_active": {"type": "integer"},
+                "spread_pos": {"$ref": "urn:skrot:shared:Vec3"},
+                "particles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "$refSchema": "urn:skrot:config:effect:EffectParticle"
+                  }
+                }
+              },
+              "required": ["effect_class", "max_active", "spread_pos", "particles"],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "effect_footstep",
+            "effect_target_selection",
+            "effect_damage_taken",
+            "fire_missile_particle_additive_pool",
+            "residual_magic_damage_effect",
+            "magic_missile_projectile_effect",
+            "five_particle_additive_pool",
+            "particle_additive_pool",
+            "particle_normal_pool",
+            "stamp_normal_pool",
+            "stamp_additive_pool",
+            "stamp_overlay_pool",
+            "effect_health_recovered",
+            "effect_character_indicator",
+            "effect_action_point_wisp"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

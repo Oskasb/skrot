@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Environment",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-19T06:45:24.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "environments__evening",
+    "entry_id": "evening",
+    "sky": {"inclination": -0.15, "azimuth": 1.87, "distance": 100},
+    "configs": [
+      "environments__evening__configs_sun",
+      "environments__evening__configs_ambient",
+      "environments__evening__configs_fog"
+    ]
+  }
+}

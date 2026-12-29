@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:assets:SpriteData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "gui_sprites_16x16__sprites_gui_16x16__data_button_sub_frame_pressed",
+    "entry_id": "button_sub_frame_pressed",
+    "tiles": [[8, 2]]
+  }
+}

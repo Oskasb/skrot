@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_purple_armor__pieces_legs_purple",
+    "entry_id": "LEGS_PURPLE",
+    "data": {
+      "model_asset": "asset_purple_legs",
+      "slot": "SLOT_LEGS",
+      "status": {
+        "name": "Jade Greaves",
+        "item_type": "Armor",
+        "level_table": "level_table_armor_default",
+        "level": 16
+      }
+    }
+  }
+}

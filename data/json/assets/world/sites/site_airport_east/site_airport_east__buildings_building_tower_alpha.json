@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "oskar", "createdAt": "2025-03-25T09:02:32.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_airport_east__buildings_building_tower_alpha",
+    "entry_id": "building_tower_alpha",
+    "pos": [250, 0, -170],
+    "rot": [0, 0, 0],
+    "scale": [1.4, 1.4, 1.4]
+  }
+}

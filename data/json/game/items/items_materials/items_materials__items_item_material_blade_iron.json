@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_materials__items_item_material_blade_iron",
+    "entry_id": "ITEM_MATERIAL_BLADE_IRON",
+    "data": {
+      "visual_id": "VISUAL_MATERIAL_BLADE_IRON",
+      "status": {
+        "NAME": "Iron Blade",
+        "ITEM_LEVEL": 15,
+        "ITEM_TYPE": "MATERIAL",
+        "RARITY": "UNCOMMON",
+        "QUALITY": "BASIC"
+      }
+    }
+  }
+}

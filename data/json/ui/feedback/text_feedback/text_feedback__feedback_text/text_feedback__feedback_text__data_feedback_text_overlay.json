@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:FeedbackData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "text_feedback__feedback_text__data_feedback_text_overlay",
+    "entry_id": "feedback_text_overlay",
+    "config": {
+      "NONE": {"color_rgba": {"r": 0.5, "g": 0.8, "b": 0.99, "a": 0.15}, "lut_color": "lut_dk"},
+      "HOVER": {"color_rgba": {"r": 0.2, "g": 0.65, "b": 0.98, "a": 0.15}, "lut_color": "lut_base"},
+      "PRESS": {"color_rgba": {"r": 0.01, "g": 0.7, "b": 0.9, "a": 0.25}, "lut_color": "lut_vdk"},
+      "ACTIVE": {"color_rgba": {"r": 0.22, "g": 0.75, "b": 0.9, "a": 0.5}, "lut_color": "lut_brt"},
+      "ACTIVE_HOVER": {
+        "color_rgba": {"r": 0.31, "g": 0.9, "b": 0.2, "a": 0.6},
+        "lut_color": "lut_brt"
+      },
+      "ACTIVE_PRESS": {
+        "color_rgba": {"r": 0.01, "g": 0.5, "b": 0.9, "a": 1},
+        "lut_color": "lut_vdk"
+      },
+      "DISABLED": {"color_rgba": {"r": 1, "g": 1, "b": 1, "a": 1}, "lut_color": "lut_base"}
+    }
+  }
+}

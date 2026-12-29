@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_pv9031_surfaces__fuselage",
+    "entry_id": "FUSELAGE",
+    "pos": [0, 0.4, 0.2],
+    "rot": [0, 0, 0]
+  }
+}

@@ -1,35 +1,13 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameControl",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "control_movement",
-    "items": [{
-      "GAME":{
-        "CONTROL_MOVEMENT":[
-          {
-            "id":"MOVEMENT_FIGHTER",
-            "data":{
-              "turn_rate": 5,
-              "input_thresh": 0.15,
-              "speed": 2.0,
-              "walk_cycle_speed": 2.8,
-              "walk_combat_speed": 2.8,
-              "move_force":  0.022,
-              "foot_margin": 0.2,
-              "foot_force":  0.1,
-              "foot_reach": 0.33,
-              "sphere_radius": 0.5,
-              "sphere_mass": 100
-            }
-          }
-        ]
-      }
-    }]
+    "items": [
+      {"GAME": {"CONTROL_MOVEMENT": ["control_movement__control_movement_movement_fighter"]}}
+    ]
   }
 }

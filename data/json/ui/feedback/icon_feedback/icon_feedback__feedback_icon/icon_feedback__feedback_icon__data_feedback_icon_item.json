@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:FeedbackData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "icon_feedback__feedback_icon__data_feedback_icon_item",
+    "entry_id": "feedback_icon_item",
+    "config": {
+      "NONE": {"color_rgba": {"r": -0.01, "g": 0.31, "b": 0.55, "a": 1}},
+      "HOVER": {"color_rgba": {"r": -0.1, "g": 0.4, "b": 0.75, "a": 1}},
+      "PRESS": {"color_rgba": {"r": -0.11, "g": 0.35, "b": 0.72, "a": 1}},
+      "ACTIVE": {"color_rgba": {"r": 0.15, "g": 0.65, "b": 0.75, "a": 1}},
+      "ACTIVE_HOVER": {"color_rgba": {"r": 0.4, "g": 0.9, "b": 0.99, "a": 1}},
+      "ACTIVE_PRESS": {"color_rgba": {"r": 0.7, "g": 0.95, "b": 0.99, "a": 1}},
+      "DISABLED": {"color_rgba": {"r": 0.1, "g": 0.6, "b": 0.6, "a": 1}}
+    }
+  }
+}

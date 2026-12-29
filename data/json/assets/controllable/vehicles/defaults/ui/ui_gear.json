@@ -1,24 +1,8 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-21T13:02:23.000Z"
-    },
+    "$schema": "urn:skrot:vehicles:Ui",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T13:02:23.000Z"},
     "status": "DRAFT"
   },
-  "data": {
-    "id": "ui_gear",
-    "items": [
-      {
-        "id": "UI_GEAR",
-        "ui": "DomGear",
-        "html": "ui_control_gear",
-        "class": "ui_gear",
-        "input_targets": [
-          {"sample":"AXIS_Y", "target":"INPUT_GEAR", "init": 1, "keyAdd": "g", "keySub": "h"}
-        ]
-      }
-    ]
-  }
+  "data": {"id": "ui_gear", "items": ["ui_gear__ui_gear"]}
 }

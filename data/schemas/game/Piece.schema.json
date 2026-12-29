@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Piece",
+  "description": "Documents in assets/game/pieces.",
+  "$comment": "Generated from 6 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "controllable": {"type": "string", "$refSchema": "urn:skrot:vehicles:Vehicle"},
+        "ui": {"type": "array", "items": {"type": "string", "$refSchema": "urn:skrot:game:PieceUi"}},
+        "inputs": {
+          "type": "array",
+          "items": {"type": "string", "$refSchema": "urn:skrot:game:PieceInput"}
+        },
+        "controls": {
+          "type": "array",
+          "items": {"type": "string", "$refSchema": "urn:skrot:game:PieceControl"}
+        },
+        "propulsion": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "point": {"type": "string"},
+              "file": {"type": "string", "$refSchema": "urn:skrot:vehicles:Propulsion"}
+            },
+            "required": ["point", "file"],
+            "additionalProperties": false
+          }
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "point": {"type": "string"},
+              "file": {"type": "string", "$refSchema": "urn:skrot:vehicles:Surface"}
+            },
+            "required": ["point", "file"],
+            "additionalProperties": false
+          }
+        },
+        "hardpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "point": {"type": "string"},
+              "file": {"type": "string", "$refSchema": "urn:skrot:game:Weapon"}
+            },
+            "required": ["point", "file"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "label", "controllable", "ui", "inputs", "controls"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

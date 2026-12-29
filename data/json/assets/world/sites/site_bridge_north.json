@@ -1,18 +1,13 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-13T20:46:18.000Z"
-    },
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-13T20:46:18.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "site_bridge_north",
     "label": "Bridge North",
     "pos": [9292, 120, 4654],
-    "buildings": [
-      {"id": "building_bridge_160", "pos": [0, 0, 0], "rot": [0, 1.22, 0], "scale": [1, 1, 1]}
-    ]
+    "buildings": ["site_bridge_north__buildings_building_bridge_160"]
   }
 }

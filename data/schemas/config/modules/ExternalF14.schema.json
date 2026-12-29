@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "External F14",
+  "description": "Entry document: one element of config:files:VehicleModules at /items/[]/MODULES/EXTERNAL_F14.",
+  "$comment": "Generated from 11 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "object",
+              "properties": {
+                "value": {"type": "number"},
+                "min": {"type": "number"},
+                "max": {"type": "number"},
+                "speed": {"type": "number"},
+                "factor": {"type": "number"},
+                "offset": {"type": "number"}
+              },
+              "required": ["value", "min", "max", "speed", "factor"],
+              "additionalProperties": false
+            },
+            "source": {
+              "anyOf": [
+                {"type": "string"},
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {"type": "string"},
+                    "key": {"type": "string"},
+                    "factor": {"type": "number"},
+                    "min": {"type": "number"},
+                    "max": {"type": "number"},
+                    "offset": {"type": "number"}
+                  },
+                  "required": ["id", "factor"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {"type": "string"},
+                    "zero_ctrl": {"type": "array", "items": {"type": "string"}},
+                    "slerp": {"type": "number"},
+                    "rot": {"type": "string"},
+                    "factor": {"type": "number"}
+                  },
+                  "required": ["id"],
+                  "additionalProperties": false
+                },
+                {"type": "string"}
+              ]
+            },
+            "feedback": {
+              "anyOf": [
+                {"type": "object", "properties": {}, "additionalProperties": false},
+                {"type": "string"}
+              ]
+            },
+            "sampleSource": {"type": "string"},
+            "applyState": {"type": "string"},
+            "effectFunction": {"type": "string"}
+          },
+          "required": [
+            "state",
+            "source",
+            "target",
+            "feedback",
+            "sampleSource",
+            "applyState",
+            "effectFunction"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

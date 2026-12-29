@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_navigation_lights",
+    "entry_id": "navigation_lights",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 1, "factor": 1},
+      "source": "navigation_lights",
+      "sampleSource": "sampleControl",
+      "applyState": "lightMasterSystem",
+      "target": {
+        "lights": [
+          "modules_tomcat_cockpit__cockpit_f14_navigation_lights__lights_wing_r",
+          "modules_tomcat_cockpit__cockpit_f14_navigation_lights__lights_glove_l",
+          "modules_tomcat_cockpit__cockpit_f14_navigation_lights__lights_wing_l",
+          "modules_tomcat_cockpit__cockpit_f14_navigation_lights__lights_glove_r",
+          "modules_tomcat_cockpit__cockpit_f14_navigation_lights__lights_rear_r",
+          "modules_tomcat_cockpit__cockpit_f14_navigation_lights__lights_pos_chinpod"
+        ],
+        "curve": "constantOne",
+        "cycle_time": 0.08
+      },
+      "effectFunction": "applyLightState",
+      "feedback": {"light": {"id": "zz_88", "gain": 1}}
+    }
+  }
+}

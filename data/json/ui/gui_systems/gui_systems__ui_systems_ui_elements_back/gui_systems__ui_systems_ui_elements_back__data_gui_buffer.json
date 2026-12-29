@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:UiSystemData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "gui_systems__ui_systems_ui_elements_back__data_gui_buffer",
+    "entry_id": "gui_buffer",
+    "config": {
+      "sprite_atlas": "GUI_16x16",
+      "mesh_asset": "asset_nine_back",
+      "pool_size": 3000,
+      "render_order": 19
+    }
+  }
+}

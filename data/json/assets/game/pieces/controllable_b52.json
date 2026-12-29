@@ -1,10 +1,7 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-21T11:33:42.000Z"
-    },
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T11:33:42.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -12,47 +9,44 @@
     "label": "B52",
     "controllable": "vehicle_b52",
     "ui": [
-      {"id": "FLIGHT_STICK",          "file": "ui_stick"},
-      {"id": "YAW_PEDALS",            "file": "ui_pedals"},
-      {"id": "GEAR",                  "file": "ui_gear"  },
-      {"id": "POWER",                 "file": "ui_power" },
-      {"id": "CAMERA",                "file": "ui_camera"},
-      {"id": "STATUS",                "file": "ui_status"}
+      "controllable_b52__ui_flight_stick",
+      "controllable_b52__ui_yaw_pedals",
+      "controllable_b52__ui_gear",
+      "controllable_b52__ui_power",
+      "controllable_b52__ui_camera",
+      "controllable_b52__ui_status"
     ],
     "inputs": [
-      {"id": "INPUT_ROLL",    "state": {"min":-1, "max": 1, "value": 0, "speed": 1.7}},
-      {"id": "INPUT_PITCH",   "state": {"min":-1, "max": 1, "value": 0, "speed": 1.7}},
-      {"id": "INPUT_YAW",     "state": {"min":-1, "max": 1, "value": 0, "speed": 0.8}},
-      {"id": "INPUT_GEAR",    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5}},
-      {"id": "INPUT_POWER",   "state": {"min":-1, "max": 1, "value": 0, "speed": 0.25}}
+      "controllable_b52__inputs_input_roll",
+      "controllable_b52__inputs_input_pitch",
+      "controllable_b52__inputs_input_yaw",
+      "controllable_b52__inputs_input_gear",
+      "controllable_b52__inputs_input_power"
     ],
     "controls": [
-      {"id": "CONTROLS_FLIGHT",       "file": "controls_b52_flight"},
-      {"id": "CONTROLS_GEAR",         "file": "controls_gear"},
-      {"id": "CONTROLS_WEAPONS",      "file": "controls_weapons"}
+      "controllable_b52__controls_controls_flight",
+      "controllable_b52__controls_controls_gear",
+      "controllable_b52__controls_controls_weapons"
     ],
     "propulsion": [
-      {"point": "ENGINE_A",     "file": "propulsion_b52_engine"},
-      {"point": "ENGINE_B",     "file": "propulsion_b52_engine"},
-      {"point": "ENGINE_C",     "file": "propulsion_b52_engine"},
-      {"point": "ENGINE_D",     "file": "propulsion_b52_engine"},
-      {"point": "ENGINE_E",     "file": "propulsion_b52_engine"},
-      {"point": "ENGINE_F",     "file": "propulsion_b52_engine"},
-      {"point": "ENGINE_G",     "file": "propulsion_b52_engine"},
-      {"point": "ENGINE_H",     "file": "propulsion_b52_engine"}
-
+      {"point": "ENGINE_A", "file": "propulsion_b52_engine"},
+      {"point": "ENGINE_B", "file": "propulsion_b52_engine"},
+      {"point": "ENGINE_C", "file": "propulsion_b52_engine"},
+      {"point": "ENGINE_D", "file": "propulsion_b52_engine"},
+      {"point": "ENGINE_E", "file": "propulsion_b52_engine"},
+      {"point": "ENGINE_F", "file": "propulsion_b52_engine"},
+      {"point": "ENGINE_G", "file": "propulsion_b52_engine"},
+      {"point": "ENGINE_H", "file": "propulsion_b52_engine"}
     ],
     "surfaces": [
       {"point": "STABILISER", "file": "surface_b52_wing"},
-      {"point": "AEILRON_L",  "file": "surface_b52_tail"},
-      {"point": "AEILRON_R",  "file": "surface_b52_tail"},
-      {"point": "RUDDER",     "file": "surface_b52_rudder"},
-      {"point": "WING_L",     "file": "surface_b52_wing"},
-      {"point": "WING_R",     "file": "surface_b52_wing"},
-      {"point": "FUSELAGE",   "file": "surface_b52_fuselage"}
+      {"point": "AEILRON_L", "file": "surface_b52_tail"},
+      {"point": "AEILRON_R", "file": "surface_b52_tail"},
+      {"point": "RUDDER", "file": "surface_b52_rudder"},
+      {"point": "WING_L", "file": "surface_b52_wing"},
+      {"point": "WING_R", "file": "surface_b52_wing"},
+      {"point": "FUSELAGE", "file": "surface_b52_fuselage"}
     ],
-    "hardpoints": [
-
-    ]
+    "hardpoints": []
   }
 }

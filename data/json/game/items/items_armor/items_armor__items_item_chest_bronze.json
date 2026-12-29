@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_chest_bronze",
+    "entry_id": "ITEM_CHEST_BRONZE",
+    "data": {
+      "visual_id": "VISUAL_BP_BRONZE",
+      "equip_slot": "SLOT_CHEST",
+      "status_add_modifiers": [{"status": "MAX_HP", "value": 5}],
+      "status": {"NAME": "Bronze Breastplate", "ITEM_LEVEL": 25, "ITEM_TYPE": "ARMOR"}
+    }
+  }
+}

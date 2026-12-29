@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:SurfaceLayoutData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_layout__surface_layout_surfaces__data_layout_vertical_container",
+    "entry_id": "layout_vertical_container",
+    "config": {
+      "text": {"x": 1, "y": 0, "fontsize": 8},
+      "anchor": {"x": 0.5, "y": 0, "z": 0},
+      "offset": {"x": 5.5, "y": 0, "z": 0},
+      "size": {"x": "auto", "y": "auto", "z": 0, "cols": 2, "pad": 0.005, "gridx": 1, "gridy": -1}
+    }
+  }
+}

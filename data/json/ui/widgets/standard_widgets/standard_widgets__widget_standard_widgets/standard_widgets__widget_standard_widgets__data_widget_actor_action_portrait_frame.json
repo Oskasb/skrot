@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:WidgetData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "standard_widgets__widget_standard_widgets__data_widget_actor_action_portrait_frame",
+    "entry_id": "widget_actor_action_portrait_frame",
+    "layout": "layout_actor_action_portrait_frame",
+    "icon": {
+      "icon_config": "progress_vertical_selected_actor",
+      "feedback": "feedback_icon_action_progress"
+    },
+    "surface": {
+      "nineslice": "nineslice_actor_action_portrait_frame",
+      "feedback": "feedback_surface_container"
+    }
+  }
+}

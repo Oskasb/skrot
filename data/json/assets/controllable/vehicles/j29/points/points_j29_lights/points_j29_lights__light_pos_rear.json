@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T13:02:23.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j29_lights__light_pos_rear",
+    "entry_id": "LIGHT_POS_REAR",
+    "pos": [1.7, 3.68, 8.44],
+    "rot": [0, 0, 0]
+  }
+}

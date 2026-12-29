@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-27T09:04:49.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_enterprise__ui_scenario",
+    "entry_id": "SCENARIO",
+    "file": "ui_cvn65_scenario"
+  }
+}

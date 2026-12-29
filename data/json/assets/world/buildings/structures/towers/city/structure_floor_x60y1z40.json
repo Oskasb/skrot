@@ -1,21 +1,18 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-20T16:30:34.000Z"
-    },
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-20T16:30:34.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "structure_floor_x60y1z40",
     "shapes": [
-      {"id": "shape_box_dynamic_metal_1", "pos": [  20    , 0.5,  10], "rot": [0, 0, 0], "scale": [20, 1, 20]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  20    , 0.5, -10], "rot": [0, 0, 0], "scale": [20, 1, 20]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  0     , 0.5,  10], "rot": [0, 0, 0], "scale": [20, 1, 20]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  0     , 0.5, -10], "rot": [0, 0, 0], "scale": [20, 1, 20]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -20    , 0.5,  10], "rot": [0, 0, 0], "scale": [20, 1, 20]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -20    , 0.5, -10], "rot": [0, 0, 0], "scale": [20, 1, 20]}
+      "structure_floor_x60y1z40__shapes_shape_box_dynamic_metal_1",
+      "structure_floor_x60y1z40__shapes_shape_box_dynamic_metal_1_2",
+      "structure_floor_x60y1z40__shapes_shape_box_dynamic_metal_1_3",
+      "structure_floor_x60y1z40__shapes_shape_box_dynamic_metal_1_4",
+      "structure_floor_x60y1z40__shapes_shape_box_dynamic_metal_1_5",
+      "structure_floor_x60y1z40__shapes_shape_box_dynamic_metal_1_6"
     ]
   }
 }

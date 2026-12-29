@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_hat_red",
+    "entry_id": "ITEM_HAT_RED",
+    "data": {
+      "visual_id": "VISUAL_HAT_RED",
+      "equip_slot": "SLOT_HEAD",
+      "status_add_modifiers": [],
+      "status": {
+        "NAME": "Red Hat",
+        "ITEM_LEVEL": 4,
+        "ITEM_TYPE": "CLOTH",
+        "RARITY": "COMMON",
+        "QUALITY": "BASIC"
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "External Lights F14",
+  "description": "Entry document: one element of config:files:VehicleModules at /items/[]/MODULES/EXTERNAL_LIGHTS_F14.",
+  "$comment": "Generated from 13 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "object",
+              "properties": {
+                "value": {"type": "integer"},
+                "min": {"type": "integer"},
+                "max": {"type": "integer"},
+                "speed": {"type": "number"},
+                "factor": {"type": "integer"}
+              },
+              "required": ["value", "min", "max", "speed", "factor"],
+              "additionalProperties": false
+            },
+            "source": {"type": "string"},
+            "sampleSource": {"type": "string"},
+            "target": {"type": "string"},
+            "applyState": {"type": "string"},
+            "feedback": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "threshold": {"type": "number"},
+                "factor": {"type": "number"},
+                "scale": {"type": "integer"},
+                "effects": {"type": "array", "items": {"type": "string"}},
+                "color": {"type": "string"}
+              },
+              "required": ["id", "threshold", "factor", "scale", "effects", "color"],
+              "additionalProperties": false
+            },
+            "effectFunction": {"type": "string"}
+          },
+          "required": [
+            "state",
+            "source",
+            "sampleSource",
+            "target",
+            "applyState",
+            "feedback",
+            "effectFunction"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

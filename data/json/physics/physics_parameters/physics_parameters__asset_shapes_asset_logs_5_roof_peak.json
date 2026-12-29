@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:physics:AssetShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T12:25:04.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physics_parameters__asset_shapes_asset_logs_5_roof_peak",
+    "entry_id": "asset_logs_5_roof_peak",
+    "data": {
+      "shapes": [
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 0.5, 0],
+          "scale": [500, 100, 500],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 1.5, 0],
+          "scale": [500, 100, 300],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 2.5, 0],
+          "scale": [500, 100, 200],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, 3.5, 0],
+          "scale": [500, 100, 50],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, -0.5, 3.5],
+          "scale": [500, 100, 150],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0, 0],
+          "pos": [0, -0.5, -3.5],
+          "scale": [500, 100, 150],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        }
+      ]
+    }
+  }
+}

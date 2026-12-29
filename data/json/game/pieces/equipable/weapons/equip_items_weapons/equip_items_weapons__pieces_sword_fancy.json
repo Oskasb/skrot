@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_items_weapons__pieces_sword_fancy",
+    "entry_id": "SWORD_FANCY",
+    "data": {
+      "model_asset": "asset_sword_fancy",
+      "slot": "SLOT_HAND_R",
+      "status": {
+        "name": "Fancy Sword",
+        "item_type": "Weapon",
+        "level_table": "level_table_sword_default",
+        "level": 12
+      }
+    }
+  }
+}

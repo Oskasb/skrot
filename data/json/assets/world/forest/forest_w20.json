@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
+    "$schema": "urn:skrot:world:Forest",
     "lineage": {
       "author": "Oskar Åsbrink",
       "createdAt": "2025-01-30T07:23:31.000Z"

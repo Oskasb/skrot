@@ -2,82 +2,29 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Vehicle",
   "description": "Root config of a controllable vehicle: its model, physics and the point sets and control dynamics attached to it (read by AssetInstance).",
+  "$comment": "Generated from 6 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
-    "_meta": {
-      "$ref": "urn:skrot:shared:Meta"
-    },
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
     "data": {
       "type": "object",
       "properties": {
-        "id": {
-          "$ref": "urn:skrot:shared:DataId"
-        },
-        "model": {
-          "type": "string",
-          "minLength": 1,
-          "x-ref": true
-        },
-        "physical": {
-          "type": "string",
-          "minLength": 1,
-          "x-ref": true
-        },
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "model": {"type": "string", "$refSchema": "urn:skrot:models:Model"},
+        "physical": {"type": "string", "$refSchema": "urn:skrot:physics:PhysicalBody"},
         "points": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "file": {
-                "type": "string",
-                "x-ref": "urn:skrot:vehicles:Points"
-              }
-            },
-            "required": [
-              "id",
-              "file"
-            ],
-            "additionalProperties": false
-          }
+          "items": {"type": "string", "$refSchema": "urn:skrot:vehicles:VehiclePoint"}
         },
         "control_dynamics": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Z0-9_]+$"
-              },
-              "file": {
-                "type": "string",
-                "x-ref": "urn:skrot:vehicles:Dynamic"
-              }
-            },
-            "required": [
-              "id",
-              "file"
-            ],
-            "additionalProperties": false
-          }
+          "items": {"type": "string", "$refSchema": "urn:skrot:vehicles:VehicleControlDynamic"}
         }
       },
-      "required": [
-        "id",
-        "model",
-        "points",
-        "control_dynamics"
-      ],
+      "required": ["id", "model", "physical", "points", "control_dynamics"],
       "additionalProperties": false
     }
   },
-  "required": [
-    "_meta",
-    "data"
-  ],
+  "required": ["_meta", "data"],
   "additionalProperties": false
 }

@@ -10,8 +10,8 @@
 // schemas to AJV and validate them. Each step returns a check result { pass, info } for the UI.
 //
 // Custom keywords (annotations that feed the auditor's cross-file checks):
-//   "x-ref": "<schema urn>"   the string value must be the key (file basename) of a document bound to that schema
-//   "x-ref": true             the string value must be the key of any JSON document in the content tree
+//   "$refSchema": "<schema urn>"   the string value must be the data.id of a document of that schema (Mimir convention)
+//   "$refSchema": true             the string value must be the data.id of any document
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,13 +38,13 @@ export function listSchemaFiles(dir) {
 	return out.sort();
 }
 
-// The x-ref keyword never fails validation itself. While a document is validated it records each
+// The $refSchema keyword never fails validation itself. While a document is validated it records each
 // reference into the active collector; the auditor resolves them once every document is indexed.
 let activeCollector = null;
 
 function addCustomKeywords(ajv) {
 	ajv.addKeyword({
-		keyword: 'x-ref',
+		keyword: '$refSchema',
 		schemaType: ['string', 'boolean'],
 		errors: false,
 		validate(target, data, _parentSchema, cxt) {
@@ -139,7 +139,7 @@ export class SchemaRegistry {
 	}
 
 	/**
-	 * Validate step: check external refs ($ref URNs and x-ref targets), local refs (#/$defs/...),
+	 * Validate step: check external refs ($ref URNs and $refSchema targets), local refs (#/$defs/...),
 	 * then compile under strict AJV. Everything a schema references must already be added.
 	 * @returns {{ refs, defs, valid, issues }}
 	 */
@@ -158,13 +158,13 @@ export class SchemaRegistry {
 					if (!this.ajv.getSchema(base) && !this.schemas.has(base)) missingExternal.push(ref);
 				}
 			}
-			const xref = node['x-ref'];
+			const xref = node.$refSchema;
 			if (typeof xref === 'string' && !this.schemas.has(xref)) {
-				missingExternal.push(`x-ref ${xref}`);
-				issues.push({ code: 'SCHEMA_REF_TARGET_UNKNOWN', message: `${urn}: x-ref targets unknown schema "${xref}"` });
+				missingExternal.push(`$refSchema ${xref}`);
+				issues.push({ code: 'SCHEMA_REF_TARGET_UNKNOWN', message: `${urn}: $refSchema targets unknown schema "${xref}"` });
 			}
 		});
-		for (const ref of missingExternal.filter((r) => !r.startsWith('x-ref '))) {
+		for (const ref of missingExternal.filter((r) => !r.startsWith('$refSchema '))) {
 			issues.push({ code: 'SCHEMA_REF_UNRESOLVED', message: `$ref "${ref}" does not name a known schema` });
 		}
 		for (const ref of missingLocal) {

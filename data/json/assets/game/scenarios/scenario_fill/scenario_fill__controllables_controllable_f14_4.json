@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-24T16:49:59.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_fill__controllables_controllable_f14_4",
+    "entry_id": "controllable_f14",
+    "point": "CAT_4_READY",
+    "auto_launch": false,
+    "status": [{"key": "SHIELD_4", "value": 1}]
+  }
+}

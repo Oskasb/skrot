@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_armor__items_item_helmet_bronze",
+    "entry_id": "ITEM_HELMET_BRONZE",
+    "data": {
+      "visual_id": "VISUAL_HELMET_BRONZE",
+      "equip_slot": "SLOT_HEAD",
+      "status_add_modifiers": [{"status": "MAX_HP", "value": 1}],
+      "status": {
+        "NAME": "Bronze Helmet",
+        "ITEM_LEVEL": 2,
+        "ITEM_TYPE": "PLATE_MAIL",
+        "RARITY": "COMMON",
+        "QUALITY": "BASIC"
+      }
+    }
+  }
+}

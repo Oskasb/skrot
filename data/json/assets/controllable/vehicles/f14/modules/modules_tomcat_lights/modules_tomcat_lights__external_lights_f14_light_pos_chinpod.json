@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:ExternalLightsF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_lights__external_lights_f14_light_pos_chinpod",
+    "entry_id": "light_pos_chinpod",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 1, "factor": 1},
+      "source": "pos_chinpod",
+      "sampleSource": "sampleLight",
+      "target": "light_pos_chinpod",
+      "applyState": "effectEmitter",
+      "feedback": {
+        "id": "light_pos_chinpod",
+        "threshold": 0.4,
+        "factor": 1,
+        "scale": 4,
+        "effects": ["flare_dot_light_effect"],
+        "color": "red_2"
+      },
+      "effectFunction": "moduleAttachedLightEffect"
+    }
+  }
+}

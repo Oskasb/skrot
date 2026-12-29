@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Propulsion",
+  "description": "Documents in assets/controllable/vehicles/defaults/propulsion, assets/controllable/vehicles/f14/propulsion.",
+  "$comment": "Generated from 4 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "type": {"type": "string"},
+        "force": {"type": "integer"}
+      },
+      "required": ["id", "type", "force"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

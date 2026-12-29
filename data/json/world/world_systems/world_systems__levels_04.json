@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:world_systems:Level",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "world_systems__levels_04",
+    "entry_id": "04",
+    "asset": "asset_ground_big_04",
+    "unit": 8,
+    "name": "The Pits",
+    "env": "cave_dusty",
+    "spawns": 740,
+    "level_min": 30,
+    "level_max": 50,
+    "y_min": -20,
+    "y_max": 25
+  }
+}

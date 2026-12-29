@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:GameStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_item_stats__game_stats_level_table_axe_default",
+    "entry_id": "level_table_axe_default",
+    "data": [
+      {
+        "data_key": "level_table",
+        "config": {
+          "level_up_status_modifiers": {
+            "dmg": [1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1],
+            "FAST": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        }
+      }
+    ]
+  }
+}

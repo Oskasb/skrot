@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_items_armor__pieces_breastplate_bronze",
+    "entry_id": "BREASTPLATE_BRONZE",
+    "data": {
+      "model_asset": "asset_bronze_bp",
+      "slot": "SLOT_CHEST",
+      "status": {
+        "name": "Bronze Plate",
+        "item_type": "Armor",
+        "level_table": "level_table_armor_default",
+        "level": 4
+      }
+    }
+  }
+}

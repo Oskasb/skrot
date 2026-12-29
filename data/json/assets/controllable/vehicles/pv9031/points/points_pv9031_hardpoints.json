@@ -1,16 +1,11 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Points",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-12T13:52:07.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "points_pv9031_hardpoints",
-    "items": [
-      {"id": "HARDPOINT_CANNON",      "pos": [-0.45,   -0.6, 3.85],  "rot": [0, 0, 0]}
-    ]
+    "items": ["points_pv9031_hardpoints__hardpoint_cannon"]
   }
 }

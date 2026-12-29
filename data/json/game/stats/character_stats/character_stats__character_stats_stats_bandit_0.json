@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:CharacterStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "character_stats__character_stats_stats_bandit_0",
+    "entry_id": "STATS_BANDIT_0",
+    "data": {
+      "status": {
+        "EQUIPPED_ITEMS": ["ITEM_STAFF_BASIC", "ITEM_LEGS_LEATHER"],
+        "PASSIVE_ACTIONS": [],
+        "ACTIONS": ["ACTION_MELEE_BASH", "ACTION_THROW"],
+        "TRAVEL": ["ACTION_TRAVEL_WALK"],
+        "MOVEMENT_SPEED": 4,
+        "HEIGHT": 1.7,
+        "SIZE": 0.75,
+        "HAND_SIZE": 0.4,
+        "ICON_KEY": "face_2",
+        "DEAD": false,
+        "NAME": "Ruffian",
+        "MAX_HP": 3,
+        "ATTITUDE": "HOSTILE"
+      }
+    }
+  }
+}

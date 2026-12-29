@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:assets:SpriteData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "tile_sprites_8x8__sprites_box_tiles_8x8__data_sand_pink",
+    "entry_id": "sand_pink",
+    "tiles": [[0, 4]]
+  }
+}

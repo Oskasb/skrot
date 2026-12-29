@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plant",
+  "description": "Documents in assets/world/vegetation/plants.",
+  "$comment": "Generated from 19 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "size": {"type": "array", "items": {"type": "number"}},
+        "batch": {"type": "string", "$refSchema": "urn:skrot:models:ModelBatch"},
+        "model": {"type": "string"}
+      },
+      "required": ["id", "size", "batch", "model"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

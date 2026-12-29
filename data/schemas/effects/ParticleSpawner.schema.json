@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Particle Spawner",
+  "description": "Documents in assets/effects/spawners.",
+  "$comment": "Generated from 6 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "geometry": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleGeometry"},
+        "material": {"type": "string", "$refSchema": "urn:skrot:materials:Material"},
+        "sample_gain": {
+          "type": "object",
+          "properties": {
+            "velocity_base": {"type": "integer"},
+            "velocity_gain_factor": {"type": "integer"}
+          },
+          "required": ["velocity_base", "velocity_gain_factor"],
+          "additionalProperties": false
+        },
+        "curves": {
+          "type": "object",
+          "properties": {
+            "color": {"type": "string"},
+            "alpha": {"type": "string"},
+            "spread": {"type": "string"},
+            "drag": {"type": "string"}
+          },
+          "required": ["color", "alpha", "spread", "drag"],
+          "additionalProperties": false
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "pSprite": {"type": "array", "items": {"type": "integer"}},
+            "pPosSpread": {"type": "array", "items": {"type": "number"}},
+            "pVelSpread": {"type": "array", "items": {"type": "number"}},
+            "pVelInherit": {"type": "array", "items": {"type": "number"}},
+            "pVelVariance": {"type": "array", "items": {"type": "number"}},
+            "pLifeTime": {"type": "array", "items": {"type": "number"}},
+            "pSizeFrom": {"type": "array", "items": {"type": "number"}},
+            "pSizeTo": {"type": "array", "items": {"type": "number"}},
+            "pSizeMod": {"type": "array", "items": {"type": "number"}},
+            "pIntensity": {"type": "array", "items": {"type": "number"}},
+            "pScaleExp": {"type": "array", "items": {"type": "number"}}
+          },
+          "required": [
+            "pSprite",
+            "pPosSpread",
+            "pVelSpread",
+            "pVelInherit",
+            "pVelVariance",
+            "pLifeTime",
+            "pSizeFrom",
+            "pSizeTo",
+            "pSizeMod",
+            "pIntensity",
+            "pScaleExp"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "geometry", "material", "sample_gain", "curves", "params"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

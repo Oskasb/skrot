@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Character",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "game_characters__characters_home_dude",
+    "entry_id": "HOME_DUDE",
+    "data": {
+      "status": {
+        "name": "Eddie",
+        "faction": "GOOD",
+        "icon_key": "face_7",
+        "level_table": "level_table_human_default",
+        "level": 12,
+        "height": 1.88,
+        "size": 1,
+        "maxHP": 19,
+        "hp": 19,
+        "dmg": 1,
+        "FAST": 1,
+        "xp_value": 450
+      },
+      "actor": "ACTOR_DUDE",
+      "equipment": ["EMERALD_BLADE", "HAT_CLOTH_WHITE", "BELT_BRONZE"]
+    }
+  }
+}

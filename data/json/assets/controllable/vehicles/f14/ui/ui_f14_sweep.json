@@ -1,24 +1,8 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2024-12-25T11:43:11.000Z"
-    },
+    "$schema": "urn:skrot:vehicles:Ui",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-25T11:43:11.000Z"},
     "status": "DRAFT"
   },
-  "data": {
-    "id": "ui_f14_sweep",
-    "items": [
-      {
-        "id": "UI_SWEEP",
-        "ui": "DomSweep",
-        "html": "ui_sweep_wings",
-        "class": "ui_sweep_wings",
-        "input_targets": [
-          {"sample":"AXIS_Y", "target":"INPUT_SWEEP", "init": 0}
-        ]
-      }
-    ]
-  }
+  "data": {"id": "ui_f14_sweep", "items": ["ui_f14_sweep__ui_sweep"]}
 }

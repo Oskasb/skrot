@@ -1,10 +1,7 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Vehicle",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-18T08:13:53.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -12,54 +9,50 @@
     "model": "model_f14",
     "physical": "physical_f14",
     "points": [
-      {"id": "VIEWS",           "file": "points_f14_views"},
-      {"id": "HARDPOINTS",      "file": "points_f14_hardpoints"},
-      {"id": "LIGHTS",          "file": "points_f14_lights"},
-      {"id": "ENGINES",         "file": "points_f14_engines"},
-      {"id": "SURFACES",        "file": "points_f14_surfaces"}
+      "vehicle_f14__points_views",
+      "vehicle_f14__points_hardpoints",
+      "vehicle_f14__points_lights",
+      "vehicle_f14__points_engines",
+      "vehicle_f14__points_surfaces"
     ],
     "control_dynamics": [
-      {"id": "DYNAMIC_FLEX_L",       "file": "dynamic_f14_flex_l"},
-      {"id": "DYNAMIC_FLEX_R",       "file": "dynamic_f14_flex_r"},
-      {"id": "DYNAMIC_SWEEP_L",       "file": "dynamic_f14_sweep_l"},
-      {"id": "DYNAMIC_SWEEP_R",       "file": "dynamic_f14_sweep_r"},
-      {"id": "DYNAMIC_RUDDER_L",      "file": "dynamic_f14_rudder_l"},
-      {"id": "DYNAMIC_RUDDER_R",      "file": "dynamic_f14_rudder_r"},
-      {"id": "DYNAMIC_BRAKE_TOP",     "file": "dynamic_f14_brake_top"},
-      {"id": "DYNAMIC_BRAKE_BOTTOM",  "file": "dynamic_f14_brake_bottom"},
-      {"id": "DYNAMIC_PITCH_L",        "file": "dynamic_f14_pitch_l"},
-      {"id": "DYNAMIC_PITCH_R",        "file": "dynamic_f14_pitch_r"},
-      {"id": "DYNAMIC_ROLL_L",        "file": "dynamic_f14_roll_l"},
-      {"id": "DYNAMIC_ROLL_R",        "file": "dynamic_f14_roll_r"},
-      {"id": "DYNAMIC_SLAT_L",        "file": "dynamic_f14_slat_l"},
-      {"id": "DYNAMIC_SLAT_R",        "file": "dynamic_f14_slat_r"},
-      {"id": "DYNAMIC_FLAP_L",        "file": "dynamic_f14_flap_l"},
-      {"id": "DYNAMIC_FLAP_R",        "file": "dynamic_f14_flap_r"},
-      {"id": "DYNAMIC_SPOILER_L",     "file": "dynamic_f14_spoiler_l"},
-      {"id": "DYNAMIC_SPOILER_R",     "file": "dynamic_f14_spoiler_r"},
-      {"id": "DYNAMIC_ENGINE_L",      "file": "dynamic_f14_engine_l"},
-      {"id": "DYNAMIC_ENGINE_R",      "file": "dynamic_f14_engine_r"},
-      {"id": "DYNAMIC_CANARD_L",      "file": "dynamic_f14_canard_l"},
-      {"id": "DYNAMIC_CANARD_R",      "file": "dynamic_f14_canard_r"},
-      {"id": "DYNAMIC_HOOK",          "file": "dynamic_f14_hook"},
-      {"id": "DYNAMIC_CANOPY",        "file": "dynamic_f14_canopy"},
-
-      {"id": "DYNAMIC_WHEEL_NOSE",    "file": "dynamic_f14_wheel_nose"},
-      {"id": "DYNAMIC_WHEEL_L",       "file": "dynamic_f14_wheel_l"},
-      {"id": "DYNAMIC_WHEEL_R",       "file": "dynamic_f14_wheel_r"},
-
-      {"id": "DYNAMIC_SUSP_NOSE",    "file": "dynamic_f14_susp_nose"},
-      {"id": "DYNAMIC_SUSP_L",       "file": "dynamic_f14_susp_l"},
-      {"id": "DYNAMIC_SUSP_R",       "file": "dynamic_f14_susp_r"},
-
-      {"id": "DYNAMIC_GEAR_NOSE",     "file": "dynamic_f14_gear_nose"},
-      {"id": "DYNAMIC_GEAR_L",        "file": "dynamic_f14_gear_l"},
-      {"id": "DYNAMIC_GEAR_R",        "file": "dynamic_f14_gear_r"},
-
-      {"id": "DYNAMIC_DOORS_NOSE",    "file": "dynamic_f14_doors_nose"},
-      {"id": "DYNAMIC_DOORS_L",       "file": "dynamic_f14_doors_l"},
-      {"id": "DYNAMIC_DOORS_R",       "file": "dynamic_f14_doors_r"},
-      {"id": "DYNAMIC_CANNON",        "file": "dynamic_f14_cannon"}
+      "vehicle_f14__control_dynamics_dynamic_flex_l",
+      "vehicle_f14__control_dynamics_dynamic_flex_r",
+      "vehicle_f14__control_dynamics_dynamic_sweep_l",
+      "vehicle_f14__control_dynamics_dynamic_sweep_r",
+      "vehicle_f14__control_dynamics_dynamic_rudder_l",
+      "vehicle_f14__control_dynamics_dynamic_rudder_r",
+      "vehicle_f14__control_dynamics_dynamic_brake_top",
+      "vehicle_f14__control_dynamics_dynamic_brake_bottom",
+      "vehicle_f14__control_dynamics_dynamic_pitch_l",
+      "vehicle_f14__control_dynamics_dynamic_pitch_r",
+      "vehicle_f14__control_dynamics_dynamic_roll_l",
+      "vehicle_f14__control_dynamics_dynamic_roll_r",
+      "vehicle_f14__control_dynamics_dynamic_slat_l",
+      "vehicle_f14__control_dynamics_dynamic_slat_r",
+      "vehicle_f14__control_dynamics_dynamic_flap_l",
+      "vehicle_f14__control_dynamics_dynamic_flap_r",
+      "vehicle_f14__control_dynamics_dynamic_spoiler_l",
+      "vehicle_f14__control_dynamics_dynamic_spoiler_r",
+      "vehicle_f14__control_dynamics_dynamic_engine_l",
+      "vehicle_f14__control_dynamics_dynamic_engine_r",
+      "vehicle_f14__control_dynamics_dynamic_canard_l",
+      "vehicle_f14__control_dynamics_dynamic_canard_r",
+      "vehicle_f14__control_dynamics_dynamic_hook",
+      "vehicle_f14__control_dynamics_dynamic_canopy",
+      "vehicle_f14__control_dynamics_dynamic_wheel_nose",
+      "vehicle_f14__control_dynamics_dynamic_wheel_l",
+      "vehicle_f14__control_dynamics_dynamic_wheel_r",
+      "vehicle_f14__control_dynamics_dynamic_susp_nose",
+      "vehicle_f14__control_dynamics_dynamic_susp_l",
+      "vehicle_f14__control_dynamics_dynamic_susp_r",
+      "vehicle_f14__control_dynamics_dynamic_gear_nose",
+      "vehicle_f14__control_dynamics_dynamic_gear_l",
+      "vehicle_f14__control_dynamics_dynamic_gear_r",
+      "vehicle_f14__control_dynamics_dynamic_doors_nose",
+      "vehicle_f14__control_dynamics_dynamic_doors_l",
+      "vehicle_f14__control_dynamics_dynamic_doors_r",
+      "vehicle_f14__control_dynamics_dynamic_cannon"
     ]
   }
 }

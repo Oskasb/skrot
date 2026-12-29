@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:EnvironmentConfig",
+    "lineage": {"author": "oskar", "createdAt": "2024-12-19T06:45:24.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "environments__sunny_day__configs_fog",
+    "entry_id": "fog",
+    "color": [0.53, 0.43, 0.99],
+    "density": 0.014
+  }
+}

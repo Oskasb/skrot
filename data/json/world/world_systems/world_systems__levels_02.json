@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:world_systems:Level",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "world_systems__levels_02",
+    "entry_id": "02",
+    "asset": "asset_ground_big_02",
+    "unit": 8,
+    "name": "The Inferno",
+    "env": "cave_dusty",
+    "spawns": 940,
+    "level_min": 40,
+    "level_max": 50,
+    "y_min": -20,
+    "y_max": 25
+  }
+}

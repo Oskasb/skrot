@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:assets:SpriteData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "particle_sprites_8x8__sprites_atlas_8x8__data_fuzzy_shrub",
+    "entry_id": "fuzzy_shrub",
+    "tiles": [[0, 3]]
+  }
+}

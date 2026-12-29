@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_utilities__items_item_draken_goldred",
+    "entry_id": "ITEM_DRAKEN_GOLDRED",
+    "data": {
+      "visual_id": "VISUAL_DRAKEN_GOLDRED",
+      "equip_slot": "SLOT_HAND_L",
+      "status_add_modifiers": [{"status": "TRAVEL", "value": "ACTION_TRAVEL_FLY"}],
+      "status": {"NAME": "Plane", "ITEM_LEVEL": 1, "ITEM_TYPE": "VEHICLE"}
+    }
+  }
+}

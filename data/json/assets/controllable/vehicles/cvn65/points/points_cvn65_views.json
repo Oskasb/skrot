@@ -1,23 +1,20 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Points",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-23T11:15:01.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-23T11:15:01.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "points_cvn65_views",
     "items": [
-      {"id": "CREW_VIEW_PILOT",    "pos": [10, 45.7, 25],  "rot": [0, 0, 0]},
-      {"id": "CREW_VIEW_BRIDGE",   "pos": [24, 41.7, 22],  "rot": [0, 0, 0]},
-      {"id": "CREW_VIEW_ADMIRAL",  "pos": [14, 38.7, 22],  "rot": [0, 0, 0]},
-      {"id": "CREW_VIEW_BALC_SB",  "pos": [42, 36.2, 27],  "rot": [0, 0, 0]},
-      {"id": "CREW_VIEW_BALC_PORT","pos": [9, 39.6, 44],  "rot": [0, 0, 0]},
-      {"id": "CREW_VIEW_MAST",     "pos": [7.7, 74.2, 32.5],  "rot": [0, 0, 0]},
-      {"id": "CREW_VIEW_TOWER",    "pos": [12, 75, 24],  "rot": [0, 0, 0]},
-      {"id": "VIEW_CAMERA_1",      "pos": [-1.7, 3.55 ,  6.95], "rot": [0, 3.14159, 0]}
+      "points_cvn65_views__crew_view_pilot",
+      "points_cvn65_views__crew_view_bridge",
+      "points_cvn65_views__crew_view_admiral",
+      "points_cvn65_views__crew_view_balc_sb",
+      "points_cvn65_views__crew_view_balc_port",
+      "points_cvn65_views__crew_view_mast",
+      "points_cvn65_views__crew_view_tower",
+      "points_cvn65_views__view_camera_1"
     ]
   }
 }

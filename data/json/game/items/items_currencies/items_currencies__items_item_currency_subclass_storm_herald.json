@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_currencies__items_item_currency_subclass_storm_herald",
+    "entry_id": "ITEM_CURRENCY_SUBCLASS_STORM_HERALD",
+    "data": {
+      "visual_id": "VISUAL_CURRENCY_SUBCLASS_STORM_HERALD",
+      "status": {
+        "NAME": "Storm Herald Sliver",
+        "ITEM_LEVEL": 0,
+        "ITEM_TYPE": "SUBCLASS",
+        "RARITY": "RARE",
+        "QUALITY": "GOOD",
+        "TEXT": "Required for selecting subclass."
+      }
+    }
+  }
+}

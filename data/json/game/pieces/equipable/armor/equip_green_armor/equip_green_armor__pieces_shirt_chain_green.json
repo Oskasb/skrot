@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_green_armor__pieces_shirt_chain_green",
+    "entry_id": "SHIRT_CHAIN_GREEN",
+    "data": {
+      "model_asset": "asset_chain_shirt_green",
+      "slot": "SLOT_BODY",
+      "status": {
+        "name": "Jade Chain Mail",
+        "item_type": "Armor",
+        "level_table": "level_table_armor_default",
+        "level": 9
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
+    "$schema": "urn:skrot:physics:PhysicalBody",
     "lineage": {
       "author": "oskar",
       "createdAt": "2024-12-31T11:30:52.000Z"

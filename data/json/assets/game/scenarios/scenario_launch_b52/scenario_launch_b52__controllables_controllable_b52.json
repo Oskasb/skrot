@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-10T15:56:13.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_launch_b52__controllables_controllable_b52",
+    "entry_id": "controllable_b52",
+    "pos": [828, 42, 1648],
+    "rot": [0, 1.57, 0],
+    "auto_launch": true
+  }
+}

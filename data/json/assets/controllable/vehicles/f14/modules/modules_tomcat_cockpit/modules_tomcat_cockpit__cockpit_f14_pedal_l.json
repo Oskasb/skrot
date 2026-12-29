@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_pedal_l",
+    "entry_id": "pedal_l",
+    "data": {
+      "state": {"value": 0, "min": -1, "max": 1, "speed": 0.05, "factor": 0.35},
+      "source": "rudder",
+      "target": "pedal_l",
+      "feedback": "pedal_l",
+      "sampleSource": "sampleControl",
+      "applyState": "effectEmitter",
+      "effectFunction": "setBoneRotationX"
+    }
+  }
+}

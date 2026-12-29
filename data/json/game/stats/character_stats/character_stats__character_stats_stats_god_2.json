@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:CharacterStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "character_stats__character_stats_stats_god_2",
+    "entry_id": "STATS_GOD_2",
+    "data": {
+      "status": {
+        "PASSIVE_ACTIONS": ["ACTION_FREEHACK_MELEE"],
+        "ACTIONS": ["ACTION_CHARGE", "ACTION_FREEZE_BOLT", "ACTION_HEAL_BOLT"],
+        "TRAVEL": [
+          "ACTION_TRAVEL_WALK",
+          "ACTION_TRAVEL_RUN",
+          "ACTION_TRAVEL_LEAP",
+          "ACTION_TRAVEL_FLY"
+        ],
+        "INVENTORY_ITEMS": [],
+        "EQUIPPED_ITEMS": [
+          "ITEM_HELMET_VIKING_WHITE",
+          "ITEM_AXE_SLICER_WHITE",
+          "ITEM_BELT_PLATE_WHITE",
+          "ITEM_DRAKEN_WHITE",
+          "ITEM_JETPACK_WHITE",
+          "ITEM_WRIST_COMPUTER_WHITE",
+          "ITEM_CHEST_SCALE",
+          "ITEM_SHIRT_CHAIN",
+          "ITEM_LEGS_CHAIN",
+          "ITEM_BOOTS_SCALE",
+          "ITEM_GLOVES_SCALE"
+        ],
+        "ATTITUDE": "FRIENDLY",
+        "MOVEMENT_SPEED": 7,
+        "HEIGHT": 2.2,
+        "SIZE": 1.5,
+        "HAND_SIZE": 0.7,
+        "ICON_KEY": "face_14",
+        "DEAD": false,
+        "NAME": "Ice",
+        "MAX_HP": 100,
+        "ENGAGE_MAX": 4,
+        "IN_COMBAT": false,
+        "TRAVEL_MODE": "TRAVEL_MODE_INACTIVE"
+      }
+    }
+  }
+}

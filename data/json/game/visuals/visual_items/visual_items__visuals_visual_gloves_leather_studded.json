@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_items__visuals_visual_gloves_leather_studded",
+    "entry_id": "VISUAL_GLOVES_LEATHER_STUDDED",
+    "data": {
+      "model_asset": "asset_leather_gloves_studded",
+      "icon_class": "icon_gloves_leather_studded"
+    }
+  }
+}

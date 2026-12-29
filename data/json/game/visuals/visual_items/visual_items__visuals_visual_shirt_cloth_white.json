@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_items__visuals_visual_shirt_cloth_white",
+    "entry_id": "VISUAL_SHIRT_CLOTH_WHITE",
+    "data": {"model_asset": "asset_cloth_shirt_white", "icon_class": "icon_shirt_white"}
+  }
+}

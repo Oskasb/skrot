@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_trim_yaw",
+    "entry_id": "trim_yaw",
+    "data": {
+      "state": {"value": 0, "min": -1, "max": 1, "speed": 0.05, "factor": 1},
+      "source": "trim_rudder",
+      "sampleSource": "sampleControl",
+      "applyState": "trimControl",
+      "target": {"id": "rudder", "factor": 0.5},
+      "effectFunction": "applyLightState",
+      "feedback": {"light": {"id": "z_2", "gain": 4}}
+    }
+  }
+}

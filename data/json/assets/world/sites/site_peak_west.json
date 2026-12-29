@@ -1,18 +1,13 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-14T09:43:04.000Z"
-    },
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T09:43:04.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "site_peak_west",
     "label": "Peak West",
     "pos": [1890, 1800, 10630],
-    "buildings": [
-      {"id": "building_tower_alpha", "pos": [-30, 0, 10], "rot": [0, -1.57079, 0], "scale": [2, 2, 2]}
-    ]
+    "buildings": ["site_peak_west__buildings_building_tower_alpha"]
   }
 }

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game Actors Travel",
+  "description": "Documents in game/actors/travel.",
+  "$comment": "Generated from 1 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "GAME_ACTORS": {
+                "type": "object",
+                "properties": {
+                  "TRAVEL_MODES": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "$refSchema": "urn:skrot:config:game_actors:TravelMode"
+                    }
+                  }
+                },
+                "required": ["TRAVEL_MODES"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["GAME_ACTORS"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "items"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

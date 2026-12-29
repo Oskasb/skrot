@@ -1,20 +1,17 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-14T18:43:13.000Z"
-    },
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T18:43:13.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "building_bridge_160",
     "structures": [
-      {"id": "structure_base_bridge_160",    "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_stands_bridge_160",  "pos": [9, 0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_stands_bridge_160",  "pos": [-9,0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_uphold_bridge_160",  "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1]},
-      {"id": "structure_core_bridge_160",    "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": [1, 1, 1]}
+      "building_bridge_160__structures_structure_base_bridge_160",
+      "building_bridge_160__structures_structure_stands_bridge_160",
+      "building_bridge_160__structures_structure_stands_bridge_160_2",
+      "building_bridge_160__structures_structure_uphold_bridge_160",
+      "building_bridge_160__structures_structure_core_bridge_160"
     ]
   }
 }

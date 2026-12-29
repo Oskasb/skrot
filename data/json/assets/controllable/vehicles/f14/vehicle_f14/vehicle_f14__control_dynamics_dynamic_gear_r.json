@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_f14__control_dynamics_dynamic_gear_r",
+    "entry_id": "DYNAMIC_GEAR_R",
+    "file": "dynamic_f14_gear_r"
+  }
+}

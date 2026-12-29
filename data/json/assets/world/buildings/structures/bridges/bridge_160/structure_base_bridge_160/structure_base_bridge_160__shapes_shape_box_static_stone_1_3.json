@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T18:43:13.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_base_bridge_160__shapes_shape_box_static_stone_1_3",
+    "entry_id": "shape_box_static_stone_1",
+    "pos": [0, -42.5, 30],
+    "rot": [0, 0, 0],
+    "scale": [20, 5, 30]
+  }
+}

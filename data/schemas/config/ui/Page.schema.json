@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Page",
+  "description": "Entry document: one element of config:files:UiPagesCharacters at /items/[]/UI/PAGES; config:files:UiPagesDebug at /items/[]/UI/PAGES.",
+  "$comment": "Generated from 11 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "containers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "widget_id": {"type": "string"},
+                    "widget_class": {"type": "string"},
+                    "widget_config_id": {"type": "string"},
+                    "options": {
+                      "type": "object",
+                      "properties": {
+                        "anchor": {"type": "string"},
+                        "container_id": {"type": "string"},
+                        "offset_x": {"type": "number"},
+                        "offset_y": {"type": "number"},
+                        "digits": {"type": "integer"},
+                        "track_config": {
+                          "type": "object",
+                          "properties": {
+                            "category": {"type": "string"},
+                            "key": {"type": "string"},
+                            "sampler": {
+                              "type": "object",
+                              "properties": {
+                                "value_key": {"type": "string"},
+                                "max_key": {"type": "string"}
+                              },
+                              "required": ["value_key"],
+                              "additionalProperties": false
+                            },
+                            "samplers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {"type": "string"},
+                                  "digits": {"type": "integer"},
+                                  "label": {"type": "string"},
+                                  "unit": {"type": "string"}
+                                },
+                                "required": ["key"],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": ["category", "key"],
+                          "additionalProperties": false
+                        },
+                        "key_box": {"type": "string"},
+                        "value_box": {"type": "string"},
+                        "progress_event": {
+                          "type": "object",
+                          "properties": {
+                            "event": {"type": "string"},
+                            "target_key": {"type": "string"}
+                          },
+                          "required": ["event", "target_key"],
+                          "additionalProperties": false
+                        },
+                        "on_event": {
+                          "type": "object",
+                          "properties": {"event_id": {"type": "string"}, "call": {"type": "string"}},
+                          "required": ["event_id", "call"],
+                          "additionalProperties": false
+                        },
+                        "text": {"type": "string"}
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["widget_id", "widget_class", "widget_config_id"],
+                  "additionalProperties": false
+                }
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "widget_id": {"type": "string"},
+                    "widget_class": {"type": "string"},
+                    "widget_config_id": {"type": "string"},
+                    "options": {
+                      "type": "object",
+                      "properties": {
+                        "text": {"type": "string"},
+                        "container_id": {"type": "string"},
+                        "offset_x": {"type": "number"},
+                        "offset_y": {"type": "number"},
+                        "dispatch": {
+                          "type": "object",
+                          "properties": {
+                            "event": {"type": "string"},
+                            "value": {
+                              "type": "object",
+                              "properties": {
+                                "pause_duration": {"type": "integer"},
+                                "page_id": {"type": "string"},
+                                "parent_page_id": {"type": "string"},
+                                "parent_container_id": {"type": "string"},
+                                "pos": {"$ref": "urn:skrot:shared:Vec3"},
+                                "status": {"type": "string"},
+                                "id": {"type": "string"},
+                                "delta": {"type": "integer"},
+                                "size": {"type": "integer"},
+                                "params": {
+                                  "type": "object",
+                                  "properties": {
+                                    "dig_strength": {"type": "integer"},
+                                    "brush_size": {"type": "integer"}
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "inspect": {"type": "string"}
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["event", "value"],
+                          "additionalProperties": false
+                        },
+                        "test_active": {
+                          "type": "object",
+                          "properties": {
+                            "track_config": {
+                              "type": "object",
+                              "properties": {
+                                "category": {"type": "string"},
+                                "key": {"type": "string"},
+                                "value": {"type": "string"}
+                              },
+                              "required": ["category", "key", "value"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["track_config"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["text", "container_id", "offset_x", "offset_y", "dispatch"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["widget_id", "widget_class", "widget_config_id", "options"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["containers", "buttons"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

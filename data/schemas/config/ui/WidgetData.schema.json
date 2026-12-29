@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Widget Data",
+  "description": "Entry document: one element of config:ui:Widget at /data.",
+  "$comment": "Generated from 66 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "layout": {"type": "string"},
+        "text": {
+          "type": "object",
+          "properties": {"sprite_font": {"type": "string"}, "feedback": {"type": "string"}},
+          "required": ["sprite_font", "feedback"],
+          "additionalProperties": false
+        },
+        "surface": {
+          "type": "object",
+          "properties": {"nineslice": {"type": "string"}, "feedback": {"type": "string"}},
+          "required": ["nineslice", "feedback"],
+          "additionalProperties": false
+        },
+        "icon": {
+          "type": "object",
+          "properties": {"icon_config": {"type": "string"}, "feedback": {"type": "string"}},
+          "required": ["icon_config", "feedback"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "layout", "surface"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

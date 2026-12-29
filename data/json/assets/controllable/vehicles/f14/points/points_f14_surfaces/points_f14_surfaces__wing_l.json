@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "oskar", "createdAt": "2025-01-02T06:32:34.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_surfaces__wing_l",
+    "entry_id": "WING_L",
+    "pos": [6.5, 0.6, -0.3],
+    "rot": [-0.003, 0, 0],
+    "sample": [
+      {"dynamic": "WING_SWEEP_L", "axis": "rotateY", "factor": 0.6},
+      {"dynamic": "SURFACE_FLAP_L", "axis": "rotateX", "factor": -0.04}
+    ]
+  }
+}

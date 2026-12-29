@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:FeedbackData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "text_feedback__feedback_text__data_feedback_text_page_text_box",
+    "entry_id": "feedback_text_page_text_box",
+    "config": {"NONE": {"color_rgba": {"r": 0.4, "g": 0.6, "b": 0.99, "a": 0.9}}}
+  }
+}

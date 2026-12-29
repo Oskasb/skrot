@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Item",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "items_weapons__items_item_pitchfork",
+    "entry_id": "ITEM_PITCHFORK",
+    "data": {
+      "visual_id": "VISUAL_PITCHFORK",
+      "equip_slot": "SLOT_HAND_R",
+      "status_add_modifiers": [{"status": "ACTIONS", "value": "ACTION_MELEE_BASH"}],
+      "status": {"NAME": "Pitchfork", "ITEM_LEVEL": 1, "ITEM_TYPE": "POLE_ARM", "RARITY": "COMMON"}
+    }
+  }
+}

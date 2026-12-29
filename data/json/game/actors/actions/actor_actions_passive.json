@@ -1,33 +1,13 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameActorsActions",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "actor_actions_passive",
-    "items": [{
-      "GAME_ACTORS":{
-        "ACTIONS":[
-          {
-            "id":"ACTION_FREEHACK_MELEE",
-            "data":{
-              "visual_action": "VISUAL_FREEHACK_MELEE",
-              "statistical_actions": ["STATISTICAL_FREEHACK_MELEE"],
-              "sequencing": {
-                "SELECTED": {"time": 0.1},
-                "PRECAST":  {"time": 0.2},
-                "ACTIVE":   {"time": 8},
-                "APPLY_HIT":{"time": 0.25},
-                "POST_HIT": {"time": 0.15}
-              }
-            }
-          }
-        ]
-      }
-    }]
+    "items": [
+      {"GAME_ACTORS": {"ACTIONS": ["actor_actions_passive__actions_action_freehack_melee"]}}
+    ]
   }
 }

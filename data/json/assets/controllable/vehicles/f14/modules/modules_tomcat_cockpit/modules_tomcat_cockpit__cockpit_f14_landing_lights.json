@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:CockpitF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_cockpit__cockpit_f14_landing_lights",
+    "entry_id": "landing_lights",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.15, "factor": 1},
+      "source": "landing_lights",
+      "sampleSource": "sampleControl",
+      "applyState": "lightMasterSystem",
+      "target": {
+        "lights": [
+          "modules_tomcat_cockpit__cockpit_f14_landing_lights__lights_nose",
+          "modules_tomcat_cockpit__cockpit_f14_landing_lights__lights_rear_l"
+        ],
+        "curve": "centerBlipp",
+        "cycle_time": 2
+      },
+      "effectFunction": "applyLightState",
+      "feedback": {"light": {"id": "yx_88", "gain": 1}}
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:SurfaceNinesliceData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_elements__surface_nineslice_gui_16x16__data_nineslice_surface_world_nameplate_frame",
+    "entry_id": "nineslice_surface_world_nameplate_frame",
+    "config": {
+      "padding": {"x": 0, "y": 0},
+      "image": {
+        "layer": "UI_ELEMENTS_BACK",
+        "atlas_key": "GUI_16x16",
+        "border_thickness": {"x": 0.18, "y": 0.18}
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:CharacterStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "character_stats__character_stats_stats_bandit_3",
+    "entry_id": "STATS_BANDIT_3",
+    "data": {
+      "status": {
+        "EQUIPPED_ITEMS": [
+          "ITEM_HATCHET",
+          "ITEM_HELMET_BRONZE",
+          "ITEM_BOOTS_LEATHER_STUDDED",
+          "ITEM_SHIRT_LEATHER",
+          "ITEM_LEGS_LEATHER",
+          "ITEM_GLOVES_LEATHER_STUDDED"
+        ],
+        "PASSIVE_ACTIONS": ["ACTION_FREEHACK_MELEE"],
+        "ACTIONS": ["ACTION_MELEE_BASH", "ACTION_THROW"],
+        "TRAVEL": ["ACTION_TRAVEL_WALK"],
+        "MOVEMENT_SPEED": 4,
+        "HEIGHT": 1.8,
+        "SIZE": 1,
+        "HAND_SIZE": 0.4,
+        "ICON_KEY": "face_5",
+        "DEAD": false,
+        "NAME": "Robber",
+        "MAX_HP": 12,
+        "ATTITUDE": "HOSTILE"
+      }
+    }
+  }
+}

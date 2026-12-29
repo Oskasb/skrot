@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "equip_green_armor__pieces_belt_plate_green",
+    "entry_id": "BELT_PLATE_GREEN",
+    "data": {
+      "model_asset": "asset_beltplate_green",
+      "slot": "SLOT_WAIST",
+      "status": {
+        "name": "Jade Girdle",
+        "item_type": "Armor",
+        "level_table": "level_table_armor_default",
+        "level": 9
+      }
+    }
+  }
+}

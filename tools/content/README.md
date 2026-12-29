@@ -15,7 +15,7 @@ the auditor page all execute the same stages; `runAudit()` just runs every stage
 ```bash
 npm run audit:content                              # whole tree, exit 1 on errors
 npm run audit:content -- data/json/assets/controllable   # only report issues under a path
-npm run audit:content -- --coverage                # which folders have no schema for their content type yet
+npm run audit:content -- --coverage                # folders whose documents are still on the Untyped placeholder
 npm run audit:content -- --json report.json        # machine-readable report, incl. dependencies per data.id
 npm run test:content
 ```
@@ -34,7 +34,7 @@ Every file in `data/json` (except the generated `index.json`) is a document:
   "data": {
     "id": "vehicle_b52",
     "model": "model_b52",
-    "points": [ { "id": "VIEWS", "file": "points_b52_views" } ]
+    "points": ["vehicle_b52__points_views", "vehicle_b52__points_lights"]
   }
 }
 ```
@@ -42,30 +42,64 @@ Every file in `data/json` (except the generated `index.json`) is a document:
 - `_meta.$schema` binds the document to its schema (validated against `urn:skrot:shared:Meta`).
 - `data.id` is the document's identity. It must equal the file name without `.json`, because the client resolves
   files by name through `data/json/index.json`, and it must be unique. References between documents are data.ids.
-- Files that held a top-level **array** keep it in `data.items`:
-  `{ "_meta": {…}, "data": { "id": "points_b52_views", "items": [ … ] } }`. This is transitional: array lists are
-  expected to be split into separate, schema-governed documents later.
-- Content types without a schema yet use `urn:skrot:shared:Untyped`, which checks the envelope and `data.id` only.
+- Files that held a top-level **array** keep it in `data.items`.
+- Every schema is a document schema (`_meta` + `data` with `id`). `urn:skrot:shared:Untyped` checks only the envelope
+  and `data.id`; it is for new content until its schema is written (no content uses it now).
 
-The game code predates the envelope. `client/js/data_pipeline/ContentEnvelope.js` unwraps every file the JSON pipe
-loads (`JsonPipe.loadJsonFromUrl`): game code receives `data` without `id`, or `data.items` for array files, exactly
-what it received before. Anything that is not an envelope passes through unchanged.
+## Entry documents: atomic per data context
 
-The envelope was introduced with `tools/content/migrate/to-envelope.mjs` (kept for reference; it skips files that
-are already documents). It re-indented each file's original text, so hand formatting survived, and checked that
-unwrapping every migrated file gives back the original content.
+A list of objects that each have an `id` is not stored inline: every entry is a document of its own, with its own
+schema, and the list holds the entry ids.
+
+```
+.../b52/points/points_b52_engines.json
+    "data": { "id": "points_b52_engines", "items": ["points_b52_engines__engine_a", ...] }
+.../b52/points/points_b52_engines/points_b52_engines__engine_a.json        (urn:skrot:vehicles:Point)
+    "data": { "id": "points_b52_engines__engine_a", "entry_id": "ENGINE_A", "pos": [20, -1.8, -4.75], "rot": [3.142, 0, 0] }
+```
+
+- An entry's `data.id` is `<parent data.id>__<list name>_<entry id>` (the list name is left out for a document's own
+  `items`). The part before the last `__` is always the parent's id.
+- The entry's own id (its `"id"` while it was inline) is `data.entry_id`, at the position the `"id"` had.
+- The file lives in a folder named after the parent: `<parent dir>/<parent id>/<entry id>.json`.
+- Entries can have entries (lists inside entries are split too).
+- Lists of objects without ids (joints, targets, curves, …) stay inline.
+
+**The client assembles on load.** `client/js/data_pipeline/ContentEnvelope.js` holds the rules and `assemblePayload()`;
+`JsonPipe` uses it for every JSON load: it fetches the entries a document lists (URL derived from the parent's URL, no
+index or schema needed), recursively, and hands game code the payload as it was before: entries inlined with
+`entry_id` back as `id`, envelope removed (the object without `id`, or `data.items`). When the server reports a
+changed entry file (editor socket, edit mode), `JsonPipe.refreshEntry()` reassembles every document that uses it.
+Name listings (`listJsonFilesByFirstSubstring`) skip entries, so `site_x__buildings_y` is not taken for a site.
+
+**Edit atomic documents** directly: change an entry file, add one (create the file and add its id to the parent's
+list), or remove one (both). The audit checks the structure the client relies on (the `ENTRY_*` codes).
+
+## How the content got here (migrations)
+
+Kept in `tools/content/migrate/` for reference. Each verified that the client receives exactly the same data:
+
+1. `to-envelope.mjs`: wrapped every file in `_meta`/`data`, `data.id` = file name, keeping hand formatting.
+2. `split-entries.mjs`: split every list of id'd objects into entry documents (215 documents → 2,777 entries).
+3. `generate-schemas.mjs`: typed every document. Top-level types come from its `TYPES` table (folder → URN); entry
+   types are derived from the parent type and the list (`vehicles:Points` items → `vehicles:Point`, config
+   `GAME.ITEMS` → `config:game:Item`). Schemas are inferred from all documents of a type: field types, required
+   fields, closed objects, `Vec3`, and `$refSchema` where every value of a field is another document's `data.id`.
+   They carry a `$comment` saying they were generated; refine them by hand (enums, descriptions, patterns).
+   Re-running it overwrites generated schemas (titles and descriptions are kept; `KEEP` lists hand-written ones).
 
 ## Dependencies by data.id
 
 The Resolve Refs stage records, for every document, what it depends on and what uses it:
 
-- **declared** references: string fields a schema marks with `x-ref`. They are checked:
+- **declared** references: string fields a schema marks with `$refSchema` (the Mimir convention). They are checked:
   ```json
-  "file":  { "type": "string", "x-ref": "urn:skrot:vehicles:Dynamic" }   // must be the data.id of a Dynamic document
-  "model": { "type": "string", "x-ref": true }                           // must be the data.id of any document
+  "file":  { "type": "string", "$refSchema": "urn:skrot:vehicles:Points" }   // must be the data.id of a Points document
+  "model": { "type": "string", "$refSchema": true }                         // must be the data.id of any document
   ```
+  Entry lists are declared references too (`"items": { "type": "string", "$refSchema": "urn:skrot:vehicles:Point" }`).
 - **implied** references: any other string in `data` that equals another document's `data.id`. Reported, not
-  checked, so untyped content is traceable too. When a schema is written, turn the real ones into `x-ref` fields.
+  checked. They usually mark a field whose values are only sometimes ids; make it a `$refSchema` when it is one.
 
 Each file in the report has `dependsOn` (`{ id, path, kind, resolved }`) and `usedBy` (`{ id, file, path, kind }`).
 The auditor page's **Dependency Trace** shows both as trees for any data.id.
@@ -102,11 +136,13 @@ The page drives one server-side session through `tools/launcher/routes.js`. The 
 |---|---|
 | `data/schemas/**/*.schema.json` | Schemas, a sibling of `data/json`. The id is derived from the path under `data/schemas`: `vehicles/Dynamic.schema.json` → `urn:skrot:vehicles:Dynamic`, `_shared/Vec3.schema.json` → `urn:skrot:shared:Vec3`. Don't write `$id` (if you do, it must match). |
 | `data/schemas/_shared/` | `Meta` (the `_meta` block), `DataId`, `Untyped` (placeholder document schema) and shared fragments. |
+| `data/schemas/config/` | Config files read by the config pipeline (`files:*`) and their entries, by root key (`game:Item`, `ui:WidgetData`, …). |
 | `tools/content/schemaRegistry.js` | One AJV instance; indexes, classifies, adds and validates schemas step by step; cross-schema `$ref` by URN. |
 | `tools/content/audit.js` | `AuditRun` (the staged run: `step()`, `runThrough()`, `snapshot()`) and `runAudit()`. |
 | `tools/content/cli/audit.mjs` | CLI wrapper. |
-| `tools/content/migrate/` | The one-off envelope migration. |
-| `client/js/data_pipeline/ContentEnvelope.js` | Client-side unwrap of documents for the game code. |
+| `tools/content/migrate/` | The one-off migrations (envelope, entry split, schema generation). |
+| `tools/content/jsonFormat.js` | Compact JSON formatting for generated files. |
+| `client/js/data_pipeline/ContentEnvelope.js` | Entry rules and `assemblePayload()`, shared by the client and the tools. |
 | `tools/launcher/` | Launcher styles and the tool API routes mounted in `server.js`. |
 | `tools/auditor/` | The auditor page. |
 | `tests/content/` | Fixture tree exercising every check. |
@@ -127,16 +163,23 @@ content ids. The audit reports a document whose data.id equals a schema file nam
 | `ID_MISSING` | error | `data.id` is missing or not a string |
 | `ID_MISMATCH` | error | `data.id` differs from the file name |
 | `DUPLICATE_ID` | error | Another document (or a schema file name) has the same id |
-| `REF_UNRESOLVED` | error | `x-ref` value is not the data.id of any document |
-| `REF_WRONG_TYPE` | error | `x-ref` value is the data.id of a document of a different schema |
+| `ENTRY_PATH` | error | Entry document is not at `<parent dir>/<parent id>/<entry id>.json`, so the client cannot find it |
+| `ENTRY_ORPHAN` | error | Entry document is not listed by its parent, so it is never loaded |
+| `ENTRY_PARENT_MISSING` | error | Entry document's parent (the id before the last `__`) does not exist |
+| `ENTRY_MISSING` | error | A document lists an entry document that does not exist |
+| `REF_UNRESOLVED` | error | `$refSchema` value is not the data.id of any document |
+| `REF_WRONG_TYPE` | error | `$refSchema` value is the data.id of a document of a different schema |
 | `SCHEMA_PARSE` / `SCHEMA_INVALID` / `SCHEMA_ID_MISMATCH` / `SCHEMA_REF_UNRESOLVED` / `SCHEMA_DEF_UNRESOLVED` / `SCHEMA_REF_TARGET_UNKNOWN` | error | Problems in the schemas themselves |
 
 ## Adding a schema for a new content type
 
-1. Run `npm run audit:content -- --coverage` and pick a folder.
-2. Write `data/schemas/<category>/<Name>.schema.json` as a document schema: `_meta` (`$ref` `urn:skrot:shared:Meta`)
+All content is typed. For a new content type:
+
+1. Write `data/schemas/<category>/<Name>.schema.json` as a document schema: `_meta` (`$ref` `urn:skrot:shared:Meta`)
    and `data` with `id` (`$ref` `urn:skrot:shared:DataId`) plus the content's fields. See
-   `data/schemas/vehicles/Vehicle.schema.json`. Look at a few real files first, and use the client code that reads
-   them as the source of truth for enums (for example, `Dynamic.call` mirrors `jointCalls` in `ControlUtils.js`).
-3. Mark the fields that name other documents with `x-ref` (the audit's implied refs for the folder are a good list).
-4. Point the files' `_meta.$schema` at the new URN, run the audit, and fix the schema or the content until it's clean.
+   `data/schemas/vehicles/Vehicle.schema.json`. Use the client code that reads the data as the source of truth for
+   enums (for example, `Dynamic.call` mirrors `jointCalls` in `ControlUtils.js`).
+2. Lists of objects with ids are entry documents: give the entry its own schema and make the list
+   `{ "type": "array", "items": { "type": "string", "$refSchema": "<entry urn>" } }`.
+3. Mark the fields that name other documents with `$refSchema`.
+4. Set the documents' `_meta.$schema`, run the audit, and fix the schema or the content until it's clean.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Surface",
+  "description": "Documents in assets/controllable/vehicles/b52/surfaces, assets/controllable/vehicles/defaults/surfaces, assets/controllable/vehicles/f14/surfaces and 1 more folders.",
+  "$comment": "Generated from 14 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "size": {"$ref": "urn:skrot:shared:Vec3"}
+      },
+      "required": ["id", "size"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

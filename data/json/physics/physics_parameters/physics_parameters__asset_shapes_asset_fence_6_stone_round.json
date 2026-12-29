@@ -1,0 +1,45 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:physics:AssetShape",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T12:25:04.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physics_parameters__asset_shapes_asset_fence_6_stone_round",
+    "entry_id": "asset_fence_6_stone_round",
+    "data": {
+      "shapes": [
+        {
+          "shape": "box",
+          "rot": [0, 0.7, 0],
+          "pos": [4.3, 0.7, -4.3],
+          "scale": [80, 140, 400],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 1.2, 0],
+          "pos": [1.3, 0.7, -5.7],
+          "scale": [80, 140, 300],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        },
+        {
+          "shape": "box",
+          "rot": [0, 0.2, 0],
+          "pos": [5.7, 0.7, -1.3],
+          "scale": [80, 140, 300],
+          "asset": "box",
+          "convex": false,
+          "mass": 0,
+          "friction": 2.9
+        }
+      ]
+    }
+  }
+}

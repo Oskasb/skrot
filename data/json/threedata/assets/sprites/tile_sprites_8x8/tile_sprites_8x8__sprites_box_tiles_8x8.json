@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:assets:Sprite",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "tile_sprites_8x8__sprites_box_tiles_8x8",
+    "entry_id": "box_tiles_8x8",
+    "data": [
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_grass",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_mud",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_gravel",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_sand_pink",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_marsh",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_layers",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_purple",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_stripes",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_hard",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_rusty",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_sand",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_grey",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_blue",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_sand_cracked",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_rock_rough",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_wood_solid",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_wood_chunk",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_wood_plank",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_creative_crate",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_planks_h",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_planks_v",
+      "tile_sprites_8x8__sprites_box_tiles_8x8__data_add_here"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 "use strict";
 import { DataWorker } from '../DataWorker.js';
 import { ENUMS} from "../../application/ENUMS.js";
-import { unwrapContentEnvelope } from "../ContentEnvelope.js";
+import { assemblePayload, directEntryRefs, entryUrl, isContentEnvelope } from "../ContentEnvelope.js";
 
 class JsonPipe {
 
@@ -74,6 +74,65 @@ class JsonPipe {
 			success(url, config);
 		};
 
+		// --- Content documents with entry documents (see ContentEnvelope.js) ---------------------
+		// A loaded document's list entries are separate files. They are fetched (next to the parent, by the
+		// parent's URL), cached, and inlined before game code sees the payload. When an entry file changes,
+		// refreshEntry() reassembles every document that uses it and calls its update callback again.
+
+		rawDocuments = {};  // root url -> the document as loaded
+		entryCache = {};    // entry id -> entry document
+		entryRoots = {};    // entry id -> { root url: true }
+
+		fetchEntryDocument(url) {
+			return fetch(this.dataWorker.resolveUrl(url), { cache: 'no-store' }).then(function(res) {
+				if (!res.ok) throw new Error('Entry document ' + url + ': HTTP ' + res.status);
+				return res.json();
+			});
+		};
+
+		loadEntryDocuments(envelope, url, rootUrl) {
+			const _this = this;
+			return Promise.all(directEntryRefs(envelope).map(function(id) {
+				const childUrl = entryUrl(url, id);
+				(_this.entryRoots[id] = _this.entryRoots[id] || {})[rootUrl] = true;
+				const cached = _this.entryCache[id];
+				const ready = cached ? Promise.resolve(cached) : _this.fetchEntryDocument(childUrl).then(function(doc) {
+					_this.entryCache[id] = doc;
+					return doc;
+				});
+				return ready.then(function(doc) {
+					return _this.loadEntryDocuments(doc, childUrl, rootUrl);
+				});
+			}));
+		};
+
+		assembleDocument(url, envelope) {
+			const _this = this;
+			this.rawDocuments[url] = envelope;
+			return this.loadEntryDocuments(envelope, url, url).then(function() {
+				return assemblePayload(envelope, function(id) { return _this.entryCache[id]; });
+			});
+		};
+
+		/** An entry file changed: reload it and re-deliver every document that uses it. Returns false if unused. */
+		refreshEntry(entryId) {
+			const roots = this.entryRoots[entryId];
+			if (!roots) return false;
+			delete this.entryCache[entryId];
+			const _this = this;
+			Object.keys(roots).forEach(function(rootUrl) {
+				const callback = _this.pollCallbacks[rootUrl];
+				const envelope = _this.rawDocuments[rootUrl];
+				if (!callback || !envelope) return;
+				_this.assembleDocument(rootUrl, envelope).then(function(payload) {
+					_this.storeConfig(rootUrl, payload, callback);
+				}).catch(function(err) {
+					_this.errorCallback("Json: ", err);
+				});
+			});
+			return true;
+		};
+
 		loadJsonFromUrl(url, dataUpdated, fail) {
 		    let _this = this;
 
@@ -83,8 +142,17 @@ class JsonPipe {
 			};
 
             let onWorkerOk = function(resUrl, res) {
-				// Every JSON load (initial, cache and polled reloads) passes here: hand game code the payload.
-				onLoaded(unwrapContentEnvelope(res), resUrl);
+				// Every JSON load (initial, cache and polled reloads) passes here: hand game code the payload,
+				// with entry documents inlined.
+				if (isContentEnvelope(res) && directEntryRefs(res).length) {
+					_this.assembleDocument(resUrl, res).then(function(payload) {
+						onLoaded(payload, resUrl);
+					}).catch(function(err) {
+						fail("Assemble fail: " + resUrl + " " + err);
+					});
+				} else {
+					onLoaded(assemblePayload(res), resUrl);
+				}
 			};
 
             let onWorkerFail = function(res) {

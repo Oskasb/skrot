@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ui Element",
+  "description": "Entry document: one element of vehicles:Ui at /items.",
+  "$comment": "Generated from 18 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "ui": {"type": "string"},
+        "html": {"type": "string"},
+        "class": {"type": "string"},
+        "selections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sample": {"type": "string"},
+              "select": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "point": {"type": "string"},
+                      "min": {"type": "number"},
+                      "max": {"type": "number"},
+                      "init": {"type": "number"},
+                      "local_up": {"type": "boolean"},
+                      "is_local": {"type": "boolean"}
+                    },
+                    "required": ["point", "min", "max", "init"],
+                    "additionalProperties": false
+                  },
+                  {"type": "string"}
+                ]
+              },
+              "label": {"type": "string"},
+              "call": {"type": "string"},
+              "init": {"type": "boolean"},
+              "keyAdd": {"type": "string"}
+            },
+            "required": ["sample", "select", "label", "call", "init"],
+            "additionalProperties": false
+          }
+        },
+        "input_targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sample": {"type": "string"},
+              "target": {"type": "string"},
+              "init": {"type": "integer"},
+              "keyAdd": {"type": "string"},
+              "keySub": {"type": "string"}
+            },
+            "required": ["sample", "target", "init"],
+            "additionalProperties": false
+          }
+        },
+        "feedback": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"status": {"type": "string"}},
+            "required": ["status"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "entry_id", "ui", "html", "class", "input_targets"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

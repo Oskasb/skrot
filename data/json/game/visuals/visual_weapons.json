@@ -1,63 +1,24 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameVisuals",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "visual_weapons",
-    "items": [{
-      "GAME":{
-        "VISUALS":[
-          {
-            "id":"KATANA_GREEN",
-            "data":{
-              "model_asset":"asset_katana_green",
-              "icon_class": "ICON_NYI"
-            }
-          },
-          {
-            "id":"NINJASWORD",
-            "data":{
-              "model_asset":"asset_ninjablade",
-              "icon_class": "ICON_NYI"
-            }
-          },
-          {
-            "id":"AXE_SLICER",
-            "data":{
-
-              "model_asset":"asset_slicer_axe_2h",
-              "icon_class": "ICON_NYI"
-            }
-          },
-          {
-            "id":"SWORD_FANCY",
-            "data":{
-
-              "model_asset":"asset_sword_fancy",
-              "icon_class": "ICON_NYI"
-            }
-          },
-          {
-            "id":"EMERALD_BLADE",
-            "data": {
-              "model_asset": "asset_emerald_blade",
-              "icon_class": "ICON_NYI"
-            }
-          },
-          {
-            "id": "HATCHET_NICE",
-            "data": {
-              "model_asset": "asset_hatchet_nice",
-              "icon_class": "icon_weapon_1h_axe_hatchet"
-            }
-          }
-        ]
+    "items": [
+      {
+        "GAME": {
+          "VISUALS": [
+            "visual_weapons__visuals_katana_green",
+            "visual_weapons__visuals_ninjasword",
+            "visual_weapons__visuals_axe_slicer",
+            "visual_weapons__visuals_sword_fancy",
+            "visual_weapons__visuals_emerald_blade",
+            "visual_weapons__visuals_hatchet_nice"
+          ]
+        }
       }
-    }]
+    ]
   }
 }

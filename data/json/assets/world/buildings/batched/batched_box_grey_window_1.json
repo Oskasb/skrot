@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
+    "$schema": "urn:skrot:world:BatchedBuilding",
     "lineage": {
       "author": "Oskar Åsbrink",
       "createdAt": "2025-03-14T17:14:58.000Z"

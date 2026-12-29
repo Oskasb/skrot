@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:CharacterStat",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "character_stats__character_stats_stats_bandit_5",
+    "entry_id": "STATS_BANDIT_5",
+    "data": {
+      "status": {
+        "EQUIPPED_ITEMS": [
+          "ITEM_HATCHET",
+          "ITEM_HELMET_BRONZE",
+          "ITEM_CHEST_BRONZE",
+          "ITEM_LEGS_BRONZE",
+          "ITEM_BOOTS_CHAIN",
+          "ITEM_SHIRT_CHAIN",
+          "ITEM_LEGS_CHAIN",
+          "ITEM_GLOVES_CHAIN"
+        ],
+        "PASSIVE_ACTIONS": ["ACTION_FREEHACK_MELEE"],
+        "ACTIONS": ["ACTION_MELEE_BASH", "ACTION_THROW"],
+        "TRAVEL": ["ACTION_TRAVEL_WALK"],
+        "MOVEMENT_SPEED": 4,
+        "HEIGHT": 1.8,
+        "SIZE": 1.07,
+        "HAND_SIZE": 0.4,
+        "ICON_KEY": "face_7",
+        "DEAD": false,
+        "NAME": "Gangster",
+        "MAX_HP": 21,
+        "ATTITUDE": "HOSTILE"
+      }
+    }
+  }
+}

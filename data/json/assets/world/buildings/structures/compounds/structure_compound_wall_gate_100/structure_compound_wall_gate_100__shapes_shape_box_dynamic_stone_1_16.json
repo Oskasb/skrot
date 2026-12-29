@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "oskar", "createdAt": "2025-03-25T09:02:32.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_compound_wall_gate_100__shapes_shape_box_dynamic_stone_1_16",
+    "entry_id": "shape_box_dynamic_stone_1",
+    "pos": [-1.25, 11, 7],
+    "rot": [0, 0, 0],
+    "scale": [0.5, 2, 2]
+  }
+}

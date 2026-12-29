@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Combat Action",
+  "description": "Entry document: one element of config:files:GameActions at /items/[]/GAME/COMBAT_ACTIONS.",
+  "$comment": "Generated from 5 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "activationTime": {"type": "number"},
+            "activeTime": {"type": "number"},
+            "recoverTime": {"type": "number"},
+            "cooldownTime": {"type": "number"},
+            "action_points": {"type": "integer"},
+            "name": {"type": "string"},
+            "icon": {"type": "string"},
+            "action_type": {"type": "string"}
+          },
+          "required": [
+            "activationTime",
+            "activeTime",
+            "recoverTime",
+            "cooldownTime",
+            "action_points",
+            "name",
+            "icon",
+            "action_type"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

@@ -1,64 +1,23 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameVisuals",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "characters",
-    "items": [{
-      "GAME":{
-        "VISUALS":[
-          {
-            "id":"VISUAL_HORSE",
-            "data":{
-              "model_asset":"asset_horse",
-              "status": {
-
-              }
-            }
-          },
-          {
-            "id":"VISUAL_FIGHTER",
-            "data":{
-              "model_asset":"animated_fighter_male",
-              "skeleton_rig":"FIGHTER_RIG",
-              "status": {
-
-              }
-            }
-          },
-          {
-            "id":"VISUAL_ALIEN",
-            "data":{
-              "model_asset":"animated_alien_male",
-              "skeleton_rig":"FIGHTER_RIG",
-              "status": {
-
-              }
-            }
-          },
-          {
-            "id":"VISUAL_BARBARIAN",
-            "data":{
-              "model_asset":"animated_barbarian",
-              "skeleton_rig":"BARBARIAN_RIG",
-              "scale": [0.01, 0.01, 0.01]
-            }
-          },
-          {
-            "id":"VISUAL_DUDE",
-            "data":{
-              "model_asset":"animated_pilot",
-              "skeleton_rig":"PILOT_RIG",
-              "scale": [0.01, 0.01, 0.01]
-            }
-          }
-        ]
+    "items": [
+      {
+        "GAME": {
+          "VISUALS": [
+            "characters__visuals_visual_horse",
+            "characters__visuals_visual_fighter",
+            "characters__visuals_visual_alien",
+            "characters__visuals_visual_barbarian",
+            "characters__visuals_visual_dude"
+          ]
+        }
       }
-    }]
+    ]
   }
 }

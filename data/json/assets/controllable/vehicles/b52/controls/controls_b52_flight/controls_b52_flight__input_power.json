@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_b52_flight__input_power",
+    "entry_id": "INPUT_POWER",
+    "targets": [
+      {"dynamic": "DYNAMIC_ENGINE_A", "factor": 1},
+      {"dynamic": "DYNAMIC_ENGINE_B", "factor": 1},
+      {"dynamic": "DYNAMIC_ENGINE_C", "factor": 1},
+      {"dynamic": "DYNAMIC_ENGINE_D", "factor": 1},
+      {"dynamic": "DYNAMIC_ENGINE_E", "factor": 1},
+      {"dynamic": "DYNAMIC_ENGINE_F", "factor": 1},
+      {"dynamic": "DYNAMIC_ENGINE_G", "factor": 1},
+      {"dynamic": "DYNAMIC_ENGINE_H", "factor": 1}
+    ]
+  }
+}

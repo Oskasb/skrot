@@ -1,47 +1,38 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-20T16:30:34.000Z"
-    },
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-20T16:30:34.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "structure_walls_x60y6z40_f0",
     "shapes": [
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [ 29.5, 3, -12.5], "rot": [0, 0, 0], "scale":  [0.5, 6, 12]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ 29.5, 3,  0], "rot": [0, 0, 0], "scale":  [0.5, 6, 13]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [ 29.5, 3,  12.5], "rot": [0, 0, 0], "scale":  [0.5, 6, 12]},
-
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [-29.5, 3, -12.5], "rot": [0, 0, 0], "scale":  [0.5, 6, 12]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [-29.5, 3, -4.5], "rot": [0, 0, 0], "scale":  [0.5, 6, 4]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [-29.5, 2,   -2],    "rot": [0, 0, 0], "scale":  [1.0, 4, 1]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [-29.5, 5.0,  0],    "rot": [0, 0, 0], "scale":  [1.0, 2, 5]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [-29.5, 2,    2],    "rot": [0, 0, 0], "scale":  [1.0, 4, 1]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [-29.5, 3,  4.5], "rot": [0, 0, 0], "scale":  [0.5, 6, 4]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [-29.5, 3,  12.5], "rot": [0, 0, 0], "scale":  [0.5, 6, 12]},
-
-
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [ -22.5, 3, 19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [ -10.5, 3, 19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [  0, 3, 19.5], "rot": [0, 0, 0], "scale":  [ 9, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [  10.5, 3, 19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [  22.5, 3, 19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-
-
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [ -22.5, 3, -19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [ -10.5, 3,-19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [  0,   3,-19.5], "rot": [0, 0, 0], "scale":  [ 9, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [  10.5, 3,-19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-      {"id": "shape_box_dynamic_window_metal_1", "pos": [  22.5, 3, -19.5], "rot": [0, 0, 0], "scale":  [ 12, 6, 0.5]},
-
-      {"id": "shape_box_dynamic_metal_1", "pos": [  29.25   , 3, -19.25], "rot": [0, 0, 0], "scale": [1.5, 6, 1.5]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -29.25   , 3, -19.25], "rot": [0, 0, 0], "scale": [1.5, 6, 1.5]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  29.25   , 3,  19.25], "rot": [0, 0, 0], "scale": [1.5, 6, 1.5]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -29.25   , 3,  19.25], "rot": [0, 0, 0], "scale": [1.5, 6, 1.5]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [  10    , 3,   0], "rot": [0, 0, 0], "scale": [2.0, 6, 2.0]},
-      {"id": "shape_box_dynamic_metal_1", "pos": [ -10    , 3,   0], "rot": [0, 0, 0], "scale": [2.0, 6, 2.0]}
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_2",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_3",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_2",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_3",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_4",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_5",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_6",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_4",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_5",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_6",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_7",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_8",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_9",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_10",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_11",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_12",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_13",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_window_metal_1_14",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_7",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_8",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_9",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_10",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_11",
+      "structure_walls_x60y6z40_f0__shapes_shape_box_dynamic_metal_1_12"
     ]
   }
 }

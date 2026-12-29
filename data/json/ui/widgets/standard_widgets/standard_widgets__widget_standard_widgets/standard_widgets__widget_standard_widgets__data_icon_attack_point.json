@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:WidgetData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "standard_widgets__widget_standard_widgets__data_icon_attack_point",
+    "entry_id": "icon_attack_point",
+    "layout": "layout_attack_point",
+    "icon": {"icon_config": "attack_point_icon", "feedback": "feedback_attack_icon"},
+    "surface": {
+      "nineslice": "nineslice_surface_attack_point_icon",
+      "feedback": "feedback_surface_attack_icon"
+    }
+  }
+}

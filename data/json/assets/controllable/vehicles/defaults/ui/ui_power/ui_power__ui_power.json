@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T13:02:23.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_power__ui_power",
+    "entry_id": "UI_POWER",
+    "ui": "DomPower",
+    "html": "ui_power",
+    "class": "ui_power",
+    "input_targets": [{"sample": "AXIS_Y", "target": "INPUT_POWER", "init": 0}]
+  }
+}

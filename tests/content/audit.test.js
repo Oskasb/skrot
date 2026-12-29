@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { runAudit, AuditRun } from '../../tools/content/audit.js';
 import { urnFromSchemaPath } from '../../tools/content/schemaRegistry.js';
 import { matchesGlob } from '../../tools/content/glob.js';
-import { unwrapContentEnvelope } from '../../client/js/data_pipeline/ContentEnvelope.js';
+import { unwrapContentEnvelope, assemblePayload, directEntryRefs, entryUrl, parentIdOf } from '../../client/js/data_pipeline/ContentEnvelope.js';
 
 const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
 const OPTS = { contentRoot: path.join(FIX, 'content'), schemaRoot: path.join(FIX, 'schemas') };
@@ -58,13 +58,13 @@ test('data.id must be unique and equal the file name', () => {
 	assert.deepEqual(codes('loose/misnamed.json'), ['ID_MISMATCH']);
 });
 
-test('declared refs (x-ref): unresolved and wrong-type references', () => {
+test('declared refs ($refSchema): unresolved and wrong-type references', () => {
 	const issues = report.issues.filter((i) => i.file === 'kits/kit_a.json');
 	assert.deepEqual(issues.map((i) => [i.code, i.path]).sort(), [
 		['REF_UNRESOLVED', '/data/parts/1'],
 		['REF_WRONG_TYPE', '/data/parts/2'],
 	]);
-	// `x-ref: true` accepts any existing document, so /data/model is fine in kit_a but not in kit_b.
+	// `$refSchema: true` accepts any existing document, so /data/model is fine in kit_a but not in kit_b.
 	assert.deepEqual(codes('kits/kit_b.json'), ['REF_UNRESOLVED']);
 });
 
@@ -83,6 +83,36 @@ test('dependencies are traced by data.id in both directions, including implied r
 	assert.deepEqual(looseModel.usedBy.map((u) => [u.id, u.path]), [['kit_a', '/data/model']]);
 });
 
+test('entry documents: located next to their parent, listed by it, and every listed entry exists', () => {
+	assert.deepEqual(codes('kits/kit_c/kit_c__slots_a.json'), []);
+	assert.deepEqual(codes('kits/kit_c.json'), ['ENTRY_MISSING']);
+	assert.deepEqual(codes('kits/kit_c/kit_c__slots_orphan.json'), ['ENTRY_ORPHAN']);
+	assert.deepEqual(codes('loose/kit_c__slots_lost.json'), ['ENTRY_ORPHAN', 'ENTRY_PATH']);
+	assert.deepEqual(codes('loose/nobody__slots_x.json'), ['ENTRY_PARENT_MISSING']);
+});
+
+test('entry documents are inlined back into the payload the game code expects', () => {
+	const meta = { $schema: 'urn:skrot:x:Y', lineage: {}, status: 'DRAFT' };
+	const docs = {
+		p__items_b: { _meta: meta, data: { id: 'p__items_b', entry_id: 'B', size: 2, tags: ['p__items_b__tags_x'] } },
+		p__items_b__tags_x: { _meta: meta, data: { id: 'p__items_b__tags_x', entry_id: 'X' } },
+		p__a: { _meta: meta, data: { id: 'p__a', name: 'first', entry_id: 'A' } },
+	};
+	const parent = { _meta: meta, data: { id: 'p', label: 'L', items: ['p__a'], more: { items: ['p__items_b'] } } };
+	// Nested entries are inlined too, and entry_id goes back to "id" in its original position.
+	assert.deepEqual(assemblePayload(parent, (id) => docs[id]), {
+		label: 'L',
+		items: [{ name: 'first', id: 'A' }],
+		more: { items: [{ id: 'B', size: 2, tags: [{ id: 'X' }] }] },
+	});
+	assert.deepEqual(Object.keys(assemblePayload(parent, (id) => docs[id]).items[0]), ['name', 'id']);
+	assert.deepEqual(directEntryRefs(parent), ['p__a', 'p__items_b']);
+	assert.equal(entryUrl('data/json/a/p.json', 'p__a'), 'data/json/a/p/p__a.json');
+	assert.equal(parentIdOf('p__items_b__tags_x'), 'p__items_b');
+	assert.equal(parentIdOf('p'), null);
+	assert.throws(() => assemblePayload({ _meta: meta, data: { id: 'q', items: ['q__gone'] } }, () => undefined), /Missing entry document q__gone/);
+});
+
 test('unknown schema, untyped documents, mismatched schema $id', () => {
 	assert.deepEqual(codes('loose/loose_unknown.json'), ['SCHEMA_UNKNOWN']);
 	assert.equal(fileEntry('loose/loose_model.json').typed, false);
@@ -94,8 +124,8 @@ test('summary', () => {
 	assert.equal(report.ok, false);
 	const { errors, warnings, ...rest } = report.summary;
 	assert.deepEqual(rest, {
-		schemas: 5, files: 11, unparseable: 1, enveloped: 9, typed: 5, untyped: 3,
-		valid: 7, invalid: 4, refsChecked: 5, dependencies: 6,
+		schemas: 5, files: 16, unparseable: 1, enveloped: 14, typed: 5, untyped: 8,
+		valid: 12, invalid: 4, refsChecked: 5, dependencies: 7,
 	});
 });
 

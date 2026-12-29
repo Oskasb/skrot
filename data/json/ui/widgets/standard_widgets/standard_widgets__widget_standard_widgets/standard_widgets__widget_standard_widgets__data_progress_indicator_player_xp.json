@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:WidgetData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "standard_widgets__widget_standard_widgets__data_progress_indicator_player_xp",
+    "entry_id": "progress_indicator_player_xp",
+    "layout": "layout_xp_bar_container",
+    "icon": {
+      "icon_config": "progress_horizontal_xp_bar",
+      "feedback": "feedback_icon_xp_bar_progress"
+    },
+    "surface": {
+      "nineslice": "nineslice_surface_xp_bar_container",
+      "feedback": "feedback_surface_xp_bar_container"
+    }
+  }
+}

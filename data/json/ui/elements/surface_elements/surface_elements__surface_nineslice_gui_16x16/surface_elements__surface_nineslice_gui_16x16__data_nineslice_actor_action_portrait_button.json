@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:SurfaceNinesliceData",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_elements__surface_nineslice_gui_16x16__data_nineslice_actor_action_portrait_button",
+    "entry_id": "nineslice_actor_action_portrait_button",
+    "config": {
+      "padding": {"x": -0, "y": -0},
+      "image": {
+        "layer": "UI_ELEMENTS_BACK",
+        "atlas_key": "GUI_16x16",
+        "border_thickness": {"x": 0.45, "y": 0.45}
+      }
+    }
+  }
+}

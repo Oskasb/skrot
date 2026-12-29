@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wake Emitters F14",
+  "description": "Entry document: one element of config:files:VehicleModules at /items/[]/MODULES/WAKE_EMITTERS_F14.",
+  "$comment": "Generated from 4 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {
+          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "object",
+              "properties": {
+                "value": {"type": "integer"},
+                "min": {"type": "number"},
+                "max": {"type": "integer"},
+                "speed": {"type": "number"},
+                "factor": {"type": "integer"}
+              },
+              "required": ["value", "min", "max", "speed", "factor"],
+              "additionalProperties": false
+            },
+            "source": {"type": "string"},
+            "target": {"type": "string"},
+            "feedback": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "threshold": {"type": "number"},
+                "vel": {"type": "integer"},
+                "effect": {"type": "string"},
+                "scale": {"type": "number"}
+              },
+              "required": ["id", "threshold", "vel", "effect"],
+              "additionalProperties": false
+            },
+            "sampleSource": {"type": "string"},
+            "applyState": {"type": "string"},
+            "effectFunction": {"type": "string"}
+          },
+          "required": [
+            "state",
+            "source",
+            "target",
+            "feedback",
+            "sampleSource",
+            "applyState",
+            "effectFunction"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "entry_id", "data"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

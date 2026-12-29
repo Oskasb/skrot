@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game:Visual",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "visual_items__visuals_visual_belt_plate_blue",
+    "entry_id": "VISUAL_BELT_PLATE_BLUE",
+    "data": {
+      "model_asset": "asset_beltplate",
+      "icon_class": "icon_belt_steel",
+      "palette": "ITEMS_BLUE"
+    }
+  }
+}

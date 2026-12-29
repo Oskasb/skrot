@@ -1,99 +1,31 @@
 {
   "_meta": {
-    "$schema": "urn:skrot:shared:Untyped",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2024-12-11T15:48:33.000Z"
-    },
+    "$schema": "urn:skrot:config:files:GameVisuals",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "items_armor_red",
-    "items": [{
-      "GAME":{
-        "VISUALS":[
-          {
-            "id":"LEGS_RED",
-            "data":{
-              "model_asset":"asset_red_legs"
-            }
-          },
-          {
-            "id":"BREASTPLATE_RED",
-            "data":{
-              "model_asset":"asset_red_bp"
-            }
-          },
-          {
-            "id":"HELMET_RED",
-            "data":{
-              "model_asset":"asset_helmet_red"
-            }
-          },
-          {
-            "id":"BRACER_RED",
-            "data":{
-              "model_asset":"asset_bracer_red"
-            }
-          },
-          {
-            "id":"BELT_RED",
-            "data":{
-              "model_asset":"asset_belt_red"
-            }
-          },
-
-
-          {
-            "id":"HELMET_VIKING_RED",
-            "data":{
-              "model_asset":"asset_helmetviking_red"
-            }
-          },
-          {
-            "id":"BELT_PLATE_RED",
-            "data":{
-              "model_asset":"asset_beltplate_red"
-            }
-          },
-          {
-            "id":"SHIRT_CHAIN_RED",
-            "data":{
-              "model_asset":"asset_chain_shirt_red"
-            }
-          },
-          {
-            "id":"SHIRT_SCALE_RED",
-            "data":{
-              "model_asset":"asset_scale_shirt_red"
-            }
-          },
-          {
-            "id":"LEGS_CHAIN_RED",
-            "data":{
-              "model_asset":"asset_chain_legs_red"
-            }
-          },
-          {
-            "id":"LEGS_SCALE_RED",
-            "data":{
-              "model_asset":"asset_scale_red_legs"
-            }
-          },
-          {
-            "id":"BOOTS_SCALE_RED",
-            "data":{
-              "model_asset":"asset_scale_red_boots"
-            }
-          },
-          {
-            "id":"GLOVES_SCALE_RED",
-            "data": {
-              "model_asset": "asset_scale_red_gloves"
-            }
-          }
-        ]
+    "items": [
+      {
+        "GAME": {
+          "VISUALS": [
+            "items_armor_red__visuals_legs_red",
+            "items_armor_red__visuals_breastplate_red",
+            "items_armor_red__visuals_helmet_red",
+            "items_armor_red__visuals_bracer_red",
+            "items_armor_red__visuals_belt_red",
+            "items_armor_red__visuals_helmet_viking_red",
+            "items_armor_red__visuals_belt_plate_red",
+            "items_armor_red__visuals_shirt_chain_red",
+            "items_armor_red__visuals_shirt_scale_red",
+            "items_armor_red__visuals_legs_chain_red",
+            "items_armor_red__visuals_legs_scale_red",
+            "items_armor_red__visuals_boots_scale_red",
+            "items_armor_red__visuals_gloves_scale_red"
+          ]
+        }
       }
-    }]
+    ]
   }
 }

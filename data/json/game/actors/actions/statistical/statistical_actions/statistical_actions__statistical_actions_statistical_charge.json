@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:game_actions:StatisticalAction",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-11T15:48:33.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "statistical_actions__statistical_actions_statistical_charge",
+    "entry_id": "STATISTICAL_CHARGE",
+    "data": {
+      "status": {"RANGE_MIN": 2, "RANGE_MAX": 9, "REQUIRES_TARGET": true},
+      "on_selected": {"to_actor": [{"modifier": "SELECT_LEAP", "value": "MELEE_POS"}]},
+      "on_activation": {"to_actor": [{"modifier": "APPLY_LEAP", "value": "MELEE_POS"}]},
+      "on_hit_apply": {
+        "to_target": [
+          {"modifier": "APPLY_DAMAGE", "value": 3},
+          {"modifier": "APPLY_KNOCKBACK", "value": 1}
+        ]
+      }
+    }
+  }
+}

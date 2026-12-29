@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "oskar", "createdAt": "2025-01-02T06:32:34.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_surfaces__tail_l",
+    "entry_id": "TAIL_L",
+    "pos": [4, 0.45, -6.95],
+    "rot": [0.005, 0, 0],
+    "sample": [
+      {"dynamic": "SURFACE_ROLL_L", "axis": "rotateX", "factor": -0.12},
+      {"dynamic": "SURFACE_PITCH_L", "axis": "rotateX", "factor": 0.23},
+      {"dynamic": "SURFACE_FLAP_L", "axis": "rotateX", "factor": 0.04}
+    ]
+  }
+}

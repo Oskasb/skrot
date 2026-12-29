@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:modules:PropulsionF14",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "modules_tomcat_propulsion__propulsion_f14_throttles_link",
+    "entry_id": "throttles_link",
+    "data": {
+      "state": {"value": 0, "min": 0, "max": 1, "speed": 0.02, "factor": 1},
+      "source": "throttle_link",
+      "sampleSource": "sampleControl",
+      "applyState": "linkControlTargetStates",
+      "target": {"links": ["throttle_l", "throttle_r"]},
+      "effectFunction": "zeroEffect",
+      "feedback": {}
+    }
+  }
+}
