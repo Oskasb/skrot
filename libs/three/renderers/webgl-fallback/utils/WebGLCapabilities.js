@@ -27,6 +27,22 @@ class WebGLCapabilities {
 		 */
 		this.maxAnisotropy = null;
 
+		/**
+		 * This value holds the cached max uniform block size value.
+		 *
+		 * @type {?number}
+		 * @default null
+		 */
+		this.maxUniformBlockSize = null;
+
+		/**
+		 * This value holds the cached max samples value.
+		 *
+		 * @type {?number}
+		 * @default null
+		 */
+		this.maxSamples = null;
+
 	}
 
 	/**
@@ -56,6 +72,40 @@ class WebGLCapabilities {
 		}
 
 		return this.maxAnisotropy;
+
+	}
+
+	/**
+	 * Returns the maximum number of bytes available for uniform buffers.
+	 *
+	 * @return {number} The maximum number of bytes available for uniform buffers.
+	 */
+	getUniformBufferLimit() {
+
+		if ( this.maxUniformBlockSize !== null ) return this.maxUniformBlockSize;
+
+		const gl = this.backend.gl;
+
+		this.maxUniformBlockSize = gl.getParameter( gl.MAX_UNIFORM_BLOCK_SIZE );
+
+		return this.maxUniformBlockSize;
+
+	}
+
+	/**
+	 * Returns the maximum number of samples for multisample anti-aliasing (MSAA).
+	 *
+	 * @return {number} The maximum number of samples.
+	 */
+	getMaxSamples() {
+
+		if ( this.maxSamples !== null ) return this.maxSamples;
+
+		const gl = this.backend.gl;
+
+		this.maxSamples = gl.getParameter( gl.MAX_SAMPLES );
+
+		return this.maxSamples;
 
 	}
 

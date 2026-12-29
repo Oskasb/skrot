@@ -8,7 +8,7 @@ import { Object3D } from './Object3D.js';
 import { Matrix4 } from '../math/Matrix4.js';
 import { Matrix3 } from '../math/Matrix3.js';
 import { generateUUID } from '../math/MathUtils.js';
-import { arrayNeedsUint32 } from '../utils.js';
+import { arrayNeedsUint32, warn, error } from '../utils.js';
 
 let _id = 0;
 
@@ -18,6 +18,8 @@ const _offset = /*@__PURE__*/ new Vector3();
 const _box = /*@__PURE__*/ new Box3();
 const _boxMorphTargets = /*@__PURE__*/ new Box3();
 const _vector = /*@__PURE__*/ new Vector3();
+const _min = /*@__PURE__*/ new Vector3();
+const _max = /*@__PURE__*/ new Vector3();
 
 /**
  * A representation of mesh, line, or point geometry. Includes vertex
@@ -112,6 +114,16 @@ class BufferGeometry extends EventDispatcher {
 		this.indirect = null;
 
 		/**
+		 * The offset, in bytes, into the indirect drawing buffer where the value data begins. If an array is provided, multiple indirect draw calls will be made for each offset.
+		 *
+		 * Can only be used with {@link WebGPURenderer} and a WebGPU backend.
+		 *
+		 * @type {number|Array<number>}
+		 * @default 0
+		 */
+		this.indirectOffset = 0;
+
+		/**
 		 * This dictionary has as id the name of the attribute to be set and as value
 		 * the buffer attribute to set it to. Rather than accessing this property directly,
 		 * use `setAttribute()` and `getAttribute()` to access attributes of this geometry.
@@ -124,7 +136,7 @@ class BufferGeometry extends EventDispatcher {
 		 * This dictionary holds the morph targets of the geometry.
 		 *
 		 * Note: Once the geometry has been rendered, the morph attribute data cannot
-		 * be changed. You will have to call `dispose()?, and create a new geometry instance.
+		 * be changed. You will have to call `dispose()`, and create a new geometry instance.
 		 *
 		 * @type {Object}
 		 */
@@ -146,8 +158,9 @@ class BufferGeometry extends EventDispatcher {
 		 *
 		 * Use `addGroup()` and `clearGroups()` to edit groups, rather than modifying this array directly.
 		 *
-		 * Every vertex and index must belong to exactly one group — groups must not share vertices or
-		 * indices, and must not leave vertices or indices unused.
+		 * Groups are only used when the 3D object has an array of materials. Groups should not overlap,
+		 * since overlapping ranges are rendered (and raycast) more than once. Vertices or indices that are
+		 * not part of any group are not rendered.
 		 *
 		 * @type {Array<Object>}
 		 */
@@ -156,7 +169,7 @@ class BufferGeometry extends EventDispatcher {
 		/**
 		 * Bounding box for the geometry which can be calculated with `computeBoundingBox()`.
 		 *
-		 * @type {Box3}
+		 * @type {?Box3}
 		 * @default null
 		 */
 		this.boundingBox = null;
@@ -164,7 +177,7 @@ class BufferGeometry extends EventDispatcher {
 		/**
 		 * Bounding sphere for the geometry which can be calculated with `computeBoundingSphere()`.
 		 *
-		 * @type {Sphere}
+		 * @type {?Sphere}
 		 * @default null
 		 */
 		this.boundingSphere = null;
@@ -184,6 +197,19 @@ class BufferGeometry extends EventDispatcher {
 		 * @type {Object}
 		 */
 		this.userData = {};
+
+		/**
+		 * `true` when the geometry has been transformed since construction
+		 * (e.g. via {@link BufferGeometry#applyMatrix4}). Only relevant for
+		 * geometry generators (subclasses that populate `parameters`): when set,
+		 * {@link BufferGeometry#toJSON} omits `parameters` since they no longer
+		 * describe the geometry.
+		 *
+		 * @private
+		 * @type {boolean}
+		 * @default false
+		 */
+		this._transformed = false;
 
 	}
 
@@ -224,11 +250,13 @@ class BufferGeometry extends EventDispatcher {
 	 * Sets the given indirect attribute to this geometry.
 	 *
 	 * @param {BufferAttribute} indirect - The attribute holding indirect draw calls.
+	 * @param {number|Array<number>} [indirectOffset=0] - The offset, in bytes, into the indirect drawing buffer where the value data begins. If an array is provided, multiple indirect draw calls will be made for each offset.
 	 * @return {BufferGeometry} A reference to this instance.
 	 */
-	setIndirect( indirect ) {
+	setIndirect( indirect, indirectOffset = 0 ) {
 
 		this.indirect = indirect;
+		this.indirectOffset = indirectOffset;
 
 		return this;
 
@@ -250,7 +278,7 @@ class BufferGeometry extends EventDispatcher {
 	 *
 	 * @param {string} name - The attribute name.
 	 * @return {BufferAttribute|InterleavedBufferAttribute|undefined} The buffer attribute.
-	 * Returns `undefined` if not attribute has been found.
+	 * Returns `undefined` if no attribute has been found.
 	 */
 	getAttribute( name ) {
 
@@ -303,7 +331,7 @@ class BufferGeometry extends EventDispatcher {
 	 * Adds a group to this geometry.
 	 *
 	 * @param {number} start - The first element in this draw call. That is the first
-	 * vertex for non-indexed geometry, otherwise the first triangle index.
+	 * vertex for non-indexed geometry, otherwise the offset (in indices) into the index buffer.
 	 * @param {number} count - Specifies how many vertices (or indices) are part of this group.
 	 * @param {number} [materialIndex=0] - The material array index to use.
 	 */
@@ -331,7 +359,7 @@ class BufferGeometry extends EventDispatcher {
 	/**
 	 * Sets the draw range for this geometry.
 	 *
-	 * @param {number} start - The first vertex for non-indexed geometry, otherwise the first triangle index.
+	 * @param {number} start - The first vertex for non-indexed geometry, otherwise the offset (in indices) into the index buffer.
 	 * @param {number} count - For non-indexed BufferGeometry, `count` is the number of vertices to render.
 	 * For indexed BufferGeometry, `count` is the number of indices to render.
 	 */
@@ -393,6 +421,8 @@ class BufferGeometry extends EventDispatcher {
 			this.computeBoundingSphere();
 
 		}
+
+		this._transformed = true;
 
 		return this;
 
@@ -477,7 +507,7 @@ class BufferGeometry extends EventDispatcher {
 	/**
 	 * Translates the geometry. This is typically done as a one time
 	 * operation, and not during a loop. Use {@link Object3D#position} for typical
-	 * real-time mesh rotation.
+	 * real-time mesh translation.
 	 *
 	 * @param {number} x - The x offset.
 	 * @param {number} y - The y offset.
@@ -499,7 +529,7 @@ class BufferGeometry extends EventDispatcher {
 	/**
 	 * Scales the geometry. This is typically done as a one time
 	 * operation, and not during a loop. Use {@link Object3D#scale} for typical
-	 * real-time mesh rotation.
+	 * real-time mesh scaling.
 	 *
 	 * @param {number} x - The x scale.
 	 * @param {number} y - The y scale.
@@ -596,7 +626,7 @@ class BufferGeometry extends EventDispatcher {
 
 			if ( points.length > positionAttribute.count ) {
 
-				console.warn( 'THREE.BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry.' );
+				warn( 'BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry.' );
 
 			}
 
@@ -626,7 +656,7 @@ class BufferGeometry extends EventDispatcher {
 
 		if ( position && position.isGLBufferAttribute ) {
 
-			console.error( 'THREE.BufferGeometry.computeBoundingBox(): GLBufferAttribute requires a manual bounding box.', this );
+			error( 'BufferGeometry.computeBoundingBox(): GLBufferAttribute requires a manual bounding box.', this );
 
 			this.boundingBox.set(
 				new Vector3( - Infinity, - Infinity, - Infinity ),
@@ -652,11 +682,11 @@ class BufferGeometry extends EventDispatcher {
 
 					if ( this.morphTargetsRelative ) {
 
-						_vector.addVectors( this.boundingBox.min, _box.min );
-						this.boundingBox.expandByPoint( _vector );
+						_min.addVectors( this.boundingBox.min, _box.min );
+						_max.addVectors( this.boundingBox.max, _box.max );
 
-						_vector.addVectors( this.boundingBox.max, _box.max );
-						this.boundingBox.expandByPoint( _vector );
+						this.boundingBox.expandByPoint( _min );
+						this.boundingBox.expandByPoint( _max );
 
 					} else {
 
@@ -677,7 +707,7 @@ class BufferGeometry extends EventDispatcher {
 
 		if ( isNaN( this.boundingBox.min.x ) || isNaN( this.boundingBox.min.y ) || isNaN( this.boundingBox.min.z ) ) {
 
-			console.error( 'THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values.', this );
+			error( 'BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values.', this );
 
 		}
 
@@ -701,7 +731,7 @@ class BufferGeometry extends EventDispatcher {
 
 		if ( position && position.isGLBufferAttribute ) {
 
-			console.error( 'THREE.BufferGeometry.computeBoundingSphere(): GLBufferAttribute requires a manual bounding sphere.', this );
+			error( 'BufferGeometry.computeBoundingSphere(): GLBufferAttribute requires a manual bounding sphere.', this );
 
 			this.boundingSphere.set( new Vector3(), Infinity );
 
@@ -728,11 +758,11 @@ class BufferGeometry extends EventDispatcher {
 
 					if ( this.morphTargetsRelative ) {
 
-						_vector.addVectors( _box.min, _boxMorphTargets.min );
-						_box.expandByPoint( _vector );
+						_min.addVectors( _box.min, _boxMorphTargets.min );
+						_max.addVectors( _box.max, _boxMorphTargets.max );
 
-						_vector.addVectors( _box.max, _boxMorphTargets.max );
-						_box.expandByPoint( _vector );
+						_box.expandByPoint( _min );
+						_box.expandByPoint( _max );
 
 					} else {
 
@@ -792,7 +822,7 @@ class BufferGeometry extends EventDispatcher {
 
 			if ( isNaN( this.boundingSphere.radius ) ) {
 
-				console.error( 'THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values.', this );
+				error( 'BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values.', this );
 
 			}
 
@@ -805,7 +835,7 @@ class BufferGeometry extends EventDispatcher {
 	 *
 	 * The computation is only supported for indexed geometries and if position, normal, and uv attributes
 	 * are defined. When using a tangent space normal map, prefer the MikkTSpace algorithm provided by
-	 * {@link BufferGeometryUtils#computeMikkTSpaceTangents} instead.
+	 * {@link module:BufferGeometryUtils~computeMikkTSpaceTangents | BufferGeometryUtils.computeMikkTSpaceTangents()} instead.
 	 */
 	computeTangents() {
 
@@ -820,7 +850,7 @@ class BufferGeometry extends EventDispatcher {
 			 attributes.normal === undefined ||
 			 attributes.uv === undefined ) {
 
-			console.error( 'THREE.BufferGeometry: .computeTangents() failed. Missing required attributes (index, position, normal or uv)' );
+			error( 'BufferGeometry: .computeTangents() failed. Missing required attributes (index, position, normal or uv)' );
 			return;
 
 		}
@@ -829,15 +859,17 @@ class BufferGeometry extends EventDispatcher {
 		const normalAttribute = attributes.normal;
 		const uvAttribute = attributes.uv;
 
-		if ( this.hasAttribute( 'tangent' ) === false ) {
+		let tangentAttribute = this.getAttribute( 'tangent' );
 
-			this.setAttribute( 'tangent', new BufferAttribute( new Float32Array( 4 * positionAttribute.count ), 4 ) );
+		if ( tangentAttribute === undefined || tangentAttribute.count !== positionAttribute.count ) {
+
+			tangentAttribute = new BufferAttribute( new Float32Array( 4 * positionAttribute.count ), 4 );
+			this.setAttribute( 'tangent', tangentAttribute );
 
 		}
 
-		const tangentAttribute = this.getAttribute( 'tangent' );
-
 		const tan1 = [], tan2 = [];
+		const used = new Uint8Array( positionAttribute.count );
 
 		for ( let i = 0; i < positionAttribute.count; i ++ ) {
 
@@ -858,6 +890,8 @@ class BufferGeometry extends EventDispatcher {
 			tdir = new Vector3();
 
 		function handleTriangle( a, b, c ) {
+
+			used[ a ] = used[ b ] = used[ c ] = 1;
 
 			vA.fromBufferAttribute( positionAttribute, a );
 			vB.fromBufferAttribute( positionAttribute, b );
@@ -910,7 +944,7 @@ class BufferGeometry extends EventDispatcher {
 			const start = group.start;
 			const count = group.count;
 
-			for ( let j = start, jl = start + count; j < jl; j += 3 ) {
+			for ( let j = start, jl = Math.min( index.count, start + count ); j < jl; j += 3 ) {
 
 				handleTriangle(
 					index.getX( j + 0 ),
@@ -937,6 +971,24 @@ class BufferGeometry extends EventDispatcher {
 			tmp.copy( t );
 			tmp.sub( n.multiplyScalar( n.dot( t ) ) ).normalize();
 
+			// Degenerate uvs give no tangent direction, so use any direction perpendicular to the normal
+
+			if ( tmp.lengthSq() === 0 ) {
+
+				if ( Math.abs( n2.x ) < 0.9 ) {
+
+					tmp.set( 1, 0, 0 );
+
+				} else {
+
+					tmp.set( 0, 1, 0 );
+
+				}
+
+				tmp.crossVectors( n2, tmp ).normalize();
+
+			}
+
 			// Calculate handedness
 
 			tmp2.crossVectors( n2, t );
@@ -947,22 +999,13 @@ class BufferGeometry extends EventDispatcher {
 
 		}
 
-		for ( let i = 0, il = groups.length; i < il; ++ i ) {
+		for ( let i = 0, il = positionAttribute.count; i < il; ++ i ) {
 
-			const group = groups[ i ];
-
-			const start = group.start;
-			const count = group.count;
-
-			for ( let j = start, jl = start + count; j < jl; j += 3 ) {
-
-				handleVertex( index.getX( j + 0 ) );
-				handleVertex( index.getX( j + 1 ) );
-				handleVertex( index.getX( j + 2 ) );
-
-			}
+			if ( used[ i ] ) handleVertex( i );
 
 		}
+
+		this._transformed = true;
 
 	}
 
@@ -981,7 +1024,7 @@ class BufferGeometry extends EventDispatcher {
 
 			let normalAttribute = this.getAttribute( 'normal' );
 
-			if ( normalAttribute === undefined ) {
+			if ( normalAttribute === undefined || normalAttribute.count !== positionAttribute.count ) {
 
 				normalAttribute = new BufferAttribute( new Float32Array( positionAttribute.count * 3 ), 3 );
 				this.setAttribute( 'normal', normalAttribute );
@@ -1086,7 +1129,7 @@ class BufferGeometry extends EventDispatcher {
 
 	/**
 	 * Return a new non-index version of this indexed geometry. If the geometry
-	 * is already non-indexed, the method is a NOOP.
+	 * is already non-indexed, the method is a NOOP and returns this instance.
 	 *
 	 * @return {BufferGeometry} The non-indexed version of this indexed geometry.
 	 */
@@ -1130,7 +1173,7 @@ class BufferGeometry extends EventDispatcher {
 
 		if ( this.index === null ) {
 
-			console.warn( 'THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.' );
+			warn( 'BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.' );
 			return this;
 
 		}
@@ -1201,7 +1244,7 @@ class BufferGeometry extends EventDispatcher {
 
 		const data = {
 			metadata: {
-				version: 4.6,
+				version: 4.7,
 				type: 'BufferGeometry',
 				generator: 'BufferGeometry.toJSON'
 			}
@@ -1210,11 +1253,11 @@ class BufferGeometry extends EventDispatcher {
 		// standard BufferGeometry serialization
 
 		data.uuid = this.uuid;
-		data.type = this.type;
-		if ( this.name !== '' ) data.name = this.name;
+		data.type = ( this.parameters !== undefined && this._transformed === true ) ? 'BufferGeometry' : this.type;
+		data.name = this.name;
 		if ( Object.keys( this.userData ).length > 0 ) data.userData = this.userData;
 
-		if ( this.parameters !== undefined ) {
+		if ( this.parameters !== undefined && this._transformed !== true ) {
 
 			const parameters = this.parameters;
 
@@ -1299,10 +1342,7 @@ class BufferGeometry extends EventDispatcher {
 
 		if ( boundingSphere !== null ) {
 
-			data.data.boundingSphere = {
-				center: boundingSphere.center.toArray(),
-				radius: boundingSphere.radius
-			};
+			data.data.boundingSphere = boundingSphere.toJSON();
 
 		}
 
@@ -1427,6 +1467,10 @@ class BufferGeometry extends EventDispatcher {
 		// user data
 
 		this.userData = source.userData;
+
+		// transformed flag
+
+		this._transformed = source._transformed;
 
 		return this;
 

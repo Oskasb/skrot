@@ -1,7 +1,7 @@
 /**
  * A utility class for creating a button that allows to initiate
  * immersive AR sessions based on WebXR. The button can be created
- * with a factory method and then appended ot the website's DOM.
+ * with a factory method and then appended to the website's DOM.
  *
  * ```js
  * document.body.appendChild( ARButton.createButton( renderer ) );
@@ -71,12 +71,22 @@ class ARButton {
 
 				renderer.xr.setReferenceSpaceType( 'local' );
 
-				await renderer.xr.setSession( session );
-
-				button.textContent = 'STOP AR';
-				sessionInit.domOverlay.root.style.display = '';
-
 				currentSession = session;
+
+				try {
+
+					await renderer.xr.setSession( session );
+
+					button.textContent = 'STOP AR';
+					sessionInit.domOverlay.root.style.display = '';
+
+				} catch ( error ) {
+
+					console.error( 'ARButton: Unable to set the XR session.', error );
+
+					session.end();
+
+				}
 
 			}
 
@@ -117,7 +127,13 @@ class ARButton {
 
 				if ( currentSession === null ) {
 
-					navigator.xr.requestSession( 'immersive-ar', sessionInit ).then( onSessionStarted );
+					navigator.xr.requestSession( 'immersive-ar', sessionInit )
+						.then( onSessionStarted )
+						.catch( ( error ) => {
+
+							console.error( 'ARButton: Unable to start the XR session.', error );
+
+						} );
 
 				} else {
 

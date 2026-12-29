@@ -3,6 +3,7 @@ import {
 	BufferGeometry,
 	ClampToEdgeWrapping,
 	Color,
+	CylinderGeometry,
 	FileLoader,
 	Float32BufferAttribute,
 	Group,
@@ -15,16 +16,23 @@ import {
 	MeshStandardMaterial,
 	MirroredRepeatWrapping,
 	NearestFilter,
+	Quaternion,
 	RepeatWrapping,
+	SphereGeometry,
 	TextureLoader,
-	SRGBColorSpace
+	SRGBColorSpace,
+	Vector3
 } from 'three';
-import * as fflate from '../libs/fflate.module.js';
+import { unzipSync } from '../libs/fflate.module.js';
+import { mergeGeometries } from '../utils/BufferGeometryUtils.js';
 
 const COLOR_SPACE_3MF = SRGBColorSpace;
 
+const NS_BEAM_LATTICE = 'http://schemas.microsoft.com/3dmanufacturing/beamlattice/2017/02';
+const NS_BEAM_LATTICE_BALLS = 'http://schemas.microsoft.com/3dmanufacturing/beamlattice/balls/2020/07';
+
 /**
- * A loader for the [3D Manufacturing Format (3MF)]{@link https://3mf.io/specification/} format.
+ * A loader for the [3D Manufacturing Format (3MF)](https://3mf.io/specification/) format.
  *
  * The following features from the core specification are supported:
  *
@@ -38,6 +46,7 @@ const COLOR_SPACE_3MF = SRGBColorSpace;
  * - Texture 2D Groups
  * - Color Groups (Vertex Colors)
  * - Metallic Display Properties (PBR)
+ * - Beam Lattice
  *
  * ```js
  * const loader = new ThreeMFLoader();
@@ -83,6 +92,8 @@ class ThreeMFLoader extends Loader {
 
 		const scope = this;
 		const loader = new FileLoader( scope.manager );
+		loader.setPriority( scope.priority );
+		loader.setCache( scope.cache );
 		loader.setPath( scope.path );
 		loader.setResponseType( 'arraybuffer' );
 		loader.setRequestHeader( scope.requestHeader );
@@ -123,6 +134,8 @@ class ThreeMFLoader extends Loader {
 
 		const scope = this;
 		const textureLoader = new TextureLoader( this.manager );
+		textureLoader.setPriority( this.priority );
+		textureLoader.setCache( this.cache );
 
 		function loadDocument( data ) {
 
@@ -143,7 +156,7 @@ class ThreeMFLoader extends Loader {
 
 			try {
 
-				zip = fflate.unzipSync( new Uint8Array( data ) );
+				zip = unzipSync( new Uint8Array( data ) );
 
 			} catch ( e ) {
 
@@ -172,7 +185,7 @@ class ThreeMFLoader extends Loader {
 
 					rootModelFile = file;
 
-				} else if ( file.match( /^3D\/.*\/.*\.model$/ ) ) {
+				} else if ( file.match( /^3D\/.*\/[^\/]*\.model$/ ) ) {
 
 					modelPartNames.push( file ); // sub models
 
@@ -604,7 +617,84 @@ class ThreeMFLoader extends Loader {
 			meshData[ 'triangleProperties' ] = triangleProperties;
 			meshData[ 'triangles' ] = new Uint32Array( triangles );
 
+			const beamLatticeNode = meshNode.getElementsByTagNameNS( NS_BEAM_LATTICE, 'beamlattice' )[ 0 ];
+
+			if ( beamLatticeNode !== undefined ) {
+
+				meshData[ 'beamlattice' ] = parseBeamLatticeNode( beamLatticeNode );
+
+			}
+
 			return meshData;
+
+		}
+
+		function parseBeamLatticeNode( beamLatticeNode ) {
+
+			const beamLatticeData = {
+				radius: parseFloat( beamLatticeNode.getAttribute( 'radius' ) ), // required
+				minLength: parseFloat( beamLatticeNode.getAttribute( 'minlength' ) ),
+				cap: beamLatticeNode.getAttribute( 'cap' ) || 'sphere',
+				ballMode: beamLatticeNode.getAttributeNS( NS_BEAM_LATTICE_BALLS, 'ballmode' ) || 'none',
+				ballRadius: parseFloat( beamLatticeNode.getAttributeNS( NS_BEAM_LATTICE_BALLS, 'ballradius' ) ),
+				beams: [],
+				balls: []
+			};
+
+			// clipping requires boolean operations which are not supported ('clipping' is a legacy name of 'clippingmode')
+
+			const clippingMode = beamLatticeNode.getAttribute( 'clippingmode' ) || beamLatticeNode.getAttribute( 'clipping' );
+
+			if ( clippingMode !== null && clippingMode !== 'none' ) {
+
+				console.warn( 'THREE.3MFLoader: Beam lattice clipping is not supported. The lattice is rendered unclipped.' );
+
+			}
+
+			const beamNodes = beamLatticeNode.getElementsByTagNameNS( NS_BEAM_LATTICE, 'beam' );
+
+			for ( let i = 0; i < beamNodes.length; i ++ ) {
+
+				const beamNode = beamNodes[ i ];
+
+				const beamData = {
+					v1: parseInt( beamNode.getAttribute( 'v1' ), 10 ), // required
+					v2: parseInt( beamNode.getAttribute( 'v2' ), 10 ) // required
+				};
+
+				// optional
+
+				const r1 = beamNode.getAttribute( 'r1' );
+				const r2 = beamNode.getAttribute( 'r2' );
+
+				if ( r1 !== null ) beamData[ 'r1' ] = parseFloat( r1 );
+				if ( r2 !== null ) beamData[ 'r2' ] = parseFloat( r2 );
+
+				beamLatticeData.beams.push( beamData );
+
+			}
+
+			const ballNodes = beamLatticeNode.getElementsByTagNameNS( NS_BEAM_LATTICE_BALLS, 'ball' );
+
+			for ( let i = 0; i < ballNodes.length; i ++ ) {
+
+				const ballNode = ballNodes[ i ];
+
+				const ballData = {
+					vindex: parseInt( ballNode.getAttribute( 'vindex' ), 10 ) // required
+				};
+
+				// optional
+
+				const r = ballNode.getAttribute( 'r' );
+
+				if ( r !== null ) ballData[ 'r' ] = parseFloat( r );
+
+				beamLatticeData.balls.push( ballData );
+
+			}
+
+			return beamLatticeData;
 
 		}
 
@@ -743,40 +833,40 @@ class ThreeMFLoader extends Loader {
 
 			const resourcesData = {};
 
-			resourcesData[ 'basematerials' ] = {};
+			resourcesData[ 'basematerials' ] = new Map();
 			const basematerialsNodes = resourcesNode.querySelectorAll( 'basematerials' );
 
 			for ( let i = 0; i < basematerialsNodes.length; i ++ ) {
 
 				const basematerialsNode = basematerialsNodes[ i ];
 				const basematerialsData = parseBasematerialsNode( basematerialsNode );
-				resourcesData[ 'basematerials' ][ basematerialsData[ 'id' ] ] = basematerialsData;
+				resourcesData[ 'basematerials' ].set( basematerialsData[ 'id' ], basematerialsData );
 
 			}
 
 			//
 
-			resourcesData[ 'texture2d' ] = {};
+			resourcesData[ 'texture2d' ] = new Map();
 			const textures2DNodes = resourcesNode.querySelectorAll( 'texture2d' );
 
 			for ( let i = 0; i < textures2DNodes.length; i ++ ) {
 
 				const textures2DNode = textures2DNodes[ i ];
 				const texture2DData = parseTexture2DNode( textures2DNode );
-				resourcesData[ 'texture2d' ][ texture2DData[ 'id' ] ] = texture2DData;
+				resourcesData[ 'texture2d' ].set( texture2DData[ 'id' ], texture2DData );
 
 			}
 
 			//
 
-			resourcesData[ 'colorgroup' ] = {};
+			resourcesData[ 'colorgroup' ] = new Map();
 			const colorGroupNodes = resourcesNode.querySelectorAll( 'colorgroup' );
 
 			for ( let i = 0; i < colorGroupNodes.length; i ++ ) {
 
 				const colorGroupNode = colorGroupNodes[ i ];
 				const colorGroupData = parseColorGroupNode( colorGroupNode );
-				resourcesData[ 'colorgroup' ][ colorGroupData[ 'id' ] ] = colorGroupData;
+				resourcesData[ 'colorgroup' ].set( colorGroupData[ 'id' ], colorGroupData );
 
 			}
 
@@ -786,7 +876,7 @@ class ThreeMFLoader extends Loader {
 
 			if ( implicitFunctionNodes.length > 0 ) {
 
-				resourcesData[ 'implicitfunction' ] = {};
+				resourcesData[ 'implicitfunction' ] = new Map();
 
 			}
 
@@ -795,46 +885,46 @@ class ThreeMFLoader extends Loader {
 
 				const implicitFunctionNode = implicitFunctionNodes[ i ];
 				const implicitFunctionData = parseImplicitFunctionNode( implicitFunctionNode );
-				resourcesData[ 'implicitfunction' ][ implicitFunctionData[ 'id' ] ] = implicitFunctionData;
+				resourcesData[ 'implicitfunction' ].set( implicitFunctionData[ 'id' ], implicitFunctionData );
 
 			}
 
 			//
 
-			resourcesData[ 'pbmetallicdisplayproperties' ] = {};
+			resourcesData[ 'pbmetallicdisplayproperties' ] = new Map();
 			const pbmetallicdisplaypropertiesNodes = resourcesNode.querySelectorAll( 'pbmetallicdisplayproperties' );
 
 			for ( let i = 0; i < pbmetallicdisplaypropertiesNodes.length; i ++ ) {
 
 				const pbmetallicdisplaypropertiesNode = pbmetallicdisplaypropertiesNodes[ i ];
 				const pbmetallicdisplaypropertiesData = parseMetallicDisplaypropertiesNode( pbmetallicdisplaypropertiesNode );
-				resourcesData[ 'pbmetallicdisplayproperties' ][ pbmetallicdisplaypropertiesData[ 'id' ] ] = pbmetallicdisplaypropertiesData;
+				resourcesData[ 'pbmetallicdisplayproperties' ].set( pbmetallicdisplaypropertiesData[ 'id' ], pbmetallicdisplaypropertiesData );
 
 			}
 
 			//
 
-			resourcesData[ 'texture2dgroup' ] = {};
+			resourcesData[ 'texture2dgroup' ] = new Map();
 			const textures2DGroupNodes = resourcesNode.querySelectorAll( 'texture2dgroup' );
 
 			for ( let i = 0; i < textures2DGroupNodes.length; i ++ ) {
 
 				const textures2DGroupNode = textures2DGroupNodes[ i ];
 				const textures2DGroupData = parseTextures2DGroupNode( textures2DGroupNode );
-				resourcesData[ 'texture2dgroup' ][ textures2DGroupData[ 'id' ] ] = textures2DGroupData;
+				resourcesData[ 'texture2dgroup' ].set( textures2DGroupData[ 'id' ], textures2DGroupData );
 
 			}
 
 			//
 
-			resourcesData[ 'object' ] = {};
+			resourcesData[ 'object' ] = new Map();
 			const objectNodes = resourcesNode.querySelectorAll( 'object' );
 
 			for ( let i = 0; i < objectNodes.length; i ++ ) {
 
 				const objectNode = objectNodes[ i ];
 				const objectData = parseObjectNode( objectNode );
-				resourcesData[ 'object' ][ objectData[ 'id' ] ] = objectData;
+				resourcesData[ 'object' ].set( objectData[ 'id' ], objectData );
 
 			}
 
@@ -904,7 +994,7 @@ class ThreeMFLoader extends Loader {
 
 			const texid = texture2dgroup.texid;
 			const texture2ds = modelData.resources.texture2d;
-			const texture2d = texture2ds[ texid ];
+			const texture2d = texture2ds.get( texid );
 
 			if ( texture2d ) {
 
@@ -1003,28 +1093,27 @@ class ThreeMFLoader extends Loader {
 
 			const objectPindex = objectData.pindex;
 
-			const materialMap = {};
+			const materialMap = new Map();
 
 			for ( let i = 0, l = triangleProperties.length; i < l; i ++ ) {
 
 				const triangleProperty = triangleProperties[ i ];
-				const pindex = ( triangleProperty.p1 !== undefined ) ? triangleProperty.p1 : objectPindex;
 
-				if ( materialMap[ pindex ] === undefined ) materialMap[ pindex ] = [];
+				// p1 is a number while the object's pindex is a string, so normalize the key
+				const pindex = String( ( triangleProperty.p1 !== undefined ) ? triangleProperty.p1 : objectPindex );
 
-				materialMap[ pindex ].push( triangleProperty );
+				if ( materialMap.has( pindex ) === false ) materialMap.set( pindex, [] );
+
+				materialMap.get( pindex ).push( triangleProperty );
 
 			}
 
 			//
 
-			const keys = Object.keys( materialMap );
 			const meshes = [];
 
-			for ( let i = 0, l = keys.length; i < l; i ++ ) {
+			for ( const [ materialIndex, trianglePropertiesProps ] of materialMap ) {
 
-				const materialIndex = keys[ i ];
-				const trianglePropertiesProps = materialMap[ materialIndex ];
 				const basematerialData = basematerials.basematerials[ materialIndex ];
 				const material = getBuild( basematerialData, objects, modelData, textureData, objectData, buildBasematerial );
 
@@ -1211,21 +1300,123 @@ class ThreeMFLoader extends Loader {
 
 		}
 
+		function buildLatticeMesh( meshData ) {
+
+			const beamLatticeData = meshData[ 'beamlattice' ];
+			const vertices = meshData[ 'vertices' ];
+
+			const geometries = [];
+
+			const p1 = new Vector3();
+			const p2 = new Vector3();
+			const direction = new Vector3();
+			const up = new Vector3( 0, 1, 0 );
+			const quaternion = new Quaternion();
+			const matrix = new Matrix4();
+
+			// beams
+
+			const beams = beamLatticeData.beams;
+			const openEnded = beamLatticeData.cap !== 'butt';
+
+			// spheres for caps and balls are collected per vertex so joints are only built once
+
+			const sphereRadii = new Map();
+
+			for ( let i = 0; i < beams.length; i ++ ) {
+
+				const beam = beams[ i ];
+
+				p1.fromArray( vertices, beam.v1 * 3 );
+				p2.fromArray( vertices, beam.v2 * 3 );
+
+				const length = p1.distanceTo( p2 );
+
+				if ( length < beamLatticeData.minLength ) continue; // consumers must ignore beams shorter than "minlength"
+
+				const r1 = ( beam.r1 !== undefined ) ? beam.r1 : beamLatticeData.radius;
+				const r2 = ( beam.r2 !== undefined ) ? beam.r2 : r1;
+
+				const geometry = new CylinderGeometry( r2, r1, length, 8, 1, openEnded );
+
+				direction.subVectors( p2, p1 ).divideScalar( length );
+				quaternion.setFromUnitVectors( up, direction );
+
+				matrix.makeRotationFromQuaternion( quaternion );
+				matrix.setPosition( p1.add( p2 ).multiplyScalar( 0.5 ) );
+
+				geometry.applyMatrix4( matrix );
+				geometries.push( geometry );
+
+				if ( openEnded ) {
+
+					// approximate "sphere" and "hemisphere" caps with a sphere per beam end
+
+					sphereRadii.set( beam.v1, Math.max( r1, sphereRadii.get( beam.v1 ) || 0 ) );
+					sphereRadii.set( beam.v2, Math.max( r2, sphereRadii.get( beam.v2 ) || 0 ) );
+
+				}
+
+				if ( beamLatticeData.ballMode === 'all' ) {
+
+					sphereRadii.set( beam.v1, Math.max( beamLatticeData.ballRadius, sphereRadii.get( beam.v1 ) || 0 ) );
+					sphereRadii.set( beam.v2, Math.max( beamLatticeData.ballRadius, sphereRadii.get( beam.v2 ) || 0 ) );
+
+				}
+
+			}
+
+			// balls
+
+			const balls = beamLatticeData.balls;
+
+			for ( let i = 0; i < balls.length; i ++ ) {
+
+				const ball = balls[ i ];
+				const r = ( ball.r !== undefined ) ? ball.r : beamLatticeData.ballRadius;
+
+				sphereRadii.set( ball.vindex, Math.max( r, sphereRadii.get( ball.vindex ) || 0 ) );
+
+			}
+
+			for ( const [ vindex, radius ] of sphereRadii ) {
+
+				const geometry = new SphereGeometry( radius, 8, 6 );
+
+				p1.fromArray( vertices, vindex * 3 );
+				geometry.translate( p1.x, p1.y, p1.z );
+
+				geometries.push( geometry );
+
+			}
+
+			//
+
+			const geometry = mergeGeometries( geometries );
+
+			const material = new MeshPhongMaterial( {
+				name: Loader.DEFAULT_MATERIAL_NAME,
+				color: 0xffffff
+			} );
+
+			const mesh = new Mesh( geometry, material );
+
+			return mesh;
+
+		}
+
 		function buildMeshes( resourceMap, meshData, objects, modelData, textureData, objectData ) {
 
-			const keys = Object.keys( resourceMap );
 			const meshes = [];
 
-			for ( let i = 0, il = keys.length; i < il; i ++ ) {
+			for ( const [ resourceId, triangleProperties ] of resourceMap ) {
 
-				const resourceId = keys[ i ];
-				const triangleProperties = resourceMap[ resourceId ];
 				const resourceType = getResourceType( resourceId, modelData );
 
 				switch ( resourceType ) {
 
 					case 'material':
-						const basematerials = modelData.resources.basematerials[ resourceId ];
+						const basematerials = modelData.resources.basematerials.get( resourceId );
 						const newMeshes = buildBasematerialsMeshes( basematerials, triangleProperties, meshData, objects, modelData, textureData, objectData );
 
 						for ( let j = 0, jl = newMeshes.length; j < jl; j ++ ) {
@@ -1237,12 +1428,12 @@ class ThreeMFLoader extends Loader {
 						break;
 
 					case 'texture':
-						const texture2dgroup = modelData.resources.texture2dgroup[ resourceId ];
+						const texture2dgroup = modelData.resources.texture2dgroup.get( resourceId );
 						meshes.push( buildTexturedMesh( texture2dgroup, triangleProperties, meshData, objects, modelData, textureData, objectData ) );
 						break;
 
 					case 'vertexColors':
-						const colorgroup = modelData.resources.colorgroup[ resourceId ];
+						const colorgroup = modelData.resources.colorgroup.get( resourceId );
 						meshes.push( buildVertexColorMesh( colorgroup, triangleProperties, meshData, objectData ) );
 						break;
 
@@ -1273,15 +1464,15 @@ class ThreeMFLoader extends Loader {
 
 		function getResourceType( pid, modelData ) {
 
-			if ( modelData.resources.texture2dgroup[ pid ] !== undefined ) {
+			if ( modelData.resources.texture2dgroup.has( pid ) ) {
 
 				return 'texture';
 
-			} else if ( modelData.resources.basematerials[ pid ] !== undefined ) {
+			} else if ( modelData.resources.basematerials.has( pid ) ) {
 
 				return 'material';
 
-			} else if ( modelData.resources.colorgroup[ pid ] !== undefined ) {
+			} else if ( modelData.resources.colorgroup.has( pid ) ) {
 
 				return 'vertexColors';
 
@@ -1299,7 +1490,7 @@ class ThreeMFLoader extends Loader {
 
 		function analyzeObject( meshData, objectData ) {
 
-			const resourceMap = {};
+			const resourceMap = new Map();
 
 			const triangleProperties = meshData[ 'triangleProperties' ];
 
@@ -1312,9 +1503,9 @@ class ThreeMFLoader extends Loader {
 
 				if ( pid === undefined ) pid = 'default';
 
-				if ( resourceMap[ pid ] === undefined ) resourceMap[ pid ] = [];
+				if ( resourceMap.has( pid ) === false ) resourceMap.set( pid, [] );
 
-				resourceMap[ pid ].push( triangleProperty );
+				resourceMap.get( pid ).push( triangleProperty );
 
 			}
 
@@ -1328,6 +1519,16 @@ class ThreeMFLoader extends Loader {
 
 			const resourceMap = analyzeObject( meshData, objectData );
 			const meshes = buildMeshes( resourceMap, meshData, objects, modelData, textureData, objectData );
+
+			if ( meshData[ 'beamlattice' ] !== undefined ) {
+
+				const latticeMesh = buildLatticeMesh( meshData );
+
+				if ( objectData.name ) latticeMesh.name = objectData.name;
+
+				meshes.push( latticeMesh );
+
+			}
 
 			for ( let i = 0, l = meshes.length; i < l; i ++ ) {
 
@@ -1394,11 +1595,11 @@ class ThreeMFLoader extends Loader {
 			const displaypropertiesid = materialData.displaypropertiesid;
 			const pbmetallicdisplayproperties = modelData.resources.pbmetallicdisplayproperties;
 
-			if ( displaypropertiesid !== null && pbmetallicdisplayproperties[ displaypropertiesid ] !== undefined ) {
+			if ( displaypropertiesid !== null && pbmetallicdisplayproperties.has( displaypropertiesid ) ) {
 
 				// metallic display property, use StandardMaterial
 
-				const pbmetallicdisplayproperty = pbmetallicdisplayproperties[ displaypropertiesid ];
+				const pbmetallicdisplayproperty = pbmetallicdisplayproperties.get( displaypropertiesid );
 				const metallicData = pbmetallicdisplayproperty.data[ materialData.index ];
 
 				material = new MeshStandardMaterial( { flatShading: true, roughness: metallicData.roughness, metalness: metallicData.metallicness } );
@@ -1439,12 +1640,12 @@ class ThreeMFLoader extends Loader {
 			for ( let j = 0; j < compositeData.length; j ++ ) {
 
 				const component = compositeData[ j ];
-				let build = objects[ component.objectId ];
+				let build = objects.get( component.objectId );
 
 				if ( build === undefined ) {
 
 					buildObject( component.objectId, objects, modelData, textureData );
-					build = objects[ component.objectId ];
+					build = objects.get( component.objectId );
 
 				}
 
@@ -1470,7 +1671,7 @@ class ThreeMFLoader extends Loader {
 
 		function buildObject( objectId, objects, modelData, textureData ) {
 
-			const objectData = modelData[ 'resources' ][ 'object' ][ objectId ];
+			const objectData = modelData[ 'resources' ][ 'object' ].get( objectId );
 
 			if ( objectData[ 'mesh' ] ) {
 
@@ -1481,19 +1682,19 @@ class ThreeMFLoader extends Loader {
 
 				applyExtensions( extensions, meshData, modelXml );
 
-				objects[ objectData.id ] = getBuild( meshData, objects, modelData, textureData, objectData, buildGroup );
+				objects.set( objectData.id, getBuild( meshData, objects, modelData, textureData, objectData, buildGroup ) );
 
 			} else {
 
 				const compositeData = objectData[ 'components' ];
 
-				objects[ objectData.id ] = getBuild( compositeData, objects, modelData, textureData, objectData, buildComposite );
+				objects.set( objectData.id, getBuild( compositeData, objects, modelData, textureData, objectData, buildComposite ) );
 
 			}
 
 			if ( objectData.name ) {
 
-				objects[ objectData.id ].name = objectData.name;
+				objects.get( objectData.id ).name = objectData.name;
 
 			}
 
@@ -1509,7 +1710,7 @@ class ThreeMFLoader extends Loader {
 
 			const modelsData = data3mf.model;
 			const modelRels = data3mf.modelRels;
-			const objects = {};
+			const objects = new Map();
 			const modelsKeys = Object.keys( modelsData );
 			const textureData = {};
 
@@ -1539,7 +1740,7 @@ class ThreeMFLoader extends Loader {
 				const modelsKey = modelsKeys[ i ];
 				const modelData = modelsData[ modelsKey ];
 
-				const objectIds = Object.keys( modelData[ 'resources' ][ 'object' ] );
+				const objectIds = Array.from( modelData[ 'resources' ][ 'object' ].keys() );
 
 				for ( let j = 0; j < objectIds.length; j ++ ) {
 
@@ -1578,7 +1779,7 @@ class ThreeMFLoader extends Loader {
 			for ( let i = 0; i < buildData.length; i ++ ) {
 
 				const buildItem = buildData[ i ];
-				const object3D = objects[ buildItem[ 'objectId' ] ].clone();
+				const object3D = objects.get( buildItem[ 'objectId' ] ).clone();
 
 				// apply transform
 

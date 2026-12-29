@@ -12,7 +12,7 @@ import {
 	Line2NodeMaterial,
 	Vector2
 } from 'three/webgpu';
-import { LineSegmentsGeometry } from '../../lines/LineSegmentsGeometry.js';
+import { LineSegmentsGeometry } from '../LineSegmentsGeometry.js';
 
 const _start = new Vector3();
 const _end = new Vector3();
@@ -94,8 +94,9 @@ function raycastWorldUnits( lineSegments, intersects ) {
 function raycastScreenSpace( lineSegments, camera, intersects ) {
 
 	const projectionMatrix = camera.projectionMatrix;
-	const resolution = lineSegments.resolution;
 	const matrixWorld = lineSegments.matrixWorld;
+
+	const resolution = lineSegments._resolution;
 
 	const geometry = lineSegments.geometry;
 	const instanceStart = geometry.attributes.instanceStart;
@@ -290,10 +291,21 @@ class LineSegments2 extends Mesh {
 
 		}
 
-		const instanceDistanceBuffer = new InstancedInterleavedBuffer( lineDistances, 2, 1 ); // d0, d1
+		const instanceDistanceStart = geometry.attributes.instanceDistanceStart;
 
-		geometry.setAttribute( 'instanceDistanceStart', new InterleavedBufferAttribute( instanceDistanceBuffer, 1, 0 ) ); // d0
-		geometry.setAttribute( 'instanceDistanceEnd', new InterleavedBufferAttribute( instanceDistanceBuffer, 1, 1 ) ); // d1
+		if ( instanceDistanceStart !== undefined && instanceDistanceStart.count === instanceStart.count ) {
+
+			instanceDistanceStart.data.array = lineDistances;
+			instanceDistanceStart.data.needsUpdate = true;
+
+		} else {
+
+			const instanceDistanceBuffer = new InstancedInterleavedBuffer( lineDistances, 2, 1 ); // d0, d1
+
+			geometry.setAttribute( 'instanceDistanceStart', new InterleavedBufferAttribute( instanceDistanceBuffer, 1, 0 ) ); // d0
+			geometry.setAttribute( 'instanceDistanceEnd', new InterleavedBufferAttribute( instanceDistanceBuffer, 1, 1 ) ); // d1
+
+		}
 
 		return this;
 
@@ -320,6 +332,14 @@ class LineSegments2 extends Mesh {
 		if ( camera === null && ! worldUnits ) {
 
 			console.error( 'LineSegments2: "Raycaster.camera" needs to be set in order to raycast against LineSegments2 while worldUnits is set to false.' );
+
+		}
+
+		// early out if no resolution has been set (line was not rendered yet)
+
+		if ( worldUnits === false && ( this._resolution.x === 0 || this._resolution.y === 0 ) ) {
+
+			return;
 
 		}
 

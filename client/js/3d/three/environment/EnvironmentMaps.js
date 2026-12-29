@@ -4,7 +4,6 @@ import {
     LinearMipmapLinearFilter,
     Matrix4, Scene, Texture, TextureLoader, Vector3
 } from "../../../../../libs/three/Three.Core.js";
-import {RGBMLoader} from "../../../../../libs/jsm/loaders/RGBMLoader.js";
 import {
     Fn,
     float,
@@ -172,22 +171,24 @@ class EnvironmentMaps {
 
                 const belowHorizonFactor = max(0.0, min(1.0, mul(pow( 98, mul(angleToDown, 8)), 0.9  )));
                 const sunAngle = dot(normalize(sunPosition), direction)
-                const sunFactor = mul(0.55, max(0.0, pow( sunAngle, 0.8 )));
+                const sunAngleP = max(0.0, sunAngle) // pow() needs a non-negative base (NaN otherwise)
+                const angleToUpP = max(0.0, angleToUp)
+                const sunFactor = mul(0.55, pow( sunAngleP, 0.8 ));
                 const skyShade = add( ambColor, fogColor);
                 const skyColor = mix(ambColor.add(vec3(0.01, 0.4, 1.2)).mul(daylightFactor), skyShade, pow(sunFactor, 4));
-                const skySpace = mix(skyColor, spaceColor, mul(pow(angleToUp, 0.25), 0.8)).mul(daylightFactor);
+                const skySpace = mix(skyColor, spaceColor, mul(pow(angleToUpP, 0.25), 0.8)).mul(daylightFactor);
                 const fogGradientColor = add(fogColor, sunColor.mul(daylightFactor))
                 const fogGradientFactor =  pow( horizonAngle, 200 );
                 const fogGradient =  mix(skySpace, fogGradientColor, mul(0.125, pow(fogGradientFactor, 0.5)))
                 const fogHorizonFactor = pow( horizonAngle, 50 );
                 const foggedColor = mix(fogGradient, fogColor, fogHorizonFactor)
 
-                const skySunShaded = mix( foggedColor, sunColor, max(0.0, mul(0.45, pow( mul(sunAngle, 0.999), 58) )));
+                const skySunShaded = mix( foggedColor, sunColor, mul(0.45, pow( mul(sunAngleP, 0.999), 58) ));
                 const haloFactor = sunAngle.add(1).mul(0.5);
                 const skySunBrightened = mix( skySunShaded, add(sunColor, ambColor),  mul(0.36, pow(haloFactor, 1.43) ));
 
-                const skySunHalo = mix( skySunBrightened, add(sunColor, fogColor).mul(0.8), mul(1.0, max(0.0, min( 1.0, pow( mul(sunAngle, 1.0003), 10.0) ))));
-                const sunDisc = mix( skySunHalo, add(sunColor.add(sunColor.normalize().mul(15)), fogColor), mul(1.0, max(0.0, min( 1.0, pow( mul(sunAngle, 1.0001), 15000.0) ))));
+                const skySunHalo = mix( skySunBrightened, add(sunColor, fogColor).mul(0.8), mul(1.0, min( 1.0, pow( mul(sunAngleP, 1.0003), 10.0) )));
+                const sunDisc = mix( skySunHalo, add(sunColor.add(sunColor.normalize().mul(15)), fogColor), mul(1.0, min( 1.0, pow( mul(sunAngleP, 1.0001), 15000.0) )));
 
                 const sealevelColor = mix(sunDisc, fogColor,  max(0.0, min(1, belowHorizonFactor)))
                 const underwaterlevelColor = mix(sealevelColor, ambColor.mul(0.05),  max(0.0, min(1, angleToDown.sub(0.2).mul(2))))
@@ -205,7 +206,7 @@ class EnvironmentMaps {
 
                 const sky1Ambient = mul( sky1tx, skyShade);
                 const sky1AmbTinted = mix( sky1Ambient, ambColor, max(0.0, min(0.75, pow(2, mul(flippedUV1.y, 15)) )));
-                const sky1FogTinted = mix( sky1AmbTinted, fogColor, mul(0.55, pow( cos(mul(flippedUV1.y, 2)), 30) ));
+                const sky1FogTinted = mix( sky1AmbTinted, fogColor, mul(0.55, pow( max(0.0, cos(mul(flippedUV1.y, 2))), 30) ));
                 const sky1ShadeTinted = mix( sky1FogTinted, spaceColor, max(0.0, min(0.7, pow( 15, sub(flippedUV1.y, 0.15)) )));
                 return vec4( sky1ShadeTinted, 1.0 );
 
@@ -231,7 +232,10 @@ class EnvironmentMaps {
         //    scene.backgroundNode = getBackgroundNode( positionWorldDirection, positionLocal );
 
 
-            scene.backgroundNode = getBackgroundNode( positionWorldDirection, positionLocal );
+            // r188: the background sphere is no longer moved to the camera (it is drawn with w = 0), so its local
+            // position is the view direction. Before, positionWorldDirection was that direction only because the
+            // renderer centred the sphere on the camera every frame.
+            scene.backgroundNode = getBackgroundNode( positionLocal.normalize(), vecZero );
 
             scene.getEnvNode = function() {
             //    return texture(scene.environmentNode);

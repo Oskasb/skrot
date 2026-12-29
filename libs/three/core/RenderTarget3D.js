@@ -13,7 +13,7 @@ class RenderTarget3D extends RenderTarget {
 	 *
 	 * @param {number} [width=1] - The width of the render target.
 	 * @param {number} [height=1] - The height of the render target.
-	 * @param {number} [depth=1] - The height of the render target.
+	 * @param {number} [depth=1] - The depth of the render target.
 	 * @param {RenderTarget~Options} [options] - The configuration object.
 	 */
 	constructor( width = 1, height = 1, depth = 1, options = {} ) {
@@ -31,14 +31,19 @@ class RenderTarget3D extends RenderTarget {
 
 		this.depth = depth;
 
-		/**
-		 * Overwritten with a different texture type.
-		 *
-		 * @type {Data3DTexture}
-		 */
-		this.texture = new Data3DTexture( null, width, height, depth );
+		// overwrite attachments with 3D textures
 
-		this.texture.isRenderTargetTexture = true;
+		for ( let i = 0; i < this.textures.length; i ++ ) {
+
+			const texture = new Data3DTexture( null, width, height, depth );
+			texture.isRenderTargetTexture = true;
+			texture.renderTarget = this;
+
+			this.textures[ i ] = texture;
+
+		}
+
+		this._setTextureOptions( options );
 
 	}
 

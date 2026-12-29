@@ -1,20 +1,23 @@
-import { BackSide, FrontSide, CubeUVReflectionMapping, SRGBTransfer } from '../../constants.js';
+import { BackSide, CubeReflectionMapping, CubeRefractionMapping, EquirectangularReflectionMapping, EquirectangularRefractionMapping, FrontSide, SRGBTransfer } from '../../constants.js';
+import { BackgroundBlurGenerator } from '../../extras/BackgroundBlurGenerator.js';
 import { BoxGeometry } from '../../geometries/BoxGeometry.js';
 import { PlaneGeometry } from '../../geometries/PlaneGeometry.js';
 import { ShaderMaterial } from '../../materials/ShaderMaterial.js';
 import { Color } from '../../math/Color.js';
 import { ColorManagement } from '../../math/ColorManagement.js';
-import { Euler } from '../../math/Euler.js';
+import { Matrix3 } from '../../math/Matrix3.js';
 import { Matrix4 } from '../../math/Matrix4.js';
 import { Mesh } from '../../objects/Mesh.js';
 import { ShaderLib } from '../shaders/ShaderLib.js';
 import { cloneUniforms, getUnlitUniformColorSpace } from '../shaders/UniformsUtils.js';
 
 const _rgb = { r: 0, b: 0, g: 0 };
-const _e1 = /*@__PURE__*/ new Euler();
 const _m1 = /*@__PURE__*/ new Matrix4();
+const _m = /*@__PURE__*/ new Matrix3();
 
-function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha, premultipliedAlpha ) {
+_m.set( - 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 );
+
+function WebGLBackground( renderer, environments, state, objects, alpha, premultipliedAlpha ) {
 
 	const clearColor = new Color( 0x000000 );
 	let clearAlpha = alpha === true ? 0 : 1;
@@ -26,18 +29,93 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
 	let currentBackgroundVersion = 0;
 	let currentTonemapping = null;
 
+	let blurredMaps = new WeakMap();
+	let blurGenerator = null;
+
 	function getBackground( scene ) {
 
 		let background = scene.isScene === true ? scene.background : null;
 
 		if ( background && background.isTexture ) {
 
-			const usePMREM = scene.backgroundBlurriness > 0; // use PMREM if the user wants to blur the background
-			background = ( usePMREM ? cubeuvmaps : cubemaps ).get( background );
+			const mapping = background.mapping;
+
+			const isEnvironmentMap = ( mapping === CubeReflectionMapping || mapping === CubeRefractionMapping || mapping === EquirectangularReflectionMapping || mapping === EquirectangularRefractionMapping );
+
+			if ( isEnvironmentMap && scene.backgroundBlurriness > 0 && background.isPMREMTexture === false ) {
+
+				background = getBlurred( scene );
+
+			} else {
+
+				background = environments.get( background );
+
+			}
 
 		}
 
 		return background;
+
+	}
+
+	// Blurred cube map for Scene.backgroundBlurriness, baked again when the background or the blurriness changes.
+
+	function getBlurred( scene ) {
+
+		const texture = scene.background;
+
+		let entry = blurredMaps.get( scene );
+
+		if ( entry === undefined ) {
+
+			entry = {
+				texture: null,
+				version: 0,
+				blurriness: 0,
+				renderTarget: null,
+				onTextureDispose: function () {
+
+					entry.texture.removeEventListener( 'dispose', entry.onTextureDispose );
+					entry.texture = null;
+
+					entry.renderTarget.dispose();
+					entry.renderTarget = null;
+
+				}
+			};
+
+			blurredMaps.set( scene, entry );
+
+		}
+
+		const blurriness = scene.backgroundBlurriness;
+
+		if ( entry.texture !== texture || entry.version !== texture.pmremVersion || entry.blurriness !== blurriness ) {
+
+			const image = texture.image;
+			const isReady = image && ( texture.isCubeTexture === true ? ( image.length === 6 && image.includes( undefined ) === false ) : image.height > 0 );
+
+			if ( ! isReady ) return null; // image not yet ready. try again next frame
+
+			if ( blurGenerator === null ) blurGenerator = new BackgroundBlurGenerator( renderer );
+
+			entry.renderTarget = blurGenerator.fromTexture( texture, blurriness, entry.renderTarget );
+
+			if ( entry.texture !== texture ) {
+
+				if ( entry.texture !== null ) entry.texture.removeEventListener( 'dispose', entry.onTextureDispose );
+
+				texture.addEventListener( 'dispose', entry.onTextureDispose );
+				entry.texture = texture;
+
+			}
+
+			entry.version = texture.pmremVersion;
+			entry.blurriness = blurriness;
+
+		}
+
+		return entry.renderTarget.texture;
 
 	}
 
@@ -87,7 +165,7 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
 
 		const background = getBackground( scene );
 
-		if ( background && ( background.isCubeTexture || background.mapping === CubeUVReflectionMapping ) ) {
+		if ( background && background.isCubeTexture ) {
 
 			if ( boxMesh === undefined ) {
 
@@ -130,24 +208,22 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
 
 			}
 
-			_e1.copy( scene.backgroundRotation );
 
-			// accommodate left-handed frame
-			_e1.x *= - 1; _e1.y *= - 1; _e1.z *= - 1;
+			boxMesh.material.uniforms.envMap.value = background;
+			boxMesh.material.uniforms.backgroundBlurriness.value = scene.backgroundBlurriness;
+			boxMesh.material.uniforms.backgroundIntensity.value = scene.backgroundIntensity;
 
-			if ( background.isCubeTexture && background.isRenderTargetTexture === false ) {
 
-				// environment maps which are not cube render targets or PMREMs follow a different convention
-				_e1.y *= - 1;
-				_e1.z *= - 1;
+			// note: since the matrix is orthonormal, we can use the more-efficient transpose() in lieu of invert()
+			boxMesh.material.uniforms.backgroundRotation.value.setFromMatrix4( _m1.makeRotationFromEuler( scene.backgroundRotation ) ).transpose();
+
+			if ( background.isRenderTargetTexture === false ) {
+
+				boxMesh.material.uniforms.backgroundRotation.value.premultiply( _m );
 
 			}
 
-			boxMesh.material.uniforms.envMap.value = background;
-			boxMesh.material.uniforms.flipEnvMap.value = ( background.isCubeTexture && background.isRenderTargetTexture === false ) ? - 1 : 1;
-			boxMesh.material.uniforms.backgroundBlurriness.value = scene.backgroundBlurriness;
-			boxMesh.material.uniforms.backgroundIntensity.value = scene.backgroundIntensity;
-			boxMesh.material.uniforms.backgroundRotation.value.setFromMatrix4( _m1.makeRotationFromEuler( _e1 ) );
+
 			boxMesh.material.toneMapped = ColorManagement.getTransfer( background.colorSpace ) !== SRGBTransfer;
 
 			if ( currentBackground !== background ||
@@ -261,6 +337,15 @@ function WebGLBackground( renderer, cubemaps, cubeuvmaps, state, objects, alpha,
 			planeMesh.material.dispose();
 
 			planeMesh = undefined;
+
+		}
+
+		blurredMaps = new WeakMap();
+
+		if ( blurGenerator !== null ) {
+
+			blurGenerator.dispose();
+			blurGenerator = null;
 
 		}
 

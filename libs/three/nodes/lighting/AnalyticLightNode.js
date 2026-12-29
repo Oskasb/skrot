@@ -3,7 +3,6 @@ import { NodeUpdateType } from '../core/constants.js';
 import { uniform } from '../core/UniformNode.js';
 import { Color } from '../../math/Color.js';
 import { renderGroup } from '../core/UniformGroupNode.js';
-import { hash } from '../core/NodeUtils.js';
 import { shadow } from './ShadowNode.js';
 import { nodeObject } from '../tsl/TSLCore.js';
 import { lightViewPosition } from '../accessors/Lights.js';
@@ -97,17 +96,47 @@ class AnalyticLightNode extends LightingNode {
 		 */
 		this.updateType = NodeUpdateType.FRAME;
 
+		if ( light && light.shadow ) {
+
+			this._shadowDisposeListener = () => {
+
+				this.disposeShadow();
+
+			};
+
+			light.addEventListener( 'dispose', this._shadowDisposeListener );
+
+		}
+
+	}
+
+	dispose() {
+
+		if ( this._shadowDisposeListener ) {
+
+			this.light.removeEventListener( 'dispose', this._shadowDisposeListener );
+
+		}
+
+		super.dispose();
+
 	}
 
 	/**
-	 * Overwrites the default {@link Node#customCacheKey} implementation by including the
-	 * `light.id` and `light.castShadow` into the cache key.
-	 *
-	 * @return {number} The custom cache key.
+	 * Frees internal resources related to shadows.
 	 */
-	customCacheKey() {
+	disposeShadow() {
 
-		return hash( this.light.id, this.light.castShadow ? 1 : 0 );
+		if ( this.shadowNode === null ) return;
+
+		this.shadowNode.dispose();
+		this.shadowNode = null;
+		this.shadowColorNode = null;
+
+		this.colorNode = this.baseColorNode;
+		this.baseColorNode = null;
+
+		this.needsUpdate = true;
 
 	}
 
@@ -117,6 +146,13 @@ class AnalyticLightNode extends LightingNode {
 
 	}
 
+	/**
+	 * Returns a node representing a direction vector which points from the current
+	 * position in view space to the light's position in view space.
+	 *
+	 * @param {NodeBuilder} builder - The builder object used for setting up the light.
+	 * @return {Node<vec3>} The light vector node.
+	 */
 	getLightVector( builder ) {
 
 		return lightViewPosition( this.light ).sub( builder.context.positionView || positionView );
@@ -174,7 +210,7 @@ class AnalyticLightNode extends LightingNode {
 
 			let shadowNode;
 
-			if ( customShadowNode !== undefined ) {
+			if ( customShadowNode !== null ) {
 
 				shadowNode = nodeObject( customShadowNode );
 
@@ -193,6 +229,14 @@ class AnalyticLightNode extends LightingNode {
 		}
 
 		//
+
+		const { shadow: contextShadowNode, shadowLight } = builder.context;
+
+		if ( contextShadowNode && shadowLight === this.light ) {
+
+			shadowColorNode = shadowColorNode.mul( contextShadowNode );
+
+		}
 
 		this.colorNode = shadowColorNode;
 
@@ -219,9 +263,7 @@ class AnalyticLightNode extends LightingNode {
 
 		} else if ( this.shadowNode !== null ) {
 
-			this.shadowNode.dispose();
-			this.shadowNode = null;
-			this.shadowColorNode = null;
+			this.disposeShadow();
 
 		}
 

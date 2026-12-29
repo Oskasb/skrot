@@ -1,6 +1,7 @@
 import { Quaternion } from './Quaternion.js';
 import { Matrix4 } from './Matrix4.js';
 import { clamp } from './MathUtils.js';
+import { warn } from '../utils.js';
 
 const _matrix = /*@__PURE__*/ new Matrix4();
 const _quaternion = /*@__PURE__*/ new Quaternion();
@@ -108,6 +109,11 @@ class Euler {
 
 	/**
 	 * A string representing the order that the rotations are applied.
+	 *
+	 * three.js uses intrinsic rotations, meaning each rotation is performed around
+	 * the local axes of the already rotated object. For `'XYZ'`, the object is rotated
+	 * around its local X axis first, then its local Y axis and finally its local Z axis,
+	 * which equals the rotation matrix `Rx * Ry * Rz`.
 	 *
 	 * @type {string}
 	 * @default 'XYZ'
@@ -304,7 +310,7 @@ class Euler {
 
 			default:
 
-				console.warn( 'THREE.Euler: .setFromRotationMatrix() encountered an unknown order: ' + order );
+				warn( 'Euler: .setFromRotationMatrix() encountered an unknown order: ' + order );
 
 		}
 

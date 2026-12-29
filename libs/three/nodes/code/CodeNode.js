@@ -37,6 +37,14 @@ class CodeNode extends Node {
 		this.isCodeNode = true;
 
 		/**
+		 * This flag is used for global cache.
+		 *
+		 * @type {boolean}
+		 * @default true
+		 */
+		this.global = true;
+
+		/**
 		 * The native code.
 		 *
 		 * @type {string}
@@ -62,14 +70,9 @@ class CodeNode extends Node {
 
 	}
 
-	/**
-	 * The method is overwritten so it always returns `true`.
-	 *
-	 * @return {boolean} Whether this node is global or not.
-	 */
-	isGlobal() {
+	isCacheable( /*builder*/ ) {
 
-		return true;
+		return false;
 
 	}
 
@@ -99,20 +102,16 @@ class CodeNode extends Node {
 
 	}
 
-	generate( builder ) {
+	generate( builder, output ) {
 
-		const includes = this.getIncludes( builder );
+		const type = this.getNodeType( builder );
 
-		for ( const include of includes ) {
-
-			include.build( builder );
-
-		}
-
-		const nodeCode = builder.getCodeFromNode( this, this.getNodeType( builder ) );
+		const nodeCode = builder.getCodeFromNode( this, type );
 		nodeCode.code = this.code;
 
-		return nodeCode.code;
+		builder.addCode( this );
+
+		return builder.format( nodeCode.code, type, output );
 
 	}
 

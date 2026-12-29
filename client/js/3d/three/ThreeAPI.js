@@ -125,7 +125,8 @@ class ThreeAPI {
         pipelineAPI.setCategoryKeyValue('SYSTEM', 'CAMERA', store.camera);
     //    store.camera.matrixWorldAutoUpdate = false;
 
-        this.glContext = store.renderer.getContext();
+        // r188: getContext() configures the WebGPU canvas and needs the device (after renderer.init()); the WebGL
+        // context this held was only used by the retired WebGL shader builder.
 
         this.threeSetup.addPrerenderCallback(this.threeModelLoader.updateActiveMixers);
 

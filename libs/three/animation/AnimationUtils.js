@@ -1,5 +1,6 @@
 import { Quaternion } from '../math/Quaternion.js';
 import { AdditiveAnimationBlendMode } from '../constants.js';
+import { isTypedArray } from '../utils.js';
 
 /**
  * Converts an array to a specific type.
@@ -23,14 +24,14 @@ function convertArray( array, type ) {
 }
 
 /**
- * Returns `true` if the given object is a typed array.
+ * Returns `true` if the given keyframe track settings hold Bezier tangent data.
  *
- * @param {any} object - The object to check.
- * @return {boolean} Whether the given object is a typed array.
+ * @param {?Object} settings - The settings of a keyframe track.
+ * @return {boolean} Whether both tangent arrays are defined or not.
  */
-function isTypedArray( object ) {
+function hasTangents( settings ) {
 
-	return ArrayBuffer.isView( object ) && ! ( object instanceof DataView );
+	return settings !== undefined && settings.inTangents !== undefined && settings.outTangents !== undefined;
 
 }
 
@@ -172,10 +173,10 @@ function flattenJSON( jsonKeys, times, values, valuePropertyName ) {
 /**
  * Creates a new clip, containing only the segment of the original clip between the given frames.
  *
- * @param {AnimationClip} sourceClip - The values to sort.
+ * @param {AnimationClip} sourceClip - The source clip.
  * @param {string} name - The name of the clip.
  * @param {number} startFrame - The start frame.
- * @param {number} endFrame - The end frame.
+ * @param {number} endFrame - The end frame (exclusive).
  * @param {number} [fps=30] - The FPS.
  * @return {AnimationClip} The new sub clip.
  */
@@ -299,6 +300,10 @@ function makeClipAdditive( targetClip, referenceFrame = 0, referenceClip = targe
 
 		if ( targetTrack.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline ) {
 
+			// Cubic spline tracks store an in-tangent, the value and an out-tangent per keyframe.
+			// Subtracting a constant does not change the tangents of numeric tracks, but removing
+			// a rotation from quaternion tracks has to rotate the tangents as well.
+
 			targetOffset = targetValueSize / 3;
 
 		}
@@ -325,10 +330,8 @@ function makeClipAdditive( targetClip, referenceFrame = 0, referenceClip = targe
 
 			// Interpolate to the reference value
 			const interpolant = referenceTrack.createInterpolant();
-			const startIndex = referenceOffset;
-			const endIndex = referenceValueSize - referenceOffset;
 			interpolant.evaluate( referenceTime );
-			referenceValue = interpolant.resultBuffer.slice( startIndex, endIndex );
+			referenceValue = interpolant.resultBuffer.slice();
 
 		}
 
@@ -345,25 +348,28 @@ function makeClipAdditive( targetClip, referenceFrame = 0, referenceClip = targe
 		const numTimes = targetTrack.times.length;
 		for ( let j = 0; j < numTimes; ++ j ) {
 
-			const valueStart = j * targetValueSize + targetOffset;
-
 			if ( referenceTrackType === 'quaternion' ) {
 
-				// Multiply the conjugate for quaternion track types
-				Quaternion.multiplyQuaternionsFlat(
-					targetTrack.values,
-					valueStart,
-					referenceValue,
-					0,
-					targetTrack.values,
-					valueStart
-				);
+				for ( let k = 0; k < targetValueSize; k += 4 ) {
+
+					const offset = j * targetValueSize + k;
+
+					Quaternion.multiplyQuaternionsFlat(
+						targetTrack.values,
+						offset,
+						referenceValue,
+						0,
+						targetTrack.values,
+						offset
+					);
+
+				}
 
 			} else {
 
+				const valueStart = j * targetValueSize + targetOffset;
 				const valueEnd = targetValueSize - targetOffset * 2;
 
-				// Subtract each value for all other numeric track types
 				for ( let k = 0; k < valueEnd; ++ k ) {
 
 					targetTrack.values[ valueStart + k ] -= referenceValue[ k ];
@@ -417,6 +423,19 @@ class AnimationUtils {
 	}
 
 	/**
+	 * Returns `true` if the given keyframe track settings hold Bezier tangent data.
+	 *
+	 * @static
+	 * @param {?Object} settings - The settings of a keyframe track.
+	 * @return {boolean} Whether both tangent arrays are defined or not.
+	 */
+	static hasTangents( settings ) {
+
+		return hasTangents( settings );
+
+	}
+
+	/**
 	 * Returns an array by which times and values can be sorted.
 	 *
 	 * @static
@@ -463,10 +482,10 @@ class AnimationUtils {
 	 * Creates a new clip, containing only the segment of the original clip between the given frames.
 	 *
 	 * @static
-	 * @param {AnimationClip} sourceClip - The values to sort.
+	 * @param {AnimationClip} sourceClip - The source clip.
 	 * @param {string} name - The name of the clip.
 	 * @param {number} startFrame - The start frame.
-	 * @param {number} endFrame - The end frame.
+	 * @param {number} endFrame - The end frame (exclusive).
 	 * @param {number} [fps=30] - The FPS.
 	 * @return {AnimationClip} The new sub clip.
 	 */
@@ -497,6 +516,7 @@ class AnimationUtils {
 export {
 	convertArray,
 	isTypedArray,
+	hasTangents,
 	getKeyframeOrder,
 	sortedArray,
 	flattenJSON,

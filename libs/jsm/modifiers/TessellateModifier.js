@@ -36,17 +36,17 @@ class TessellateModifier {
 		this.maxEdgeLength = maxEdgeLength;
 
 		/**
-		 * The maximum edge length.
+		 * The maximum number of iterations.
 		 *
 		 * @type {number}
-		 * @default 0.1
+		 * @default 6
 		 */
 		this.maxIterations = maxIterations;
 
 	}
 
 	/**
-	 * Returns a new, modified version of the given geometry by applying a tesselation.
+	 * Returns a new, modified version of the given geometry by applying a tessellation.
 	 * Please note that the resulting geometry is always non-indexed.
 	 *
 	 * @param {BufferGeometry} geometry - The geometry to modify.

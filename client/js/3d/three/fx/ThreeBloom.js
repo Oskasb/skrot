@@ -1,4 +1,4 @@
-import {NearestFilter, PostProcessing} from "../../../../../libs/three/Three.WebGPU.js";
+import {NearestFilter, RenderPipeline} from "../../../../../libs/three/Three.WebGPU.js";
 import {
     add,
     blendColor,
@@ -7,7 +7,7 @@ import {
     mrt,
     output,
     pass, renderOutput,
-    transformedNormalView
+    normalView
 } from "../../../../../libs/three/Three.TSL.js";
 import {bloom} from "../../../../../libs/jsm/tsl/display/BloomNode.js";
 import {ssr} from "../../../../../libs/jsm/tsl/display/SSRNode.js";
@@ -25,7 +25,7 @@ class ThreeBloom{
             const scenePass = pass( scene, camera, { minFilter: NearestFilter, magFilter: NearestFilter } );
             scenePass.setMRT( mrt( {
                 output: output,
-                normal: transformedNormalView,
+                normal: normalView,
                 metalness: metalness,
                 emissive:emissive
             } ) );
@@ -44,7 +44,7 @@ class ThreeBloom{
 
         //    let ssrPass = initSSR(scene, camera, renderer, scenePass, outputPass)
 
-            let postBloomProcessing = new PostProcessing( renderer );
+            let postBloomProcessing = new RenderPipeline( renderer );
 
             const bloomAll = bloom( outputPass, 0.2, 1, 0.85 );
 

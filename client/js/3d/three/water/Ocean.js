@@ -79,7 +79,7 @@ class Ocean {
         const camPos = new Vector3();
 
         const foamArray = new Float32Array( BOUNDS * BOUNDS );
-        const foamStorage = instancedArray( foamArray ).label( 'Foam' );
+        const foamStorage = instancedArray( foamArray ).setName( 'Foam' );
 
         const splashCount = 500;
 
@@ -127,10 +127,10 @@ class Ocean {
             let waveInfluence = new Vector3();
 
                 effectController = {
-                    mousePos: uniform( waveInfluence ).label( 'mousePos' ),
-                    mouseSize: uniform( 30.0 ).label( 'mouseSize' ),
-                    viscosity: uniform( 0.98 ).label( 'viscosity' ),
-                    camPos: uniform(camPos).label( 'camPos' ),
+                    mousePos: uniform( waveInfluence ).setName( 'mousePos' ),
+                    mouseSize: uniform( 30.0 ).setName( 'mouseSize' ),
+                    viscosity: uniform( 0.98 ).setName( 'viscosity' ),
+                    camPos: uniform(camPos).setName( 'camPos' ),
                     spheresEnabled: true,
                     wireframe: false
                 };
@@ -405,7 +405,7 @@ class Ocean {
                 if (lastIndex > splashCount) {
                     lastIndex = 0;
                 }
-                renderer.computeAsync( applySplash );
+                renderer.compute( applySplash );
 */
 
                 tempObj.up.copy(e.normal).multiplyScalar(8.6);
@@ -444,9 +444,9 @@ class Ocean {
                     camPos.z = -z*TILE_SIZE;
                 }
 
-                renderer.computeAsync( computeSplashes );
+                renderer.compute( computeSplashes );
                 if (Math.random() < (tpf.value * 4)) {
-                    renderer.computeAsync( computeClearSplashes )
+                    renderer.compute( computeClearSplashes )
                 }
             }
 

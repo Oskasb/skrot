@@ -1,4 +1,4 @@
-import {PCFSoftShadowMap} from "../../../../../libs/three/constants.js";
+import {PCFShadowMap} from "../../../../../libs/three/constants.js";
 import {CSMShadowNode} from "../../../../../libs/jsm/csm/CSMShadowNode.js";
 import {CSMHelper} from "../../../../../libs/jsm/csm/CSMHelper.js";
 
@@ -26,7 +26,7 @@ class ThreeShadows {
             autoUpdateHelper: true
         };
         renderer.shadowMap.enabled = params.shadows;
-        renderer.shadowMap.type = PCFSoftShadowMap;
+        renderer.shadowMap.type = PCFShadowMap; // soft since r182/r186 (PCFSoftShadowMap removed)
 
         sunDirLight.castShadow = true;
         sunDirLight.shadow.mapSize.width = 1024;

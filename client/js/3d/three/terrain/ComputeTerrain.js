@@ -94,9 +94,9 @@ const TEXEL_SIZE = uniform(TILE_SIZE);
 const HALF_TILE_SIZE = uniform(GEO_SEGS_XY / 2);
 const MAP_TEXELS_SIDE = uniform(2048);
 const worldBox = new Box3();
-const CAMERA_POS = uniform(new Vector3()).label('CAMERA_POS');
+const CAMERA_POS = uniform(new Vector3()).setName('CAMERA_POS');
 const camLookPoint = new Vector3();
-const WORLD_BOX_MAX = uniform(worldBox.max).label('WORLD_BOX_MAX');
+const WORLD_BOX_MAX = uniform(worldBox.max).setName('WORLD_BOX_MAX');
 
 const GROUND_TILES = uniform(8);
 
@@ -260,7 +260,7 @@ class ComputeTerrain {
             tilePosition.value.copy( dummy.position );
             tileScale.value.copy( dummy.scale );
             tileIndex.value = index;
-            renderer.computeAsync( applyTileUpdate );
+            renderer.compute( applyTileUpdate );
         }
 
         const tileDimensions = [];
@@ -525,7 +525,7 @@ class ComputeTerrain {
                 AmmoAPI.buildPhysicalTerrain(ammoData, MAP_BOUNDS.value, MAP_BOUNDS.value/2,MAP_BOUNDS.value/2, HEIGHT_MIN, HEIGHT_MAX, maxProp) // HEIGHT_MAX)
 
 
-                const heightBuffer = instancedArray( heightArray ).label( 'Height' );
+                const heightBuffer = instancedArray( heightArray ).setName( 'Height' );
 
 
                 function setupShadowTerrain(shadowGeo) {

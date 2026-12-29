@@ -19,7 +19,7 @@ import {
     max,
     positionLocal,
     vec3,
-    time, uv, If, modelViewMatrix, varyingProperty, Loop, int, transformedTangentWorld
+    time, uv, If, modelViewMatrix, varyingProperty, Loop, int
 } from "../../../../../libs/three/Three.TSL.js";
 import {Color, StorageBufferAttribute, Vector2, Vector4} from "three/webgpu";
 import {getFrame} from "../../../application/utils/DataUtils.js";
@@ -306,7 +306,7 @@ class ParticleNodes {
             tpf.value = getFrame().tpf;
         //    now.value = getFrame().gameTime;
             if (emitterObjects.length !== 0) {
-                ThreeAPI.getRenderer().computeAsync( updateEmitters );
+                ThreeAPI.getRenderer().compute( updateEmitters );
             }
 
             while (clearEmitters.length) {

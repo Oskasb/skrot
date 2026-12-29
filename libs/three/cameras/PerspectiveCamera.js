@@ -8,7 +8,7 @@ const _minTarget = /*@__PURE__*/ new Vector2();
 const _maxTarget = /*@__PURE__*/ new Vector2();
 
 /**
- * Camera that uses [perspective projection]{@link https://en.wikipedia.org/wiki/Perspective_(graphical)}.
+ * Camera that uses [perspective projection](https://en.wikipedia.org/wiki/Perspective_(graphical)).
  *
  * This projection mode is designed to mimic the way the human eye sees. It
  * is the most common projection mode used for rendering a 3D scene.
@@ -25,7 +25,7 @@ class PerspectiveCamera extends Camera {
 	/**
 	 * Constructs a new perspective camera.
 	 *
-	 * @param {number} [fov=50] - The vertical field of view.
+	 * @param {number} [fov=50] - The vertical field of view, in degrees.
 	 * @param {number} [aspect=1] - The aspect ratio.
 	 * @param {number} [near=0.1] - The camera's near plane.
 	 * @param {number} [far=2000] - The camera's far plane.
@@ -211,10 +211,10 @@ class PerspectiveCamera extends Camera {
 	}
 
 	/**
-	 * Returns the height of the image on the film. If {@link PerspectiveCamera#aspect} is greater than or
-	 * equal to one (landscape format), the result equals {@link PerspectiveCamera#filmGauge}.
+	 * Returns the height of the image on the film. If {@link PerspectiveCamera#aspect} is less than or
+	 * equal to one (portrait format), the result equals {@link PerspectiveCamera#filmGauge}.
 	 *
-	 * @return {number} The film width.
+	 * @return {number} The film height.
 	 */
 	getFilmHeight() {
 
@@ -374,7 +374,7 @@ class PerspectiveCamera extends Camera {
 		const skew = this.filmOffset;
 		if ( skew !== 0 ) left += near * skew / this.getFilmWidth();
 
-		this.projectionMatrix.makePerspective( left, left + width, top, top - height, near, this.far, this.coordinateSystem );
+		this.projectionMatrix.makePerspective( left, left + width, top, top - height, near, this.far, this.coordinateSystem, this.reversedDepth );
 
 		this.projectionMatrixInverse.copy( this.projectionMatrix ).invert();
 

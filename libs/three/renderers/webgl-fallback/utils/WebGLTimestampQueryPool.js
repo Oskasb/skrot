@@ -1,9 +1,9 @@
-import { warnOnce } from '../../../utils.js';
 import TimestampQueryPool from '../../common/TimestampQueryPool.js';
 
 /**
- * Manages a pool of WebGL timestamp queries for performance measurement.
- * Handles creation, execution, and resolution of timer queries using WebGL extensions.
+ * Manages the WebGL timer queries of GPU timers. While timers are active, a `TIME_ELAPSED` query
+ * measures the render and compute calls. The query restarts when a timer begins or ends, so each
+ * query adds its elapsed time to the timers that were active during it.
  *
  * @augments TimestampQueryPool
  */
@@ -12,353 +12,169 @@ class WebGLTimestampQueryPool extends TimestampQueryPool {
 	/**
 	 * Creates a new WebGL timestamp query pool.
 	 *
-	 * @param {WebGLRenderingContext|WebGL2RenderingContext} gl - The WebGL context.
-	 * @param {string} type - The type identifier for this query pool.
-	 * @param {number} [maxQueries=2048] - Maximum number of queries this pool can hold.
+	 * @param {WebGL2RenderingContext} gl - The WebGL context.
+	 * @param {EXTDisjointTimerQueryWebGL2} ext - The `EXT_disjoint_timer_query_webgl2` extension.
 	 */
-	constructor( gl, type, maxQueries = 2048 ) {
+	constructor( gl, ext ) {
 
-		super( maxQueries );
+		super();
 
 		this.gl = gl;
-		this.type = type;
+		this.ext = ext;
 
-		// Check for timer query extensions
-		this.ext = gl.getExtension( 'EXT_disjoint_timer_query_webgl2' ) ||
-				  gl.getExtension( 'EXT_disjoint_timer_query' );
-
-		if ( ! this.ext ) {
-
-			console.warn( 'EXT_disjoint_timer_query not supported; timestamps will be disabled.' );
-			this.trackTimestamp = false;
-			return;
-
-		}
-
-		// Create query objects
-		this.queries = [];
-		for ( let i = 0; i < this.maxQueries; i ++ ) {
-
-			this.queries.push( gl.createQuery() );
-
-		}
-
+		/**
+		 * The active query, `null` if there is none.
+		 *
+		 * @type {?Object}
+		 * @default null
+		 */
 		this.activeQuery = null;
-		this.queryStates = new Map(); // Track state of each query: 'inactive', 'started', 'ended'
+
+		/**
+		 * The ended queries waiting for their results.
+		 *
+		 * @type {Array<Object>}
+		 */
+		this.queries = [];
 
 	}
 
 	/**
-	 * Allocates a pair of queries for a given render context.
+	 * Starts a GPU timer.
 	 *
-	 * @param {Object} renderContext - The render context to allocate queries for.
-	 * @returns {?number} The base offset for the allocated queries, or null if allocation failed.
+	 * @returns {Object} The timer.
 	 */
-	allocateQueriesForContext( renderContext ) {
+	beginTimer() {
 
-		if ( ! this.trackTimestamp ) return null;
+		this._endQuery();
 
-		// Check if we have enough space for a new query pair
-		if ( this.currentQueryIndex + 2 > this.maxQueries ) {
+		const timer = super.beginTimer();
 
-			warnOnce( `WebGPUTimestampQueryPool [${ this.type }]: Maximum number of queries exceeded, when using trackTimestamp it is necessary to resolves the queries via renderer.resolveTimestampsAsync( THREE.TimestampQuery.${ this.type.toUpperCase() } ).` );
-			return null;
+		this._beginQuery();
 
-		}
-
-		const baseOffset = this.currentQueryIndex;
-		this.currentQueryIndex += 2;
-
-		// Initialize query states
-		this.queryStates.set( baseOffset, 'inactive' );
-		this.queryOffsets.set( renderContext.id, baseOffset );
-
-		return baseOffset;
+		return timer;
 
 	}
 
 	/**
-	 * Begins a timestamp query for the specified render context.
+	 * Ends the given GPU timer.
 	 *
-	 * @param {Object} renderContext - The render context to begin timing for.
+	 * @param {Object} timer - The timer returned by {@link WebGLTimestampQueryPool#beginTimer}.
+	 * @returns {Promise<Object>} A Promise that resolves with the timer once all its queries are read back.
 	 */
-	beginQuery( renderContext ) {
+	endTimer( timer ) {
 
-		if ( ! this.trackTimestamp || this.isDisposed ) {
+		this._endQuery();
 
-			return;
+		const promise = super.endTimer( timer );
 
-		}
+		this._beginQuery();
 
-		const baseOffset = this.queryOffsets.get( renderContext.id );
-		if ( baseOffset == null ) {
+		return promise;
 
-			return;
+	}
 
-		}
+	/**
+	 * Returns the GPU time of the given timer, the sum of its elapsed times.
+	 *
+	 * @param {Object} timer - The timer, ended and resolved.
+	 * @returns {?number} The GPU time in milliseconds, or `null` if a query was disjoint.
+	 */
+	getDuration( timer ) {
 
-		// Don't start a new query if there's an active one
-		if ( this.activeQuery !== null ) {
+		return timer.lost ? null : timer.elapsed;
 
-			return;
+	}
 
-		}
+	/**
+	 * Reads back the ended queries whose results are available.
+	 */
+	resolveQueries() {
 
-		const query = this.queries[ baseOffset ];
-		if ( ! query ) {
+		if ( this.queries.length === 0 || this.isDisposed ) return;
 
-			return;
+		const gl = this.gl;
+		const disjoint = gl.getParameter( this.ext.GPU_DISJOINT_EXT );
 
-		}
+		this.queries = this.queries.filter( ( { query, timers } ) => {
 
-		try {
+			if ( disjoint === false && gl.getQueryParameter( query, gl.QUERY_RESULT_AVAILABLE ) === false ) return true;
 
-			// Only begin if query is inactive
-			if ( this.queryStates.get( baseOffset ) === 'inactive' ) {
+			if ( disjoint === false ) {
 
-				this.gl.beginQuery( this.ext.TIME_ELAPSED_EXT, query );
-				this.activeQuery = baseOffset;
-				this.queryStates.set( baseOffset, 'started' );
+				const elapsed = gl.getQueryParameter( query, gl.QUERY_RESULT ) / 1e6;
+
+				for ( const timer of timers ) timer.elapsed += elapsed;
 
 			}
 
-		} catch ( error ) {
+			this._releaseTimers( timers, disjoint );
 
-			console.error( 'Error in beginQuery:', error );
-			this.activeQuery = null;
-			this.queryStates.set( baseOffset, 'inactive' );
+			gl.deleteQuery( query );
 
-		}
-
-	}
-
-	/**
-	 * Ends the active timestamp query for the specified render context.
-	 *
-	 * @param {Object} renderContext - The render context to end timing for.
-	 * @param {string} renderContext.id - Unique identifier for the render context.
-	 */
-	endQuery( renderContext ) {
-
-		if ( ! this.trackTimestamp || this.isDisposed ) {
-
-			return;
-
-		}
-
-		const baseOffset = this.queryOffsets.get( renderContext.id );
-		if ( baseOffset == null ) {
-
-			return;
-
-		}
-
-		// Only end if this is the active query
-		if ( this.activeQuery !== baseOffset ) {
-
-			return;
-
-		}
-
-		try {
-
-			this.gl.endQuery( this.ext.TIME_ELAPSED_EXT );
-			this.queryStates.set( baseOffset, 'ended' );
-			this.activeQuery = null;
-
-		} catch ( error ) {
-
-			console.error( 'Error in endQuery:', error );
-			// Reset state on error
-			this.queryStates.set( baseOffset, 'inactive' );
-			this.activeQuery = null;
-
-		}
-
-	}
-
-	/**
-	 * Asynchronously resolves all completed queries and returns the total duration.
-	 *
-	 * @async
-	 * @returns {Promise<number>} The total duration in milliseconds, or the last valid value if resolution fails.
-	 */
-	async resolveQueriesAsync() {
-
-		if ( ! this.trackTimestamp || this.pendingResolve ) {
-
-			return this.lastValue;
-
-		}
-
-		this.pendingResolve = true;
-
-		try {
-
-			// Wait for all ended queries to complete
-			const resolvePromises = [];
-
-			for ( const [ baseOffset, state ] of this.queryStates ) {
-
-				if ( state === 'ended' ) {
-
-					const query = this.queries[ baseOffset ];
-					resolvePromises.push( this.resolveQuery( query ) );
-
-				}
-
-			}
-
-			if ( resolvePromises.length === 0 ) {
-
-				return this.lastValue;
-
-			}
-
-			const results = await Promise.all( resolvePromises );
-			const totalDuration = results.reduce( ( acc, val ) => acc + val, 0 );
-
-			// Store the last valid result
-			this.lastValue = totalDuration;
-
-			// Reset states
-			this.currentQueryIndex = 0;
-			this.queryOffsets.clear();
-			this.queryStates.clear();
-			this.activeQuery = null;
-
-			return totalDuration;
-
-		} catch ( error ) {
-
-			console.error( 'Error resolving queries:', error );
-			return this.lastValue;
-
-		} finally {
-
-			this.pendingResolve = false;
-
-		}
-
-	}
-
-	/**
-	 * Resolves a single query, checking for completion and disjoint operation.
-	 *
-	 * @async
-	 * @param {WebGLQuery} query - The query object to resolve.
-	 * @returns {Promise<number>} The elapsed time in milliseconds.
-	 */
-	async resolveQuery( query ) {
-
-		return new Promise( ( resolve ) => {
-
-			if ( this.isDisposed ) {
-
-				resolve( this.lastValue );
-				return;
-
-			}
-
-			let timeoutId;
-			let isResolved = false;
-
-			const cleanup = () => {
-
-				if ( timeoutId ) {
-
-					clearTimeout( timeoutId );
-					timeoutId = null;
-
-				}
-
-			};
-
-			const finalizeResolution = ( value ) => {
-
-				if ( ! isResolved ) {
-
-					isResolved = true;
-					cleanup();
-					resolve( value );
-
-				}
-
-			};
-
-			const checkQuery = () => {
-
-				if ( this.isDisposed ) {
-
-					finalizeResolution( this.lastValue );
-					return;
-
-				}
-
-				try {
-
-					// Check if the GPU timer was disjoint (i.e., timing was unreliable)
-					const disjoint = this.gl.getParameter( this.ext.GPU_DISJOINT_EXT );
-					if ( disjoint ) {
-
-						finalizeResolution( this.lastValue );
-						return;
-
-					}
-
-					const available = this.gl.getQueryParameter( query, this.gl.QUERY_RESULT_AVAILABLE );
-					if ( ! available ) {
-
-						timeoutId = setTimeout( checkQuery, 1 );
-						return;
-
-					}
-
-					const elapsed = this.gl.getQueryParameter( query, this.gl.QUERY_RESULT );
-					resolve( Number( elapsed ) / 1e6 ); // Convert nanoseconds to milliseconds
-
-				} catch ( error ) {
-
-					console.error( 'Error checking query:', error );
-					resolve( this.lastValue );
-
-				}
-
-			};
-
-			checkQuery();
+			return false;
 
 		} );
 
 	}
 
 	/**
-	 * Releases all resources held by this query pool.
-	 * This includes deleting all query objects and clearing internal state.
+	 * Starts a query for the active timers.
+	 *
+	 * @private
+	 */
+	_beginQuery() {
+
+		if ( this.isDisposed ) return;
+
+		const timers = this._retainTimers();
+
+		if ( timers === null ) return;
+
+		const query = this.gl.createQuery();
+
+		this.gl.beginQuery( this.ext.TIME_ELAPSED_EXT, query );
+
+		this.activeQuery = { query, timers };
+
+	}
+
+	/**
+	 * Ends the active query.
+	 *
+	 * @private
+	 */
+	_endQuery() {
+
+		if ( this.activeQuery === null ) return;
+
+		this.gl.endQuery( this.ext.TIME_ELAPSED_EXT );
+		this.gl.flush();
+
+		this.queries.push( this.activeQuery );
+		this.activeQuery = null;
+
+	}
+
+	/**
+	 * Dispose of the query pool.
 	 */
 	dispose() {
 
-		if ( this.isDisposed ) {
+		if ( this.isDisposed ) return;
 
-			return;
-
-		}
+		this._endQuery();
 
 		this.isDisposed = true;
 
-		if ( ! this.trackTimestamp ) return;
-
-		for ( const query of this.queries ) {
+		for ( const { query, timers } of this.queries ) {
 
 			this.gl.deleteQuery( query );
+			this._releaseTimers( timers, true );
 
 		}
 
 		this.queries = [];
-		this.queryStates.clear();
-		this.queryOffsets.clear();
-		this.lastValue = 0;
-		this.activeQuery = null;
 
 	}
 

@@ -2,7 +2,7 @@
 import {createDivElement, notifyDomResize, removeDivElement, setRefDiv} from "./application/ui/dom/DomUtils.js";
 import {evt} from "./application/event/evt.js";
 import {
-    Clock
+    Timer
 } from "../../libs/three/Three.Core.js";
 import {getFrame, loadEditIndex} from "./application/utils/DataUtils.js";
 import {initPools} from "./application/utils/PoolUtils.js";
@@ -95,7 +95,7 @@ function init3d(onReady) {
     }
     window.addEventListener( 'resize', onWindowResize );
 
-    const clock = new Clock(true);
+    const timer = new Timer();
     let frame = getFrame();
 
     function triggerFrame() {
@@ -105,9 +105,10 @@ function init3d(onReady) {
         window.AmmoAPI.updatePhysicsSimulation(frame.tpf);
 
         updateKeyboardFrame(frame.frame);
-        frame.tpf = MATH.clamp(clock.getDelta(), 0, 0.5);
+        timer.update();
+        frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.5);
         frame.avgTpf = window.ThreeAPI.getSetup().avgTpf;
-        frame.elapsedTime = clock.elapsedTime;
+        frame.elapsedTime = timer.getElapsed();
 
     //    pingTime+=frame.tpf;
 

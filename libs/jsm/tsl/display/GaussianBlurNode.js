@@ -1,43 +1,17 @@
-import { RenderTarget, Vector2, NodeMaterial, RendererUtils, QuadMesh, TempNode, NodeUpdateType } from 'three/webgpu';
-import { nodeObject, Fn, If, float, uv, uniform, convertToTexture, vec2, vec4, passTexture, mul } from 'three/tsl';
+import { FloatType, LinearFilter, RenderTarget, Vector2, NodeMaterial, RendererUtils, QuadMesh, Node, NodeUpdateType, warnOnce } from 'three/webgpu';
+import { Fn, uv, uniform, convertToTexture, vec2, vec4, passTexture, premultiplyAlpha, unpremultiplyAlpha, context, texture } from 'three/tsl';
 
 const _quadMesh = /*@__PURE__*/ new QuadMesh();
 
 let _rendererState;
 
-const premult = /*@__PURE__*/ Fn( ( [ color ] ) => {
-
-	return vec4( color.rgb.mul( color.a ), color.a );
-
-} ).setLayout( {
-	name: 'premult',
-	type: 'vec4',
-	inputs: [
-		{ name: 'color', type: 'vec4' }
-	]
-} );
-
-const unpremult = /*@__PURE__*/ Fn( ( [ color ] ) => {
-
-	If( color.a.equal( 0.0 ), () => vec4( 0.0 ) );
-
-	return vec4( color.rgb.div( color.a ), color.a );
-
-} ).setLayout( {
-	name: 'unpremult',
-	type: 'vec4',
-	inputs: [
-		{ name: 'color', type: 'vec4' }
-	]
-} );
-
 /**
  * Post processing node for creating a gaussian blur effect.
  *
- * @augments TempNode
+ * @augments Node
  * @three_import import { gaussianBlur, premultipliedGaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
  */
-class GaussianBlurNode extends TempNode {
+class GaussianBlurNode extends Node {
 
 	static get type() {
 
@@ -51,8 +25,11 @@ class GaussianBlurNode extends TempNode {
 	 * @param {TextureNode} textureNode - The texture node that represents the input of the effect.
 	 * @param {Node<vec2|float>} directionNode - Defines the direction and radius of the blur.
 	 * @param {number} sigma - Controls the kernel of the blur filter. Higher values mean a wider blur radius.
+	 * @param {Object} [options={}] - Additional options for the gaussian blur effect.
+	 * @param {boolean} [options.premultipliedAlpha=false] - Whether to use premultiplied alpha for the blur effect.
+	 * @param {number} [options.resolutionScale=1] - The resolution of the effect. 0.5 means half the resolution of the texture node.
 	 */
-	constructor( textureNode, directionNode = null, sigma = 2 ) {
+	constructor( textureNode, directionNode = null, sigma = 4, options = {} ) {
 
 		super( 'vec4' );
 
@@ -86,22 +63,13 @@ class GaussianBlurNode extends TempNode {
 		this._invSize = uniform( new Vector2() );
 
 		/**
-		 * Gaussian blur is applied in two passes (horizontal, vertical).
-		 * This node controls the direction of each pass.
-		 *
-		 * @private
-		 * @type {UniformNode<vec2>}
-		 */
-		this._passDirection = uniform( new Vector2() );
-
-		/**
 		 * The render target used for the horizontal pass.
 		 *
 		 * @private
 		 * @type {RenderTarget}
 		 */
 		this._horizontalRT = new RenderTarget( 1, 1, { depthBuffer: false } );
-		this._horizontalRT.texture.name = 'GaussianBlurNode.horizontal';
+		this._horizontalRT.texture.name = 'Gaussian Blur / Horizontal';
 
 		/**
 		 * The render target used for the vertical pass.
@@ -110,7 +78,7 @@ class GaussianBlurNode extends TempNode {
 		 * @type {RenderTarget}
 		 */
 		this._verticalRT = new RenderTarget( 1, 1, { depthBuffer: false } );
-		this._verticalRT.texture.name = 'GaussianBlurNode.vertical';
+		this._verticalRT.texture.name = 'Gaussian Blur / Vertical';
 
 		/**
 		 * The result of the effect is represented as a separate texture node.
@@ -122,6 +90,22 @@ class GaussianBlurNode extends TempNode {
 		this._textureNode.uvNode = textureNode.uvNode;
 
 		/**
+		 * The material for the blur pass.
+		 *
+		 * @private
+		 * @type {?NodeMaterial}
+		 */
+		this._hMaterial = null;
+
+		/**
+		 * The material for the vertical pass.
+		 *
+		 * @private
+		 * @type {?NodeMaterial}
+		 */
+		this._vMaterial = null;
+
+		/**
 		 * The `updateBeforeType` is set to `NodeUpdateType.FRAME` since the node renders
 		 * its effect once per frame in `updateBefore()`.
 		 *
@@ -131,12 +115,12 @@ class GaussianBlurNode extends TempNode {
 		this.updateBeforeType = NodeUpdateType.FRAME;
 
 		/**
-		 * Controls the resolution of the effect.
+		 * The resolution scale.
 		 *
-		 * @type {Vector2}
-		 * @default (1,1)
+		 * @type {number}
+		 * @default (1)
 		 */
-		this.resolution = new Vector2( 1, 1 );
+		this.resolutionScale = options.resolutionScale || 1;
 
 		/**
 		 * Whether the effect should use premultiplied alpha or not. Set this to `true`
@@ -145,32 +129,16 @@ class GaussianBlurNode extends TempNode {
 		 * @type {boolean}
 		 * @default false
 		 */
-		this.premultipliedAlpha = false;
+		this.premultipliedAlpha = options.premultipliedAlpha || false;
 
-	}
-
-	/**
-	 * Sets the given premultiplied alpha value.
-	 *
-	 * @param {boolean} value - Whether the effect should use premultiplied alpha or not.
-	 * @return {GaussianBlurNode} height - A reference to this node.
-	 */
-	setPremultipliedAlpha( value ) {
-
-		this.premultipliedAlpha = value;
-
-		return this;
-
-	}
-
-	/**
-	 * Returns the premultiplied alpha value.
-	 *
-	 * @return {boolean} Whether the effect should use premultiplied alpha or not.
-	 */
-	getPremultipliedAlpha() {
-
-		return this.premultipliedAlpha;
+		/**
+		 * This flag can be used for type testing.
+		 *
+		 * @type {boolean}
+		 * @default true
+		 * @readonly
+		 */
+		this.isGaussianBlurNode = true;
 
 	}
 
@@ -182,8 +150,8 @@ class GaussianBlurNode extends TempNode {
 	 */
 	setSize( width, height ) {
 
-		width = Math.max( Math.round( width * this.resolution.x ), 1 );
-		height = Math.max( Math.round( height * this.resolution.y ), 1 );
+		width = Math.max( Math.round( width * this.resolutionScale ), 1 );
+		height = Math.max( Math.round( height * this.resolutionScale ), 1 );
 
 		this._invSize.value.set( 1 / width, 1 / height );
 		this._horizontalRT.setSize( width, height );
@@ -204,12 +172,9 @@ class GaussianBlurNode extends TempNode {
 
 		//
 
-		const textureNode = this.textureNode;
-		const map = textureNode.value;
+		const map = this.textureNode.value;
 
-		const currentTexture = textureNode.value;
-
-		_quadMesh.material = this._material;
+		_quadMesh.material = this._hMaterial;
 
 		this.setSize( map.image.width, map.image.height );
 
@@ -222,22 +187,19 @@ class GaussianBlurNode extends TempNode {
 
 		renderer.setRenderTarget( this._horizontalRT );
 
-		this._passDirection.value.set( 1, 0 );
-
+		_quadMesh.name = 'Gaussian Blur / Horizontal';
 		_quadMesh.render( renderer );
 
 		// vertical
 
-		textureNode.value = this._horizontalRT.texture;
+		_quadMesh.material = this._vMaterial;
+
 		renderer.setRenderTarget( this._verticalRT );
 
-		this._passDirection.value.set( 0, 1 );
-
+		_quadMesh.name = 'Gaussian Blur / Vertical';
 		_quadMesh.render( renderer );
 
 		// restore
-
-		textureNode.value = currentTexture;
 
 		RendererUtils.restoreRendererState( renderer, _rendererState );
 
@@ -262,70 +224,74 @@ class GaussianBlurNode extends TempNode {
 	 */
 	setup( builder ) {
 
-		const textureNode = this.textureNode;
-
-		//
-
 		const uvNode = uv();
 		const directionNode = vec2( this.directionNode || 1 );
 
-		let sampleTexture, output;
+		const blur = Fn( ( [ textureNode, passDirection ] ) => {
 
-		if ( this.premultipliedAlpha ) {
+			let sampleTexture, output;
 
-			// https://lisyarus.github.io/blog/posts/blur-coefficients-generator.html
+			if ( this.premultipliedAlpha ) {
 
-			sampleTexture = ( uv ) => premult( textureNode.sample( uv ) );
-			output = ( color ) => unpremult( color );
+				// https://lisyarus.github.io/blog/posts/blur-coefficients-generator.html
 
-		} else {
+				sampleTexture = ( uv ) => premultiplyAlpha( textureNode.sample( uv ) );
+				output = ( color ) => unpremultiplyAlpha( color );
 
-			sampleTexture = ( uv ) => textureNode.sample( uv );
-			output = ( color ) => color;
+			} else {
 
-		}
+				sampleTexture = ( uv ) => textureNode.sample( uv );
+				output = ( color ) => color;
 
-		const blur = Fn( () => {
+			}
 
 			const kernelSize = 3 + ( 2 * this.sigma );
 			const gaussianCoefficients = this._getCoefficients( kernelSize );
 
-			const invSize = this._invSize;
-			const direction = directionNode.mul( this._passDirection );
+			const uvStep = directionNode.mul( passDirection ).mul( this._invSize );
 
-			const weightSum = float( gaussianCoefficients[ 0 ] ).toVar();
-			const diffuseSum = vec4( sampleTexture( uvNode ).mul( weightSum ) ).toVar();
+			const diffuseSum = vec4( sampleTexture( uvNode ).mul( gaussianCoefficients[ 0 ] ) ).toVar();
 
-			for ( let i = 1; i < kernelSize; i ++ ) {
+			const merge = this._canMergeTaps( textureNode.value );
+			const taps = this._getTaps( gaussianCoefficients, merge );
 
-				const x = float( i );
-				const w = float( gaussianCoefficients[ i ] );
+			for ( const { offset, weight } of taps ) {
 
-				const uvOffset = vec2( direction.mul( invSize.mul( x ) ) ).toVar();
+				const uvOffset = uvStep.mul( offset ).toVar();
 
 				const sample1 = sampleTexture( uvNode.add( uvOffset ) );
 				const sample2 = sampleTexture( uvNode.sub( uvOffset ) );
 
-				diffuseSum.addAssign( sample1.add( sample2 ).mul( w ) );
-				weightSum.addAssign( mul( 2.0, w ) );
+				diffuseSum.addAssign( sample1.add( sample2 ).mul( weight ) );
 
 			}
 
-			return output( diffuseSum.div( weightSum ) );
+			return output( diffuseSum );
 
 		} );
 
 		//
 
-		const material = this._material || ( this._material = new NodeMaterial() );
-		material.fragmentNode = blur().context( builder.getSharedContext() );
-		material.name = 'Gaussian_blur';
-		material.needsUpdate = true;
+		const hTextureNode = this.textureNode;
+
+		this._hMaterial = this._hMaterial || ( new NodeMaterial() );
+		this._hMaterial.contextNode = context( builder.getSharedContext() );
+		this._hMaterial.fragmentNode = blur( hTextureNode, vec2( 1, 0 ) );
+		this._hMaterial.name = 'Gaussian_blur_horizontal';
+		this._hMaterial.needsUpdate = true;
+
+		const vTextureNode = texture( this._horizontalRT.texture, uv() );
+
+		this._vMaterial = this._vMaterial || new NodeMaterial();
+		this._vMaterial.fragmentNode = blur( vTextureNode, vec2( 0, 1 ) );
+		this._vMaterial.name = 'Gaussian_blur_vertical';
+		this._vMaterial.needsUpdate = true;
 
 		//
 
 		const properties = builder.getNodeProperties( this );
-		properties.textureNode = textureNode;
+		properties.hTextureNode = hTextureNode;
+		properties.vTextureNode = vTextureNode;
 
 		//
 
@@ -342,6 +308,18 @@ class GaussianBlurNode extends TempNode {
 		this._horizontalRT.dispose();
 		this._verticalRT.dispose();
 
+		if ( this._hMaterial !== null ) {
+
+			this._hMaterial.dispose();
+			this._vMaterial.dispose();
+
+			this._hMaterial = null;
+			this._vMaterial = null;
+
+		}
+
+		super.dispose();
+
 	}
 
 	/**
@@ -354,14 +332,94 @@ class GaussianBlurNode extends TempNode {
 	_getCoefficients( kernelRadius ) {
 
 		const coefficients = [];
+		const sigma = kernelRadius / 3;
 
-		for ( let i = 0; i < kernelRadius; i ++ ) {
+		let sum = 1;
+		coefficients.push( 1 );
 
-			coefficients.push( 0.39894 * Math.exp( - 0.5 * i * i / ( kernelRadius * kernelRadius ) ) / kernelRadius );
+		for ( let i = 1; i < kernelRadius; i ++ ) {
+
+			const w = Math.exp( - 0.5 * i * i / ( sigma * sigma ) );
+			coefficients.push( w );
+			sum += 2 * w;
 
 		}
 
-		return coefficients;
+		return coefficients.map( c => c / sum );
+
+	}
+
+	/**
+	 * Returns whether adjacent taps can be merged into one bilinear fetch when sampling
+	 * the given texture. Only possible for taps one texel apart and not with premultiplied
+	 * alpha since lerp runs before multiply.
+	 *
+	 * @private
+	 * @param {Texture} texture - The texture to sample.
+	 * @return {boolean}
+	 */
+	_canMergeTaps( texture ) {
+
+		const isTexelStep = ( this.directionNode === null || this.directionNode === 1 ) && this.resolutionScale === 1;
+
+		return isTexelStep && this.premultipliedAlpha === false && texture.magFilter === LinearFilter && texture.type !== FloatType;
+
+	}
+
+	/**
+	 * Computes the offsets and weights of the taps on one side of the kernel.
+	 *
+	 * @private
+	 * @param {Array<number>} coefficients - The gaussian coefficients.
+	 * @param {boolean} merge - Whether to merge adjacent taps or not.
+	 * @return {Array<Object>}
+	 */
+	_getTaps( coefficients, merge ) {
+
+		const taps = [];
+
+		for ( let i = 1; i < coefficients.length; i ++ ) {
+
+			let offset = i;
+			let weight = coefficients[ i ];
+
+			if ( merge === true && i + 1 < coefficients.length ) {
+
+				const next = coefficients[ ++ i ];
+
+				weight += next;
+				offset += next / weight;
+
+			}
+
+			taps.push( { offset, weight } );
+
+		}
+
+		return taps;
+
+	}
+
+	/**
+	 * The resolution scale.
+	 *
+	 * @deprecated
+	 * @type {Vector2}
+	 * @default {(1,1)}
+	 */
+	get resolution() {
+
+		warnOnce( 'THREE.GaussianBlurNode: The "resolution" property has been renamed to "resolutionScale" and is now of type `number`.' ); // @deprecated r180
+
+		return new Vector2( this.resolutionScale, this.resolutionScale );
+
+	}
+
+	set resolution( value ) {
+
+		warnOnce( 'THREE.GaussianBlurNode: The "resolution" property has been renamed to "resolutionScale" and is now of type `number`.' ); // @deprecated r180
+
+		this.resolutionScale = value.x;
 
 	}
 
@@ -377,18 +435,28 @@ export default GaussianBlurNode;
  * @param {Node<vec4>} node - The node that represents the input of the effect.
  * @param {Node<vec2|float>} directionNode - Defines the direction and radius of the blur.
  * @param {number} sigma - Controls the kernel of the blur filter. Higher values mean a wider blur radius.
+ * @param {Object} [options={}] - Additional options for the gaussian blur effect.
+ * @param {boolean} [options.premultipliedAlpha=false] - Whether to use premultiplied alpha for the blur effect.
+ * @param {number} [options.resolutionScale=1] - The resolution of the effect. 0.5 means half the resolution of the texture node.
  * @returns {GaussianBlurNode}
  */
-export const gaussianBlur = ( node, directionNode, sigma ) => nodeObject( new GaussianBlurNode( convertToTexture( node ), directionNode, sigma ) );
+export const gaussianBlur = ( node, directionNode, sigma, options = {} ) => new GaussianBlurNode( convertToTexture( node ), directionNode, sigma, options );
 
 /**
  * TSL function for creating a gaussian blur node for post processing with enabled premultiplied alpha.
  *
  * @tsl
  * @function
+ * @deprecated since r180. Use `gaussianBlur()` with `premultipliedAlpha: true` option instead.
  * @param {Node<vec4>} node - The node that represents the input of the effect.
  * @param {Node<vec2|float>} directionNode - Defines the direction and radius of the blur.
  * @param {number} sigma - Controls the kernel of the blur filter. Higher values mean a wider blur radius.
  * @returns {GaussianBlurNode}
  */
-export const premultipliedGaussianBlur = ( node, directionNode, sigma ) => nodeObject( new GaussianBlurNode( convertToTexture( node ), directionNode, sigma ).setPremultipliedAlpha( true ) );
+export function premultipliedGaussianBlur( node, directionNode, sigma ) {
+
+	warnOnce( 'THREE.TSL: "premultipliedGaussianBlur()" is deprecated. Use "gaussianBlur()" with "premultipliedAlpha: true" option instead.' ); // @deprecated r180
+
+	return gaussianBlur( node, directionNode, sigma, { premultipliedAlpha: true } );
+
+}

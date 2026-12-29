@@ -4,7 +4,7 @@ import {
 	Matrix4,
 	Vector3
 } from 'three';
-import * as fflate from '../libs/fflate.module.js';
+import { gunzipSync } from '../libs/fflate.module.js';
 import { Volume } from '../misc/Volume.js';
 
 /**
@@ -45,6 +45,8 @@ class NRRDLoader extends Loader {
 		const scope = this;
 
 		const loader = new FileLoader( scope.manager );
+		loader.setPriority( scope.priority );
+		loader.setCache( scope.cache );
 		loader.setPath( scope.path );
 		loader.setResponseType( 'arraybuffer' );
 		loader.setRequestHeader( scope.requestHeader );
@@ -202,7 +204,7 @@ class NRRDLoader extends Loader {
 
 					headerObject.isNrrd = true;
 
-				} else if ( ! l.match( /^#/ ) && ( m = l.match( /(.*):(.*)/ ) ) ) {
+				} else if ( ! l.match( /^#/ ) && ( m = l.match( /^(.*):(.*)/ ) ) ) {
 
 					field = m[ 1 ].trim();
 					data = m[ 2 ].trim();
@@ -223,13 +225,13 @@ class NRRDLoader extends Loader {
 
 			if ( ! headerObject.isNrrd ) {
 
-				throw new Error( 'Not an NRRD file' );
+				throw new Error( 'THREE.NRRDLoader: Not an NRRD file' );
 
 			}
 
 			if ( headerObject.encoding === 'bz2' || headerObject.encoding === 'bzip2' ) {
 
-				throw new Error( 'Bzip is not supported' );
+				throw new Error( 'THREE.NRRDLoader: Bzip is not supported' );
 
 			}
 
@@ -339,7 +341,7 @@ class NRRDLoader extends Loader {
 
 				// we found two line breaks in a row
 				// now we know what the header is
-				_header = this._parseChars( _bytes, 0, i - 2 );
+				_header = this._parseChars( _bytes, 0, i - 1 );
 				// this is were the data starts
 				_data_start = i + 1;
 				break;
@@ -356,7 +358,7 @@ class NRRDLoader extends Loader {
 
 			// we need to decompress the datastream
 			// here we start the unzipping and get a typed Uint8Array back
-			_data = fflate.gunzipSync( new Uint8Array( _data ) );
+			_data = gunzipSync( new Uint8Array( _data ) );
 
 		} else if ( headerObject.encoding === 'ascii' || headerObject.encoding === 'text' || headerObject.encoding === 'txt' || headerObject.encoding === 'hex' ) {
 
@@ -456,9 +458,9 @@ class NRRDLoader extends Loader {
 		} else if ( headerObject.space === 'left-anterior-superior' ) {
 
 			transitionMatrix.set(
-				1, 0, 0, 0,
+				- 1, 0, 0, 0,
 				0, 1, 0, 0,
-				0, 0, - 1, 0,
+				0, 0, 1, 0,
 				0, 0, 0, 1
 			);
 
@@ -484,7 +486,7 @@ class NRRDLoader extends Loader {
 				0, 0, 0, 1
 			);
 
-			const transition_to_ras = new Matrix4().multiplyMatrices( ijk_to_transition, transitionMatrix );
+			const transition_to_ras = new Matrix4().multiplyMatrices( transitionMatrix, ijk_to_transition );
 
 			volume.matrix = transition_to_ras;
 
@@ -493,11 +495,13 @@ class NRRDLoader extends Loader {
 		volume.inverseMatrix = new Matrix4();
 		volume.inverseMatrix.copy( volume.matrix ).invert();
 
-		volume.RASDimensions = [
+		const IJKDimensions = [
 			Math.floor( volume.xLength * spacingX ),
 			Math.floor( volume.yLength * spacingY ),
 			Math.floor( volume.zLength * spacingZ )
 		];
+
+		volume.RASDimensions = [ 'x', 'y', 'z' ].map( axis => IJKDimensions[ volume.axisOrder.indexOf( axis ) ] );
 
 		// .. and set the default threshold
 		// only if the threshold was not already set
@@ -598,7 +602,7 @@ const _fieldFunctions = {
 				this.__array = Float64Array;
 				break;
 			default:
-				throw new Error( 'Unsupported NRRD data type: ' + data );
+				throw new Error( 'THREE.NRRDLoader: Unsupported NRRD data type: ' + data );
 
 		}
 

@@ -41,38 +41,68 @@ class HTMLMesh extends Mesh {
 
 		super( geometry, material );
 
-		function onEvent( event ) {
+		/**
+		 * Forwards the mesh's pointer events to the DOM element.
+		 *
+		 * @private
+		 * @type {Function}
+		 */
+		this._onEvent = onEvent.bind( this );
 
-			material.map.dispatchDOMEvent( event );
-
-		}
-
-		this.addEventListener( 'mousedown', onEvent );
-		this.addEventListener( 'mousemove', onEvent );
-		this.addEventListener( 'mouseup', onEvent );
-		this.addEventListener( 'click', onEvent );
+		this.addEventListener( 'mousedown', this._onEvent );
+		this.addEventListener( 'mousemove', this._onEvent );
+		this.addEventListener( 'mouseup', this._onEvent );
+		this.addEventListener( 'click', this._onEvent );
 
 		/**
-		 * Frees the GPU-related resources allocated by this instance and removes all event listeners.
-		 * Call this method whenever this instance is no longer used in your app.
+		 * Resizes the plane when the DOM element changes its size.
+		 *
+		 * @private
+		 * @type {Function}
 		 */
-		this.dispose = function () {
+		this._onResize = onResize.bind( this );
 
-			geometry.dispose();
-			material.dispose();
-
-			material.map.dispose();
-
-			canvases.delete( dom );
-
-			this.removeEventListener( 'mousedown', onEvent );
-			this.removeEventListener( 'mousemove', onEvent );
-			this.removeEventListener( 'mouseup', onEvent );
-			this.removeEventListener( 'click', onEvent );
-
-		};
+		texture.addEventListener( 'resize', this._onResize );
 
 	}
+
+	/**
+	 * Frees the GPU-related resources allocated by this instance and removes all event listeners.
+	 * Call this method whenever this instance is no longer used in your app.
+	 */
+	dispose() {
+
+		super.dispose();
+
+		this.geometry.dispose();
+		this.material.dispose();
+
+		this.material.map.removeEventListener( 'resize', this._onResize );
+		this.material.map.dispose();
+
+		canvases.delete( this.material.map.dom );
+
+		this.removeEventListener( 'mousedown', this._onEvent );
+		this.removeEventListener( 'mousemove', this._onEvent );
+		this.removeEventListener( 'mouseup', this._onEvent );
+		this.removeEventListener( 'click', this._onEvent );
+
+	}
+
+}
+
+function onEvent( event ) {
+
+	this.material.map.dispatchDOMEvent( event );
+
+}
+
+function onResize() {
+
+	const image = this.material.map.image;
+
+	this.geometry.dispose();
+	this.geometry = new PlaneGeometry( image.width * 0.001, image.height * 0.001 );
 
 }
 
@@ -90,8 +120,9 @@ class HTMLTexture extends CanvasTexture {
 		this.magFilter = LinearFilter;
 		this.generateMipmaps = false;
 
-		// Create an observer on the DOM, and run html2canvas update in the next loop
-		const observer = new MutationObserver( () => {
+		this.scheduleUpdate = null;
+
+		const scheduleUpdate = () => {
 
 			if ( ! this.scheduleUpdate ) {
 
@@ -100,12 +131,24 @@ class HTMLTexture extends CanvasTexture {
 
 			}
 
-		} );
+		};
+
+		// Create an observer on the DOM, and run html2canvas update in the next loop
+
+		const observer = new MutationObserver( scheduleUpdate );
+
+		// The state of form controls lives in properties (checked, value) which
+		// are not reported by MutationObserver, so listen to their events as well.
+
+		dom.addEventListener( 'input', scheduleUpdate );
+		dom.addEventListener( 'change', scheduleUpdate );
 
 		const config = { attributes: true, childList: true, subtree: true, characterData: true };
 		observer.observe( dom, config );
 
 		this.observer = observer;
+
+		this._scheduleUpdate = scheduleUpdate;
 
 	}
 
@@ -121,7 +164,23 @@ class HTMLTexture extends CanvasTexture {
 
 	update() {
 
+		const width = this.image.width;
+		const height = this.image.height;
+
 		this.image = html2canvas( this.dom );
+
+		if ( this.image.width !== width || this.image.height !== height ) {
+
+			// The GPU texture keeps the size it was allocated with. Texture.dispose() only
+			// releases it (unlike HTMLTexture.dispose(), the observer and listeners stay),
+			// and the next upload allocates it again with the new size.
+
+			super.dispose();
+
+			this.dispatchEvent( { type: 'resize' } );
+
+		}
+
 		this.needsUpdate = true;
 
 		this.scheduleUpdate = null;
@@ -136,6 +195,9 @@ class HTMLTexture extends CanvasTexture {
 
 		}
 
+		this.dom.removeEventListener( 'input', this._scheduleUpdate );
+		this.dom.removeEventListener( 'change', this._scheduleUpdate );
+
 		this.scheduleUpdate = clearTimeout( this.scheduleUpdate );
 
 		super.dispose();
@@ -148,6 +210,7 @@ class HTMLTexture extends CanvasTexture {
 //
 
 const canvases = new WeakMap();
+const wrappedLines = new WeakMap(); // text node -> its lines, see drawWrappedText()
 
 function html2canvas( element ) {
 
@@ -232,6 +295,98 @@ function html2canvas( element ) {
 
 	}
 
+	function computeLines( node, nodeRect, lineHeight ) {
+
+		// Split the text node into lines using the layout of the browser.
+		// For each line, search the largest range that is still one line high.
+
+		const text = node.nodeValue;
+		const length = text.length;
+
+		function fitsInOneLine( start, end ) {
+
+			range.setStart( node, start );
+			range.setEnd( node, end );
+
+			return range.getBoundingClientRect().height < lineHeight + 1;
+
+		}
+
+		const lines = [];
+		let start = length - text.trimStart().length; // skip the leading white space
+
+		while ( start < length ) {
+
+			// exponential search, then binary search for the end of the line
+
+			let low = start + ( text.codePointAt( start ) > 0xFFFF ? 2 : 1 ); // do not split surrogate pairs
+			let step = 16;
+			let high = Math.min( low + step, length );
+
+			while ( high > low && fitsInOneLine( start, high ) ) {
+
+				low = high;
+				step *= 2;
+				high = Math.min( low + step, length );
+
+			}
+
+			while ( high - low > 1 ) {
+
+				const middle = ( low + high ) >> 1;
+
+				if ( fitsInOneLine( start, middle ) ) low = middle; else high = middle;
+
+			}
+
+			range.setStart( node, start );
+			range.setEnd( node, low );
+
+			const rect = range.getBoundingClientRect();
+
+			lines.push( { x: rect.left - nodeRect.left, y: rect.top - nodeRect.top, text: text.slice( start, low ) } );
+
+			start = low;
+
+		}
+
+		return lines;
+
+	}
+
+	function drawWrappedText( style, node, rects, nodeRect ) {
+
+		// Finding the lines is slow, reuse them while the text and its layout don't change
+
+		let key = node.nodeValue;
+
+		for ( let i = 0; i < rects.length; i ++ ) {
+
+			const rect = rects[ i ];
+			key += '|' + ( rect.left - nodeRect.left ) + ',' + ( rect.top - nodeRect.top ) + ',' + rect.width;
+
+		}
+
+		let cached = wrappedLines.get( node );
+
+		if ( cached === undefined || cached.key !== key ) {
+
+			cached = { key, lines: computeLines( node, nodeRect, rects[ 0 ].height ) };
+			wrappedLines.set( node, cached );
+
+		}
+
+		const x = nodeRect.left - offset.left - 0.5;
+		const y = nodeRect.top - offset.top - 0.5;
+
+		for ( const line of cached.lines ) {
+
+			drawText( style, x + line.x, y + line.y, line.text );
+
+		}
+
+	}
+
 	function buildRectPath( x, y, w, h, r ) {
 
 		if ( w < 2 * r ) r = w / 2;
@@ -290,22 +445,29 @@ function html2canvas( element ) {
 			width = rect.width;
 			height = rect.height;
 
-			drawText( style, x, y, element.nodeValue.trim() );
+			const rects = range.getClientRects();
+
+			if ( rects.length > 1 ) {
+
+				// the text wraps to several lines, draw each line separately
+
+				drawWrappedText( style, element, rects, rect );
+
+			} else {
+
+				drawText( style, x, y, element.nodeValue.trim() );
+
+			}
 
 		} else if ( element instanceof HTMLCanvasElement ) {
 
 			// Canvas element
-
 			const rect = element.getBoundingClientRect();
-
 			x = rect.left - offset.left - 0.5;
 			y = rect.top - offset.top - 0.5;
-
-		        context.save();
-			const dpr = window.devicePixelRatio;
-			context.scale( 1 / dpr, 1 / dpr );
-			context.drawImage( element, x, y );
-			context.restore();
+			const width = rect.width;
+			const height = rect.height;
+			context.drawImage( element, x, y, width, height );
 
 		} else if ( element instanceof HTMLImageElement ) {
 
@@ -478,11 +640,13 @@ function html2canvas( element ) {
 
 				}
 
-				if ( element.type === 'color' || element.type === 'text' || element.type === 'number' ) {
+				if ( element.type === 'color' || element.type === 'text' || element.type === 'number' || element.type === 'email' || element.type === 'password' ) {
 
 					clipper.add( { x: x, y: y, width: width, height: height } );
 
-					drawText( style, x + parseInt( style.paddingLeft ), y + parseInt( style.paddingTop ), element.value );
+					const displayValue = element.type === 'password' ? '*'.repeat( element.value.length ) : element.value;
+
+					drawText( style, x + parseInt( style.paddingLeft ), y + parseInt( style.paddingTop ), displayValue );
 
 					clipper.remove();
 
@@ -519,11 +683,12 @@ function html2canvas( element ) {
 	if ( canvas === undefined ) {
 
 		canvas = document.createElement( 'canvas' );
-		canvas.width = offset.width;
-		canvas.height = offset.height;
 		canvases.set( element, canvas );
 
 	}
+
+	canvas.width = offset.width;
+	canvas.height = offset.height;
 
 	const context = canvas.getContext( '2d'/*, { alpha: false }*/ );
 
@@ -575,6 +740,12 @@ function htmlevent( element, event, x, y ) {
 					const proportion = offsetX / width;
 					element.value = min + ( max - min ) * proportion;
 					element.dispatchEvent( new InputEvent( 'input', { bubbles: true } ) );
+
+				}
+
+				if ( element instanceof HTMLInputElement && ( element.type === 'text' || element.type === 'number' || element.type === 'email' || element.type === 'password' ) && ( event === 'mousedown' || event === 'click' ) ) {
+
+					element.focus();
 
 				}
 

@@ -9,8 +9,8 @@ const _projectionMatrix = /*@__PURE__*/ new Matrix4();
 /**
  * A special type of camera that uses two perspective cameras with
  * stereoscopic projection. Can be used for rendering stereo effects
- * like [3D Anaglyph]{@link https://en.wikipedia.org/wiki/Anaglyph_3D} or
- * [Parallax Barrier]{@link https://en.wikipedia.org/wiki/parallax_barrier}.
+ * like [3D Anaglyph](https://en.wikipedia.org/wiki/Anaglyph_3D) or
+ * [Parallax Barrier](https://en.wikipedia.org/wiki/parallax_barrier).
  */
 class StereoCamera {
 
@@ -46,8 +46,8 @@ class StereoCamera {
 		this.eyeSep = 0.064;
 
 		/**
-		 * The camera representing the left eye. This is added to layer `1` so objects to be
-		 * rendered by the left camera must also be added to this layer.
+		 * The camera representing the left eye. It has layer `1` enabled in addition to the
+		 * default layer `0`, so objects only on layer `1` are rendered by the left camera only.
 		 *
 		 * @type {PerspectiveCamera}
 		 */
@@ -56,8 +56,8 @@ class StereoCamera {
 		this.cameraL.matrixAutoUpdate = false;
 
 		/**
-		 * The camera representing the right eye. This is added to layer `2` so objects to be
-		 * rendered by the right camera must also be added to this layer.
+		 * The camera representing the right eye. It has layer `2` enabled in addition to the
+		 * default layer `0`, so objects only on layer `2` are rendered by the right camera only.
 		 *
 		 * @type {PerspectiveCamera}
 		 */
@@ -136,8 +136,11 @@ class StereoCamera {
 
 		}
 
-		this.cameraL.matrixWorld.copy( camera.matrixWorld ).multiply( _eyeLeft );
-		this.cameraR.matrixWorld.copy( camera.matrixWorld ).multiply( _eyeRight );
+		this.cameraL.matrix.copy( camera.matrixWorld ).multiply( _eyeLeft );
+		this.cameraL.matrixWorldNeedsUpdate = true;
+
+		this.cameraR.matrix.copy( camera.matrixWorld ).multiply( _eyeRight );
+		this.cameraR.matrixWorldNeedsUpdate = true;
 
 	}
 

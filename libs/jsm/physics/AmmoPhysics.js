@@ -1,13 +1,13 @@
+const AMMO_PATH = 'https://cdn.jsdelivr.net/gh/kripken/ammo.js@79190a1f03845794b1bba1777f30037349967658/builds/ammo.wasm.js';
+
 /**
  * @classdesc Can be used to include Ammo.js as a Physics engine into
- * `three.js` apps. Make sure to include `ammo.wasm.js` first:
- * ```
- * <script src="jsm/libs/ammo.wasm.js"></script>
- * ```
- * It is then possible to initialize the API via:
+ * `three.js` apps. The API can be initialized via:
  * ```js
  * const physics = await AmmoPhysics();
  * ```
+ * The component automatically imports Ammo.js from a CDN so make sure
+ * to use the component with an active Internet connection.
  *
  * @name AmmoPhysics
  * @class
@@ -16,14 +16,21 @@
  */
 async function AmmoPhysics() {
 
-	if ( 'Ammo' in window === false ) {
+	if ( typeof Ammo === 'undefined' ) {
 
-		console.error( 'AmmoPhysics: Couldn\'t find Ammo.js' );
-		return;
+		await new Promise( ( resolve, reject ) => {
+
+			const script = document.createElement( 'script' );
+			script.src = AMMO_PATH;
+			script.onload = resolve;
+			script.onerror = reject;
+			document.head.appendChild( script );
+
+		} );
 
 	}
 
-	const AmmoLib = await Ammo(); // eslint-disable-line no-undef
+	const AmmoLib = await Ammo();
 
 	const frameRate = 60;
 
@@ -66,6 +73,8 @@ async function AmmoPhysics() {
 
 		}
 
+		console.error( 'AmmoPhysics: Unsupported geometry type:', geometry.type );
+
 		return null;
 
 	}
@@ -83,7 +92,7 @@ async function AmmoPhysics() {
 
 				if ( physics ) {
 
-					addMesh( child, physics.mass );
+					addMesh( child, physics.mass, physics.restitution, physics.friction, physics.linearDamping, physics.angularDamping );
 
 				}
 
@@ -93,7 +102,7 @@ async function AmmoPhysics() {
 
 	}
 
-	function addMesh( mesh, mass = 0 ) {
+	function addMesh( mesh, mass = 0, restitution = 0, friction = 0.5, linearDamping = 0, angularDamping = 0 ) {
 
 		const shape = getShape( mesh.geometry );
 
@@ -101,11 +110,11 @@ async function AmmoPhysics() {
 
 			if ( mesh.isInstancedMesh ) {
 
-				handleInstancedMesh( mesh, mass, shape );
+				handleInstancedMesh( mesh, shape, mass, restitution, friction, linearDamping, angularDamping );
 
 			} else if ( mesh.isMesh ) {
 
-				handleMesh( mesh, mass, shape );
+				handleMesh( mesh, shape, mass, restitution, friction, linearDamping, angularDamping );
 
 			}
 
@@ -113,7 +122,7 @@ async function AmmoPhysics() {
 
 	}
 
-	function handleMesh( mesh, mass, shape ) {
+	function handleMesh( mesh, shape, mass, restitution, friction, linearDamping, angularDamping ) {
 
 		const position = mesh.position;
 		const quaternion = mesh.quaternion;
@@ -129,9 +138,12 @@ async function AmmoPhysics() {
 		shape.calculateLocalInertia( mass, localInertia );
 
 		const rbInfo = new AmmoLib.btRigidBodyConstructionInfo( mass, motionState, shape, localInertia );
+		rbInfo.set_m_restitution( restitution );
+		rbInfo.set_m_friction( friction );
+		rbInfo.set_m_linearDamping( linearDamping );
+		rbInfo.set_m_angularDamping( angularDamping );
 
 		const body = new AmmoLib.btRigidBody( rbInfo );
-		// body.setFriction( 4 );
 		world.addRigidBody( body );
 
 		if ( mass > 0 ) {
@@ -144,7 +156,7 @@ async function AmmoPhysics() {
 
 	}
 
-	function handleInstancedMesh( mesh, mass, shape ) {
+	function handleInstancedMesh( mesh, shape, mass, restitution, friction, linearDamping, angularDamping ) {
 
 		const array = mesh.instanceMatrix.array;
 
@@ -163,6 +175,10 @@ async function AmmoPhysics() {
 			shape.calculateLocalInertia( mass, localInertia );
 
 			const rbInfo = new AmmoLib.btRigidBodyConstructionInfo( mass, motionState, shape, localInertia );
+			rbInfo.set_m_restitution( restitution );
+			rbInfo.set_m_friction( friction );
+			rbInfo.set_m_linearDamping( linearDamping );
+			rbInfo.set_m_angularDamping( angularDamping );
 
 			const body = new AmmoLib.btRigidBody( rbInfo );
 			world.addRigidBody( body );
@@ -284,9 +300,10 @@ async function AmmoPhysics() {
 		/**
 		 * Adds the given scene to this physics simulation. Only meshes with a
 		 * `physics` object in their {@link Object3D#userData} field will be honored.
-		 * The object can be used to store the mass of the mesh. E.g.:
+		 * The object can be used to store the mass, restitution, friction, linear damping and
+		 * angular damping of the mesh. E.g.:
 		 * ```js
-		 * box.userData.physics = { mass: 1 };
+		 * box.userData.physics = { mass: 1, restitution: 0, friction: 0.5, linearDamping: 0.1, angularDamping: 0.1 };
 		 * ```
 		 *
 		 * @method
@@ -302,6 +319,10 @@ async function AmmoPhysics() {
 		 * @name AmmoPhysics#addMesh
 		 * @param {Mesh} mesh The mesh to add.
 		 * @param {number} [mass=0] The mass in kg of the mesh.
+		 * @param {number} [restitution=0] The restitution of the mesh, usually from 0 to 1. Represents how "bouncy" objects are when they collide with each other.
+		 * @param {number} [friction=0.5] The friction of the mesh, usually from 0 to 1.
+		 * @param {number} [linearDamping=0] The linear damping of the mesh, from 0 to 1. Represents how quickly its translation slows down.
+		 * @param {number} [angularDamping=0] The angular damping of the mesh, from 0 to 1. Represents how quickly its rotation slows down.
 		 */
 		addMesh: addMesh,
 

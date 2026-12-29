@@ -4,7 +4,7 @@ import {MATH} from "../../../application/MATH.js";
 import {CanvasTexture, RepeatWrapping, Texture} from "../../../../../libs/three/Three.Core.js";
 import {JsonAsset} from "../../../application/load/JsonAsset.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
-import {Source} from "three";
+import {TextureSource} from "three";
 
 class AssetTexture {
     constructor(textureFileName) {
@@ -25,7 +25,7 @@ class AssetTexture {
         function initTx(txName) {
             settings.txName = txName;
             let assetLoaded = function(image) {
-                settings.texture.source = new Source(image)
+                settings.texture.source = new TextureSource(image)
                 settings.bitmap = image;
             //    console.log("bitmap assetLoaded", image);
 

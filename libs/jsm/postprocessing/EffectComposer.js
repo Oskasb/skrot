@@ -1,7 +1,7 @@
 import {
-	Clock,
 	HalfFloatType,
 	NoBlending,
+	Timer,
 	Vector2,
 	WebGLRenderTarget
 } from 'three';
@@ -15,7 +15,10 @@ import { ClearMaskPass, MaskPass } from './MaskPass.js';
  * Post-processing passes are executed in order of their addition/insertion.
  * The last pass is automatically rendered to screen.
  *
- * This module can only be used with {@link WebGLRenderer}.
+ * This module can only be used with {@link WebGLRenderer}. For modern post-processing
+ * and screen-space effects such as ambient occlusion ({@link GTAONode}, {@link SSAONode}),
+ * use {@link WebGPURenderer} (which automatically falls back to WebGL 2) with
+ * {@link RenderPipeline}.
  *
  * ```js
  * const composer = new EffectComposer( renderer );
@@ -121,12 +124,12 @@ class EffectComposer {
 		this.copyPass.material.blending = NoBlending;
 
 		/**
-		 * The internal clock for managing time data.
+		 * The internal timer for managing time data.
 		 *
 		 * @private
-		 * @type {Clock}
+		 * @type {Timer}
 		 */
-		this.clock = new Clock();
+		this.timer = new Timer();
 
 	}
 
@@ -215,9 +218,11 @@ class EffectComposer {
 
 		// deltaTime value is in seconds
 
+		this.timer.update();
+
 		if ( deltaTime === undefined ) {
 
-			deltaTime = this.clock.getDelta();
+			deltaTime = this.timer.getDelta();
 
 		}
 

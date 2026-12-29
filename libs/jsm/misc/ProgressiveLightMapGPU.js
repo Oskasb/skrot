@@ -4,7 +4,7 @@ import { add, float, mix, output, sub, texture, uniform, uv, vec2, vec4 } from '
 import { potpack } from '../libs/potpack.module.js';
 
 /**
- * Progressive Light Map Accumulator, by [zalo]{@link https://github.com/zalo/}.
+ * Progressive Light Map Accumulator, by [zalo](https://github.com/zalo/).
  *
  * To use, simply construct a `ProgressiveLightMap` object,
  * `plmap.addObjectsToLightMap(object)` an array of semi-static
@@ -17,7 +17,6 @@ import { potpack } from '../libs/potpack.module.js';
  * the texture-space effect you're looking for.
  *
  * This class can only be used with {@link WebGPURenderer}.
- * When using {@link WebGLRenderer}, import from `ProgressiveLightMap.js`.
  *
  * @three_import import { ProgressiveLightMap } from 'three/addons/misc/ProgressiveLightMapGPU.js';
  */
@@ -46,6 +45,7 @@ class ProgressiveLightMap {
 
 		this._lightMapContainers = [];
 		this._scene = new Scene();
+		this._scene.name = 'Progressive Light Map';
 		this._buffer1Active = false;
 		this._labelMesh = null;
 		this._blurringPlane = null;
@@ -98,6 +98,12 @@ class ProgressiveLightMap {
 			if ( object.geometry.hasAttribute( 'uv' ) === false ) {
 
 				console.warn( 'THREE.ProgressiveLightMap: All lightmap objects need uvs.' ); continue;
+
+			}
+
+			if ( object.geometry.hasAttribute( 'normal' ) === false ) {
+
+				console.warn( 'THREE.ProgressiveLightMap: All lightmap objects need normals.' ); continue;
 
 			}
 

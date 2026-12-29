@@ -6,6 +6,7 @@ import { Bone } from './Bone.js';
 import { Matrix4 } from '../math/Matrix4.js';
 import { DataTexture } from '../textures/DataTexture.js';
 import { generateUUID } from '../math/MathUtils.js';
+import { warn } from '../utils.js';
 
 const _offsetMatrix = /*@__PURE__*/ new Matrix4();
 const _identityMatrix = /*@__PURE__*/ new Matrix4();
@@ -70,6 +71,15 @@ class Skeleton {
 		this.boneMatrices = null;
 
 		/**
+		 * An array buffer holding the bone data of the previous frame.
+		 * Required for computing velocity.
+		 *
+		 * @type {?Float32Array}
+		 * @default null
+		 */
+		this.previousBoneMatrices = null;
+
+		/**
 		 * A texture holding the bone data for use
 		 * in the vertex shader.
 		 *
@@ -77,6 +87,15 @@ class Skeleton {
 		 * @default null
 		 */
 		this.boneTexture = null;
+
+		/**
+		 * A texture holding the bone data of the previous frame.
+		 * Required for computing velocity.
+		 *
+		 * @type {?DataTexture}
+		 * @default null
+		 */
+		this.previousBoneTexture = null;
 
 		this.init();
 
@@ -106,7 +125,7 @@ class Skeleton {
 
 			if ( bones.length !== boneInverses.length ) {
 
-				console.warn( 'THREE.Skeleton: Number of inverse bone matrices does not match amount of bones.' );
+				warn( 'Skeleton: Number of inverse bone matrices does not match amount of bones.' );
 
 				this.boneInverses = [];
 
@@ -125,6 +144,9 @@ class Skeleton {
 	/**
 	 * Computes the bone inverse matrices. This method resets {@link Skeleton#boneInverses}
 	 * and fills it with new matrices.
+	 *
+	 * The matrices are computed from the current world matrices of the bones. Make sure
+	 * they are up to date before calling this method, e.g. via {@link Object3D#updateMatrixWorld}.
 	 */
 	calculateInverses() {
 
@@ -193,7 +215,9 @@ class Skeleton {
 	}
 
 	/**
-	 * Resets the skeleton to the base pose.
+	 * Updates the bone matrices from the current world matrices of the bones and
+	 * the bone inverse matrices, and flags the bone texture for upload. This method
+	 * is automatically called by the renderer.
 	 */
 	update() {
 
@@ -304,13 +328,21 @@ class Skeleton {
 
 		}
 
+		if ( this.previousBoneTexture !== null ) {
+
+			this.previousBoneTexture.dispose();
+
+			this.previousBoneTexture = null;
+
+		}
+
 	}
 
 	/**
 	 * Setups the skeleton by the given JSON and bones.
 	 *
 	 * @param {Object} json - The skeleton as serialized JSON.
-	 * @param {Object<string, Bone>} bones - An array of bones.
+	 * @param {Object<string, Bone>} bones - A dictionary of bones, keyed by their UUID.
 	 * @return {Skeleton} A reference of this instance.
 	 */
 	fromJSON( json, bones ) {
@@ -324,7 +356,7 @@ class Skeleton {
 
 			if ( bone === undefined ) {
 
-				console.warn( 'THREE.Skeleton: No bone found with UUID:', uuid );
+				warn( 'Skeleton: No bone found with UUID:', uuid );
 				bone = new Bone();
 
 			}
@@ -350,7 +382,7 @@ class Skeleton {
 
 		const data = {
 			metadata: {
-				version: 4.6,
+				version: 4.7,
 				type: 'Skeleton',
 				generator: 'Skeleton.toJSON'
 			},

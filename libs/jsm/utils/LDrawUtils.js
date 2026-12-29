@@ -119,7 +119,7 @@ class LDrawUtils {
 
 		object.traverse( c => {
 
-			if ( c.isMesh | c.isLineSegments ) {
+			if ( c.isMesh || c.isLineSegments ) {
 
 				const elemSize = c.isMesh ? 3 : 2;
 
@@ -199,8 +199,8 @@ class LDrawUtils {
 
 		}
 
-		mergedObject.userData.constructionStep = 0;
-		mergedObject.userData.numConstructionSteps = 1;
+		mergedObject.userData.buildingStep = 0;
+		mergedObject.userData.numBuildingSteps = 1;
 
 		return mergedObject;
 

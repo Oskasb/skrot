@@ -56,6 +56,7 @@ class AnimationAction {
 		this._byClipCacheIndex = null; // for the memory manager
 
 		this._timeScaleInterpolant = null;
+		this._restoreTimeScale = null;
 		this._weightInterpolant = null;
 
 		/**
@@ -78,7 +79,7 @@ class AnimationAction {
 		 * loop state).
 		 *
 		 * @type {number}
-		 * @default Infinity
+		 * @default 0
 		 */
 		this.time = 0;
 
@@ -235,7 +236,9 @@ class AnimationAction {
 	}
 
 	/**
-	 * Defines the time when the animation should start.
+	 * Defines the time when the animation should start. The time is compared against
+	 * the global mixer time (see {@link AnimationMixer#time}), so to start after a delay,
+	 * pass `mixer.time + delay`.
 	 *
 	 * @param {number} time - The start time in seconds.
 	 * @return {AnimationAction} A reference to this animation action.
@@ -310,7 +313,8 @@ class AnimationAction {
 
 	/**
 	 * Fades the animation out by decreasing its weight gradually from `1` to `0`,
-	 * within the passed time interval.
+	 * within the passed time interval. When the fade completes, {@link AnimationAction#enabled}
+	 * is set to `false`, so call {@link AnimationAction#reset} before fading the action in again.
 	 *
 	 * @param {number} duration - The duration of the fade.
 	 * @return {AnimationAction} A reference to this animation action.
@@ -342,6 +346,10 @@ class AnimationAction {
 
 				startEndRatio = fadeOutDuration / fadeInDuration,
 				endStartRatio = fadeInDuration / fadeOutDuration;
+
+
+			fadeOutAction._restoreTimeScale = fadeOutAction.timeScale;
+			this._restoreTimeScale = this.timeScale;
 
 			fadeOutAction.warp( 1.0, startEndRatio, duration );
 			this.warp( endStartRatio, 1.0, duration );
@@ -511,6 +519,8 @@ class AnimationAction {
 
 		}
 
+		this._restoreTimeScale = null;
+
 		return this;
 
 	}
@@ -548,7 +558,7 @@ class AnimationAction {
 
 	}
 
-	// Interna
+	// Internal
 
 	_update( time, deltaTime, timeDirection, accuIndex ) {
 
@@ -683,8 +693,6 @@ class AnimationAction {
 
 				if ( time > interpolant.parameterPositions[ 1 ] ) {
 
-					this.stopWarping();
-
 					if ( timeScale === 0 ) {
 
 						// motion has halted, pause
@@ -692,10 +700,18 @@ class AnimationAction {
 
 					} else {
 
+						if ( this._restoreTimeScale !== null ) {
+
+							timeScale = this._restoreTimeScale;
+
+						}
+
 						// warp done - apply final time scale
 						this.timeScale = timeScale;
 
 					}
+
+					this.stopWarping();
 
 				}
 
@@ -847,6 +863,7 @@ class AnimationAction {
 
 			} else {
 
+				this._loopCount = loopCount;
 				this.time = time;
 
 			}
@@ -868,6 +885,8 @@ class AnimationAction {
 	_setEndings( atStart, atEnd, pingPong ) {
 
 		const settings = this._interpolantSettings;
+		const endingStart = settings.endingStart;
+		const endingEnd = settings.endingEnd;
 
 		if ( pingPong ) {
 
@@ -894,7 +913,21 @@ class AnimationAction {
 
 			} else {
 
-				settings.endingEnd 	 = WrapAroundEnding;
+				settings.endingEnd = WrapAroundEnding;
+
+			}
+
+		}
+
+		// invalidate cache when endings change
+
+		if ( settings.endingStart !== endingStart || settings.endingEnd !== endingEnd ) {
+
+			const interpolants = this._interpolants;
+
+			for ( let i = 0, n = interpolants.length; i !== n; ++ i ) {
+
+				interpolants[ i ]._cachedIndex = 0;
 
 			}
 

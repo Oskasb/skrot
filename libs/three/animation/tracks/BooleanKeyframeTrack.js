@@ -16,7 +16,7 @@ class BooleanKeyframeTrack extends KeyframeTrack {
 	 *
 	 * @param {string} name - The keyframe track's name.
 	 * @param {Array<number>} times - A list of keyframe times.
-	 * @param {Array<number>} values - A list of keyframe values.
+	 * @param {Array<boolean>} values - A list of keyframe values.
 	 */
 	constructor( name, times, values ) {
 
@@ -29,7 +29,7 @@ class BooleanKeyframeTrack extends KeyframeTrack {
 /**
  * The value type name.
  *
- * @type {String}
+ * @type {string}
  * @default 'bool'
  */
 BooleanKeyframeTrack.prototype.ValueTypeName = 'bool';
@@ -37,8 +37,8 @@ BooleanKeyframeTrack.prototype.ValueTypeName = 'bool';
 /**
  * The value buffer type of this keyframe track.
  *
- * @type {TypedArray|Array}
- * @default Array.constructor
+ * @type {(TypedArray.constructor|Array.constructor)}
+ * @default Array
  */
 BooleanKeyframeTrack.prototype.ValueBufferType = Array;
 

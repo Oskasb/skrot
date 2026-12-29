@@ -46,7 +46,7 @@ class SsrFx {
         function onWindowResize() {
             composer.setSize( window.innerWidth, window.innerHeight );
             groundReflector.getRenderTarget().setSize( window.innerWidth, window.innerHeight );
-            groundReflector.resolution.set( window.innerWidth, window.innerHeight );
+            groundReflector.resolutionScale = 1;
         }
 
     //    window.addEventListener( 'resize', onWindowResize );

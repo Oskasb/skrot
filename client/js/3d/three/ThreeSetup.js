@@ -93,11 +93,13 @@ class ThreeSetup {
 
         this.renderStart = performance.now();
 
+        if (!this.rendererReady) return; // WebGPU backend still initializing (renderer.init())
+
         if (this.postProcesses.length === 0) {
-            this.renderer.renderAsync(scn, cam);
+            this.renderer.render(scn, cam);
         } else {
             for (let i = 0;i<this.postProcesses.length; i++) {
-                this.postProcesses[i].renderAsync();
+                this.postProcesses[i].render();
             }
         }
 
@@ -132,7 +134,7 @@ class ThreeSetup {
 
         const camera = new PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.25, 40000 );
 
-           let renderer = new WebGPURenderer( { antialias:antialias, alpha:false, devicePixelRatio: pxRatio, reverseDepthBuffer: true, sortObjects: true, trackTimestamp: true });
+           let renderer = new WebGPURenderer( { antialias:antialias, alpha:false, devicePixelRatio: pxRatio, reversedDepthBuffer: true, sortObjects: true }); // trackTimestamp was removed in r188 (GPUTimer replaces it)
             renderer.setSize( window.innerWidth / pxScale, window.innerHeight / pxScale);
             renderer.toneMapping = ACESFilmicToneMapping;
             store.scene = scene;
@@ -142,6 +144,8 @@ class ThreeSetup {
             this.camera = camera;
             this.scene = scene;
             this.renderer = renderer;
+            this.rendererReady = false;
+            renderer.init().then(() => { this.rendererReady = true; });
 
         pipelineAPI.setCategoryKeyValue('SYSTEM', 'SCENE', scene);
         pipelineAPI.setCategoryKeyValue('SYSTEM', 'RENDERER', renderer);

@@ -159,24 +159,21 @@ class CSMShadowNode extends ShadowBaseNode {
 
 		this.camera = camera;
 
-		const data = { webGL: renderer.coordinateSystem === WebGLCoordinateSystem };
+		const data = {
+			webGL: renderer.coordinateSystem === WebGLCoordinateSystem,
+			reversedDepth: renderer.reversedDepthBuffer
+		};
 		this.mainFrustum = new CSMFrustum( data );
-
-		const light = this.light;
-		const parent = light.parent;
 
 		for ( let i = 0; i < this.cascades; i ++ ) {
 
 			const lwLight = new LwLight();
 			lwLight.castShadow = true;
 
-			const lShadow = light.shadow.clone();
+			const lShadow = this.shadow.clone();
 			lShadow.bias = lShadow.bias * ( i + 1 );
 
 			this.lights.push( lwLight );
-
-			parent.add( lwLight );
-			parent.add( lwLight.target );
 
 			lwLight.shadow = lShadow;
 
@@ -339,7 +336,7 @@ class CSMShadowNode extends ShadowBaseNode {
 
 				// expand the shadow extents by the fade margin if fade is enabled.
 				const camera = this.camera;
-				const far = Math.max( camera.far, this.maxFar );
+				const far = Math.min( camera.far, this.maxFar );
 				const linearDepth = frustum.vertices.far[ 0 ].z / ( far - camera.near );
 				const margin = 0.25 * Math.pow( linearDepth, 2.0 ) * ( far - camera.near );
 
@@ -362,6 +359,10 @@ class CSMShadowNode extends ShadowBaseNode {
 	 */
 	updateFrustums() {
 
+		// the frustums are computed with the camera when the node is initialized
+
+		if ( this.mainFrustum === null ) return;
+
 		this._getBreaks();
 		this._initCascades();
 		this._updateShadowBounds();
@@ -378,9 +379,9 @@ class CSMShadowNode extends ShadowBaseNode {
 	_setupFade() {
 
 		const cameraNear = reference( 'camera.near', 'float', this ).setGroup( renderGroup );
-		const cascades = reference( '_cascades', 'vec2', this ).setGroup( renderGroup ).label( 'cascades' );
+		const cascades = reference( '_cascades', 'vec2', this ).setGroup( renderGroup ).setName( 'cascades' );
 
-		const shadowFar = uniform( 'float' ).setGroup( renderGroup ).label( 'shadowFar' )
+		const shadowFar = uniform( 'float' ).setGroup( renderGroup ).setName( 'shadowFar' )
 			.onRenderUpdate( () => Math.min( this.maxFar, this.camera.far ) );
 
 		const linearDepth = viewZToOrthographicDepth( positionView.z, cameraNear, shadowFar ).toVar( 'linearDepth' );
@@ -460,9 +461,9 @@ class CSMShadowNode extends ShadowBaseNode {
 	_setupStandard() {
 
 		const cameraNear = reference( 'camera.near', 'float', this ).setGroup( renderGroup );
-		const cascades = reference( '_cascades', 'vec2', this ).setGroup( renderGroup ).label( 'cascades' );
+		const cascades = reference( '_cascades', 'vec2', this ).setGroup( renderGroup ).setName( 'cascades' );
 
-		const shadowFar = uniform( 'float' ).setGroup( renderGroup ).label( 'shadowFar' )
+		const shadowFar = uniform( 'float' ).setGroup( renderGroup ).setName( 'shadowFar' )
 			.onRenderUpdate( () => Math.min( this.maxFar, this.camera.far ) );
 
 		const linearDepth = viewZToOrthographicDepth( positionView.z, cameraNear, shadowFar ).toVar( 'linearDepth' );
@@ -492,6 +493,16 @@ class CSMShadowNode extends ShadowBaseNode {
 
 	}
 
+	build( builder ) {
+
+		// register before the shadow nodes so `updateBefore()` runs first
+
+		builder.addSequentialNode( this );
+
+		return super.build( builder );
+
+	}
+
 	setup( builder ) {
 
 		if ( this.camera === null ) this._init( builder );
@@ -503,8 +514,25 @@ class CSMShadowNode extends ShadowBaseNode {
 	updateBefore( /*builder*/ ) {
 
 		const light = this.light;
+		const parent = light.parent;
 		const camera = this.camera;
 		const frustums = this.frustums;
+
+		// make sure the placeholder light objects which represent the
+		// multiple cascade shadow casters are part of the scene graph
+
+		for ( let i = 0; i < this.lights.length; i ++ ) {
+
+			const lwLight = this.lights[ i ];
+
+			if ( lwLight.parent === null ) {
+
+				parent.add( lwLight.target );
+				parent.add( lwLight );
+
+			}
+
+		}
 
 		_lightDirection.subVectors( light.target.position, light.position ).normalize();
 
@@ -546,6 +574,9 @@ class CSMShadowNode extends ShadowBaseNode {
 			lwLight.target.position.copy( _center );
 			lwLight.target.position.add( _lightDirection );
 
+			lwLight.updateMatrixWorld();
+			lwLight.target.updateMatrixWorld();
+
 		}
 
 	}
@@ -561,8 +592,12 @@ class CSMShadowNode extends ShadowBaseNode {
 			const light = this.lights[ i ];
 			const parent = light.parent;
 
-			parent.remove( light.target );
-			parent.remove( light );
+			if ( parent !== null ) {
+
+				parent.remove( light.target );
+				parent.remove( light );
+
+			}
 
 		}
 
