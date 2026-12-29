@@ -80,6 +80,22 @@
 	</section>
 </aside>
 
+<div id="hud" aria-label="Net force and torque">
+	<div class="hud-group" data-group="force">
+		<button class="hud-title" type="button" aria-expanded="true" aria-controls="hud-force" title="Collapse or expand">
+			<span class="hud-caret" aria-hidden="true">▾</span>Net force <span class="hud-sub">aero + thrust, body axes</span><span class="hud-scale" id="hud-force-scale"></span>
+		</button>
+		<div class="hud-rows" id="hud-force"></div>
+	</div>
+	<div class="hud-group" data-group="torque">
+		<button class="hud-title" type="button" aria-expanded="true" aria-controls="hud-torque" title="Collapse or expand">
+			<span class="hud-caret" aria-hidden="true">▾</span>Net torque <span class="hud-sub">about the CoM</span><span class="hud-scale" id="hud-torque-scale"></span>
+		</button>
+		<div class="hud-rows" id="hud-torque"></div>
+	</div>
+	<div class="hud-foot" id="hud-foot"></div>
+</div>
+
 <div id="legend"></div>
 </body>
 </html>

@@ -44,6 +44,7 @@ const DEBUG_VIEWS = [
 	{ key: 'torque', label: 'Aero torque (axis)', color: 'MAGENTA', css: '#ff00ff', on: false },
 	{ key: 'points', label: 'Dynamic points', color: null, css: null, on: false },
 	{ key: 'streaks', label: 'Flow streaks', color: 'AQUA', css: '#00ffff', on: true },
+	{ key: 'hud', label: 'HUD: net force and torque', color: null, css: null, on: true },
 ];
 
 const settings = {
@@ -57,12 +58,16 @@ const settings = {
 	gravity: false,
 	vectorScale: -1.3, // log10 of metres per kN
 	debug: Object.fromEntries(DEBUG_VIEWS.map((d) => [d.key, d.on])),
+	hudCollapsed: { force: false, torque: false },
 };
 
 function loadSettings() {
 	try {
 		const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
-		if (saved) Object.assign(settings, saved, { debug: { ...settings.debug, ...(saved.debug || {}) } });
+		if (saved) Object.assign(settings, saved, {
+			debug: { ...settings.debug, ...(saved.debug || {}) },
+			hudCollapsed: { ...settings.hudCollapsed, ...(saved.hudCollapsed || {}) },
+		});
 	} catch (e) { /* private window or blocked storage: defaults */ }
 	const hashVehicle = decodeURIComponent(location.hash.slice(1));
 	if (hashVehicle) settings.vehicle = hashVehicle;
@@ -337,6 +342,127 @@ const fmt1 = (n) => (isFinite(n) ? n.toFixed(1) : 'NaN');
 
 let lastReadout = 0;
 
+// ---------------------------------------------------------------------------------------------- HUD
+
+// Net (integrated) force and torque: everything the flight model applied to the body in the last step, aero plus
+// engines, in body axes. Positive: forward / up / right, and nose up / nose right / right wing down.
+const HUD_FORCE = [
+	{ key: 'forward', label: 'Forward', short: 'Fwd' },
+	{ key: 'up', label: 'Up', short: 'Up' },
+	{ key: 'right', label: 'Right', short: 'Rgt' },
+];
+const HUD_TORQUE = [
+	{ key: 'pitch', label: 'Pitch', short: 'Pit' },
+	{ key: 'yaw', label: 'Yaw', short: 'Yaw' },
+	{ key: 'roll', label: 'Roll', short: 'Rol' },
+];
+const hudRows = {};
+const hudScale = { force: 0, torque: 0 };
+const netForce = new Vector3();
+const netTorque = new Vector3();
+let lastHud = 0;
+
+function buildHud() {
+	const make = (box, defs, group) => {
+		for (const d of defs) {
+			const row = document.createElement('div');
+			row.className = 'hud-row';
+			row.innerHTML = `<span class="hud-label">${d.label}</span><span class="hud-short">${d.short}</span>` +
+				'<div class="hud-bar"><div class="hud-fill"></div></div>' +
+				'<span class="hud-value"></span><span class="hud-gap"></span><span class="hud-split"></span>';
+			box.appendChild(row);
+			hudRows[group + d.key] = {
+				row, label: d.label,
+				fill: row.querySelector('.hud-fill'), value: row.querySelector('.hud-value'), split: row.querySelector('.hud-split'),
+			};
+		}
+	};
+	make(document.getElementById('hud-force'), HUD_FORCE, 'f');
+	make(document.getElementById('hud-torque'), HUD_TORQUE, 't');
+
+	// Each panel collapses to its three bars; the state is remembered with the other tunnel settings.
+	const hud = document.getElementById('hud');
+	const showCollapsed = () => {
+		hud.querySelectorAll('.hud-group').forEach((g) => {
+			const collapsed = !!settings.hudCollapsed[g.dataset.group];
+			g.classList.toggle('collapsed', collapsed);
+			g.querySelector('.hud-title').setAttribute('aria-expanded', String(!collapsed));
+		});
+		hud.classList.toggle('compact', settings.hudCollapsed.force && settings.hudCollapsed.torque);
+	};
+	hud.querySelectorAll('.hud-group').forEach((g) => {
+		g.querySelector('.hud-title').addEventListener('click', () => {
+			settings.hudCollapsed[g.dataset.group] = !settings.hudCollapsed[g.dataset.group];
+			showCollapsed();
+			saveSettings();
+		});
+	});
+	showCollapsed();
+}
+
+// Auto range: jumps up to the largest value at once, eases back down over a few seconds.
+function hudRange(group, values, dt, floor) {
+	const peak = Math.max(floor, ...values.map((v) => (isFinite(v) ? Math.abs(v) : 0))) * 1.15;
+	hudScale[group] = peak > hudScale[group] ? peak : hudScale[group] + (peak - hudScale[group]) * Math.min(1, dt * 0.6);
+	return hudScale[group];
+}
+
+function setHudRow(id, value, scale, split, unit) {
+	const row = hudRows[id];
+	const frac = isFinite(value) ? Math.min(1, Math.abs(value) / scale) : 0;
+	row.fill.style.width = (frac * 50) + '%';
+	row.fill.style.left = value >= 0 ? '50%' : (50 - frac * 50) + '%';
+	row.fill.classList.toggle('neg', value < 0);
+	row.value.textContent = unit(value);
+	row.split.textContent = split;
+	row.row.title = `${row.label}: ${unit(value)} (${split})`;
+}
+
+const fmtNm = (v) => fmtN(v).replace(/N$/, 'N·m');
+
+function updateHud(now) {
+	const hud = document.getElementById('hud');
+	hud.classList.toggle('hidden', !settings.debug.hud);
+	if (!settings.debug.hud || now - lastHud < 100) return;
+	const dt = lastHud ? (now - lastHud) / 1000 : 0.1;
+	lastHud = now;
+
+	const q = bodyObj.quaternion;
+	const axes = {
+		forward: new Vector3(0, 0, 1).applyQuaternion(q),
+		up: new Vector3(0, 1, 0).applyQuaternion(q),
+		right: new Vector3(-1, 0, 0).applyQuaternion(q),
+	};
+	const torqueAxes = { pitch: axes.right, yaw: axes.up.clone().negate(), roll: axes.forward };
+
+	netForce.copy(captured.aero).add(captured.thrust);
+	netTorque.copy(captured.aeroTorque).add(captured.thrustTorque);
+
+	const mass = piece.getMass() || 0;
+	const weight = mass * 9.81;
+
+	const fVals = HUD_FORCE.map((d) => netForce.dot(axes[d.key]));
+	const fScale = hudRange('force', fVals, dt, weight * 0.1 || 1000);
+	HUD_FORCE.forEach((d, i) => {
+		const ax = axes[d.key];
+		const g = weight ? ` · ${(fVals[i] / weight).toFixed(2)} g` : '';
+		setHudRow('f' + d.key, fVals[i], fScale, `aero ${fmtN(captured.aero.dot(ax))} · thrust ${fmtN(captured.thrust.dot(ax))}${g}`, fmtN);
+	});
+
+	const tVals = HUD_TORQUE.map((d) => netTorque.dot(torqueAxes[d.key]));
+	const tScale = hudRange('torque', tVals, dt, 1000);
+	HUD_TORQUE.forEach((d, i) => {
+		const ax = torqueAxes[d.key];
+		setHudRow('t' + d.key, tVals[i], tScale, `aero ${fmtNm(captured.aeroTorque.dot(ax))} · engines ${fmtNm(captured.thrustTorque.dot(ax))}`, fmtNm);
+	});
+
+	document.getElementById('hud-force-scale').textContent = `±${fmtN(fScale)}`;
+	document.getElementById('hud-torque-scale').textContent = `±${fmtNm(tScale)}`;
+	const total = netForce.length();
+	document.getElementById('hud-foot').textContent =
+		`|F| ${fmtN(total)}${weight ? ` (${(total / weight).toFixed(2)} g)` : ''} · |τ| ${fmtNm(netTorque.length())}. Positive: forward, up, right; nose up, nose right, right wing down.`;
+}
+
 function updateReadouts(rows, now) {
 	if (now - lastReadout < 200) return;
 	lastReadout = now;
@@ -587,6 +713,7 @@ function startLoop(grid) {
 			const rows = readSurfaceForces();
 			drawDebug(rows, frame.tpf);
 			updateReadouts(rows, performance.now());
+			updateHud(performance.now());
 		}
 		controls.update();
 
@@ -610,6 +737,7 @@ function loadVehicle() {
 		applyGravity();
 		releaseFree = true;
 		buildInputs();
+		buildHud();
 		const surfaces = Object.keys(loaded.surfaces).length;
 		const engines = Object.keys(loaded.propulsion).length;
 		document.getElementById('vehicle-info').textContent =

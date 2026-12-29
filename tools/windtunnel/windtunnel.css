@@ -21,7 +21,7 @@ html, body {
 }
 
 /* The client's GameScreen sets a tiny body font-size as a scale unit for the game UI; the tool panels set their own. */
-#sidebar, #legend { font-size: 13px; }
+#sidebar, #legend, #hud { font-size: 13px; }
 
 /* The client's asset-loading notice iframe points at skrot/html/, which has no copy next to this page. */
 .asynch_queue_feedback { display: none !important; }
@@ -121,7 +121,74 @@ table.surfaces tr.stall td { color: #fca5a5; }
 	z-index: 5;
 }
 
+/* HUD: net force and torque gauges over the viewport. */
+#hud {
+	position: fixed;
+	top: 12px;
+	right: 12px;
+	width: 340px;
+	max-width: calc(100vw - 366px);
+	background: var(--panel);
+	border: 1px solid var(--panel-border);
+	border-radius: 6px;
+	padding: 8px 10px;
+	z-index: 5;
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+#hud.hidden { display: none; }
+.hud-group + .hud-group { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--panel-border); }
+.hud-title {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	width: 100%;
+	margin: 0 0 4px;
+	padding: 0;
+	background: none;
+	border: 0;
+	color: var(--text);
+	font: inherit;
+	font-weight: 700;
+	text-align: left;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.hud-title:hover { border: 0; color: #fff; }
+.hud-title:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.hud-caret { display: inline-block; width: 10px; color: var(--muted); transition: transform 0.15s ease; }
+.hud-short { display: none; }
+.hud-sub { font-weight: 400; font-size: 11px; color: var(--muted); }
+.hud-scale { margin-left: auto; font-weight: 400; font-size: 11px; color: var(--muted); }
+.hud-row { display: grid; grid-template-columns: 60px 1fr 84px; align-items: center; column-gap: 6px; margin: 3px 0 0; }
+.hud-label { color: var(--muted); font-size: 12px; }
+.hud-value { text-align: right; font-weight: 600; }
+.hud-bar { position: relative; height: 10px; background: rgba(255, 255, 255, 0.06); border-radius: 2px; overflow: hidden; }
+.hud-bar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.35); }
+.hud-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--accent); }
+.hud-fill.neg { background: #c05a12; }
+.hud-split { grid-column: 2 / 4; font-size: 10.5px; color: var(--muted); }
+.hud-foot { margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+/* Collapsed group: the three bars stay, small, side by side with a short label; hover a bar for its value. */
+.hud-group.collapsed .hud-caret { transform: rotate(-90deg); }
+.hud-group.collapsed .hud-title { margin-bottom: 3px; }
+.hud-group.collapsed .hud-sub,
+.hud-group.collapsed .hud-scale,
+.hud-group.collapsed .hud-value,
+.hud-group.collapsed .hud-split,
+.hud-group.collapsed .hud-gap,
+.hud-group.collapsed .hud-label { display: none; }
+.hud-group.collapsed .hud-rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hud-group.collapsed .hud-row { grid-template-columns: auto 1fr; column-gap: 4px; margin: 0; pointer-events: auto; }
+.hud-group.collapsed .hud-short { display: inline; font-size: 10.5px; color: var(--muted); }
+.hud-group.collapsed .hud-bar { height: 6px; }
+.hud-group.collapsed + .hud-group { margin-top: 5px; padding-top: 4px; }
+#hud.compact { width: 240px; padding: 6px 8px; }
+#hud.compact .hud-foot { display: none; }
+
 @media (max-width: 700px) {
 	#sidebar { width: 100vw; bottom: auto; max-height: 55vh; border-right: 0; border-bottom: 1px solid var(--panel-border); }
 	#legend { display: none; }
+	#hud { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-width: none; }
 }
