@@ -22,6 +22,7 @@ let tempQuat = new Quaternion();
 let forceSum = new Vector3();
 let torqueSum = new Vector3();
 let dragTorqueSum = new Vector3();
+let boostTorque = new Vector3();
 
 let surfaceForwardVec3 = new Vector3();
 let tempForwardVec3 = new Vector3();
@@ -88,6 +89,8 @@ class ControllableForceProcessor {
                 }
             }
 
+            // The engine torque is summed in the body frame (point offsets x local thrust); applyTorque takes world space.
+            torqueSum.applyQuaternion(frameTransform.quaternion);
             AmmoAPI.applyForceAndTorqueToBody(forceSum, torqueSum, body);
 
         }
@@ -269,14 +272,16 @@ class ControllableForceProcessor {
                 }
             }
 
+            // TORQUE_BOOST: arcade torque from the stick inputs, in world space, added to the surface torque below.
+            boostTorque.set(0, 0, 0);
             let torqueBoost = MATH.curveQuad(getSetting(ENUMS.Settings.TORQUE_BOOST));
             if (torqueBoost !== 0) {
-                tempVec2.set(inputPitch, -inputYaw, -inputRoll)
-                const inputAmount = tempVec2.lengthSq();
+                boostTorque.set(inputPitch, -inputYaw, -inputRoll)
+                const inputAmount = boostTorque.lengthSq();
                 let cheatTorque = mass * 1000 * torqueBoost * stepTime;
                 let speedTorque = mass * 200 * MATH.curveSqrt(speedSq*0.5) * stepTime
-                tempVec2.multiplyScalar(cheatTorque + speedTorque)
-                tempVec2.applyQuaternion(frameTransform.quaternion)
+                boostTorque.multiplyScalar(cheatTorque + speedTorque)
+                boostTorque.applyQuaternion(frameTransform.quaternion)
                 if (cheatTorque !== 0 && inputAmount > 0.01) {
                     //    AmmoAPI.applyForceAndTorqueToBody(tempVec1, tempVec2, body)
                     //    tempVec1.set(1, 1, 1);
@@ -285,7 +290,7 @@ class ControllableForceProcessor {
                         //   tempVec2.copy(torqueSum);
                     //    tempVec2.multiplyScalar(0.0001)
                         //    tempVec2.applyQuaternion(frameTransform.quaternion)
-                        tempVec2.add(frameTransform.position)
+                        tempVec2.copy(boostTorque).add(frameTransform.position)
                         evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:frameTransform.position, to:tempVec2, color:'GREEN'});
                     }
                 }
@@ -296,14 +301,16 @@ class ControllableForceProcessor {
             AmmoAPI.setBodyDamping(body,   waterContact*0.1+waterContact*speed*0.04, 0.0001 + speed*0.0002 + waterContact*0.3);
 
             torqueSum.applyQuaternion(frameTransform.quaternion)
-            torqueSum.multiplyScalar(1)
-             tempVec2.add(torqueSum);
+            torqueSum.add(boostTorque);
 
             dragTorqueSum.applyQuaternion(frameTransform.quaternion)
             dragTorqueSum.multiplyScalar(10)
-            //    tempVec2.add(dragTorqueSum);
+            //    torqueSum.add(dragTorqueSum);
 
-            AmmoAPI.applyForceAndTorqueToBody(forceSum, tempVec2, body)
+            // Apply the surface torque (plus any TORQUE_BOOST) itself. It used to be added onto tempVec2, a scratch vector
+            // that held the boost torque when TORQUE_BOOST was set, but otherwise the last surface position, and the
+            // aircraft's world position on top when SHOW_FLIGHT_FORCES was on. All of that leaked into the torque.
+            AmmoAPI.applyForceAndTorqueToBody(forceSum, torqueSum, body)
 
 
         }
