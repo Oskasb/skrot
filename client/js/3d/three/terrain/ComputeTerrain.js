@@ -380,8 +380,12 @@ class ComputeTerrain {
                     CAMERA_POS.value.copy(camPos);
                 }
 
-                if (hasUpdate) {
-                    tileGeo.count = tileCount;
+                // Draw only the slots filled this frame. The visible tiles are packed into slots 0..tileCount-1;
+                // the slots after them keep the last tile written there, so drawing all of them leaves stale
+                // (usually coarse-LOD) sections behind when fewer tiles are visible. InstancedMesh draws mesh.count
+                // instances (a geometry has no count of its own); set it every frame, not only when a slot moved.
+                if (tile32mesh.count !== tileCount) {
+                    tile32mesh.count = tileCount;
                 }
 
             }
