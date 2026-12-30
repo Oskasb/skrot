@@ -24,7 +24,8 @@ function sampleSpatialState(controllable) {
     controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_ANGLE_SOUTH, MATH.angleInsideCircle(yaw+MATH.HALF_PI*2));
     controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_ANGLE_WEST, MATH.angleInsideCircle(yaw-MATH.HALF_PI));
 
-    if (controllable.assetInstance) {
+    // The physics body arrives after the asset instance (its model can already be loaded): wait for it.
+    if (controllable.assetInstance && controllable.assetInstance.getObj3d().userData.body) {
         const ammoVel = controllable.assetInstance.getObj3d().userData.body.getLinearVelocity();
         const assetStatus = controllable.assetInstance.status;
         tempVec.set(ammoVel.x(), ammoVel.y(), ammoVel.z());

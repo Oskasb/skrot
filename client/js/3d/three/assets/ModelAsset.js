@@ -74,6 +74,8 @@ class ModelAsset {
                 let obj3d = subscribers[i];
                 obj3d.userData.modelCallback(instantiate(obj3d))
             }
+            // Later subscribers (another instance of an already loaded model) get theirs at once in subscribe().
+            ready = true;
         }
 
         function initAsset(modelFileName) {
