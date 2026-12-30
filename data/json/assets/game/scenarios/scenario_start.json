@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T18:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_start",
+    "controllables": ["scenario_start__controllables_controllable_enterprise"],
+    "terrain": false,
+    "keep_ui": true
+  }
+}

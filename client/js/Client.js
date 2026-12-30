@@ -27,6 +27,12 @@ import {getSetting} from "./application/utils/StatusUtils.js";
 import {debugDrawControllable} from "./application/utils/DebugUtils.js";
 import {Vector3} from "three/webgpu";
 import {CarrierControl} from "./game/player/CarrierControl.js";
+import {loadConfigDoc} from "./application/physics/PhysicsConfigLoader.js";
+
+// The host carrier is the first controllable of the start scenario (game:Scenario); without the doc, these values.
+// Yaw pi: the carrier faces +Z in its own frame, and sails towards world -Z here as it always has.
+const START_SCENARIO = 'scenario_start';
+const HOST_DEFAULT = {id: 'controllable_enterprise', pos: [-2800, 0, 18000], rot: [0, Math.PI, 0]};
 
 
 let gameWorld = new GameWorld();
@@ -64,8 +70,23 @@ function startGameWorld() {
         ctrl.call.playerControl(true)
     }
 
-    // Yaw pi: the carrier faces +Z in its own frame, and sails towards world -Z here as it always has.
-    getGameWorld().call.loadGamePiece('controllable_enterprise', cvn, [-2800, 0, 18000], [0, Math.PI, 0])
+    function spawnHost(host) {
+        getGameWorld().call.loadGamePiece(host.id, cvn, host.pos, host.rot || HOST_DEFAULT.rot)
+    }
+
+    let spawned = false; // the doc callback runs again on every reload
+    const found = loadConfigDoc(START_SCENARIO, function(scenario) {
+        if (spawned) return;
+        spawned = true;
+        const host = scenario && scenario['controllables'] && scenario['controllables'][0];
+        if (host && host.id && host.pos) {
+            spawnHost(host);
+        } else {
+            console.warn(START_SCENARIO + ' has no host controllable with a position: using the default');
+            spawnHost(HOST_DEFAULT);
+        }
+    });
+    if (!found) spawnHost(HOST_DEFAULT);
 
 }
 
