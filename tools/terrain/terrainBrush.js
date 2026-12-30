@@ -1,4 +1,4 @@
-// Terrain shaping brushes (raise, lower, flatten) on the loaded terrain's height grid.
+// Terrain shaping brushes (raise, lower, flatten, smooth) on the loaded terrain's height grid.
 //
 // Heights are edited in the client's heightArray (stored heights: world - heightOffset) through ComputeTerrain's
 // edit access; every frame of a stroke commits the touched rectangle to the GPU height buffer, the height texture
@@ -91,6 +91,38 @@ class TerrainBrush {
 		const z0 = Math.max(0, Math.floor(cz - r)), z1 = Math.min(side - 1, Math.ceil(cz + r));
 		if (x1 < x0 || z1 < z0) return;
 		const inner = Math.min(0.999, this.hardness);
+		// Smooth reads neighbours from a copy of the area taken before this step, so the result does not depend on
+		// the order texels are visited in.
+		const smoothing = this.mode === 'smooth';
+		// Box blur window: a quarter of the brush radius (1..8 texels), so smoothing works at the brush's own scale;
+		// a stroke repeats it every frame. Separable (rows, then columns) over the snapshot.
+		const K = Math.max(1, Math.min(8, Math.round(r * 0.25)));
+		let blurred = null, sx0 = 0, sz0 = 0, sw = 0;
+		if (smoothing) {
+			sx0 = Math.max(0, x0 - K); sz0 = Math.max(0, z0 - K);
+			const sx1 = Math.min(side - 1, x1 + K), sz1 = Math.min(side - 1, z1 + K);
+			sw = sx1 - sx0 + 1;
+			const sh = sz1 - sz0 + 1;
+			const snapshot = new Float32Array(sw * sh);
+			for (let z = sz0; z <= sz1; z++) snapshot.set(heights.subarray(z * side + sx0, z * side + sx1 + 1), (z - sz0) * sw);
+			const rows = new Float32Array(sw * sh);
+			for (let z = 0; z < sh; z++) {
+				for (let x = 0; x < sw; x++) {
+					let sum = 0, n = 0;
+					for (let k = Math.max(0, x - K); k <= Math.min(sw - 1, x + K); k++) { sum += snapshot[z * sw + k]; n++; }
+					rows[z * sw + x] = sum / n;
+				}
+			}
+			blurred = new Float32Array(sw * sh);
+			for (let x = 0; x < sw; x++) {
+				for (let z = 0; z < sh; z++) {
+					let sum = 0, n = 0;
+					for (let k = Math.max(0, z - K); k <= Math.min(sh - 1, z + K); k++) { sum += rows[k * sw + x]; n++; }
+					blurred[z * sw + x] = sum / n;
+				}
+			}
+		}
+		const neighbourAverage = (x, z) => blurred[(z - sz0) * sw + (x - sx0)];
 		for (let z = z0; z <= z1; z++) {
 			for (let x = x0; x <= x1; x++) {
 				const d = Math.hypot(x - cx, z - cz) / r;
@@ -104,6 +136,7 @@ class TerrainBrush {
 				if (this.mode === 'raise') h += this.strength * dt * w;
 				else if (this.mode === 'lower') h -= this.strength * dt * w;
 				else if (this.mode === 'flatten') h += (s.target - h) * Math.min(1, this.strength * 0.05 * dt * w);
+				else if (smoothing) h += (neighbourAverage(x, z) - h) * Math.min(1, this.strength * 0.05 * dt * w);
 				heights[i] = Math.min(maxStoredHeight, Math.max(0, h));
 			}
 		}

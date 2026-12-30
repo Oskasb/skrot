@@ -1,5 +1,5 @@
 // Terrain: the game world (environment, terrain, ocean, plants, forests, buildings) with switches for each part,
-// and brushes that shape the terrain heights (raise, lower, flatten) and save them as the Float32 height grid.
+// and brushes that shape the terrain heights (raise, lower, flatten, smooth) and save them as the Float32 height grid.
 //
 // The world is started the way a scenario with terrain starts it (GameScenario): initEnvironment, shadows,
 // initComputeTerrain, then activateSites. Sites activate from low-frequency camera callbacks, which in the game come
