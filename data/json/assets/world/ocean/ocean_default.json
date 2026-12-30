@@ -8,12 +8,21 @@
     "id": "ocean_default",
     "colors": {"deep": "#123a5c", "shallow": "#2f8592", "foam": "#e6eff2"},
     "depth": {"shallow": 2, "deep": 40},
-    "surface": {"roughness": 0.3, "metalness": 0.55},
+    "surface": {"roughness": 0.21, "metalness": 0.86},
     "waves": {
-      "count": 6, "amplitude": 1.2, "wavelength": 180, "lengthFalloff": 0.71, "amplitudeFalloff": 0.68,
-      "direction": 30, "spread": 70, "speed": 1, "steepness": 0.45, "groupSize": 900, "groupStrength": 0.6
+      "count": 4,
+      "amplitude": 1.05,
+      "wavelength": 145,
+      "lengthFalloff": 0.69,
+      "amplitudeFalloff": 0.68,
+      "direction": 12,
+      "spread": 73,
+      "speed": 0.95,
+      "steepness": 0.3,
+      "groupSize": 1620,
+      "groupStrength": 0.57
     },
-    "detail": {"count": 6, "wavelength": 24, "strength": 0.6, "speed": 1, "fadeDistance": 900},
-    "foam": {"shoreDepth": 1.5, "shore": 0.8, "crest": 0.35, "crestHeight": 0.75, "scale": 14}
+    "detail": {"count": 3, "wavelength": 22.5, "strength": 0.6, "speed": 1, "fadeDistance": 900},
+    "foam": {"shoreDepth": 3.4, "shore": 0.36, "crest": 0.29, "crestHeight": 0.23, "scale": 8}
   }
 }

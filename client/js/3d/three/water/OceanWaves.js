@@ -9,10 +9,14 @@
 //
 // Water depth below sea level comes from the terrain height texture; it blends the shallow and deep colours and drives
 // the shore foam. Crest foam forms where the waves are high.
+//
+// The same waves run on the CPU (oceanSurfaceHeight) for buoyancy: the shader reads the ocean's own time uniform, set
+// from the game time each frame, and the wave groups use a JavaScript port of the MaterialX Perlin noise the shader
+// uses, so floating bodies follow the visible surface.
 
 import { Color } from "../../../../../libs/three/Three.Core.js";
 import {
-    clamp, cos, float, max, mix, mx_noise_float, sin, smoothstep, sqrt, time, uniform, vec2, vec3,
+    clamp, cos, float, max, mix, mx_noise_float, sin, smoothstep, sqrt, uniform, vec2, vec3,
 } from "../../../../../libs/three/Three.TSL.js";
 
 const MAX_WAVES = 8;
@@ -35,6 +39,7 @@ const OCEAN_DEFAULTS = {
 /** The uniforms the ocean shader reads (one set per ocean). */
 function createOceanUniforms() {
     return {
+        time: uniform(0), // game time (s): set by the ocean each frame, read by the CPU waves too
         deep: uniform(new Color()), shallow: uniform(new Color()), foam: uniform(new Color()),
         depthShallow: uniform(2), depthDeep: uniform(40),
         roughness: uniform(0.3), metalness: uniform(0.55),
@@ -100,7 +105,7 @@ function applyOceanParams(u, data) {
 function oceanWaves(u, x, y) {
     let h = float(0), dx = float(0), dy = float(0), px = float(0), py = float(0);
     // Wave groups: slow noise that varies the amplitude.
-    const n = mx_noise_float(vec3(x.div(u.groupSize), y.div(u.groupSize), time.mul(0.015)));
+    const n = mx_noise_float(vec3(x.div(u.groupSize), y.div(u.groupSize), u.time.mul(0.015)));
     const group = float(1).sub(u.groupStrength.mul(float(0.5).sub(n.mul(0.5))));
     for (let i = 0; i < MAX_WAVES; i++) {
         const active = clamp(u.waveCount.sub(i), 0, 1);
@@ -110,7 +115,7 @@ function oceanWaves(u, x, y) {
         const angle = u.direction.add(u.spread.mul(SPREAD[i]));
         const ddx = cos(angle), ddy = sin(angle).negate(); // world (cos, sin) -> local y = -z
         const omega = sqrt(k.mul(GRAVITY)).mul(u.speed);
-        const theta = k.mul(ddx.mul(x).add(ddy.mul(y))).sub(omega.mul(time)).add(i * GOLDEN_ANGLE);
+        const theta = k.mul(ddx.mul(x).add(ddy.mul(y))).sub(omega.mul(u.time)).add(i * GOLDEN_ANGLE);
         const s = sin(theta), c = cos(theta);
         h = h.add(amp.mul(s));
         const ak = amp.mul(k).mul(c);
@@ -128,7 +133,7 @@ function oceanWaves(u, x, y) {
 function oceanDetail(u, x, y, distance) {
     let dx = float(0), dy = float(0);
     const fade = clamp(float(1).sub(distance.div(u.detailFade)), 0, 1).pow(1.5);
-    const vary = mx_noise_float(vec3(x.div(170), y.div(170), time.mul(0.04))).mul(0.35).add(0.85);
+    const vary = mx_noise_float(vec3(x.div(170), y.div(170), u.time.mul(0.04))).mul(0.35).add(0.85);
     for (let j = 0; j < MAX_WAVES; j++) {
         const active = clamp(u.detailCount.sub(j), 0, 1);
         const lambda = u.detailWavelength.mul(Math.pow(0.73, j));
@@ -136,7 +141,7 @@ function oceanDetail(u, x, y, distance) {
         const angle = u.direction.add(float(Math.PI * 0.8).mul(DETAIL_SPREAD[j]));
         const ddx = cos(angle), ddy = sin(angle).negate();
         const omega = sqrt(k.mul(GRAVITY)).mul(u.detailSpeed);
-        const theta = k.mul(ddx.mul(x).add(ddy.mul(y))).sub(omega.mul(time)).add(j * GOLDEN_ANGLE + 1.3);
+        const theta = k.mul(ddx.mul(x).add(ddy.mul(y))).sub(omega.mul(u.time)).add(j * GOLDEN_ANGLE + 1.3);
         const slope = u.detailStrength.mul(0.12 * Math.pow(0.86, j)).mul(active).mul(cos(theta));
         dx = dx.add(slope.mul(ddx));
         dy = dy.add(slope.mul(ddy));
@@ -150,7 +155,7 @@ function oceanDetail(u, x, y, distance) {
  */
 function oceanColor(u, depth, waveHeight, x, y) {
     const water = mix(u.shallow, u.deep, smoothstep(u.depthShallow, u.depthDeep, depth));
-    const patches = mx_noise_float(vec3(x.div(u.foamScale), y.div(u.foamScale), time.mul(0.25))).mul(0.5).add(0.5);
+    const patches = mx_noise_float(vec3(x.div(u.foamScale), y.div(u.foamScale), u.time.mul(0.25))).mul(0.5).add(0.5);
     const shore = float(1).sub(smoothstep(0, u.shoreDepth, depth)).mul(u.shoreFoam).mul(patches.mul(0.7).add(0.3));
     const crestLevel = waveHeight.div(u.amplitudeSum);
     const crest = smoothstep(u.crestHeight, 1, crestLevel).mul(u.crestFoam).mul(patches);
@@ -158,4 +163,87 @@ function oceanColor(u, depth, waveHeight, x, y) {
     return { color: mix(water, u.foam, foam), foam };
 }
 
-export { MAX_WAVES, OCEAN_DEFAULTS, createOceanUniforms, oceanParams, applyOceanParams, oceanWaves, oceanDetail, oceanColor };
+// ---------------------------------------------------------------------------------------------- CPU waves
+
+// MaterialX Perlin noise (libs/three/nodes/materialx/MaterialXNoise.js: mx_perlin_noise_float on a vec3), in JavaScript.
+const rotl32 = (x, k) => ((x << k) | (x >>> (32 - k))) >>> 0;
+function bjfinal(a, b, c) {
+    c = (c ^ b) >>> 0; c = (c - rotl32(b, 14)) >>> 0;
+    a = (a ^ c) >>> 0; a = (a - rotl32(c, 11)) >>> 0;
+    b = (b ^ a) >>> 0; b = (b - rotl32(a, 25)) >>> 0;
+    c = (c ^ b) >>> 0; c = (c - rotl32(b, 16)) >>> 0;
+    a = (a ^ c) >>> 0; a = (a - rotl32(c, 4)) >>> 0;
+    b = (b ^ a) >>> 0; b = (b - rotl32(a, 14)) >>> 0;
+    c = (c ^ b) >>> 0; c = (c - rotl32(b, 24)) >>> 0;
+    return c;
+}
+function hashInt3(x, y, z) {
+    const seed = (0xdeadbeef + (3 << 2) + 13) >>> 0;
+    return bjfinal((seed + (x >>> 0)) >>> 0, (seed + (y >>> 0)) >>> 0, (seed + (z >>> 0)) >>> 0);
+}
+function gradient(hash, x, y, z) {
+    const h = hash & 15;
+    const u = h < 8 ? x : y;
+    const v = h < 4 ? y : (h === 12 || h === 14 ? x : z);
+    return (h & 1 ? -u : u) + (h & 2 ? -v : v);
+}
+const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+function perlinNoise3(px, py, pz) {
+    const X = Math.floor(px), Y = Math.floor(py), Z = Math.floor(pz);
+    const fx = px - X, fy = py - Y, fz = pz - Z;
+    const u = fade(fx), v = fade(fy), w = fade(fz);
+    const g = (dx, dy, dz) => gradient(hashInt3(X + dx, Y + dy, Z + dz), fx - dx, fy - dy, fz - dz);
+    const s1 = 1 - u, t1 = 1 - v, r1 = 1 - w;
+    const r = r1 * (t1 * (g(0, 0, 0) * s1 + g(1, 0, 0) * u) + v * (g(0, 1, 0) * s1 + g(1, 1, 0) * u))
+        + w * (t1 * (g(0, 0, 1) * s1 + g(1, 0, 1) * u) + v * (g(0, 1, 1) * s1 + g(1, 1, 1) * u));
+    return 0.982 * r;
+}
+
+/** The large waves at a plane point (local x / y) and time, as the shader's oceanWaves computes them. */
+function wavesAt(u, x, y, t) {
+    const v = (k) => u[k].value;
+    const n = perlinNoise3(x / v('groupSize'), y / v('groupSize'), t * 0.015);
+    const group = 1 - v('groupStrength') * (0.5 - n * 0.5);
+    let h = 0, sx = 0, sy = 0;
+    for (let i = 0; i < MAX_WAVES; i++) {
+        const active = Math.min(1, Math.max(0, v('waveCount') - i));
+        if (!active) continue;
+        const k = (Math.PI * 2) / (v('wavelength') * Math.pow(v('lengthFalloff'), i));
+        const amp = v('amplitude') * Math.pow(v('amplitudeFalloff'), i) * active * group;
+        const angle = v('direction') + v('spread') * SPREAD[i];
+        const dx = Math.cos(angle), dy = -Math.sin(angle);
+        const omega = Math.sqrt(k * GRAVITY) * v('speed');
+        const theta = k * (dx * x + dy * y) - omega * t + i * GOLDEN_ANGLE;
+        const c = Math.cos(theta);
+        h += amp * Math.sin(theta);
+        const q = v('steepness') / Math.max(k * v('amplitudeSum'), 1e-3);
+        sx += q * amp * dx * c;
+        sy += q * amp * dy * c;
+    }
+    return { height: h, shiftX: sx, shiftY: sy };
+}
+
+let activeOcean = null; // the uniforms of the ocean in the scene
+
+/** The ocean whose waves oceanSurfaceHeight reports (called by the ocean when it is set up). */
+function registerOcean(u) {
+    activeOcean = u;
+}
+
+/**
+ * Height (m, relative to sea level 0) of the ocean surface at a world x / z, now: the shader's waves, with the
+ * Gerstner sideways shift undone (the surface point that ends up above x / z) - 0 without an ocean.
+ */
+function oceanSurfaceHeight(worldX, worldZ, t = activeOcean ? activeOcean.time.value : 0) {
+    if (!activeOcean) return 0;
+    const tx = worldX, ty = -worldZ; // plane coordinates: local y = -world z
+    let x = tx, y = ty;
+    for (let k = 0; k < 3; k++) {
+        const w = wavesAt(activeOcean, x, y, t);
+        x = tx - w.shiftX;
+        y = ty - w.shiftY;
+    }
+    return wavesAt(activeOcean, x, y, t).height;
+}
+
+export { MAX_WAVES, OCEAN_DEFAULTS, createOceanUniforms, oceanParams, applyOceanParams, oceanWaves, oceanDetail, oceanColor, registerOcean, oceanSurfaceHeight, perlinNoise3 };

@@ -16,6 +16,7 @@ import {AmmoVehicle} from "./AmmoVehicle.js";
 import {Object3D} from "three/webgpu";
 import {Quaternion} from "three";
 import {getSetting} from "../utils/StatusUtils.js";
+import {oceanSurfaceHeight} from "../../3d/three/water/OceanWaves.js";
 
 const tempVec = new Vector3();
 
@@ -62,7 +63,6 @@ class PhysicalModel {
             MATH.testVec3ForNaN (obj3d.position)
             splashEvt.velocity.copy(getBodyVelocity(obj3d.userData.body));
             let isFloating = 0;
-            let time = getFrame().gameTime
             for (let i = 0; i < buoyancy.length; i++) {
                 tempVec.x = buoyancy[i].pos.x;
                 tempVec.y = buoyancy[i].pos.y;
@@ -77,8 +77,9 @@ class PhysicalModel {
 
                 tempVec2.set(0, 0, 0);
 
-                let waveHeight = Math.cos(time*0.8+(tempVec.x+tempVec.z*0.2)*0.04)
-                let submersion = calcBoxSubmersion(tempVec.y  + waveHeight, size)
+                // The ocean surface here, from the same waves the ocean shader draws.
+                let waterHeight = oceanSurfaceHeight(tempVec.x, tempVec.z)
+                let submersion = calcBoxSubmersion(tempVec.y - waterHeight, size)
 
                 if (submersion > 0) {
                     isFloating = 1;

@@ -58,7 +58,7 @@ import {loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {activateWorldEffects} from "../assets/WorldEffect.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {terrainHeightAtNode} from "../terrain/ComputeTerrain.js";
-import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanWaves, oceanParams} from "./OceanWaves.js";
+import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
 
 // The ocean surface's look comes from a world:Ocean document (OceanWaves.js has the wave model); the editor can change
 // it live through call.applyParams.
@@ -73,6 +73,7 @@ class Ocean {
         const visuals = { water: null, splashes: null, visible: true };
         const oceanUniforms = createOceanUniforms();
         let oceanData = applyOceanParams(oceanUniforms, null);
+        registerOcean(oceanUniforms); // buoyancy reads the same waves (oceanSurfaceHeight)
         jsonAsset(OCEAN_DOC, (data) => { oceanData = applyOceanParams(oceanUniforms, data); });
         this.call = {
             setVisible: function(visible) {
@@ -394,6 +395,7 @@ class Ocean {
             function update(){
 
                 tpf.value = getFrame().tpf;
+                oceanUniforms.time.value = getFrame().gameTime; // the waves' clock, shared with buoyancy
 
                 let camera = ThreeAPI.getCamera();
                 if (camera) {
