@@ -3,6 +3,7 @@ import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, removeElementClass} from "./DomUtils.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
 import {DomSettings} from "./DomSettings.js";
+import {isFullscreen, needsFullscreenButton, onFullscreenChange, toggleFullscreen} from "../MobileKiosk.js";
 import {remove} from "../../../../../libs/jsm/libs/tween.module.js";
 
 class DomWorldHud {
@@ -46,7 +47,30 @@ class DomWorldHud {
 
         }
 
+        function setupFullscreenButton() {
+            if (!needsFullscreenButton()) {
+                return;
+            }
+            const div = rightBarElement.call.getChildElement('button_fullscreen');
+            div.style.display = '';
+            // The bar starts one button higher, so that the settings button keeps its place above the trim controls.
+            addElementClass(rightBarElement.container, 'bar_right_fullscreen');
+
+            function showState(on) {
+                if (on) addElementClass(div, 'bar_button_active');
+                else removeElementClass(div, 'bar_button_active');
+            }
+
+            addClickFunction(div, function() {
+                const advice = toggleFullscreen();
+                if (advice) window.alert(advice);
+            });
+            onFullscreenChange(showState);
+            showState(isFullscreen());
+        }
+
         function rightBarReady() {
+            setupFullscreenButton();
             buttonDivs.settingsDiv = rightBarElement.call.getChildElement('button_settings');
             addClickFunction(buttonDivs.settingsDiv, toggleSettings)
             ThreeAPI.registerPrerenderCallback(update);

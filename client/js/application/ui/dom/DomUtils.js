@@ -1,3 +1,4 @@
+import {attachKiosk} from "../MobileKiosk.js";
 import {MATH} from "../../MATH.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {Vector2} from "three";
@@ -127,6 +128,7 @@ let refDiv;
         iframe.setAttribute('src', source);
         iframe.setAttribute('name', id);
         iframe.onload = function(){
+            attachKiosk(iframe.contentDocument);
             loadedCallback(iframe);
         };
 

@@ -50,10 +50,18 @@ class GameScreen {
 
     notifyResize() {
         this.pxRatio = window.devicePixelRatio;
-        this.width = this.gameScreen.offsetWidth;
-        this.height = this.gameScreen.offsetHeight;
-        this.left = this.gameScreen.offsetLeft;
-        this.top = this.gameScreen.offsetTop;
+        if (this.gameScreen === document.body) {
+            // The whole window: on phones the body keeps clear of the camera notch, and the view goes under it.
+            this.width = window.innerWidth;
+            this.height = window.innerHeight;
+            this.left = 0;
+            this.top = 0;
+        } else {
+            this.width = this.gameScreen.offsetWidth;
+            this.height = this.gameScreen.offsetHeight;
+            this.left = this.gameScreen.offsetLeft;
+            this.top = this.gameScreen.offsetTop;
+        }
         this.resolution = this.getResolution();
         this.sizeFactor = this.resolution / this.percentZoom;
         document.body.style.fontSize = this.sizeFactor+"px";
@@ -145,38 +153,6 @@ class GameScreen {
 
     setZoomFactor = function(factor) {
         return this.percentZoom = 100*factor;
-    };
-
-    goFullscreen = function() {
-
-        let el = document.body;
-
-        if (el.requestFullscreen) {
-            el.requestFullscreen()
-        } else if (el.msRequestFullscreen) {
-            el.msRequestFullscreen()
-        } else if (el.mozRequestFullScreen) {
-            el.mozRequestFullScreen()
-        } else if (el.webkitRequestFullscreen) {
-            el.webkitRequestFullscreen()
-        }
-
-    };
-
-    exitFullscreen = function() {
-
-        let el = document;
-
-        if (el.exitFullscreen) {
-            el.exitFullscreen()
-        } else if (el.msExitFullscreen) {
-            el.msExitFullscreen()
-        } else if (el.mozCancelFullScreen) {
-            el.mozCancelFullScreen()
-        } else if (el.webkitExitFullscreen) {
-            el.webkitExitFullscreen()
-        }
-
     };
 
     fitView(vec3) {
