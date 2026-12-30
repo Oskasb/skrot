@@ -30,6 +30,7 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
 import { SurfaceEditor } from './surfaceEditor.js';
 import { PieceLightTexture } from '../../client/js/game/pieces/PieceLightTexture.js';
+import { setParticleFrameVelocity } from '../../client/js/3d/three/fx/ParticleNodes.js';
 import { engineState, throttleForStage } from '../../client/js/game/controls/EngineEnvelope.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
@@ -899,6 +900,13 @@ function startLoop(grid) {
 			bodyTransformToObj3d(body, bodyObj);
 			drawFrame.position.copy(piece.getObj3d().position);
 			drawFrame.quaternion.copy(piece.getObj3d().quaternion);
+			// Fixed / Gimbal hold the vehicle still with its body moving through the air: draw particles in the
+			// vehicle's frame, so exhaust trails behind as in flight. Free flies for real: world frame.
+			if (settings.mount === 'free') setParticleFrameVelocity(0, 0, 0);
+			else {
+				const v = getBodyVelocity(body);
+				setParticleFrameVelocity(-v.x, -v.y, -v.z);
+			}
 			updateFlow();
 			// Follow the vehicle (altitude changes, Free flight) without fighting the orbit. Follows the vehicle's visual,
 			// as the game camera does: the visual is aligned to the body in a postrender callback, so in this frame it

@@ -23,6 +23,16 @@ import {customSpriteUv8x8} from "./NodeParticleGeometry.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {MATH} from "../../../application/MATH.js";
 
+// Velocity of the frame particles are drawn in, shared by every pool. The game draws in the world frame (0). A tool
+// that holds a vehicle still while giving its body a velocity (the windtunnel's mount) draws in the vehicle's frame:
+// it sets minus the body's velocity, so a particle is drawn where it would be relative to the moving vehicle
+// (world position minus vehicle velocity times the particle's age) and exhaust trails behind as in flight.
+const frameVelocity = uniform(new Vector3());
+
+function setParticleFrameVelocity(x, y, z) {
+    frameVelocity.value.set(x, y, z);
+}
+
 let tempVec = new Vector3();
 const DEG = Math.PI / 180;
 
@@ -199,7 +209,7 @@ class ParticleNodes {
             const frictionDrag = max(0, ONE.sub(lifeTimeFraction.mul(pVelInherit.y)))
             const fall = vec3(0, pGravity.x.mul(age).mul(age).mul(0.5), 0);
 
-            return particlePosition.add(velocityOffset.mul(frictionDrag)).add(fall)
+            return particlePosition.add(velocityOffset.mul(frictionDrag)).add(fall).add(frameVelocity.mul(age))
 
         } );
 
@@ -515,4 +525,4 @@ class ParticleNodes {
     }
 }
 
-export { ParticleNodes }
+export { ParticleNodes, setParticleFrameVelocity }
