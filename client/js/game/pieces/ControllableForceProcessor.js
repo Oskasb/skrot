@@ -200,11 +200,14 @@ class ControllableForceProcessor {
 
                         let aoaX = surface.getStatus(ENUMS.SurfaceStatus.AOA_X)
                         let surfaceArea = surface.scale.x * surface.scale.z;
-                        liftY = 1.2 * MATH.curveLift(aoaX) * speedSq * surfaceArea * airDensity + addUpForce * 5 //*  surfaceArea * 0.1 // * surfaceArea // *0.5;
+                        const aeroLift = 1.2 * MATH.curveLift(aoaX) * speedSq * surfaceArea * airDensity;
+                        liftY = aeroLift + addUpForce * 5 //*  surfaceArea * 0.1 // * surfaceArea // *0.5;
 
                         liftY = liftY*0.5 + surface.getStatus(ENUMS.SurfaceStatus.LIFT_Y)*0.5
 
-                        let inducedForcesSQ = liftY*liftY;
+                        // From this step's lift, not the smoothed one: that still holds lift from the last speed, and when
+                        // water stops the piece within a step, dividing it by the new speed gives a near endless drag.
+                        let inducedForcesSQ = aeroLift*aeroLift;
                         if (speedSq > 0.0001) { // 0/0 at standstill would turn every force into NaN
                             inducedDrag += inducedForcesSQ / (4.5 * airDensity * speedSq * surface.scale.x * 3.14)
                         }
