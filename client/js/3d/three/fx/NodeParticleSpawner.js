@@ -2,12 +2,16 @@ import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {activateParticleEffectConfig, updateEmitterGain} from "./NodeParticles.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {MATH} from "../../../application/MATH.js";
-import {Vector3} from "three/webgpu";
+import {Object3D, Vector3} from "three/webgpu";
 
 const tempVec = new Vector3();
 const tempVec2 = new Vector3()
 
 
+// A spawner on a dynamic point emits from an Object3D of its own that follows the point, so several spawners on one
+// point (flame and smoke, an engine's dry exhaust and its afterburner) keep their own gain, emit force and
+// modulation (emitBrightness / emitLength / emitRate, see ParticleNodes) instead of overwriting each other's on the
+// point's Object3D.
 class NodeParticleSpawner {
     constructor() {
 
@@ -15,6 +19,15 @@ class NodeParticleSpawner {
         let gain = 0;
         let particleConfig = null;
         let isActive = false;
+        const emitter = new Object3D();
+        const modulation = { brightness: 1, length: 1, rate: 1 };
+
+        /** Brightness, length and rate of this spawner's particles (1 = as authored). */
+        function setSpawnerModulation(mod) {
+            modulation.brightness = mod.brightness ?? 1;
+            modulation.length = mod.length ?? 1;
+            modulation.rate = mod.rate ?? 1;
+        }
 
 
         function closeParticleSpawner() {
@@ -42,15 +55,21 @@ class NodeParticleSpawner {
         }
 
         function update() {
-            let obj3d = point.getObj3d();
+            let obj3d = emitter;
             obj3d.userData.gain = gain;
             if (gain > 0) {
                 let sampleGain = particleConfig['sample_gain']
                 let velToGain = sampleGain['velocity_gain_factor']
                 let velBase = sampleGain['velocity_base']
                 point.updateDynamicPoint();
+                const source = point.getObj3d();
+                obj3d.position.copy(source.position);
+                obj3d.quaternion.copy(source.quaternion);
                 let vel = point.getVel()
                 obj3d.userData.emitForce = velBase+velToGain*gain;
+                obj3d.userData.emitBrightness = modulation.brightness;
+                obj3d.userData.emitLength = modulation.length;
+                obj3d.userData.emitRate = modulation.rate;
                 obj3d.up.set(0, 0, obj3d.userData.emitForce);
                 obj3d.up.applyQuaternion(obj3d.quaternion);
                 obj3d.up.add(vel);
@@ -76,7 +95,7 @@ class NodeParticleSpawner {
                 isActive = false;
                 // ParticleNodes drops an emitter once its gain is 0; without this it kept emitting from the
                 // point's last position after the spawner was turned off.
-                let obj3d = point.isObject3D === true ? point : point.getObj3d();
+                let obj3d = point.isObject3D === true ? point : emitter;
                 obj3d.userData.gain = 0;
             }
             gain = value;
@@ -85,7 +104,8 @@ class NodeParticleSpawner {
         this.call = {
             activatePointSpawner:activatePointSpawner,
             closeParticleSpawner:closeParticleSpawner,
-            setSpawnerGain:setSpawnerGain
+            setSpawnerGain:setSpawnerGain,
+            setSpawnerModulation:setSpawnerModulation
         }
 
     }

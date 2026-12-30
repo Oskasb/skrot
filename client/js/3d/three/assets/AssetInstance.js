@@ -31,6 +31,9 @@ class AssetInstance {
 
         let controlDynamics = {};
         this.controlDynamics = controlDynamics;
+        // Called when the instance closes (effects owned by others than the control dynamics, e.g. engines).
+        const closeCallbacks = [];
+        this.closeCallbacks = closeCallbacks;
 
         let dynamicPoints = [];
         this.dynamicPoints = dynamicPoints;
@@ -154,6 +157,7 @@ class AssetInstance {
             for (let key in controlDynamics) {
                 controlDynamics[key].call.closeEffects();
             }
+            while (closeCallbacks.length) closeCallbacks.pop()();
             removeFromScene();
             closeAsset();
         }

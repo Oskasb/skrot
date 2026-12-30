@@ -8,7 +8,7 @@
     "id": "spawner_jet_exhaust_flame",
     "geometry": "geometry_particles_sprites",
     "material": "material_particles_8x8_add",
-    "sample_gain": {"velocity_base": 1950, "velocity_gain_factor": 2780},
+    "sample_gain": {"velocity_base": 50, "velocity_gain_factor": 30},
     "curves": {
       "color": "hotToCool",
       "alpha": "earlyFadeOut",

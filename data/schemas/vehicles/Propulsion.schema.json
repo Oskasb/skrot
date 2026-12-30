@@ -22,7 +22,7 @@
   "$defs": {
     "feedback": {
       "type": "object",
-      "description": "Visual feedback of an engine state. Exhaust values multiply the exhaust particles (1 = as the effect is authored); each spawner weighs them by its pEmitterResponse.",
+      "description": "Visual feedback of an engine state. Exhaust values multiply the particles of the state's exhaust effect (1 = as the effect is authored): idle and dry the dry exhaust, an afterburner stage the flame; each spawner weighs them by its pEmitterResponse.",
       "properties": {
         "light": {"type": "number", "minimum": 0, "maximum": 1, "description": "Engine lamp brightness."},
         "brightness": {"type": "number", "minimum": 0, "description": "Exhaust particle brightness."},
@@ -39,6 +39,15 @@
         "military": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Throttle position of military power (full dry thrust)."},
         "idleThrust": {"type": "number", "minimum": 0, "maximum": 1, "description": "Thrust at idle as a share of military thrust."},
         "militaryThrust": {"type": "number", "minimum": 0, "description": "Dry thrust at military power, newtons."},
+        "exhaust": {
+          "type": "object",
+          "description": "Exhaust effects on the engine point. The dry exhaust runs while the engine runs (dry feedback from idle to military, military feedback in afterburner); the afterburner flame runs only in the afterburner stages, with each stage's feedback.",
+          "properties": {
+            "dry": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"},
+            "afterburner": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
+          },
+          "additionalProperties": false
+        },
         "idle": {"$ref": "#/$defs/feedback", "description": "Feedback at idle; dry power blends from idle to military."},
         "dry": {"$ref": "#/$defs/feedback", "description": "Feedback at military power."},
         "afterburner": {

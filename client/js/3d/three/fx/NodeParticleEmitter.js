@@ -8,6 +8,7 @@ class NodeParticleEmitter {
         let point = null;
         let particleList = null;
         const spawners = []
+        let modulation = null;
 
         function attachEffectJson(json) {
         //    console.log("attachEffectJson", json)
@@ -15,6 +16,7 @@ class NodeParticleEmitter {
             for (let i = 0; i < fxSpawners.length; i++) {
                 let spawner = poolFetch('NodeParticleSpawner')
                 spawner.call.activatePointSpawner(fxSpawners[i], point);
+                if (modulation) spawner.call.setSpawnerModulation(modulation);
                 spawners.push(spawner);
             }
         }
@@ -33,7 +35,16 @@ class NodeParticleEmitter {
             }
         }
 
+        /** Brightness, length and rate for every spawner of the effect (see NodeParticleSpawner). */
+        function setEmitterModulation(mod) {
+            modulation = mod;
+            for (let i = 0; i < spawners.length; i++) {
+                spawners[i].call.setSpawnerModulation(mod);
+            }
+        }
+
         function closeEmitter() {
+            modulation = null;
             while (spawners.length) {
                 spawners.pop().call.closeParticleSpawner();
             }
@@ -41,6 +52,7 @@ class NodeParticleEmitter {
 
         this.call = {
             setEmitterStateValue:setEmitterStateValue,
+            setEmitterModulation:setEmitterModulation,
             activatePointList:activatePointList,
             closeEmitter:closeEmitter
         }
