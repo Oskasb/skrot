@@ -1,4 +1,5 @@
 import { EffectSpatialTransition } from "../EffectSpatialTransition.js";
+import {PARK_POSITIONS} from "../../../application/physics/AmmoConstants.js";
 
 class GameEffect {
     constructor(activateEffect, recoverEffect) {
@@ -144,14 +145,14 @@ class GameEffect {
     };
 
     endEffectOfClass = function() {
-        this.pos.set(0, -1000, 0)
+        this.pos.set(0, PARK_POSITIONS.EFFECT_Y, 0)
         for (let i = 0; i < this.activeParticles.length; i++) {
             this.activeParticles[i].endEffectLifecycle()
         }
     };
 
     recoverEffectOfClass = function() {
-        this.pos.set(0, -1000, 0)
+        this.pos.set(0, PARK_POSITIONS.EFFECT_Y, 0)
 
         this.effectSpatialTransition.cancelSpatialTransition()
 

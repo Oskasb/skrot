@@ -1,5 +1,6 @@
 import {ExpandingPool} from '../../../application/utils/ExpandingPool.js';
 import {InstanceSpatial} from './InstanceSpatial.js';
+import {PARK_POSITIONS} from "../../../application/physics/AmmoConstants.js";
 
 class ThreeModel {
     constructor(id, config, callback) {
@@ -170,7 +171,7 @@ class ThreeModel {
     recoverModelClone = function(spatial) {
 
         if (this.isGeometryInstance()) {
-            spatial.setPosXYZ(20+this.modelNr*5, - 5000, 3000);
+            spatial.setPosXYZ(20+this.modelNr*5, PARK_POSITIONS.MODEL_Y, 3000);
         //    spatial.setScaleXYZ(0.0, 0.0, 0.0);
             InstanceAPI.releaseGeometryInstance(spatial.geometryInstance);
             if (this.expandingPool.pool.indexOf(spatial) !== -1) {

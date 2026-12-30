@@ -172,15 +172,15 @@ class PhysicalModel {
             acceleration.sub(velocity);
             acceleration.y -= worldCfg.gravity;
             lastG = acceleration.y;
-            assetStatus.setStatusKey('SPEED_AIR', speed);
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.SPEED_AIR, speed);
 
             if (speed < 0.5 && assetStatus.getStatus(ENUMS.InstanceStatus.WEIGHT_ON_WHEELS) === 1) {
-                assetStatus.setStatusKey('TAXI_SLOW',1);
+                assetStatus.setStatusKey(ENUMS.InstanceStatus.TAXI_SLOW,1);
             } else {
-                assetStatus.setStatusKey('TAXI_SLOW',0);
+                assetStatus.setStatusKey(ENUMS.InstanceStatus.TAXI_SLOW,0);
             }
 
-            assetStatus.setStatusKey('FORCE_G',acceleration.y * 0.1);
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.FORCE_G,acceleration.y * 0.1);
 
             updateFloatation()
         }

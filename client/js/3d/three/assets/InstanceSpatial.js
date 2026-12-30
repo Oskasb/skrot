@@ -1,4 +1,5 @@
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
+import {PARK_POSITIONS} from "../../../application/physics/AmmoConstants.js";
 
 let testVec3ForNaN = function(vec3) {
     if (isNaN(vec3.x) || isNaN(vec3.y) || isNaN(vec3.z)) {
@@ -72,7 +73,7 @@ class InstanceSpatial{
                 if (bool) {
                 //    console.log("HIDE: ")
                     setTimeout(function() {
-                        obj3d.position.y = -100000;
+                        obj3d.position.y = PARK_POSITIONS.INSTANCE_Y;
                         obj3d.scale.y = 0;
                         //    geometryInstance.applyObjPos();
                         applyInstanceBuffers()

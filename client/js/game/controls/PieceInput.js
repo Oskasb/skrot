@@ -22,6 +22,11 @@ class PieceInput {
             statusMap['auto_trim'] = autoTrim;
         }
 
+        // Drag surface options (vehicles:UiElement drag); widgets fall back to their DRAG_DEFAULT.
+        if (json['drag']) {
+            statusMap['drag'] = json['drag'];
+        }
+
         for (let i = 0; i < inputTargets.length; i++) {
             statusMap[inputTargets[i].sample] = inputTargets[i].init || 0;
             statusMap[inputTargets[i].target] = inputTargets[i].init || 0;

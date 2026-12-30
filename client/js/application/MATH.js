@@ -73,7 +73,6 @@ let	curves = {
 	"oneZeroOne":   [[0, 1], [0.5,0], [1,  1]],
 	"growShrink":   [[0, 1], [0.5,0], [1, -2]],
 	"shrink":   	[[0, -0.3], [0.3, -1]],
-	"machByAlt":    [[0, 1], [12200, 0.867], [12200, 0.867], [20000, 0.867], [32000, 0.88]],
 	"densityByAlt": [[0.1, 2.0], [1, 1.6], [4, 1.3], [15, 1.2], [1000, 0.9],  [2000, 0.8], [10000, 0.2], [100000, 0]]
 };
 
@@ -291,14 +290,6 @@ MATH.mpsToKmph = function(mps) {
 	return 3.6 * mps;
 };
 
-MATH.mpsToMachAtSeaLevel = function(mps) {
-	return mps/340.3;
-};
-
-MATH.mpsAtAltToMach = function(mps, alt) {
-	// machByAlt is the speed of sound relative to sea level.
-	return MATH.mpsToMachAtSeaLevel(mps) / MATH.valueFromCurve(alt || 0, curves.machByAlt)
-};
 
 MATH.airDensityAtAlt = function(alt) {
 	return MATH.valueFromCurve(alt, curves.densityByAlt) * 1.0;
