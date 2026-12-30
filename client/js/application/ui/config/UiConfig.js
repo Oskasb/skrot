@@ -27,7 +27,27 @@ const UI_TIMING = {
     stashReopenSeconds:2.0      // the same for the stash
 };
 
+// ui_log_channels (urn:skrot:config:ui:LogChannels): text colour per log channel on the load screen.
+const LOG_CHANNELS = {
+    channels:{
+        client_state:"#fea",
+        pipeline_message:"#cfc",
+        connection_status:"#9fd",
+        button_update:"#ff0",
+        pipeline_error:"#f66",
+        ping_tracker:"#af6",
+        receive_error:"#f33",
+        connection_error:"#fa2",
+        undefined:"#aaf",           // messages without a channel
+        system_status:"#f8F",
+        own_player_name:"#fbf",
+        server_message:"#4f9"
+    },
+    fallback:"#f04"                  // channels not listed
+};
+
 const inputTiming = lazyUiConfig('ui_input_timing', INPUT_TIMING);
 const uiTiming = lazyUiConfig('ui_timing', UI_TIMING);
+const logChannels = lazyUiConfig('ui_log_channels', LOG_CHANNELS);
 
-export {inputTiming, uiTiming}
+export {inputTiming, uiTiming, logChannels}

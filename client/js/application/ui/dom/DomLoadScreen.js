@@ -1,3 +1,6 @@
+import {logChannels} from "../config/UiConfig.js";
+
+// Text colours per log channel: the LogChannels doc (ui_log_channels).
 class DomLoadScreen {
     constructor() {
 
@@ -11,21 +14,6 @@ class DomLoadScreen {
 
             this.entry_count = 20;
             this.file_count = 4;
-
-            this.logChannels = {
-                client_state:"#fea",
-                pipeline_message:"#cfc",
-                connection_status:"#9fd",
-                button_update:"#ff0",
-                pipeline_error:"#f66",
-                ping_tracker:"#af6",
-                receive_error:"#f33",
-                connection_error:"#fa2",
-                undefined:"#aaf",
-                system_status:"#f8F",
-                own_player_name:"#fbf",
-                server_message:"#4f9"
-            };
 
 		};
 
@@ -178,7 +166,7 @@ class DomLoadScreen {
         };
 
         logMessage = function(msg, color, channel) {
-            if (!color) color = '#f04';
+            if (!color) color = logChannels().fallback;
 
             if (channel === 'pipeline_message') {
                 this.pipeTexts.push("<span style='color:"+color+"'>"+ msg +"</span>");
@@ -191,7 +179,7 @@ class DomLoadScreen {
         };
 
 		addMessageToScreen = function(args) {
-            this.logMessage(args.message, this.logChannels[args.channel], args.channel);
+            this.logMessage(args.message, logChannels().channels[args.channel], args.channel);
 		};
 
 		setHighlight = function() {
