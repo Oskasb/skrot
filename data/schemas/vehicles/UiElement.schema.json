@@ -5,48 +5,93 @@
   "$comment": "Generated from 18 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
-    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
     "data": {
       "type": "object",
       "properties": {
-        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
         "entry_id": {
           "description": "The entry's id in its list (its \"id\" before it became a document).",
           "type": "string"
         },
-        "ui": {"type": "string"},
-        "html": {"type": "string"},
-        "class": {"type": "string"},
+        "ui": {
+          "type": "string"
+        },
+        "html": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
         "selections": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "sample": {"type": "string"},
+              "sample": {
+                "type": "string"
+              },
               "select": {
                 "anyOf": [
                   {
                     "type": "object",
                     "properties": {
-                      "point": {"type": "string"},
-                      "min": {"type": "number"},
-                      "max": {"type": "number"},
-                      "init": {"type": "number"},
-                      "local_up": {"type": "boolean"},
-                      "is_local": {"type": "boolean"}
+                      "point": {
+                        "type": "string"
+                      },
+                      "min": {
+                        "type": "number"
+                      },
+                      "max": {
+                        "type": "number"
+                      },
+                      "init": {
+                        "type": "number"
+                      },
+                      "local_up": {
+                        "type": "boolean"
+                      },
+                      "is_local": {
+                        "type": "boolean"
+                      }
                     },
-                    "required": ["point", "min", "max", "init"],
+                    "required": [
+                      "point",
+                      "min",
+                      "max",
+                      "init"
+                    ],
                     "additionalProperties": false
                   },
-                  {"type": "string"}
+                  {
+                    "type": "string"
+                  }
                 ]
               },
-              "label": {"type": "string"},
-              "call": {"type": "string"},
-              "init": {"type": "boolean"},
-              "keyAdd": {"type": "string"}
+              "label": {
+                "type": "string"
+              },
+              "call": {
+                "type": "string"
+              },
+              "init": {
+                "type": "boolean"
+              },
+              "keyAdd": {
+                "type": "string"
+              }
             },
-            "required": ["sample", "select", "label", "call", "init"],
+            "required": [
+              "sample",
+              "select",
+              "label",
+              "call",
+              "init"
+            ],
             "additionalProperties": false
           }
         },
@@ -55,14 +100,31 @@
           "items": {
             "type": "object",
             "properties": {
-              "sample": {"type": "string"},
-              "target": {"type": "string"},
-              "init": {"type": "integer"},
-              "keyAdd": {"type": "string"},
-              "keySub": {"type": "string"},
-              "toggle": {"type": "boolean", "description": "Each press of the sample flips the target between 0 and 1 instead of the target following the sample."}
+              "sample": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "init": {
+                "type": "integer"
+              },
+              "keyAdd": {
+                "type": "string"
+              },
+              "keySub": {
+                "type": "string"
+              },
+              "toggle": {
+                "type": "boolean",
+                "description": "Each press of the sample flips the target between 0 and 1 instead of the target following the sample."
+              }
             },
-            "required": ["sample", "target", "init"],
+            "required": [
+              "sample",
+              "target",
+              "init"
+            ],
             "additionalProperties": false
           }
         },
@@ -70,16 +132,56 @@
           "type": "array",
           "items": {
             "type": "object",
-            "properties": {"status": {"type": "string"}},
-            "required": ["status"],
+            "properties": {
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
             "additionalProperties": false
           }
+        },
+        "auto_trim": {
+          "type": "object",
+          "description": "Auto trim for a trim widget (DomTrim): while on, the trim follows the torque status (trim += gain * torque * seconds) until its axis torque is zero. On by default; a tap turns it off, a tap at neutral turns it on.",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Controllable status with the axis torque (e.g. STATUS_TORQUE_PITCH, N·m nose up; STATUS_TORQUE_YAW, N·m nose right)."
+            },
+            "gain": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Trim change per second per N·m of torque."
+            },
+            "pause_input": {
+              "type": "string",
+              "description": "Input that pauses auto trim while deflected (the stick axis), so it does not trim out what the pilot holds."
+            }
+          },
+          "required": [
+            "status",
+            "gain"
+          ],
+          "additionalProperties": false
         }
       },
-      "required": ["id", "entry_id", "ui", "html", "class", "input_targets"],
+      "required": [
+        "id",
+        "entry_id",
+        "ui",
+        "html",
+        "class",
+        "input_targets"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["_meta", "data"],
+  "required": [
+    "_meta",
+    "data"
+  ],
   "additionalProperties": false
 }

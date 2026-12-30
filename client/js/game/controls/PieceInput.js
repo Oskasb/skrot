@@ -16,6 +16,12 @@ class PieceInput {
             statusMap['selections'] = selections;
         }
 
+        // Auto trim (DomTrim): settings, plus the torque status and the pausing input read each frame in update().
+        const autoTrim = json['auto_trim'] || null;
+        if (autoTrim) {
+            statusMap['auto_trim'] = autoTrim;
+        }
+
         for (let i = 0; i < inputTargets.length; i++) {
             statusMap[inputTargets[i].sample] = inputTargets[i].init || 0;
             statusMap[inputTargets[i].target] = inputTargets[i].init || 0;
@@ -95,6 +101,10 @@ class PieceInput {
             for (let i = 0; i < feedback.length; i++) {
                 let statusKey = feedback[i].status;
                 statusMap[statusKey] = controllablePiece.getStatus(statusKey);
+            }
+            if (autoTrim) {
+                statusMap[autoTrim.status] = controllablePiece.getStatus(autoTrim.status) || 0;
+                if (autoTrim.pause_input) statusMap['auto_trim_pause'] = controllablePiece.getInputState(autoTrim.pause_input) || 0;
             }
 
             domUiElement.call.update();

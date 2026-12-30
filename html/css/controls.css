@@ -349,3 +349,52 @@ div.throttle_engines {
     font-size: 1.1em;
     color: rgba(255, 210, 150, 0.9);
 }
+
+
+/* Trim controls (DomTrim): a track with a centre line and the trim marker; pitch vertical, yaw horizontal. */
+div.trim_track {
+    position: absolute;
+    background-color: rgba(0, 43, 79, 0.35);
+    border: 0.15em solid rgba(129, 255, 235, 0.35);
+    border-radius: 1em;
+    box-sizing: border-box;
+}
+
+div.trim_y { left: 28%; right: 28%; top: 4%; bottom: 24%; }
+div.trim_x { left: 4%; right: 4%; top: 18%; bottom: 42%; }
+
+div.trim_center {
+    pointer-events: none;
+    position: absolute;
+    background-color: rgba(129, 255, 235, 0.45);
+}
+
+div.trim_y div.trim_center { left: 10%; right: 10%; top: 50%; height: 0.15em; }
+div.trim_x div.trim_center { top: 10%; bottom: 10%; left: 50%; width: 0.15em; }
+
+div.trim_marker {
+    pointer-events: none;
+    position: absolute;
+    background-color: rgb(255, 236, 160);
+    box-shadow: 0 0 0.8em rgba(255, 236, 160, 0.9);
+    border-radius: 0.3em;
+}
+
+div.trim_y div.trim_marker { left: -18%; right: -18%; top: 50%; height: 0.7em; transform: translateY(-50%); }
+div.trim_x div.trim_marker { top: -18%; bottom: -18%; left: 50%; width: 0.7em; transform: translateX(-50%); }
+
+div.trim_label {
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.2em;
+    text-align: center;
+    font-size: 1.2em;
+    color: rgb(236, 255, 220);
+}
+
+div.trim_track.trim_auto {
+    border-color: rgba(120, 255, 150, 0.8);
+    box-shadow: 0 0 0.8em rgba(120, 255, 150, 0.45);
+}

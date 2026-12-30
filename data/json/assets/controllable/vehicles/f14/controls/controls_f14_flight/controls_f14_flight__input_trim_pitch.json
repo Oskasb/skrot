@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T16:29:43.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_f14_flight__input_trim_pitch",
+    "entry_id": "INPUT_TRIM_PITCH",
+    "targets": [
+      {"dynamic": "DYNAMIC_PITCH_L", "factor": 0.3},
+      {"dynamic": "DYNAMIC_PITCH_R", "factor": 0.3}
+    ]
+  }
+}

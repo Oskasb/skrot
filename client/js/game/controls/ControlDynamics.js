@@ -217,6 +217,41 @@ class ControlDynamics {
 
         }
 
+        // Several controls can drive one dynamic (the stick and its trim): each control's last value is kept and the
+        // dynamic follows their sum. With one control the call is the same as before (range and condition included).
+        const contributions = {};
+        const ranges = {};
+        let pendingFrame = false;
+
+        function setContribution(sourceId, value, range) {
+            contributions[sourceId] = value;
+            ranges[sourceId] = range;
+            applyContributions();
+        }
+
+        function applyContributions() {
+            const ids = Object.keys(contributions);
+            // applyTargetStateChange takes one change per frame: a second control changing in the same frame is
+            // applied on the next one.
+            if (getFrame().frame === updateFrame) {
+                if (!pendingFrame) {
+                    pendingFrame = true;
+                    requestAnimationFrame(function() { pendingFrame = false; applyContributions(); });
+                }
+                return;
+            }
+            if (ids.length === 1) {
+                applyTargetStateChange(contributions[ids[0]], ranges[ids[0]]);
+                return;
+            }
+            let total = 0;
+            for (const id of ids) {
+                const r = ranges[id];
+                total += (typeof r === 'object') ? applyRange(contributions[id], r.min, r.max) : contributions[id];
+            }
+            applyTargetStateChange(total);
+        }
+
         function closeEffects() {
             for (let i = 0; i < dynEffects.length; i++) {
                 dynEffects[i].call.close();
@@ -225,14 +260,17 @@ class ControlDynamics {
 
         this.call = {
             applyTargetStateChange:applyTargetStateChange,
+            setContribution:setContribution,
             closeEffects:closeEffects
         }
 
     }
 
 
-    setTargetState(value, range) {
-        this.call.applyTargetStateChange(value, range);
+    /** Target state from a control (sourceId: the control, summed with the dynamic's other controls) or direct. */
+    setTargetState(value, range, sourceId) {
+        if (sourceId !== undefined) this.call.setContribution(sourceId, value, range);
+        else this.call.applyTargetStateChange(value, range);
     }
 
     getControlValue() {

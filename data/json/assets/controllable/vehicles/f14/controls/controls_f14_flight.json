@@ -11,7 +11,9 @@
       "controls_f14_flight__input_pitch",
       "controls_f14_flight__input_roll",
       "controls_f14_flight__input_sweep",
-      "controls_f14_flight__input_power"
+      "controls_f14_flight__input_power",
+      "controls_f14_flight__input_trim_pitch",
+      "controls_f14_flight__input_trim_yaw"
     ]
   }
 }

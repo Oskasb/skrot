@@ -306,6 +306,11 @@ class ControllableForceProcessor {
 
             AmmoAPI.setBodyDamping(body,   waterContact*0.1+waterContact*speed*0.04, 0.0001 + speed*0.0002 + waterContact*0.3);
 
+            // Aerodynamic torque about the body axes (N·m; the surface torque is summed from forces, before they are
+            // scaled to impulses), nose up / nose right positive: auto trim seeks zero.
+            controllablePiece.setStatusKey(ENUMS.ControllableStatus.STATUS_TORQUE_PITCH, -torqueSum.x);
+            controllablePiece.setStatusKey(ENUMS.ControllableStatus.STATUS_TORQUE_YAW, -torqueSum.y);
+
             torqueSum.applyQuaternion(frameTransform.quaternion)
             torqueSum.add(boostTorque);
 

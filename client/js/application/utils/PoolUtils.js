@@ -21,6 +21,7 @@ import {DomSweep} from "../ui/dom/ui/DomSweep.js";
 import {DomGear} from "../ui/dom/ui/DomGear.js";
 import {DomPower} from "../ui/dom/ui/DomPower.js";
 import {DomBrake} from "../ui/dom/ui/DomBrake.js";
+import {DomTrim} from "../ui/dom/ui/DomTrim.js";
 import {OceanSplash} from "../../3d/three/water/OceanSplash.js";
 import {NodeParticleEmitter} from "../../3d/three/fx/NodeParticleEmitter.js";
 import {NodeParticleSpawner} from "../../3d/three/fx/NodeParticleSpawner.js";
@@ -72,6 +73,7 @@ function initPools() {
     registerPool(DomGear)
     registerPool(DomPower)
     registerPool(DomBrake)
+    registerPool(DomTrim)
     registerPool(OceanSplash)
     registerPool(NodeParticleEmitter);
     registerPool(NodeParticleSpawner);

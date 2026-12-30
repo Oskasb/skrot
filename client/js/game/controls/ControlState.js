@@ -34,7 +34,7 @@ class ControlState {
                 return;
             }
 
-            controlDynamic.setTargetState(value * factor, target.range)
+            controlDynamic.setTargetState(value * factor, target.range, id)
 
 
 

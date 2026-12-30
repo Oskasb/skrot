@@ -431,6 +431,33 @@ iframe.ui_brake {
     color: #ecffdc;
 }
 
+/* Trims at the flight stick (iframe.ui_flight_stick: 400em square, right 10em, bottom 130em): pitch at its top-right corner, yaw at its bottom-right corner. */
+iframe.ui_trim_pitch {
+    z-index: 100001;
+    top: auto;
+    bottom: 400em;
+    right: 10em;
+    left: auto;
+    width: 70em;
+    height: 130em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
+iframe.ui_trim_yaw {
+    z-index: 100001;
+    top: auto;
+    bottom: 130em;
+    right: 10em;
+    left: auto;
+    width: 130em;
+    height: 70em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 iframe.bar_right {
     z-index: 100000;
     top: 180em;
