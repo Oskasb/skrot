@@ -141,7 +141,7 @@ function positionLineDivs(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, o
 
 }
 
-function updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, offsetX, offsetY, zoom, unitScale) {
+function updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, offsetX, offsetY, zoom) {
     let mapScale = zoom
     if (mapScale > 10) {
         lineSpacing*=0.1;
@@ -474,7 +474,7 @@ class DomWorldmap {
             //    mapImageDiv.style.left = xPcnt+"%";
             //    mapImageDiv.style.bottom = zPcnt+"%";  // statusMap.offsetX+'%';
 
-                updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, statusMap.offsetX, statusMap.offsetY, zoom, params.unitScale)
+                updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, statusMap.offsetX, statusMap.offsetY, zoom)
             //    setElementClass()
 
                 /*
