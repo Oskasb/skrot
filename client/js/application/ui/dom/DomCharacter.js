@@ -1,4 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {requestItemSlotChange} from "../../utils/EquipmentUtils.js";
 import {ENUMS} from "../../ENUMS.js";
@@ -48,7 +49,7 @@ class DomCharacter {
             close();
             setTimeout(function() {
                 activate( GameAPI.getActorById(statusMap.id))
-            }, 1500);
+            }, uiTiming().reopenSeconds*1000);
         }
 
         let headerDiv;

@@ -1,4 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {evt} from "../../event/evt.js";
 import {ENUMS} from "../../ENUMS.js";
@@ -43,7 +44,7 @@ class DomInventoryVendor {
             close();
             setTimeout(function() {
                 activate( GameAPI.getActorById(statusMap.id))
-            }, 1500);
+            }, uiTiming().reopenSeconds*1000);
         }
 
         let mouseMove = function(e) {

@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:UiTiming",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_timing",
+    "showSeconds": 0.2,
+    "hideSeconds": 1,
+    "closeAfterHideSeconds": 1.5,
+    "reopenSeconds": 1.5,
+    "stashReopenSeconds": 2
+  }
+}

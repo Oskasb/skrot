@@ -1,4 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {getPlayerStatus, setPlayerStatus} from "../../utils/StatusUtils.js";
 import {ENUMS} from "../../ENUMS.js";
@@ -100,7 +101,7 @@ class DomStash {
             close();
             setTimeout(function() {
                 activate(actor, buttonDiv)
-            }, 2000);
+            }, uiTiming().stashReopenSeconds*1000);
         }
 
         let mouseMove = function(e) {

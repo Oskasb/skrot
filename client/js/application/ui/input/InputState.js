@@ -1,5 +1,6 @@
 import {ElementListeners} from './ElementListeners.js';
 import { GuiPointer} from "../gui/elements/GuiPointer.js";
+import {inputTiming} from "../config/UiConfig.js";
 
 class InputState {
 
@@ -20,7 +21,7 @@ class InputState {
             this.lastAction = [0, 0];
             this.pressFrames = 0;
             this.pressStartTime = 0;
-            this.longPressTime = 0.35;
+            this.longPressTime = inputTiming().longPress.seconds; // ElementListeners reads the live value
             this.longPressProgress = 0;
             this.guiPointer = new GuiPointer(this)
         };

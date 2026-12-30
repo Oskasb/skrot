@@ -13,6 +13,7 @@ import {getFrame} from "../../../utils/DataUtils.js";
 import {MATH} from "../../../MATH.js";
 import {keyToValue} from "../../input/KeyboardState.js";
 import {Vector3} from "../../../../../../libs/three/Three.Core.js";
+import {inputTiming} from "../../config/UiConfig.js";
 
 
 let axisPosFunctions = {}
@@ -40,7 +41,7 @@ class InputDragPointer {
 
             let now = getFrame().systemTime;
 
-            if (now - pressStartTime < 0.25) {
+            if (now - pressStartTime < inputTiming().drag.tapSeconds) {
                 isDoubbleTap = true;
             } else {
                 isDoubbleTap = false;
@@ -67,7 +68,7 @@ class InputDragPointer {
                     continue;
                 }
 
-                if (now - pressStartTime < 0.25 || options[i].autoZero === true) {
+                if (now - pressStartTime < inputTiming().drag.tapSeconds || options[i].autoZero === true) {
 
                     /*
                     if (options[i].additive === true) {

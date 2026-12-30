@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:InputTiming",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_input_timing",
+    "drag": {"tapSeconds": 0.25},
+    "longPress": {"seconds": 0.35, "cancelPixels": 50},
+    "trim": {"tapSeconds": 0.35, "tapPixels": 6}
+  }
+}

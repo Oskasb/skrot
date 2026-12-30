@@ -1,4 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {poolReturn} from "../../utils/PoolUtils.js";
 import {
     getItemConfigByItemId,
@@ -346,7 +347,7 @@ class DomAdventureNote {
         let close = function () {
             ThreeAPI.unregisterPrerenderCallback(update);
             htmlElement.hideHtmlElement()
-            closeTimeout = setTimeout(clearIframe,1500)
+            closeTimeout = setTimeout(clearIframe, uiTiming().closeAfterHideSeconds*1000)
             clearDivArray(nodeIndicatorDivs)
             clearDivArray(rewardDivs);
             statusMap.selected = false;

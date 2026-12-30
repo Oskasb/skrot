@@ -1,4 +1,5 @@
 import {InputActionListener} from './InputActionListener.js';
+import {inputTiming} from "../config/UiConfig.js";
 
 
 let progInputState;
@@ -18,8 +19,9 @@ class ElementListeners {
         this.setupInputListener(this);
 
         let updateLongPressProgress = function() {
-            if (Math.abs(progInputState.dragDistance[0]) + Math.abs(progInputState.dragDistance[1]) < 50) {
-                let lpProg = MATH.calcFraction(0, progInputState.longPressTime, GuiAPI.getUiSystemTime() - progInputState.pressStartTime)
+            let longPress = inputTiming().longPress;
+            if (Math.abs(progInputState.dragDistance[0]) + Math.abs(progInputState.dragDistance[1]) < longPress.cancelPixels) {
+                let lpProg = MATH.calcFraction(0, longPress.seconds, GuiAPI.getUiSystemTime() - progInputState.pressStartTime)
                 progInputState.longPressProgress = MATH.clamp(lpProg, 0, 1)
             //    console.log(progInputState.longPressProgress)
             } else {

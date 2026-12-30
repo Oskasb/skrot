@@ -1,4 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 
 let defaultAdsr = {
@@ -31,7 +32,7 @@ class DomInventory {
             close();
             setTimeout(function() {
                 activate( GameAPI.getActorById(statusMap.id))
-            }, 1500);
+            }, uiTiming().reopenSeconds*1000);
         }
 
         let mouseMove = function(e) {
