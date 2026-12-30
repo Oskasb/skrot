@@ -99,6 +99,9 @@ const mountPos = new Vector3();
 const mountQuat = new Quaternion();
 const mountEuler = new Euler(0, 0, 0, 'YXZ');
 const bodyObj = new Object3D();
+// Where the vehicle is drawn this frame: its visual's pose (aligned to the body in a postrender callback). Everything
+// drawn on the vehicle (force vectors, plates, streaks) uses it, so it sits on the rendered model; readouts use bodyObj.
+const drawFrame = new Object3D();
 const airVel = new Vector3(); // velocity of the body through the air (= -airflow)
 let releaseFree = true; // apply the release state on the next step (entering Free, or Reset)
 
@@ -217,11 +220,11 @@ function readSurfaceForces() {
 	for (const id in piece.surfaces) {
 		const s = piece.surfaces[id];
 		if (!piece.getDynamicPoint(id)) continue;
-		const pos = s.trxLocalObj.position.clone().applyQuaternion(bodyObj.quaternion).add(bodyObj.position);
+		const pos = s.trxLocalObj.position.clone().applyQuaternion(drawFrame.quaternion).add(drawFrame.position);
 		const liftX = s.getStatus(ENUMS.SurfaceStatus.LIFT_X) || 0;
 		const liftY = s.getStatus(ENUMS.SurfaceStatus.LIFT_Y) || 0;
-		const lift = new Vector3(0, liftY, 0).applyQuaternion(bodyObj.quaternion);
-		const side = new Vector3(liftX, 0, 0).applyQuaternion(bodyObj.quaternion);
+		const lift = new Vector3(0, liftY, 0).applyQuaternion(drawFrame.quaternion);
+		const side = new Vector3(liftX, 0, 0).applyQuaternion(drawFrame.quaternion);
 		const speedSq = s.velocity.lengthSq();
 		const induced = s.getStatus(ENUMS.SurfaceStatus.DRAG_N) || 0;
 		const base = s.scale.x > 0 ? s.scale.x * s.scale.y * speedSq * rho * 0.1 : 0;
@@ -260,7 +263,7 @@ const plateCorners = Array.from({ length: 8 }, () => new Vector3());
 
 function drawPlate(row) {
 	const { s } = row;
-	tmpQuat.copy(bodyObj.quaternion).multiply(s.quat);
+	tmpQuat.copy(drawFrame.quaternion).multiply(s.quat);
 	for (let i = 0; i < 8; i++) {
 		corner.set((i & 1 ? 0.5 : -0.5) * s.scale.x, (i & 2 ? 0.5 : -0.5) * s.scale.y, (i & 4 ? 0.5 : -0.5) * s.scale.z);
 		plateCorners[i].copy(corner).applyQuaternion(tmpQuat).add(row.pos);
@@ -291,7 +294,7 @@ function drawStreaks(dt) {
 	const dash = 1 + airSpeed * 0.01;
 	for (const p of streaks) {
 		p.z = (p.z + (visualSpeed * dt) / TUNNEL.l) % 1;
-		tmp.set((p.x - 0.5) * TUNNEL.w, (p.y - 0.5) * TUNNEL.h, (p.z - 0.5) * TUNNEL.l).applyQuaternion(flowQuat).add(bodyObj.position);
+		tmp.set((p.x - 0.5) * TUNNEL.w, (p.y - 0.5) * TUNNEL.h, (p.z - 0.5) * TUNNEL.l).applyQuaternion(flowQuat).add(drawFrame.position);
 		tmp2.copy(flowDir).multiplyScalar(dash).add(tmp);
 		drawLine(tmp, tmp2, 'AQUA');
 	}
@@ -317,7 +320,7 @@ function drawDebug(rows, dt) {
 			drawLine(tmp, row.pos, 'CYAN');
 		}
 		if (d.normal) {
-			tmp2.copy(row.s.normal).applyQuaternion(bodyObj.quaternion).multiplyScalar(2);
+			tmp2.copy(row.s.normal).applyQuaternion(drawFrame.quaternion).multiplyScalar(2);
 			drawLine(row.pos, tmp.copy(row.pos).add(tmp2), 'BLUE');
 		}
 	}
@@ -333,8 +336,8 @@ function drawDebug(rows, dt) {
 			drawVector(point.getObj3d().position, tmp2, metresPerN, 'ORANGE');
 		}
 	}
-	if (d.total) drawVector(bodyObj.position, captured.aero, metresPerN, 'WHITE');
-	if (d.torque) drawVector(bodyObj.position, captured.aeroTorque, metresPerN * 0.1, 'MAGENTA');
+	if (d.total) drawVector(drawFrame.position, captured.aero, metresPerN, 'WHITE');
+	if (d.torque) drawVector(drawFrame.position, captured.aeroTorque, metresPerN * 0.1, 'MAGENTA');
 	if (d.points) debugDrawControllable(piece);
 	if (d.streaks) drawStreaks(dt);
 }
@@ -894,6 +897,8 @@ function startLoop(grid) {
 
 		if (piece && body) {
 			bodyTransformToObj3d(body, bodyObj);
+			drawFrame.position.copy(piece.getObj3d().position);
+			drawFrame.quaternion.copy(piece.getObj3d().quaternion);
 			updateFlow();
 			// Follow the vehicle (altitude changes, Free flight) without fighting the orbit. Follows the vehicle's visual,
 			// as the game camera does: the visual is aligned to the body in a postrender callback, so in this frame it
@@ -904,7 +909,7 @@ function startLoop(grid) {
 			controls.target.add(tmp);
 			store.camera.position.add(tmp);
 			lastTarget.copy(followed);
-			grid.position.set(Math.round(bodyObj.position.x / 5) * 5, mountPos.y - 8, Math.round(bodyObj.position.z / 5) * 5);
+			grid.position.set(Math.round(drawFrame.position.x / 5) * 5, mountPos.y - 8, Math.round(drawFrame.position.z / 5) * 5);
 
 			const rows = readSurfaceForces();
 			drawDebug(rows, frame.tpf);
