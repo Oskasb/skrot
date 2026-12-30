@@ -25,7 +25,10 @@ const UI_TIMING = {
     hideSeconds:1.0,            // HtmlElement.hideHtmlElement default transition
     closeAfterHideSeconds:1.5,  // wait after hideHtmlElement before the panel is removed (hide + margin)
     reopenSeconds:1.5,          // wait between closing and reopening a character / inventory / vendor panel
-    stashReopenSeconds:2.0      // the same for the stash
+    stashReopenSeconds:2.0,     // the same for the stash
+    lootNoticeSeconds:3.2,      // DomLootNotice: a loot notice hides after this
+    lootNoticeStaggerSeconds:0.2, // ... and queued notices show this far apart
+    loadStallSeconds:2.0        // DomLoadScreen: without progress for this long the load screen says loading is stuck
 };
 
 // ui_log_channels (urn:skrot:config:ui:LogChannels): text colour per log channel on the load screen.

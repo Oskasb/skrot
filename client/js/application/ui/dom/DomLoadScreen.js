@@ -1,4 +1,4 @@
-import {logChannels} from "../config/UiConfig.js";
+import {logChannels, uiTiming} from "../config/UiConfig.js";
 
 // Text colours per log channel: the LogChannels doc (ui_log_channels).
 class DomLoadScreen {
@@ -124,7 +124,7 @@ class DomLoadScreen {
 
             this.bailTimeout = setTimeout(function() {
                 _this.progCounter.innerHTML = "Loading fishy... reload to retry";
-            }, 2000);
+            }, uiTiming().loadStallSeconds*1000);
 
         };
 

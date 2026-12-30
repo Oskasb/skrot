@@ -37,9 +37,24 @@
           "description": "The same for the stash panel.",
           "type": "number",
           "minimum": 0
+        },
+        "lootNoticeSeconds": {
+          "description": "A loot notice hides after this (s).",
+          "type": "number",
+          "minimum": 0
+        },
+        "lootNoticeStaggerSeconds": {
+          "description": "Queued loot notices show this far apart (s).",
+          "type": "number",
+          "minimum": 0
+        },
+        "loadStallSeconds": {
+          "description": "Without load progress for this long (s) the load screen says loading is stuck.",
+          "type": "number",
+          "minimum": 0
         }
       },
-      "required": ["id", "showSeconds", "hideSeconds", "closeAfterHideSeconds", "reopenSeconds", "stashReopenSeconds"],
+      "required": ["id", "showSeconds", "hideSeconds", "closeAfterHideSeconds", "reopenSeconds", "stashReopenSeconds", "lootNoticeSeconds", "lootNoticeStaggerSeconds", "loadStallSeconds"],
       "additionalProperties": false
     }
   },

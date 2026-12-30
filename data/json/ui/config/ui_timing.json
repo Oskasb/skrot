@@ -10,6 +10,9 @@
     "hideSeconds": 1,
     "closeAfterHideSeconds": 1.5,
     "reopenSeconds": 1.5,
-    "stashReopenSeconds": 2
+    "stashReopenSeconds": 2,
+    "lootNoticeSeconds": 3.2,
+    "lootNoticeStaggerSeconds": 0.2,
+    "loadStallSeconds": 2
   }
 }

@@ -58,7 +58,7 @@ class DomLootNotice {
             //    header.innerHTML = hostActor.getStatus(ENUMS.ActorStatus.NAME)
                 DomUtils.addClickFunction(header, rebuild)
                 DomUtils.addClickFunction(container, hide)
-                setTimeout(hide, 3200)
+                setTimeout(hide, uiTiming().lootNoticeSeconds*1000)
                 ThreeAPI.registerPrerenderCallback(update);
             }
 
@@ -78,7 +78,7 @@ class DomLootNotice {
                     statusMap.template = item.getStatus(ENUMS.ItemStatus.TEMPLATE);
                     setTimeout(function() {
                         htmlElement.showHtmlElement();
-                    }, noticeQueue.length * 200)
+                    }, noticeQueue.length * uiTiming().lootNoticeStaggerSeconds*1000)
 
                 } else {
                     console.log("Someone elses loot")
