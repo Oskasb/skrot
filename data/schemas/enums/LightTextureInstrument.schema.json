@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LightTextureInstrument",
+  "description": "Kinds of light-texture instrument (visuals:LightTexture instruments[].type).",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": ["digits", "ruler", "tape", "ladder", "rose"]
+}

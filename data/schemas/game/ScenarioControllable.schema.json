@@ -22,7 +22,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "properties": {"key": {"type": "string"}, "value": {"type": "integer"}},
+            "properties": {"key": {"$ref": "urn:skrot:enums:InstanceStatus"}, "value": {"type": "integer"}},
             "required": ["key", "value"],
             "additionalProperties": false
           }

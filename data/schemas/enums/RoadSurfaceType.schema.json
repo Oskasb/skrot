@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RoadSurfaceType",
+  "description": "Kinds of paved surface on the ground map (world:TerrainRoads surfaces[].type): runway with markings, apron plain asphalt.",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": ["runway", "apron"]
+}

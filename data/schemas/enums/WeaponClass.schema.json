@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WeaponClass",
+  "description": "Attachment classes of a weapon (game:Weapon attachments[].attach); each is a pool registered by class name.",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": ["WeaponCannon", "WeaponMissile"]
+}

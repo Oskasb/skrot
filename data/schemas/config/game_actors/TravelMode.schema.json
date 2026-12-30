@@ -71,7 +71,7 @@
                 "properties": {
                   "class_name": {"type": "string"},
                   "widget_config": {"type": "string"},
-                  "status": {"type": "array", "items": {"type": ["null", "string"]}},
+                  "status": {"type": "array", "items": {"anyOf": [{"type": "null"}, {"$ref": "urn:skrot:enums:ControllableStatus"}]}},
                   "options": {
                     "type": "object",
                     "properties": {

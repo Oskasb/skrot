@@ -11,7 +11,7 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "max_instance_count": {"type": "integer"},
-        "geometry": {"type": "string"},
+        "geometry": {"$ref": "urn:skrot:enums:ParticleGeometryType"},
         "shared_uniforms": {
           "type": "object",
           "properties": {"gravity": {"type": "integer"}},

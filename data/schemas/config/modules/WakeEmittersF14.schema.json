@@ -44,7 +44,7 @@
               "additionalProperties": false
             },
             "sampleSource": {"type": "string"},
-            "applyState": {"type": "string"},
+            "applyState": {"$ref": "urn:skrot:enums:ModuleApplyState"},
             "effectFunction": {"type": "string"}
           },
           "required": [

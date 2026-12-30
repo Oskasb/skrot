@@ -45,7 +45,7 @@
           "type": "object",
           "properties": {
             "status": {
-              "type": "string"
+              "$ref": "urn:skrot:enums:InstanceStatus"
             },
             "point_status": {
               "type": "object",
@@ -54,7 +54,7 @@
                   "type": "string"
                 },
                 "status": {
-                  "type": "string"
+                  "$ref": "urn:skrot:enums:PointStatus"
                 }
               },
               "required": [
@@ -101,7 +101,7 @@
                   "type": "object",
                   "properties": {
                     "key": {
-                      "type": "string"
+                      "$ref": "urn:skrot:enums:InstanceStatus"
                     },
                     "factor": {
                       "type": "number"
@@ -187,14 +187,8 @@
           "minLength": 1
         },
         "call": {
-          "description": "Must be a key of jointCalls in client/js/application/utils/ControlUtils.js.",
-          "type": "string",
-          "enum": [
-            "applyBoneScale",
-            "applyBoneRotation",
-            "setBoneRotation",
-            "setBonePosition"
-          ]
+          "description": "A key of jointCalls in client/js/application/utils/ControlUtils.js (enum group JointCall in data/json/enums/enums_master.json).",
+          "$ref": "urn:skrot:enums:JointCall"
         },
         "args": {
           "description": "Axis names for the call, or a {min, max} range.",

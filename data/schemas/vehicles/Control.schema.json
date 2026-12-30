@@ -20,7 +20,7 @@
             "type": "object",
             "properties": {
               "dynamic": {"type": "string", "description": "Control dynamic the value is sent to."},
-              "status": {"type": "string", "description": "Instance status the value is written to (e.g. STATUS_BRAKE, read by the airbrake dynamics and the wheel brakes)."},
+              "status": {"$ref": "urn:skrot:enums:InstanceStatus", "description": "Instance status the value is written to (e.g. STATUS_BRAKE, read by the airbrake dynamics and the wheel brakes)."},
               "factor": {"type": "number"},
               "range": {
                 "type": "object",

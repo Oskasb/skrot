@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModuleApplyState",
+  "description": "applyState of the F-14 vehicle module configs (config/modules/*F14). No client code reads them today; the set is frozen to the values the docs use.",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": [
+    "applyForce",
+    "applyModuleTargetState",
+    "applyRotationX",
+    "applyRotationY",
+    "cameraMode",
+    "effectEmitter",
+    "flightComputerMasterSystem",
+    "lightMasterSystem",
+    "limitByTargetControlState",
+    "limitByTargetModuleState",
+    "linkControlTargetStates",
+    "rotateShape",
+    "trimControl"
+  ]
+}

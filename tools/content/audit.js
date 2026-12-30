@@ -27,6 +27,8 @@ import { directEntryRefs, entryUrl, parentIdOf } from '../../client/js/data_pipe
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const UNTYPED_URN = 'urn:skrot:shared:Untyped';
+export const PIECE_URN = 'urn:skrot:game:Piece';
+const VEHICLE_NAME = /^(INPUT|DYNAMIC)_[A-Z0-9_]+$/;
 
 export const DEFAULTS = {
 	contentRoot: path.join(REPO_ROOT, 'data', 'json'),
@@ -339,7 +341,67 @@ export class AuditRun {
 		else entry.checks.refs = refFailures.length ? fail(refFailures.join('\n')) : pass(`${declared} declared ref(s) resolved, ${implied} implied`);
 		if (refFailures.length) problems.push(`${refFailures.length} unresolved ref(s)`);
 
+		// Vehicle names: the INPUT_* / DYNAMIC_* names a piece's docs use must be defined by that piece's own docs.
+		if (entry.schema === PIECE_URN && isEnvelope(entry.doc)) {
+			const undefinedNames = this.checkVehicleNames(entry);
+			if (undefinedNames) problems.push(`${undefinedNames} undefined INPUT_/DYNAMIC_ name(s)`);
+		}
+
 		return { item: file, ok: problems.length === 0, message: problems.length ? problems.join('; ') : `id ok, ${declared} declared + ${implied} implied ref(s)` };
+	}
+
+	/**
+	 * Per-vehicle names are not global enums: each piece (game:Piece) defines its own.
+	 *   INPUT_*    entry_ids of the piece's inputs (game:PieceInput) and of the Control entries of its controls
+	 *   DYNAMIC_*  entry_ids of its vehicle's control_dynamics
+	 * Every INPUT_* / DYNAMIC_* string in the piece's UI elements, Control entries, Dynamic docs and light texture must
+	 * be one of them. Undefined names are reported on the document that uses them (NAME_UNDEFINED). Returns the count.
+	 * They are warnings for now: the client skips a control target whose dynamic is missing (with a log), and treats a
+	 * condition on a missing dynamic as not met, and shared default docs (controls_gear, ...) rely on that.
+	 */
+	checkVehicleNames(piece) {
+		const data = piece.doc.data;
+		const docOf = (id) => (typeof id === 'string' ? (this.byId.get(id) || [])[0] : undefined);
+		const dataOf = (id) => {
+			const d = docOf(id)?.doc;
+			return isEnvelope(d) ? d.data : undefined;
+		};
+		const list = (v) => (Array.isArray(v) ? v : []);
+		const defined = new Set();
+		const users = []; // docs whose strings are checked
+
+		for (const id of list(data.inputs)) if (dataOf(id)?.entry_id) defined.add(dataOf(id).entry_id);
+		for (const id of list(data.controls)) {
+			for (const controlId of list(dataOf(dataOf(id)?.file)?.items)) {
+				const control = dataOf(controlId);
+				if (control?.entry_id) defined.add(control.entry_id);
+				if (control) users.push(docOf(controlId));
+			}
+		}
+		const vehicle = dataOf(data.controllable);
+		for (const id of list(vehicle?.control_dynamics)) {
+			const dyn = dataOf(id);
+			if (dyn?.entry_id) defined.add(dyn.entry_id);
+			if (dataOf(dyn?.file)) users.push(docOf(dyn.file));
+		}
+		for (const id of list(data.ui)) {
+			for (const elementId of list(dataOf(dataOf(id)?.file)?.items)) if (dataOf(elementId)) users.push(docOf(elementId));
+		}
+		if (dataOf(data.lightTexture)) users.push(docOf(data.lightTexture));
+
+		let count = 0;
+		const seen = new Set();
+		for (const user of users) {
+			if (seen.has(user)) continue;
+			seen.add(user);
+			for (const s of collectStrings(user.doc.data, '/data', [])) {
+				if (s.instancePath === '/data/entry_id' || !VEHICLE_NAME.test(s.value) || defined.has(s.value)) continue;
+				count++;
+				const kind = s.value.startsWith('INPUT_') ? 'inputs or control entries' : 'vehicle control_dynamics';
+				this.issue('warning', 'NAME_UNDEFINED', user.file, `${s.instancePath}: "${s.value}" is not defined by piece "${piece.id}" (its ${kind})`, { path: s.instancePath });
+			}
+		}
+		return count;
 	}
 
 	// --- Driving the run -------------------------------------------------------------------------

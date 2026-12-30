@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JointCall",
+  "description": "Joint calls a vehicle Dynamic target applies to a bone (vehicles:Dynamic joints[].call).",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": ["applyBoneScale", "applyBoneRotation", "setBoneRotation", "setBonePosition"]
+}

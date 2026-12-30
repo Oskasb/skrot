@@ -134,7 +134,7 @@
             "type": "object",
             "properties": {
               "status": {
-                "type": "string"
+                "anyOf": [{"$ref": "urn:skrot:enums:ControllableStatus"}, {"$ref": "urn:skrot:enums:InstanceStatus"}]
               }
             },
             "required": [
@@ -148,7 +148,7 @@
           "description": "Auto trim for a trim widget (DomTrim): while on, the trim follows the torque status (trim += gain * torque * seconds) until its axis torque is zero. On by default; a tap turns it off, a tap at neutral turns it on.",
           "properties": {
             "status": {
-              "type": "string",
+              "$ref": "urn:skrot:enums:ControllableStatus",
               "description": "Controllable status with the axis torque (e.g. STATUS_TORQUE_PITCH, N·m nose up; STATUS_TORQUE_YAW, N·m nose right)."
             },
             "gain": {

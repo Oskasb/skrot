@@ -62,7 +62,7 @@
               ]
             },
             "sampleSource": {"type": "string"},
-            "applyState": {"type": "string"},
+            "applyState": {"$ref": "urn:skrot:enums:ModuleApplyState"},
             "feedback": {
               "type": "object",
               "properties": {
@@ -71,7 +71,7 @@
                 "factor": {"type": "number"},
                 "scale": {"type": "integer"},
                 "effects": {"type": "array", "items": {"type": "string"}},
-                "color": {"type": "string"},
+                "color": {"$ref": "urn:skrot:enums:ColorCurve"},
                 "min": {"type": "number"},
                 "light": {
                   "type": "object",

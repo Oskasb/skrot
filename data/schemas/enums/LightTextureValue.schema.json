@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LightTextureValue",
+  "description": "Flight values a light-texture instrument shows (visuals:LightTexture instruments[].value).",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": ["pitch", "roll", "heading", "altitude", "speed", "climb", "aoa"]
+}
