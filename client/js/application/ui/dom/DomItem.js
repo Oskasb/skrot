@@ -8,6 +8,7 @@ import {
 } from "../../utils/ItemUtils.js";
 import {requestItemSlotChange} from "../../utils/EquipmentUtils.js";
 import {getActiveUiStates, getPlayerActor} from "../../utils/ActorUtils.js";
+import {addClickFunction, addElementClass, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, clearDivArray, getElementCenter, getWindowBoundingRect, removeDivElement, xyInsideRect} from "./DomUtils.js";
 
 
 let activeDomItems = [];
@@ -73,8 +74,8 @@ function getSlotAtDragEvent(dragEvent, activeUiStates) {
         for (let key in slotEnums) {
             let slotDiv = htmlElement.call.getChildElement(slotEnums[key]);
             if (slotDiv !== null) {
-                let rect = DomUtils.getElementCenter(slotDiv, htmlElement.call.getRootElement());
-                let inside = DomUtils.xyInsideRect(dragEvent.x, dragEvent.y, rect);
+                let rect = getElementCenter(slotDiv, htmlElement.call.getRootElement());
+                let inside = xyInsideRect(dragEvent.x, dragEvent.y, rect);
                 if (inside === true) {
                     return slotDiv
                 }
@@ -119,8 +120,8 @@ function dragOverSlotIsTarget(dragEvent, activeUiStates) {
     if (sInfo !== null) {
         let slot = sInfo.slot;
         let htmlElement = sInfo.htmlElement;
-        let rect = DomUtils.getElementCenter(slot, htmlElement.call.getRootElement());
-        let inside = DomUtils.xyInsideRect(dragEvent.x, dragEvent.y, rect);
+        let rect = getElementCenter(slot, htmlElement.call.getRootElement());
+        let inside = xyInsideRect(dragEvent.x, dragEvent.y, rect);
         if (inside === true) {
             slot.style.boxShadow =  "0 0 1.3em rgba(185, 255, 215, 1)";
             return slot
@@ -244,7 +245,7 @@ class DomItem {
             updateItemProgressUiStatus(item, statusMap, rankContainer, rankDivs, potencyContainer, potencyDivs)
 
 
-            let rect = DomUtils.getElementCenter(targetElement, targetRoot)
+            let rect = getElementCenter(targetElement, targetRoot)
 
             let pTop  = rect.y;
             let pLeft = rect.x;
@@ -390,7 +391,7 @@ class DomItem {
 
         let readyCb = function() {
             rootElement = htmlElement.call.getRootElement();
-            let bodyRect = DomUtils.getWindowBoundingRect();
+            let bodyRect = getWindowBoundingRect();
             let width = bodyRect.width;
             let height = bodyRect.height;
             setTargetCoordinates(height*0.5,width *0.5)
@@ -401,13 +402,13 @@ class DomItem {
 
             container.style.visibility = "visible";
             container.style.display = "";
-            DomUtils.addClickFunction(container, inspectItem)
+            addClickFunction(container, inspectItem)
 
             let uiStateKey = getItemUiStateKey(item)
             if (uiStateKey !== ENUMS.UiStates.VENDOR) {
-                DomUtils.addPressStartFunction(container, startDrag)
-                DomUtils.addPressEndFunction(container, endDrag)
-                DomUtils.addMouseMoveFunction(container, mouseMove)
+                addPressStartFunction(container, startDrag)
+                addPressEndFunction(container, endDrag)
+                addMouseMoveFunction(container, mouseMove)
             }
 
 
@@ -427,13 +428,13 @@ class DomItem {
             let itemTypeDiv = htmlElement.call.getChildElement("container_item_type");
             let itemType = item.getStatus(ENUMS.ItemStatus.ITEM_TYPE)
                 if (itemType === ENUMS.itemTypes.RECIPE) {
-                    DomUtils.addElementClass(itemTypeDiv, 'item_type_RECIPE')
+                    addElementClass(itemTypeDiv, 'item_type_RECIPE')
                 }
 
 
             let rarity = item.getStatus(ENUMS.ItemStatus.RARITY);
-            DomUtils.addElementClass(backplate, rarity);
-            DomUtils.addElementClass(itemDiv, iconClass);
+            addElementClass(backplate, rarity);
+            addElementClass(itemDiv, iconClass);
 
             if (typeof (item.config['equip_slot']) !== 'string') {
                 let levelLabel = htmlElement.call.getChildElement('level_label')
@@ -478,7 +479,7 @@ class DomItem {
         //    console.log("Clear DomItem ", htmlElement)
             let rootElem = htmlElement.call.getRootElement()
             if (rootElem) {
-                DomUtils.removeDivElement(rootElem);
+                removeDivElement(rootElem);
             }
 
             setTimeout(function() {
@@ -488,9 +489,9 @@ class DomItem {
         }
 
         let close = function() {
-            DomUtils.clearDivArray(dynDivs);
-            DomUtils.clearDivArray(potencyDivs);
-            DomUtils.clearDivArray(rankDivs);
+            clearDivArray(dynDivs);
+            clearDivArray(potencyDivs);
+            clearDivArray(rankDivs);
             item = null;
             this.item = null;
             ThreeAPI.unregisterPrerenderCallback(update);

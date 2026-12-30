@@ -3,6 +3,7 @@ import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {ConfigData} from "../../utils/ConfigData.js";
 import {saveEncounterEdits} from "../../utils/ConfigUtils.js";
+import {addClickFunction} from "./DomUtils.js";
 
 let tempVec = new Vector3();
 let frustumFactor = 0.828;
@@ -61,7 +62,7 @@ class DomEditGrid {
             selectGrid = htmlElem.call.getChildElement('grid');
             htmlElem.call.populateSelectList('grid', grids)
             rayTestDiv = htmlElem.call.getChildElement('ray_test');
-            DomUtils.addClickFunction(rayTestDiv, rayTest)
+            addClickFunction(rayTestDiv, rayTest)
             console.log("Edit encounter grid", this.encounter);
             let json = JSON.stringify(this.encounter.config);
             let config = JSON.parse(json);

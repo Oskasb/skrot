@@ -4,6 +4,7 @@ import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {paletteKeys} from "../../../game/visuals/Colors.js";
 import {detachConfig, saveWorldModelEdits} from "../../utils/ConfigUtils.js";
 import {WorldModel} from "../../../game/gameworld/WorldModel.js";
+import {addClickFunction} from "./DomUtils.js";
 
 let tempVec = new Vector3();
 let frustumFactor = 0.828;
@@ -206,7 +207,7 @@ class DomEditWorldModel {
             applyOperationDiv = htmlElem.call.getChildElement('apply_operation');
             operationSelect = htmlElem.call.getChildElement('operation');
             operationSelect.value = selectedOperation;
-            DomUtils.addClickFunction(applyOperationDiv, applyOperation)
+            addClickFunction(applyOperationDiv, applyOperation)
 
             rootElem.style.transition = 'none';
             ThreeAPI.registerPrerenderCallback(update);

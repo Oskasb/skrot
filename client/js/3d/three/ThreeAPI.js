@@ -18,7 +18,9 @@ import {InstanceAPI} from "./instancer/InstanceAPI.js";
 import {EnvironmentMaps} from "./environment/EnvironmentMaps.js";
 import {Ocean} from "./water/Ocean.js";
 import {EnvironmentClouds} from "./environment/EnvironmentClouds.js";
-import {ComputeTerrain} from "./terrain/ComputeTerrain.js";
+import {ComputeTerrain, groundAt as computeGroundAt, terrainAt as computeTerrainAt} from "./terrain/ComputeTerrain.js";
+
+const groundSample = new Vector4();
 import {VegetationGrid} from "../../game/world/plants/VegetationGrid.js";
 import {GroundBoundLodGrid} from "../../application/grids/GroundBoundLodGrid.js";
 
@@ -272,7 +274,15 @@ class ThreeAPI {
             groundData[3] = 0;
         }
 
-        let terrainHeight = terrainSystem.getTerrainHeightAndNormal(pos, normalStore, groundData);
+        // The live terrain (ComputeTerrain); groundData: [biome, vegetation, paved, alpha] of the ground map there.
+        let terrainHeight = computeTerrainAt(pos, normalStore);
+        if (groundData) {
+            computeGroundAt(pos, groundSample);
+            groundData[0] = groundSample.x;
+            groundData[1] = groundSample.y;
+            groundData[2] = groundSample.z;
+            groundData[3] = groundSample.w;
+        }
 
         if (getSetting(ENUMS.Settings.DEBUG_VIEW_TERRAIN_QUERIES)) {
             if (GameAPI.getFrame().frame > 200) {
@@ -291,7 +301,7 @@ class ThreeAPI {
     };
 
     groundAt = function(pos, dataStore) {
-        return terrainSystem.getTerrainGroundDataAtPos(pos, dataStore);
+        return computeGroundAt(pos, dataStore);
     }
 
     shadeGroundAt = function(pos, size) {

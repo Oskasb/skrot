@@ -10,6 +10,7 @@ import {encounterTemplates} from "../../../game/ConfigTemplates.js";
 import {WorldEncounter} from "../../../game/encounter/WorldEncounter.js";
 import {ProceduralEncounterConfig} from "../../../game/encounter/ProceduralEncounterConfig.js";
 import {getPlayerStatus} from "../../utils/StatusUtils.js";
+import {addClickFunction, createDivElement, removeDivElement} from "./DomUtils.js";
 
 let tempVec = new Vector3();
 let frustumFactor = 0.828;
@@ -335,15 +336,15 @@ class DomEditEncounter {
                     }
 
                     while (worldEncounterDivs.length < visibleWorldEncounters.length) {
-                        let div = DomUtils.createDivElement(document.body, 'encounter_'+visibleWorldEncounters.length, selectedTool, 'button button_encounter_edit')
-                        DomUtils.addClickFunction(div, divClicked);
+                        let div = createDivElement(document.body, 'encounter_'+visibleWorldEncounters.length, selectedTool, 'button button_encounter_edit')
+                        addClickFunction(div, divClicked);
                         worldEncounterDivs.push(div);
                     }
                 }
             }
             
             while (worldEncounterDivs.length > visibleWorldEncounters.length) {
-                DomUtils.removeDivElement(worldEncounterDivs.pop());
+                removeDivElement(worldEncounterDivs.pop());
             }
 
             for (let i = 0; i < visibleWorldEncounters.length; i++) {
@@ -376,7 +377,7 @@ class DomEditEncounter {
         let close = function() {
             idLabelDiv.innerHTML = "--No Selection--";
             while (worldEncounterDivs.length) {
-                DomUtils.removeDivElement(worldEncounterDivs.pop());
+                removeDivElement(worldEncounterDivs.pop());
             }
             closeEditCursors()
             if (buttonLayer !== null) {

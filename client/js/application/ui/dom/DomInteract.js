@@ -1,6 +1,7 @@
 import {HtmlElement} from "./HtmlElement.js";
 import {uiTiming} from "../config/UiConfig.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
+import {addClickFunction, createDivElement} from "./DomUtils.js";
 
 class DomInteract {
     constructor(worldEncounter, interactionOptions, text) {
@@ -34,10 +35,10 @@ class DomInteract {
 
         let selectedActor = GameAPI.getGamePieceSystem().getSelectedGameActor();
         function attachInteractionOption(container, option) {
-            let optElem = DomUtils.createDivElement(container, 'option_'+option['interaction'], option['text'], 'option_container '+option['interaction'])
+            let optElem = createDivElement(container, 'option_'+option['interaction'], option['text'], 'option_container '+option['interaction'])
 
             let addIcon = function() {
-                let iconElem = DomUtils.createDivElement(optElem, 'icon_'+option['interaction'], '', 'interact_icon')
+                let iconElem = createDivElement(optElem, 'icon_'+option['interaction'], '', 'interact_icon')
             }
 
             setTimeout(addIcon, 100)
@@ -85,7 +86,7 @@ class DomInteract {
                 }
             }
 
-            DomUtils.addClickFunction(optElem, actFunc)
+            addClickFunction(optElem, actFunc)
         }
 
         function validateOption(option) {
@@ -113,7 +114,7 @@ class DomInteract {
             statusMap.level = "Level:"+encounterLevel
         //    alignment.innerHTML = ""+encounterAlignment;
             attitude.className ="attitude "+encounterAttitude;
-            DomUtils.addClickFunction(header, rebuild)
+            addClickFunction(header, rebuild)
             for (let i = 0; i < interactionOptions.length; i++) {
                 let isValid = validateOption(interactionOptions[i]);
                 if (isValid) {
@@ -123,8 +124,8 @@ class DomInteract {
             }
 
             /*
-            DomUtils.addClickFunction(zoomInDiv, zoomIn)
-            DomUtils.addClickFunction(zoomOutDiv, zoomOut)
+            addClickFunction(zoomInDiv, zoomIn)
+            addClickFunction(zoomOutDiv, zoomOut)
             */
         }
 

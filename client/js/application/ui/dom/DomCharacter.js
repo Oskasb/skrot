@@ -6,6 +6,7 @@ import {ENUMS} from "../../ENUMS.js";
 import {getPlayerStatus} from "../../utils/StatusUtils.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
 import {populateInvStatusMap} from "../../utils/PlayerUtils.js";
+import {addClickFunction} from "./DomUtils.js";
 
 let defaultAdsr = {
     attack: {duration:0.5, from:0, to: 1.2, easing:"cubic-bezier(0.7, 0.2, 0.85, 1.15)"},
@@ -109,13 +110,13 @@ class DomCharacter {
             topDiv = htmlElement.call.getChildElement('top_container');
             bottomDiv = htmlElement.call.getChildElement('bottom_container');
             let reloadDiv = htmlElement.call.getChildElement('reload');
-            DomUtils.addClickFunction(settingsDiv, openSettings)
-            DomUtils.addClickFunction(invDiv, openInventory)
-            DomUtils.addClickFunction(stashDiv, openStash)
-            DomUtils.addClickFunction(reloadDiv, retrigger)
-            DomUtils.addClickFunction(headerDiv, release)
-        //    DomUtils.addClickFunction(topDiv, release)
-            DomUtils.addClickFunction(bottomDiv, release)
+            addClickFunction(settingsDiv, openSettings)
+            addClickFunction(invDiv, openInventory)
+            addClickFunction(stashDiv, openStash)
+            addClickFunction(reloadDiv, retrigger)
+            addClickFunction(headerDiv, release)
+        //    addClickFunction(topDiv, release)
+            addClickFunction(bottomDiv, release)
         }
 
         let rebuild;

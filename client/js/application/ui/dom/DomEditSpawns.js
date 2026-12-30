@@ -12,6 +12,7 @@ import {
     saveEncounterEdits
 } from "../../utils/ConfigUtils.js";
 import {ENUMS} from "../../ENUMS.js";
+import {addClickFunction} from "./DomUtils.js";
 import {
     findFreeWalkableTile, getSpawnByTile,
     populateSpawnPatternTiles,
@@ -202,8 +203,8 @@ class DomEditSpawns {
             htmlElem.call.populateSelectList('spawns', spawns)
             htmlElem.call.populateSelectList('active_spawns', noSpawnEdits)
             operateButtonDiv = htmlElem.call.getChildElement('operate_button');
-            DomUtils.addClickFunction(operateButtonDiv, operateSelection)
-            DomUtils.addClickFunction(populateButton, togglePopulate)
+            addClickFunction(operateButtonDiv, operateSelection)
+            addClickFunction(populateButton, togglePopulate)
             console.log("Edit encounter spawns", this.encounter);
             statusMap.id = this.encounter.id;
             statusMap.config_id = statusMap.id;

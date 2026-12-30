@@ -3,6 +3,7 @@ import {getPlayerStatus, setPlayerStatus} from "../../utils/StatusUtils.js";
 import {ENUMS} from "../../ENUMS.js";
 import {getConfigByEditId} from "../../utils/ConfigUtils.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
+import {addClickFunction, addElementClass, createDivElement, removeElementClass} from "./DomUtils.js";
 
 class DomCustomCharacter {
     constructor(onCloseCB, statusMap) {
@@ -21,8 +22,8 @@ class DomCustomCharacter {
         let newPlayerCharOptions;
 
         function switchSelection() {
-            DomUtils.removeElementClass(buttonNameDiv, 'bar_button_active')
-            DomUtils.removeElementClass(charListDiv, 'character_list_active')
+            removeElementClass(buttonNameDiv, 'bar_button_active')
+            removeElementClass(charListDiv, 'character_list_active')
         }
 
         function onUpdate(inValue, validationCb) {
@@ -59,10 +60,10 @@ class DomCustomCharacter {
                 }
 
                 validName = true;
-                DomUtils.removeElementClass(buttonNameDiv, 'animate_button_border')
-                DomUtils.removeElementClass(nameLabelDiv, 'animate_button_border')
+                removeElementClass(buttonNameDiv, 'animate_button_border')
+                removeElementClass(nameLabelDiv, 'animate_button_border')
                 nameLabelDiv.style.borderColor = "rgba(88,255,136, 1)";
-                DomUtils.addElementClass(buttonNameDiv, 'button_complete')
+                addElementClass(buttonNameDiv, 'button_complete')
                 setTimeout(selectChar, 500)
             }
         }
@@ -71,7 +72,7 @@ class DomCustomCharacter {
             switchSelection()
 
             if (editString === null) {
-            DomUtils.addElementClass(buttonNameDiv, 'bar_button_active')
+            addElementClass(buttonNameDiv, 'bar_button_active')
 
             let stringEditClose = function() {
                 console.log("Close String Edit")
@@ -101,7 +102,7 @@ class DomCustomCharacter {
                 editString = null;
             }
             switchSelection()
-            DomUtils.addElementClass(charListDiv, 'character_list_active')
+            addElementClass(charListDiv, 'character_list_active')
 
         }
 
@@ -111,11 +112,11 @@ class DomCustomCharacter {
             selectedCharacterId = id;
             statusMap.text_bottom = statusMap[selectedCharacterId].text;
             if (selectedCharDiv !== null) {
-                DomUtils.removeElementClass(selectedCharDiv, 'character_select_active')
+                removeElementClass(selectedCharDiv, 'character_select_active')
             }
             selectedCharDiv = div;
             console.log("charSelected", selectedCharacterId, div);
-            DomUtils.addElementClass(div, 'character_select_active')
+            addElementClass(div, 'character_select_active')
 
 
                 let value = {
@@ -174,13 +175,13 @@ class DomCustomCharacter {
                 let actorText = actors[i].text;
                 statusMap[actorId] = actors[i];
 
-                let div = DomUtils.createDivElement(charListDiv, 'select_'+actorId, actorId, 'character_select')
-                DomUtils.addElementClass(div, 'character_'+actorId);
+                let div = createDivElement(charListDiv, 'select_'+actorId, actorId, 'character_select')
+                addElementClass(div, 'character_'+actorId);
                 actorSelectDivs.push(div)
                 let onClick = function() {
                     charSelected(div, actorId)
                 }
-                DomUtils.addClickFunction(div, onClick)
+                addClickFunction(div, onClick)
 
                 if (i === 0) {
                     setTimeout(function() {
@@ -212,11 +213,11 @@ class DomCustomCharacter {
             if (isReady === false) {
                 if (selectedCharacterId !== null && validName === true) {
                     isReady = true;
-                    DomUtils.removeElementClass(buttonPlayDiv, 'bar_button_disabled')
-                    DomUtils.removeElementClass(buttonPlayDiv, 'button_incomplete')
-                    DomUtils.addElementClass(buttonPlayDiv, 'animate_button_border')
-                    DomUtils.addElementClass(buttonPlayDiv, 'button_complete')
-                    DomUtils.addElementClass(buttonPlayDiv, 'animate_scale_pulsate_p')
+                    removeElementClass(buttonPlayDiv, 'bar_button_disabled')
+                    removeElementClass(buttonPlayDiv, 'button_incomplete')
+                    addElementClass(buttonPlayDiv, 'animate_button_border')
+                    addElementClass(buttonPlayDiv, 'button_complete')
+                    addElementClass(buttonPlayDiv, 'animate_scale_pulsate_p')
                 }
 
 
@@ -236,22 +237,22 @@ class DomCustomCharacter {
 
                 nameLabelDiv = htmlElement.call.getChildElement('NAME');
 
-                DomUtils.addClickFunction(nameLabelDiv, selectName)
-                DomUtils.addClickFunction(buttonNameDiv, selectName)
-                DomUtils.addClickFunction(buttonPlayDiv, enterWorld)
+                addClickFunction(nameLabelDiv, selectName)
+                addClickFunction(buttonNameDiv, selectName)
+                addClickFunction(buttonPlayDiv, enterWorld)
 
 
-                DomUtils.addElementClass(buttonPlayDiv, 'bar_button_disabled')
-                DomUtils.addElementClass(buttonPlayDiv, 'button_incomplete')
-                DomUtils.addElementClass(buttonNameDiv, 'button_incomplete')
-                DomUtils.addElementClass(buttonNameDiv, 'animate_button_border')
-                DomUtils.addElementClass(nameLabelDiv, 'animate_button_border')
+                addElementClass(buttonPlayDiv, 'bar_button_disabled')
+                addElementClass(buttonPlayDiv, 'button_incomplete')
+                addElementClass(buttonNameDiv, 'button_incomplete')
+                addElementClass(buttonNameDiv, 'animate_button_border')
+                addElementClass(nameLabelDiv, 'animate_button_border')
                 //    headerDiv = htmlElement.call.getChildElement('header_container');
                 //    topDiv = htmlElement.call.getChildElement('top_container');
                 //    bottomDiv = htmlElement.call.getChildElement('bottom_container');
                 let reloadDiv = htmlElement.call.getChildElement('reload');
-                //    DomUtils.addClickFunction(invDiv, openInventory)
-                DomUtils.addClickFunction(reloadDiv, init)
+                //    addClickFunction(invDiv, openInventory)
+                addClickFunction(reloadDiv, init)
 
                 ThreeAPI.registerPrerenderCallback(update);
 

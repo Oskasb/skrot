@@ -17,6 +17,7 @@ import {getSetting} from "../../application/utils/StatusUtils.js";
 import {JsonAsset} from "../../application/load/JsonAsset.js";
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {followConfig} from "./RenderConfig.js";
+import {getTerrainParams} from "./terrain/ComputeTerrain.js";
 
 // world:Sky (sky_default): transition times, fog scaling, sun and moon placement. Fallback = the doc values.
 const skyConfig = {
@@ -348,7 +349,7 @@ class ThreeEnvironment {
         this.currentElevation = camPos.y;
 
         if (this.currentElevation > 0) {
-            let params = ThreeAPI.getTerrainSystem().getTerrain().call.getTerrainParameters();
+            let params = getTerrainParams();
             let fogScale = 1  + skyConfig.fog.unitScaleFactor*MATH.curveSqrt(params.unitScale);
             this.elevationFactor = MATH.curveCube( MATH.airDensityAtAlt(this.currentElevation*fogScale) );
         } else {

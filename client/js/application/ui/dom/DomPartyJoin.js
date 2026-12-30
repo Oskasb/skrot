@@ -1,6 +1,7 @@
 import {HtmlElement} from "./HtmlElement.js";
 import {activateSeekPartyEncounter} from "../../utils/PlayerUtils.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
+import {addClickFunction, addElementClass, createDivElement, removeElement} from "./DomUtils.js";
 
 class DomPartyJoin {
     constructor() {
@@ -64,8 +65,8 @@ class DomPartyJoin {
             statusMap.seekers = JSON.stringify(seekers);
             let iHtml = '<h2>JOIN</h2>'
             iHtml += '<h4>'+name+'</h4>'
-            let reqDiv = DomUtils.createDivElement(requestsDiv, 'pr_'+seekerId, iHtml, 'party_request');
-            DomUtils.addElementClass(reqDiv, 'button_accept');
+            let reqDiv = createDivElement(requestsDiv, 'pr_'+seekerId, iHtml, 'party_request');
+            addElementClass(reqDiv, 'button_accept');
             requestContainers.push(reqDiv);
 
             function joinUp() {
@@ -73,14 +74,14 @@ class DomPartyJoin {
                 close();
             }
 
-            DomUtils.addClickFunction(reqDiv, joinUp)
+            addClickFunction(reqDiv, joinUp)
         }
 
         function removePartySeeker(seekerId) {
             MATH.splice(seekers, seekerId);
             statusMap.seekers = JSON.stringify(seekers);
             let reqDiv = htmlElement.call.getChildElement('pr_'+seekerId);
-            DomUtils.removeElement(reqDiv);
+            removeElement(reqDiv);
             MATH.splice(requestContainers, reqDiv);
         }
 

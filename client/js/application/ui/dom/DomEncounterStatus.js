@@ -3,24 +3,25 @@ import {poolReturn} from "../../utils/PoolUtils.js";
 
 import {ENUMS} from "../../ENUMS.js";
 import {getRemoteClients} from "../../../Transport/io/ServerCommandProcessor.js";
+import {addClickFunction, addElementClass, createDivElement, removeDivElement, removeElementClass} from "./DomUtils.js";
 
 let remClients = [];
 
 function removeClientInfo(clientInfo) {
     console.log("removeClientInfo", clientInfo)
     MATH.splice(remClients, clientInfo);
-    DomUtils.removeDivElement(clientInfo.div);
+    removeDivElement(clientInfo.div);
 }
 
 function clearDivArray(array) {
     while(array.length) {
-        DomUtils.removeDivElement(array.pop());
+        removeDivElement(array.pop());
     }
 }
 function clearInfoElements(array) {
     while(array.length) {
         let info = array.pop();
-        DomUtils.removeDivElement(info.div);
+        removeDivElement(info.div);
     }
 }
 
@@ -29,13 +30,13 @@ function updateClientInfoActors(clientInfo, actors) {
 
     while (actorInfos.length) {
         let info = actorInfos.pop();
-        DomUtils.removeDivElement(info.div);
+        removeDivElement(info.div);
     }
 
     for (let i = 0; i < actors.length; i++) {
         let info = {
             actor:actors[i],
-            div:DomUtils.createDivElement(clientInfo.div, actors[i].getStatus(ENUMS.ActorStatus.ACTOR_ID), '', 'actor_sync_status'),
+            div:createDivElement(clientInfo.div, actors[i].getStatus(ENUMS.ActorStatus.ACTOR_ID), '', 'actor_sync_status'),
             statuses:{}
         }
         actorInfos.push(info);
@@ -63,14 +64,14 @@ function updateRemoteClientElements(remoteClients, nodesContainer) {
                 }
             }
             if (add === true) {
-                let div = DomUtils.createDivElement(nodesContainer, key, '', 'player_sync_box')
+                let div = createDivElement(nodesContainer, key, '', 'player_sync_box')
                 let clientInfo = {
                     id:key,
                     client:remCli,
                     div:div,
                     actorInfos:[],
-                    send:DomUtils.createDivElement(div, 'send_'+key, '', 'player_send sync_dot'),
-                    receive:DomUtils.createDivElement(div, 'receive_'+key, '', 'player_receive sync_dot'),
+                    send:createDivElement(div, 'send_'+key, '', 'player_send sync_dot'),
+                    receive:createDivElement(div, 'receive_'+key, '', 'player_receive sync_dot'),
                     receiveClass:null,
                     sendClass:null
                 }
@@ -102,9 +103,9 @@ let checkStatuses = [
 function statusUpdated(statusKey, actor, div, currentStatus, sType) {
 
     if (currentStatus === false || currentStatus === '' || currentStatus === 0) {
-        DomUtils.removeElementClass(div, statusKey);
+        removeElementClass(div, statusKey);
     } else {
-        DomUtils.addElementClass(div, statusKey);
+        addElementClass(div, statusKey);
     }
 
 }
@@ -158,10 +159,10 @@ function updateInfoFrame(info, frame) {
     if (info.client.isPaused === true) {
         if (info.clientStatusClass !== 'client_status_paused') {
             info.clientStatusClass = 'client_status_paused';
-            DomUtils.addElementClass(info.div, info.clientStatusClass)
+            addElementClass(info.div, info.clientStatusClass)
         }
     } else if (info.clientStatusClass === 'client_status_paused') {
-        DomUtils.removeElementClass(info.div, info.clientStatusClass)
+        removeElementClass(info.div, info.clientStatusClass)
         info.clientStatusClass = null;
     }
 
@@ -169,13 +170,13 @@ function updateInfoFrame(info, frame) {
 
         if (info.receiveClass !== 'sync_dot_on') {
             info.receiveClass = 'sync_dot_on';
-            DomUtils.addElementClass(info.receive, info.receiveClass)
+            addElementClass(info.receive, info.receiveClass)
         }
 
     } else {
 
         if (info.receiveClass === 'sync_dot_on') {
-            DomUtils.removeElementClass(info.receive, info.receiveClass)
+            removeElementClass(info.receive, info.receiveClass)
             info.receiveClass = null;
         }
     }
@@ -184,13 +185,13 @@ function updateInfoFrame(info, frame) {
 
         if (info.sendClass !== 'sync_dot_on') {
             info.sendClass = 'sync_dot_on';
-            DomUtils.addElementClass(info.send, info.sendClass)
+            addElementClass(info.send, info.sendClass)
         }
 
     } else {
 
         if (info.sendClass === 'sync_dot_on') {
-            DomUtils.removeElementClass(info.send, info.sendClass)
+            removeElementClass(info.send, info.sendClass)
             info.sendClass = null;
         }
 
@@ -217,7 +218,7 @@ class DomEncounterStatus {
             let readyCb = function () {
                 clearInfoElements(remClients);
                 if (playerClientInfo !== null) {
-                    DomUtils.removeDivElement(playerClientInfo.div)
+                    removeDivElement(playerClientInfo.div)
                 }
 
                 statusMap.header = 'Sync:';
@@ -226,18 +227,18 @@ class DomEncounterStatus {
                 container = htmlElement.call.getChildElement('encounter_panel')
                 nodesContainer = htmlElement.call.getChildElement('nodes_container')
                 let header = htmlElement.call.getChildElement('header')
-                DomUtils.addClickFunction(container, rebuild)
+                addClickFunction(container, rebuild)
                 ThreeAPI.registerPrerenderCallback(update)
 
                 let id = 'player'
-                let div = DomUtils.createDivElement(nodesContainer, id, '', 'player_sync_box')
+                let div = createDivElement(nodesContainer, id, '', 'player_sync_box')
                 playerClientInfo = {
                     id:id,
                     client:client,
                     div:div,
                     actorInfos:[],
-                    send:DomUtils.createDivElement(div, 'send_'+id, '', 'player_send sync_dot'),
-                    receive:DomUtils.createDivElement(div, 'receive_'+id, '', 'player_receive sync_dot'),
+                    send:createDivElement(div, 'send_'+id, '', 'player_send sync_dot'),
+                    receive:createDivElement(div, 'receive_'+id, '', 'player_receive sync_dot'),
                     receiveClass:null,
                     sendClass:null,
                     clientStatusClass:null
@@ -268,7 +269,7 @@ class DomEncounterStatus {
                     if (playerClientInfo.actorInfos.length === 0) {
                         let info = {
                             actor:activeActor,
-                            div:DomUtils.createDivElement(playerClientInfo.div, activeActor.getStatus(ENUMS.ActorStatus.ACTOR_ID), '', 'actor_sync_status'),
+                            div:createDivElement(playerClientInfo.div, activeActor.getStatus(ENUMS.ActorStatus.ACTOR_ID), '', 'actor_sync_status'),
                             statuses:{}
                         }
                         playerClientInfo.actorInfos[0] = info;

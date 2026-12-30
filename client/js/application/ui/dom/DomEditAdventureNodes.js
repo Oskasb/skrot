@@ -4,6 +4,7 @@ import {paletteKeys} from "../../../game/visuals/Colors.js";
 import {detachConfig, saveAdventureEdits} from "../../utils/ConfigUtils.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {addNodeToAdventureAtPos, saveAdventureNodeEdit} from "../../utils/AdventureUtils.js";
+import {addClickFunction} from "./DomUtils.js";
 
 let operationsList = [
     "ADD_NODE",
@@ -114,7 +115,7 @@ class DomEditAdventureNodes {
             applyOperationDiv = htmlElem.call.getChildElement('apply_operation');
             operationSelect = htmlElem.call.getChildElement('operation');
             operationSelect.value = selectedOperation;
-            DomUtils.addClickFunction(applyOperationDiv, applyOperation)
+            addClickFunction(applyOperationDiv, applyOperation)
 
             rootElem.style.transition = 'none';
             rootElem.style.top = "30%";

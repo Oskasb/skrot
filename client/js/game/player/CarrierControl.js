@@ -15,7 +15,7 @@ const CARRIER_THRUST_DEFAULT = {force: 9999999, forcePoint: [0, -4, 140]};
 const carrierControls = [];
 
 function getCvnControlById(id) {
-    MATH.getFromArrayByKey(carrierControls, 'cvnId', id);
+    return MATH.getFromArrayByKeyValue(carrierControls, 'cvnId', id);
 }
 
 const splashEvt ={

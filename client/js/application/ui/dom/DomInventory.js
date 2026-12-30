@@ -1,6 +1,7 @@
 import {HtmlElement} from "./HtmlElement.js";
 import {uiTiming} from "../config/UiConfig.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
+import {addClickFunction, addElementClass, addMouseMoveFunction, addPointerExitFunction, removeElementClass} from "./DomUtils.js";
 
 let defaultAdsr = {
     attack: {duration:0.5, from:0, to: 1.2, easing:"cubic-bezier(0.7, 0.2, 0.85, 1.15)"},
@@ -55,13 +56,13 @@ class DomInventory {
             for (let key in items) {
                 let slot = htmlElement.call.getChildElement(key);
                 slotElements[key] = slot;
-                DomUtils.addMouseMoveFunction(slot, mouseMove)
-                DomUtils.addPointerExitFunction(slot, mouseOut)
+                addMouseMoveFunction(slot, mouseMove)
+                addPointerExitFunction(slot, mouseOut)
             }
 
             let reloadDiv = htmlElement.call.getChildElement('reload');
             if (reloadDiv) {
-                DomUtils.addClickFunction(reloadDiv, retrigger)
+                addClickFunction(reloadDiv, retrigger)
             }
 
         }
@@ -126,7 +127,7 @@ class DomInventory {
         let activate = function(actr, btnDiv, onClose) {
             buttonDiv = btnDiv;
             console.log("Actor inventory", actr)
-            DomUtils.addElementClass(buttonDiv, 'bar_button_active')
+            addElementClass(buttonDiv, 'bar_button_active')
             adsrEnvelope = defaultAdsr;
             actor = actr;
             htmlElement = poolFetch('HtmlElement');
@@ -136,7 +137,7 @@ class DomInventory {
         let release = function() {
             htmlElement.hideHtmlElement();
             if (buttonDiv !== null) {
-                DomUtils.removeElementClass(buttonDiv, 'bar_button_active')
+                removeElementClass(buttonDiv, 'bar_button_active')
             }
             buttonDiv = null;
             setTimeout(function() {

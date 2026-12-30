@@ -2,6 +2,7 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {paletteKeys} from "../../../game/visuals/Colors.js";
+import {removeDivElement} from "./DomUtils.js";
 
 let tempVec = new Vector3();
 let frustumFactor = 0.828;
@@ -94,7 +95,7 @@ class DomEditLocation {
 
         let close = function() {
             while (nodeDivs.length) {
-                DomUtils.removeDivElement(nodeDivs.pop());
+                removeDivElement(nodeDivs.pop());
             }
         }
 

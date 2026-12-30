@@ -4,6 +4,7 @@ import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {paletteKeys} from "../../../game/visuals/Colors.js";
 import {MATH} from "../../MATH.js";
 import {isPressed} from "../input/KeyboardState.js";
+import {addClickFunction} from "./DomUtils.js";
 
 
 let tempVec = new Vector3();
@@ -122,13 +123,13 @@ class DomEditTerrain {
             sliderDrawDiv = htmlElem.call.getChildElement('draw');
             colorPanelDiv.style.display = "none";
             biomeSelect = htmlElem.call.getChildElement('biome');
-            DomUtils.addClickFunction(applyOperationDiv, applyOperation);
-            DomUtils.addClickFunction(sampleButtonDiv, applySampledGround);
+            addClickFunction(applyOperationDiv, applyOperation);
+            addClickFunction(sampleButtonDiv, applySampledGround);
             visualEdgeCircle = poolFetch('VisualEdgeCircle')
             visualEdgeCircle.on();
 
             let applyRebuildDiv = htmlElem.call.getChildElement('rebuild');
-            DomUtils.addClickFunction(applyRebuildDiv, applyRebuild);
+            addClickFunction(applyRebuildDiv, applyRebuild);
             ThreeAPI.registerPrerenderCallback(update);
             statusMap.draw = 0;
             updateSelectedTool();

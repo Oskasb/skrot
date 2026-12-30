@@ -6,6 +6,7 @@ import {ENUMS} from "../../ENUMS.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
 import {fetchActiveStashPageItems, stashAllConfigItems} from "../../utils/StashUtils.js";
 import {saveItemStatus} from "../../setup/Database.js";
+import {addClickFunction, addElementClass, addMouseMoveFunction, addPointerExitFunction, clearDivArray, createDivElement, removeElementClass} from "./DomUtils.js";
 
 let defaultAdsr = {
     attack: {duration:0.5, from:0, to: 1.2, easing:"cubic-bezier(0.7, 0.2, 0.85, 1.15)"},
@@ -137,12 +138,12 @@ class DomStash {
             buttonDivs['button_page_forward'] = htmlElement.call.getChildElement('button_page_forward');
             buttonDivs['tab_cheat'] = htmlElement.call.getChildElement('tab_cheat');
             for (let key in buttonDivs) {
-                DomUtils.addClickFunction(buttonDivs[key], buttonFunctions[key])
+                addClickFunction(buttonDivs[key], buttonFunctions[key])
             }
 
             let reloadDiv = htmlElement.call.getChildElement('reload');
             if (reloadDiv) {
-                DomUtils.addClickFunction(reloadDiv, retrigger)
+                addClickFunction(reloadDiv, retrigger)
             }
 
         }
@@ -152,17 +153,17 @@ class DomStash {
         let slotDivs = [];
 
         function updateActivePageSlots(slotCount, subPageIndex) {
-            DomUtils.clearDivArray(slotDivs);
+            clearDivArray(slotDivs);
             let pageOffset =slotCount*subPageIndex;
             for (let i = 0; i < slotCount; i++) {
 
                 let slotIndex = i+pageOffset;
                 let slotKey ='STASH_SLOT_'+slotIndex;
                     ENUMS.StashSlots[slotKey] = slotKey;
-                let div = DomUtils.createDivElement(stashContainerDiv, slotKey, '<p>'+slotIndex+'</p>', "item_container stash_slot")
+                let div = createDivElement(stashContainerDiv, slotKey, '<p>'+slotIndex+'</p>', "item_container stash_slot")
                 slotDivs.push(div);
-                DomUtils.addMouseMoveFunction(div, mouseMove)
-                DomUtils.addPointerExitFunction(div, mouseOut)
+                addMouseMoveFunction(div, mouseMove)
+                addPointerExitFunction(div, mouseOut)
             }
         }
 
@@ -248,7 +249,7 @@ class DomStash {
             buttonDiv = btnDiv;
             console.log("Player Stash", actr)
             if (buttonDiv) {
-                DomUtils.addElementClass(buttonDiv, 'bar_button_active')
+                addElementClass(buttonDiv, 'bar_button_active')
             }
 
             adsrEnvelope = defaultAdsr;
@@ -261,7 +262,7 @@ class DomStash {
         let release = function() {
             htmlElement.hideHtmlElement();
             if (buttonDiv !== null) {
-                DomUtils.removeElementClass(buttonDiv, 'bar_button_active')
+                removeElementClass(buttonDiv, 'bar_button_active')
             }
             buttonDiv = null;
             setTimeout(function() {

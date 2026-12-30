@@ -1,6 +1,7 @@
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {detachConfig, saveConfigEdits, saveEncounterEdits} from "../../utils/ConfigUtils.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
+import {addClickFunction, addElementClass, removeElementClass} from "./DomUtils.js";
 
 let select = []
 
@@ -82,7 +83,7 @@ class DomEditString {
 
             inputElem = htmlElem.call.getChildElement('string');
             saveButtonDiv = htmlElem.call.getChildElement('save_button');
-            DomUtils.addClickFunction(saveButtonDiv, applySave)
+            addClickFunction(saveButtonDiv, applySave)
             saveContainerDiv = htmlElem.call.getChildElement('save_container');
             ThreeAPI.registerPrerenderCallback(update);
 
@@ -93,27 +94,27 @@ class DomEditString {
             if (statusMap.status === 'processing') {
             //    console.log("String not accepted", statusMap.in)
                 saveContainerDiv.style.opacity = "0.5"
-                DomUtils.addElementClass(statusOutputDiv, 'status_processing')
-                DomUtils.removeElementClass(statusOutputDiv, 'status_valid')
-                DomUtils.removeElementClass(statusOutputDiv, 'status_invalid')
+                addElementClass(statusOutputDiv, 'status_processing')
+                removeElementClass(statusOutputDiv, 'status_valid')
+                removeElementClass(statusOutputDiv, 'status_invalid')
             } else {
-                DomUtils.removeElementClass(statusOutputDiv, 'status_processing')
+                removeElementClass(statusOutputDiv, 'status_processing')
             }
 
             if (statusMap.in === "") {
                 statusMap.status = "NoValue";
-                DomUtils.addElementClass(statusOutputDiv, 'status_invalid')
-                DomUtils.removeElementClass(statusOutputDiv, 'status_valid')
+                addElementClass(statusOutputDiv, 'status_invalid')
+                removeElementClass(statusOutputDiv, 'status_valid')
                 return;
             }
 
             if (statusMap.out !== statusMap.in) {
                 console.log("String not accepted", statusMap.in)
                 saveContainerDiv.style.opacity = "0.5"
-                DomUtils.removeElementClass(statusOutputDiv, 'status_valid')
+                removeElementClass(statusOutputDiv, 'status_valid')
             } else {
-                DomUtils.removeElementClass(statusOutputDiv, 'status_invalid')
-                DomUtils.addElementClass(statusOutputDiv, 'status_valid')
+                removeElementClass(statusOutputDiv, 'status_invalid')
+                addElementClass(statusOutputDiv, 'status_valid')
                 saveContainerDiv.style.opacity = ""
             }
 

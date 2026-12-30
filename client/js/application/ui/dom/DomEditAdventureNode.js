@@ -2,6 +2,7 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {saveAdventureNodeEdit} from "../../utils/AdventureUtils.js";
 import {ProceduralEncounterConfig} from "../../../game/encounter/ProceduralEncounterConfig.js";
+import {addClickFunction} from "./DomUtils.js";
 
 let tempVec = new Vector3()
 let frustumFactor = 0.828;
@@ -73,7 +74,7 @@ class DomEditAdventureNode {
             let config = node.call.getConfig();
             nodeTypeSelect = el.call.getChildElement('nodetype');
         //    operationSelect.value = selectedOperation;
-        //    DomUtils.addClickFunction(applyOperationDiv, applyOperation)
+        //    addClickFunction(applyOperationDiv, applyOperation)
 
             el.call.populateSelectList('nodetype', nodeTypesList)
             selectedNodeType = config.node_type || "";

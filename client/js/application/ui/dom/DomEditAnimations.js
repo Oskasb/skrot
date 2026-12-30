@@ -4,6 +4,7 @@ import {getEditIndex} from "../../../../../Server/game/utils/EditorFunctions.js"
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {ENUMS} from "../../ENUMS.js";
 import {WorldModel} from "../../../game/gameworld/WorldModel.js";
+import {addClickFunction} from "./DomUtils.js";
 
 
 class DomEditAnimations {
@@ -89,7 +90,7 @@ class DomEditAnimations {
             applyContainerDiv = htmlElem.call.getChildElement('apply_container');
             htmlElem.call.populateSelectList('select_list', statusMap.selectList)
             addButtonDiv = htmlElem.call.getChildElement('add_button');
-            DomUtils.addClickFunction(addButtonDiv, applyAdd)
+            addClickFunction(addButtonDiv, applyAdd)
             ThreeAPI.registerPrerenderCallback(update);
             applySelection(selectionId)
         }.bind(this);

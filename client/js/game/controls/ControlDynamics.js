@@ -130,8 +130,8 @@ class ControlDynamics {
                     let status = sample['point_status'].status;
                     assetInstance.registerPointStatusChangeCallback(pointId, status, applyTargetStateChange)
                 } else if (typeof (sample['physical_piece']) === 'object') {
-                    let pointId = sample['point_status'].point;
-                    let status = sample['point_status'].status;
+                    let pointId = sample['physical_piece'].point;
+                    let status = sample['physical_piece'].status;
                     assetInstance.registerPointStatusChangeCallback(pointId, status, applyTargetStateChange)
                 }
 

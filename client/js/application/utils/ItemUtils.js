@@ -2,6 +2,7 @@ import {fetchConfigByEditId, readConfig} from "./ConfigUtils.js";
 import {ENUMS} from "../ENUMS.js";
 import {applyResourceHierarchy} from "./CraftingUtils.js";
 import {playerCanAffordItem} from "./PlayerUtils.js";
+import {addElementClass, clearDivArray, createDivElement, removeElementClass} from "../ui/dom/DomUtils.js";
 
 let itemProgressTables;
 let upgradeTables = {};
@@ -180,10 +181,10 @@ function updatePotencyDivs(item, potencyDivs) {
 
         if (potencyDivs[i].indicatorClass !== iconClass) {
             if (typeof (potencyDivs[i].indicatorClass) === 'string') {
-                DomUtils.removeElementClass(potencyDivs[i], potencyDivs[i].indicatorClass)
+                removeElementClass(potencyDivs[i], potencyDivs[i].indicatorClass)
             }
             potencyDivs[i].indicatorClass = iconClass
-            DomUtils.addElementClass(potencyDivs[i], potencyDivs[i].indicatorClass)
+            addElementClass(potencyDivs[i], potencyDivs[i].indicatorClass)
         }
     }
 
@@ -203,28 +204,28 @@ function updateRankDivs(item, rankDivs) {
 
         if (rankDivs[i].indicatorClass !== iconClass) {
             if (typeof (rankDivs[i].indicatorClass) === 'string') {
-                DomUtils.removeElementClass(rankDivs[i], rankDivs[i].indicatorClass)
+                removeElementClass(rankDivs[i], rankDivs[i].indicatorClass)
             }
             rankDivs[i].indicatorClass = iconClass
-            DomUtils.addElementClass(rankDivs[i], rankDivs[i].indicatorClass)
+            addElementClass(rankDivs[i], rankDivs[i].indicatorClass)
         }
     }
 }
 
 function attachPotencySlots(item, container, divs) {
-    DomUtils.clearDivArray(divs);
+    clearDivArray(divs);
     let slots = getItemPotencySlotCount(item);
     for (let i = 0; i < slots; i++) {
-        let div = DomUtils.createDivElement(container, 'potency_slot_'+i, '', 'item_potency_slot')
+        let div = createDivElement(container, 'potency_slot_'+i, '', 'item_potency_slot')
         divs.push(div);
     }
 }
 
 function attachRankSlots(item, container, divs) {
-    DomUtils.clearDivArray(divs);
+    clearDivArray(divs);
     let slots = getItemRankSlotCount(item);
     for (let i = 0; i < slots; i++) {
-        let div = DomUtils.createDivElement(container, 'rank_slot_'+i, '', 'item_rank_slot')
+        let div = createDivElement(container, 'rank_slot_'+i, '', 'item_rank_slot')
         divs.push(div);
     }
 }
@@ -264,10 +265,10 @@ function updateItemProgressUiStatus(item, statusMap, rankContainer, rankDivs, po
 function styleIconDivByTemplateId(iconDiv, templateId) {
     let rarity = getItemRarity(templateId);
     let iconClass = getItemIconClass(templateId);
-    DomUtils.addElementClass(iconDiv, rarity);
-    let div = DomUtils.createDivElement(iconDiv, 'item_icon_'+templateId, '', 'item_icon')
+    addElementClass(iconDiv, rarity);
+    let div = createDivElement(iconDiv, 'item_icon_'+templateId, '', 'item_icon')
     if (iconClass) {
-        DomUtils.addElementClass(div, iconClass);
+        addElementClass(div, iconClass);
     }
 }
 
@@ -288,11 +289,11 @@ function getItemVendorCurrency(item) {
 function applyCurrencySufficiency(element, item) {
     let canAfford = playerCanAffordItem(item);
     if (canAfford) {
-        DomUtils.removeElementClass(element, 'currency_insufficient');
-        DomUtils.addElementClass(element, 'currency_sufficient');
+        removeElementClass(element, 'currency_insufficient');
+        addElementClass(element, 'currency_sufficient');
     } else {
-        DomUtils.removeElementClass(element, 'currency_sufficient');
-        DomUtils.addElementClass(element, 'currency_insufficient');
+        removeElementClass(element, 'currency_sufficient');
+        addElementClass(element, 'currency_insufficient');
     }
     return canAfford;
 }

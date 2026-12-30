@@ -75,7 +75,7 @@ class PieceInput {
                     continue;
                 }
                 let dynamic = controllablePiece.assetInstance.getControlDynamic(dynamicId)
-                if (typeof (setValue) === 'number') {
+                if (dynamic && typeof (setValue) === 'number') {
                     dynamic.setTargetState(setValue);
                     dynamic.state.value = setValue;
                 }

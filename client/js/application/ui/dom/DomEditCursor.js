@@ -2,6 +2,7 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {ENUMS} from "../../ENUMS.js";
+import {addClickFunction, addMouseMoveFunction, addPointerExitFunction, addPressEndFunction, addPressStartFunction, removeDivElement} from "./DomUtils.js";
 
 
 let tempVec = new Vector3();
@@ -185,17 +186,17 @@ class DomEditCursor {
             scaleSlider = htmlElem.call.getChildElement('scale');
             elevateSlider = htmlElem.call.getChildElement('elevate');
             htmlElem.call.getChildElement('grid').value = initGrid;
-            DomUtils.addPressStartFunction(translateDiv, startDrag)
-            DomUtils.addMouseMoveFunction(translateDiv, mouseMove);
-            DomUtils.addPressEndFunction(translateDiv, endDrag);
-            DomUtils.addClickFunction(translateDiv, centerClicked);
-            DomUtils.addPointerExitFunction(translateDiv, endDrag);
-            DomUtils.addPressEndFunction(rotYSlider, endDrag);
-            DomUtils.addPointerExitFunction(rotYSlider, endDrag);
-            DomUtils.addPressEndFunction(scaleSlider, endDrag);
-            DomUtils.addPointerExitFunction(scaleSlider, endDrag);
-            DomUtils.addPressEndFunction(elevateSlider, endDrag);
-            DomUtils.addPointerExitFunction(elevateSlider, endDrag);
+            addPressStartFunction(translateDiv, startDrag)
+            addMouseMoveFunction(translateDiv, mouseMove);
+            addPressEndFunction(translateDiv, endDrag);
+            addClickFunction(translateDiv, centerClicked);
+            addPointerExitFunction(translateDiv, endDrag);
+            addPressEndFunction(rotYSlider, endDrag);
+            addPointerExitFunction(rotYSlider, endDrag);
+            addPressEndFunction(scaleSlider, endDrag);
+            addPointerExitFunction(scaleSlider, endDrag);
+            addPressEndFunction(elevateSlider, endDrag);
+            addPointerExitFunction(elevateSlider, endDrag);
             initEditStatus(this.initObj3d);
             rootElem.style.transition = 'none';
             ThreeAPI.registerPrerenderCallback(update);
@@ -285,7 +286,7 @@ class DomEditCursor {
         let close = function() {
             ThreeAPI.unregisterPrerenderCallback(update);
             while (nodeDivs.length) {
-                DomUtils.removeDivElement(nodeDivs.pop());
+                removeDivElement(nodeDivs.pop());
             }
         }.bind(this);
 

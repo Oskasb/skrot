@@ -4,6 +4,7 @@ import {getPlayerStatus, getSetting} from "../../utils/StatusUtils.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
 import {DomWorldButtonLayer} from "./DomWorldButtonLayer.js";
 import {elementColorMap} from "../../../game/visuals/Colors.js";
+import {addElementClass, removeElementClass, transformElement3DPercent} from "./DomUtils.js";
 
 
 class DomBattleHud {
@@ -74,7 +75,7 @@ class DomBattleHud {
                 hasTurnActor = GameAPI.getActorById(statusMap['has_turn_id']);
 
                 if (attitudeClass !== null) {
-                    DomUtils.removeElementClass(bottomContainer, attitudeClass);
+                    removeElementClass(bottomContainer, attitudeClass);
                 }
 
 
@@ -85,7 +86,7 @@ class DomBattleHud {
 
                 if (hasTurnActor) {
 
-                    DomUtils.transformElement3DPercent(centerContainer, 0, 0, 0, 0, 1);
+                    transformElement3DPercent(centerContainer, 0, 0, 0, 0, 1);
                     statusMap['has_turn_name'] = hasTurnActor.getStatus(ENUMS.ActorStatus.NAME);
                     if (hasTurnActor === playerActor) {
                         statusMap['has_turn_info'] = "YOUR TURN (round:"+turnIndex+")";
@@ -94,27 +95,27 @@ class DomBattleHud {
                         setTimeout(function() {
                             centerContainer.style.transitionDuration = "1.2s";
 
-                            DomUtils.transformElement3DPercent(centerContainer, 0, 1000, 0, -10, 0);
+                            transformElement3DPercent(centerContainer, 0, 1000, 0, -10, 0);
                         }, 1400)
 
                     } else {
                         let attitude = hasTurnActor.getStatus(ENUMS.ActorStatus.ATTITUDE);
                         statusMap['has_turn_info'] = attitude+" TURN (round:"+turnIndex+")";
                         attitudeClass = 'background_'+attitude;
-                        DomUtils.addElementClass(bottomContainer, attitudeClass);
+                        addElementClass(bottomContainer, attitudeClass);
                         let rgba = elementColorMap[attitude]
 
                         centerContainer.style.color = "rgb("+255*rgba.r+", "+255*rgba.g+ ", "+255*rgba.b+")";
                         setTimeout(function() {
                             centerContainer.style.transitionDuration = "1.5s";
-                            DomUtils.transformElement3DPercent(centerContainer, 0, 150, 0, 0, 1);
+                            transformElement3DPercent(centerContainer, 0, 150, 0, 0, 1);
                         }, 2000)
 
                     }
                 } else {
                 //    statusMap['has_turn_info'] = "PASSING TURN";
                     centerContainer.style.transitionDuration = "0.2s";
-                    DomUtils.transformElement3DPercent(centerContainer, 0, 1000, 0, 10, 0);
+                    transformElement3DPercent(centerContainer, 0, 1000, 0, 10, 0);
                 }
 
             }

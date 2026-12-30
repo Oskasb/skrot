@@ -2,6 +2,7 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {detachConfig, generateEditId, saveEncounterEdits, saveWorldModelEdits} from "../../utils/ConfigUtils.js";
 import {getEditIndex} from "../../../../../Server/game/utils/EditorFunctions.js";
 import {WorldModel} from "../../../game/gameworld/WorldModel.js";
+import {addClickFunction} from "./DomUtils.js";
 
 
 class DomEditAdd {
@@ -58,7 +59,7 @@ class DomEditAdd {
 
             htmlElem.call.populateSelectList('select_list', statusMap.selectList)
             addButtonDiv = htmlElem.call.getChildElement('add_button');
-            DomUtils.addClickFunction(addButtonDiv, applyAdd)
+            addClickFunction(addButtonDiv, applyAdd)
             ThreeAPI.registerPrerenderCallback(update);
             applySelection(selectionId)
         }.bind(this);

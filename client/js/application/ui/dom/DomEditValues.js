@@ -2,6 +2,7 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {getConfigListAt, mappedConfigKey, saveEncounterEdits} from "../../utils/ConfigUtils.js";
 import {getEditIndex} from "../../../../../Server/game/utils/EditorFunctions.js";
 import {paletteKeys, paletteMap} from "../../../game/visuals/Colors.js";
+import {addClickFunction, createDivElement, removeDivElement} from "./DomUtils.js";
 
 
 function seekDataSource(key, value) {
@@ -49,7 +50,7 @@ class DomEditValues {
             applyContainerDiv = htmlElem.call.getChildElement('apply_container');
        //     htmlElem.call.populateSelectList('select_list', listifyConfig(statusMap.config));
        //     addButtonDiv = htmlElem.call.getChildElement('add_button');
-       //     DomUtils.addClickFunction(addButtonDiv, applyAdd)
+       //     addClickFunction(addButtonDiv, applyAdd)
             ThreeAPI.registerPrerenderCallback(update);
             let type = getElementTypeKey(statusMap.data);
             htmlElem.call.getChildElement('label').innerHTML = dataKey+" ("+type+")";
@@ -186,7 +187,7 @@ class DomEditValues {
 
             }
 
-            let div = DomUtils.createDivElement(applyContainerDiv, type+"_"+entry, label, "config_inspect  type_"+type);
+            let div = createDivElement(applyContainerDiv, type+"_"+entry, label, "config_inspect  type_"+type);
 
             if (openSubEditor === true) {
 
@@ -194,7 +195,7 @@ class DomEditValues {
                     openSubValueEdit(key, entry, entry)
                 }
 
-                DomUtils.addClickFunction(div, open)
+                addClickFunction(div, open)
             }
 
             elementDivs.push(div);
@@ -226,7 +227,7 @@ class DomEditValues {
             selectList.value = id;
         //    console.log(id, statusMap)
             while (elementDivs.length) {
-                DomUtils.removeDivElement(elementDivs.pop())
+                removeDivElement(elementDivs.pop())
             }
 
             let element = statusMap.data;

@@ -20,6 +20,7 @@ import {
 import {getPlayerActor} from "../../utils/ActorUtils.js";
 import {getConfigByEditId, saveWorldModelEdits} from "../../utils/ConfigUtils.js";
 import {getPlayerStatus, getSetting, setSetting, setStatusValues} from "../../utils/StatusUtils.js";
+import {addClickFunction, addElementClass, clearDivArray, createDivElement, getWindowBoundingRect, removeDivElement, removeElementClass, rootFontSize} from "./DomUtils.js";
 
 
 let activeDomItems = [];
@@ -47,7 +48,7 @@ class DomItemCard {
 
 
         function updateCardPosition() {
-            let bodyRect = DomUtils.getWindowBoundingRect();
+            let bodyRect = getWindowBoundingRect();
             let rootRect = targetRoot.getBoundingClientRect();
             let elemRect = targetElement.getBoundingClientRect();
 
@@ -79,7 +80,7 @@ class DomItemCard {
                 return;
             }
 
-            let rootSize = DomUtils.rootFontSize()
+            let rootSize = rootFontSize()
             if ( rootElement.style.fontSize !== rootSize) {
                 rootElement.style.fontSize = rootSize;
             }
@@ -119,17 +120,17 @@ class DomItemCard {
                             paramBuild.style.display = '';
                             let build = htmlElement.call.getChildElement("button_build");
                             build.style.display = '';
-                            DomUtils.addClickFunction(build, activateBuild);
+                            addClickFunction(build, activateBuild);
                         } else {
                         //    paramVisit.style.display = ''
                             paramDemolish.style.display = ''
                         //    let visit = htmlElement.call.getChildElement("button_visit");
                             let demolish = htmlElement.call.getChildElement("button_demolish");
-                       //     DomUtils.addClickFunction(visit, activateTravel);
+                       //     addClickFunction(visit, activateTravel);
                        //     let wLevel = item.getStatus(ENUMS.ItemStatus.WORLD_LEVEL);
                        //     let coords = JSON.stringify(item.getStatus(ENUMS.ItemStatus.POS));
                        //     statusMap['item_deed_visit'] = "W: "+wLevel+" P:"+coords;
-                            DomUtils.addClickFunction(demolish, activateDemolish);
+                            addClickFunction(demolish, activateDemolish);
                             statusMap['item_deed_demolish'] = item.getStatus(ENUMS.ItemStatus.CHILD_ITEMS)[0];
                         }
                     } else {
@@ -147,11 +148,11 @@ class DomItemCard {
                 let canAfford = applyCurrencySufficiency(priceElem, item)
                 let buttonelem = htmlElement.call.getChildElement("button_buy");
                 if (canAfford) {
-                    DomUtils.removeElementClass(buttonelem, 'button_not_afford');
-                    DomUtils.addElementClass(buttonelem, 'button_can_afford');
+                    removeElementClass(buttonelem, 'button_not_afford');
+                    addElementClass(buttonelem, 'button_can_afford');
                 } else {
-                    DomUtils.removeElementClass(buttonelem, 'button_can_afford');
-                    DomUtils.addElementClass(buttonelem, 'button_not_afford');
+                    removeElementClass(buttonelem, 'button_can_afford');
+                    addElementClass(buttonelem, 'button_not_afford');
                 }
 
             }
@@ -358,7 +359,7 @@ class DomItemCard {
         let readyCb = function() {
             rootElement = htmlElement.call.getRootElement();
             rootElement.style.scale = 0.3;
-            let bodyRect = DomUtils.getWindowBoundingRect();
+            let bodyRect = getWindowBoundingRect();
             let width = bodyRect.width;
             let height = bodyRect.height;
             setTargetCoordinates(height*0.5,width *0.5)
@@ -366,15 +367,15 @@ class DomItemCard {
             let panel = htmlElement.call.getChildElement('item_card_panel')
             container.style.visibility = "visible";
             container.style.display = "";
-        //    DomUtils.addClickFunction(container, rebuild)
+        //    addClickFunction(container, rebuild)
 
             potencyContainer = htmlElement.call.getChildElement('container_item_potency')
             rankContainer = htmlElement.call.getChildElement('container_item_rank')
 
             let rankUpDiv = htmlElement.call.getChildElement("rank_up");
             let empowerDiv = htmlElement.call.getChildElement("empower");
-            DomUtils.addClickFunction(rankUpDiv, activateRankUp);
-            DomUtils.addClickFunction(empowerDiv, activateEmpower);
+            addClickFunction(rankUpDiv, activateRankUp);
+            addClickFunction(empowerDiv, activateEmpower);
 
             let paramText = htmlElement.call.getChildElement("param_TEXT");
             let paramEquipSlot = htmlElement.call.getChildElement("param_EQUIPPED_SLOT");
@@ -398,8 +399,8 @@ class DomItemCard {
             let buttonBuy = htmlElement.call.getChildElement("button_buy");
 
 
-            DomUtils.addClickFunction(buttonStash, activateStashSwitch);
-            DomUtils.addClickFunction(buttonBuy, activateItemBuy);
+            addClickFunction(buttonStash, activateStashSwitch);
+            addClickFunction(buttonBuy, activateItemBuy);
 
             paramBuy.style.display = 'none'
             paramBuild.style.display = 'none'
@@ -428,14 +429,14 @@ class DomItemCard {
                 if (ingredients.length !== 0) {
                     let container = htmlElement.call.getChildElement("container_ingredients");
                     for (let i = 0; i < ingredients.length; i++) {
-                        let div = DomUtils.createDivElement(container, 'ingredients_'+i, '', 'ingredient_icon_frame')
+                        let div = createDivElement(container, 'ingredients_'+i, '', 'ingredient_icon_frame')
                         styleIconDivByTemplateId(div, ingredients[i].templateId)
                         //    let iHtml = '<h4>'+ingredients[i].templateId+'</h4>';
                         let count = getStashItemCountByTemplateId(ingredients[i].templateId);
                         let iHtml = '<h2>'+ingredients[i].amount+'</h2>'
                         iHtml += '<p>/</p>'
                         iHtml += '<h3>'+count+'</h3>'
-                        let textDiv = DomUtils.createDivElement(div, 'label_'+i, iHtml, "ingredient_icon_label")
+                        let textDiv = createDivElement(div, 'label_'+i, iHtml, "ingredient_icon_label")
 
                     //    div.innerHTML = iHtml;
                     }
@@ -471,7 +472,7 @@ class DomItemCard {
                 paramTravel.style.display = 'none'
 
                 let currencyIcon = htmlElement.call.getChildElement("currency_icon");
-                DomUtils.addElementClass(currencyIcon, getItemIconClass(statusMap['vendor_buy_currency']));
+                addElementClass(currencyIcon, getItemIconClass(statusMap['vendor_buy_currency']));
             }
 
             if (itemType === ENUMS.itemTypes.ESTATE) {
@@ -479,11 +480,11 @@ class DomItemCard {
                 paramAquire.style.display = ''
                 let travel = htmlElement.call.getChildElement("button_travel");
                 statusMap['item_travel'] = JSON.stringify(item.getStatus(ENUMS.ItemStatus.POS));
-                DomUtils.addClickFunction(travel, activateTravel);
+                addClickFunction(travel, activateTravel);
 
                 let aquire = htmlElement.call.getChildElement("button_aquire");
                 statusMap['item_aquire'] = "Sign Estate Deed";
-                DomUtils.addClickFunction(aquire, activateAquireDeed);
+                addClickFunction(aquire, activateAquireDeed);
             }
 
             if (itemType === ENUMS.itemTypes.DEED) {
@@ -499,13 +500,13 @@ class DomItemCard {
                 item.setStatusKey(ENUMS.ItemStatus.POS, pos);
                 item.setStatusKey(ENUMS.ItemStatus.WORLD_LEVEL, wl);
                 statusMap['item_travel'] = "w:"+wl+" pos:"+JSON.stringify(pos);
-                DomUtils.addClickFunction(travel, activateTravel);
+                addClickFunction(travel, activateTravel);
             }
 
             let paletteDiv = htmlElement.call.getChildElement("palette_edit");
             if (statusMap['PALETTE_VALUES'].length) {
                 console.log(statusMap['PALETTE_VALUES'])
-                DomUtils.addClickFunction(paletteDiv, editPalette);
+                addClickFunction(paletteDiv, editPalette);
             } else {
                 paletteDiv.style.display = "none";
             }
@@ -530,9 +531,9 @@ class DomItemCard {
             }
 
             let rarity = item.getStatus(ENUMS.ItemStatus.RARITY);
-            DomUtils.addElementClass(panel, rarity);
-            DomUtils.addElementClass(backplate, rarity);
-            DomUtils.addElementClass(itemDiv, iconClass);
+            addElementClass(panel, rarity);
+            addElementClass(backplate, rarity);
+            addElementClass(itemDiv, iconClass);
             ThreeAPI.registerPrerenderCallback(update);
         }
 
@@ -581,14 +582,14 @@ class DomItemCard {
         //    console.log("Clear DomItem ", htmlElement)
             let rootElem = htmlElement.call.getRootElement()
             if (rootElem) {
-                DomUtils.removeDivElement(rootElem);
+                removeDivElement(rootElem);
             }
         }
 
         let close = function() {
-            DomUtils.clearDivArray(dynDivs);
-            DomUtils.clearDivArray(potencyDivs);
-            DomUtils.clearDivArray(rankDivs);
+            clearDivArray(dynDivs);
+            clearDivArray(potencyDivs);
+            clearDivArray(rankDivs);
         //    item = null;
             ThreeAPI.unregisterPrerenderCallback(update);
             clearIframe();

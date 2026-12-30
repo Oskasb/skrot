@@ -108,14 +108,13 @@ class HtmlElement {
                         if (list) {
                             updateValueElem(key, elem.value, iframeDocument, lastStatus)
                             statusMap[key] = elem.value;
-                            return;
-                            return;
+                            continue; // next key (a return here skipped every key after a list element)
                         }
                         let name = elem.getAttribute('name')
                         if (name) {
                             updateValueElem(key, elem.value, iframeDocument, lastStatus)
                             statusMap[key] = elem.value;
-                            return;
+                            continue;
                         }
 
                         let value = statusMap[key]
@@ -141,8 +140,8 @@ class HtmlElement {
 
                                 }
                             } else {
-                                for (let key in value) {
-                                    innerHtml += key+': '+value[i]+'<br>'
+                                for (let field in value) {
+                                    innerHtml += field+': '+value[field]+'<br>'
                                 }
                             }
                         }

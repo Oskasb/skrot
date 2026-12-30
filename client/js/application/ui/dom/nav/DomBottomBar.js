@@ -7,6 +7,7 @@ import {DomGuild} from "./DomGuild.js";
 import {DomNavPoints} from "./DomNavPoints.js";
 import {getPlayerActor} from "../../../utils/ActorUtils.js";
 import {ENUMS} from "../../../ENUMS.js";
+import {addClickFunction, addElementClass, removeElementClass} from "../DomUtils.js";
 
 class DomBottomBar {
     constructor(config) {
@@ -45,7 +46,7 @@ class DomBottomBar {
 
         function menuDeactivate() {
             mainElement.revealHiddenRootElements();
-            DomUtils.removeElementClass(activeButton, "bar_button_active");
+            removeElementClass(activeButton, "bar_button_active");
             activeButton = null;
             statusMap.selectedPage = null;
 
@@ -70,11 +71,11 @@ class DomBottomBar {
                     statusMap.activePage.call.close();
                 }
 
-                DomUtils.addElementClass(buttonElement, "bar_button_active");
+                addElementClass(buttonElement, "bar_button_active");
                 if (activeButton === null) {
                     menuActivate()
                 } else {
-                    DomUtils.removeElementClass(activeButton, "bar_button_active");
+                    removeElementClass(activeButton, "bar_button_active");
                 }
                 activeButton = buttonElement;
 
@@ -117,11 +118,11 @@ class DomBottomBar {
             buttonAdventure = mainElement.call.getChildElement('bottom_button_4');
             buttonGuild = mainElement.call.getChildElement('bottom_button_5');
 
-            DomUtils.addClickFunction(buttonShop, openShop);
-            DomUtils.addClickFunction(buttonCharacters, openCharacters);
-            DomUtils.addClickFunction(buttonEstate, openEstate);
-            DomUtils.addClickFunction(buttonAdventure, openAdventure);
-            DomUtils.addClickFunction(buttonGuild, openGuild);
+            addClickFunction(buttonShop, openShop);
+            addClickFunction(buttonCharacters, openCharacters);
+            addClickFunction(buttonEstate, openEstate);
+            addClickFunction(buttonAdventure, openAdventure);
+            addClickFunction(buttonGuild, openGuild);
 
             ThreeAPI.registerPrerenderCallback(update);
         }

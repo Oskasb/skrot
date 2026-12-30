@@ -1,4 +1,5 @@
 import {poolFetch, poolReturn} from "../../../utils/PoolUtils.js";
+import {addClickFunction, addElementClass, clearDivArray, createDivElement, removeElementClass} from "../DomUtils.js";
 
 class DomNavBar {
     constructor() {
@@ -18,18 +19,18 @@ class DomNavBar {
 
         function update() {
             if (navPoints.length !== navButtons.length) {
-                DomUtils.clearDivArray(navButtons);
+                clearDivArray(navButtons);
                 let bar = mainElement.call.getChildElement('nav_bar');
                 for (let i = 0; i < navPoints.length; i++) {
                     let iHtml = navPoints[i].call.getLabel();
-                    let btn = DomUtils.createDivElement(bar, "nav_"+i, '<p>'+iHtml+'</p>', 'nav_button');
+                    let btn = createDivElement(bar, "nav_"+i, '<p>'+iHtml+'</p>', 'nav_button');
                     let navPoint = navPoints[i];
 
                     function onClick() {
                         navPoint.onClickFunc(navPoint)
                     }
 
-                    DomUtils.addClickFunction(btn, onClick);
+                    addClickFunction(btn, onClick);
                     navButtons.push(btn);
                 }
             }
@@ -38,9 +39,9 @@ class DomNavBar {
                 let navPoint = navPoints[i];
                 let btn = navButtons[i];
                 if (navPoint.isActive === true) {
-                    DomUtils.addElementClass(btn, "bar_button_active");
+                    addElementClass(btn, "bar_button_active");
                 } else {
-                    DomUtils.removeElementClass(btn, "bar_button_active");
+                    removeElementClass(btn, "bar_button_active");
                 }
             }
 
@@ -52,7 +53,7 @@ class DomNavBar {
         }
 
         function close() {
-            DomUtils.clearDivArray(navButtons);
+            clearDivArray(navButtons);
             setTimeout(function() {
                 mainElement.closeHtmlElement();
                 poolReturn(mainElement);

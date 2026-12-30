@@ -12,12 +12,13 @@ import {ENUMS} from "../../ENUMS.js";
 import {getSetting} from "../../utils/StatusUtils.js";
 import {DomBattleHud} from "./DomBattleHud.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
+import {addClickFunction, addElementClass, createDivElement, removeDivElement, removeElementClass} from "./DomUtils.js";
 
 let noticeQueue = [];
 
 function clearDivArray(array) {
     while(array.length) {
-        DomUtils.removeDivElement(array.pop());
+        removeDivElement(array.pop());
     }
 }
 
@@ -75,10 +76,10 @@ class DomAdventureNote {
         function applySelected(bool) {
             if (bool) {
                 statusMap.selected = true;
-                DomUtils.addElementClass(container, 'adventure_panel_selected')
+                addElementClass(container, 'adventure_panel_selected')
             } else {
                 statusMap.selected = false;
-                DomUtils.removeElementClass(container, 'adventure_panel_selected')
+                removeElementClass(container, 'adventure_panel_selected')
             }
         }
 
@@ -86,11 +87,11 @@ class DomAdventureNote {
         function applyActive(bool)  {
             if (bool) {
                 statusMap.active = true;
-                DomUtils.addElementClass(container, 'adventure_panel_active')
+                addElementClass(container, 'adventure_panel_active')
                 closeAnchor.style.display = "";
             } else {
                 statusMap.active = false;
-                DomUtils.removeElementClass(container, 'adventure_panel_active')
+                removeElementClass(container, 'adventure_panel_active')
                 closeAnchor.style.display = "none";
             }
         }
@@ -98,11 +99,11 @@ class DomAdventureNote {
         function applyCompleted(bool) {
             if (bool) {
                 statusMap.completed = true;
-                DomUtils.addElementClass(container, 'adventure_panel_completed')
+                addElementClass(container, 'adventure_panel_completed')
                 closeAnchor.style.display = "none";
             } else {
                 statusMap.completed = false;
-                DomUtils.removeElementClass(container, 'adventure_panel_completed')
+                removeElementClass(container, 'adventure_panel_completed')
                 closeAnchor.style.display = "";
             }
         }
@@ -118,7 +119,7 @@ class DomAdventureNote {
 
 
             for (let i = 0; i < nodes.length; i++) {
-                let div = DomUtils.createDivElement(nodesContainer, worldAdventure.id+'_node_'+i, '', 'adventure_node_indicator')
+                let div = createDivElement(nodesContainer, worldAdventure.id+'_node_'+i, '', 'adventure_node_indicator')
                 nodeIndicatorDivs.push(div);
             }
 
@@ -136,9 +137,9 @@ class DomAdventureNote {
                 nodesContainer = htmlElement.call.getChildElement('nodes_container')
                 rewardDiv = htmlElement.call.getChildElement('reward')
                 rewardsContainer = htmlElement.call.getChildElement('rewards_container')
-            //    DomUtils.addElementClass(container, statusMap.rarity)
+            //    addElementClass(container, statusMap.rarity)
                 let header = htmlElement.call.getChildElement('header')
-                DomUtils.addClickFunction(container, applySelect)
+                addClickFunction(container, applySelect)
                 ThreeAPI.registerPrerenderCallback(update);
 
 
@@ -180,13 +181,13 @@ class DomAdventureNote {
 
            //     console.log("Reward Item Config ", itemClass ,  config, vconfig);
 
-                let frame = DomUtils.createDivElement(rewardsContainer, 'frame_'+itemId, '', 'adventure_reward_icon_frame')
+                let frame = createDivElement(rewardsContainer, 'frame_'+itemId, '', 'adventure_reward_icon_frame')
             let rarity = getItemRarity(itemId);
-            DomUtils.addElementClass(frame, rarity);
+            addElementClass(frame, rarity);
 
-            let div = DomUtils.createDivElement(frame, 'rew_'+itemId, '', 'item_icon')
+            let div = createDivElement(frame, 'rew_'+itemId, '', 'item_icon')
             if (itemClass) {
-                DomUtils.addElementClass(div, itemClass);
+                addElementClass(div, itemClass);
             }
             rewardDivs.push(frame);
         }
@@ -297,12 +298,12 @@ class DomAdventureNote {
                         if (node.isActive) {
                             if (div.isActive !== true) {
                                 div.isActive = true;
-                                DomUtils.addElementClass(div, 'indicator_active')
+                                addElementClass(div, 'indicator_active')
                             }
 
                         } else {
                             if (div.isActive === true) {
-                                DomUtils.removeElementClass(div, 'indicator_active')
+                                removeElementClass(div, 'indicator_active')
                                 div.isActive = false;
                             }
                         }
@@ -311,23 +312,23 @@ class DomAdventureNote {
 
                             if (div.isCurrent !== true) {
                                 div.isCurrent = true;
-                                DomUtils.addElementClass(div, 'indicator_current')
+                                addElementClass(div, 'indicator_current')
                             }
 
                         } else {
                             if (div.isCurrent === true) {
-                                DomUtils.removeElementClass(div, 'indicator_current')
+                                removeElementClass(div, 'indicator_current')
                                 div.isCurrent = false;
                             }
 
                             if (progress > i) {
                                 if (div.isCompleted !== true) {
                                     div.isCompleted = true;
-                                    DomUtils.addElementClass(div, 'indicator_completed')
+                                    addElementClass(div, 'indicator_completed')
                                 }
                             } else {
                                 if (div.isCompleted === true) {
-                                    DomUtils.removeElementClass(div, 'indicator_completed')
+                                    removeElementClass(div, 'indicator_completed')
                                     div.isCompleted = false;
                                 }
                             }

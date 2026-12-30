@@ -1,5 +1,6 @@
 import {HtmlElement} from "./HtmlElement.js";
 import {updateKeyState} from "../input/KeyboardState.js";
+import {addClickFunction, addElementClass, createDivElement, removeDivElement} from "./DomUtils.js";
 
 let defaultAdsr = {
     attack: {duration:0.9, from:0, to: 1.2, easing:"cubic-bezier(0.7, 0.2, 0.85, 1.15)"},
@@ -72,11 +73,11 @@ class DomTransition {
             let transitionDiv = htmlElement.call.getChildElement('transition');
             optionsContainers.bottom = htmlElement.call.getChildElement('options_container_bottom');
             optionsContainers.top = htmlElement.call.getChildElement('options_container_top');
-        //    DomUtils.addClickFunction(reloadDiv, rebuild)
-            DomUtils.addClickFunction(centerDiv, release)
+        //    addClickFunction(reloadDiv, rebuild)
+            addClickFunction(centerDiv, release)
 
-        //    DomUtils.addClickFunction(topDiv, release)
-            DomUtils.addClickFunction(bottomDiv, release)
+        //    addClickFunction(topDiv, release)
+            addClickFunction(bottomDiv, release)
             setInitTransforms();
             release()
         }
@@ -91,7 +92,7 @@ class DomTransition {
 
         function clearDivArray(array) {
             while(array.length) {
-                DomUtils.removeDivElement(array.pop());
+                removeDivElement(array.pop());
             }
         }
 
@@ -205,9 +206,9 @@ class DomTransition {
                 let opt = transitionOptions[i];
                 let optsContainer = optionsContainers[opt.container || 'bottom'];
 
-                let div = DomUtils.createDivElement(optsContainer, opt.id, "<p>"+opt.text+"</p>", 'options_button');
-                DomUtils.addElementClass(div, opt.id)
-                DomUtils.addClickFunction(div, opt.onClick)
+                let div = createDivElement(optsContainer, opt.id, "<p>"+opt.text+"</p>", 'options_button');
+                addElementClass(div, opt.id)
+                addClickFunction(div, opt.onClick)
                 dynDivs.push(div);
             }
         }

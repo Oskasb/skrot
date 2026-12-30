@@ -7,13 +7,7 @@ import {bodyTransformToObj3d, getBodyPointer, getPhysicalWorld} from "../../util
 import {generateActiveWorldMap} from "../../utils/MapUtils.js";
 import {getPlayerStatus} from "../../utils/StatusUtils.js";
 import {evt} from "../../event/evt.js";
-import {
-    addClickFunction,
-    addMouseMoveFunction,
-    addPressEndFunction,
-    addPressStartFunction,
-    createDivElement, removeDivElement
-} from "./DomUtils.js";
+import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig, uiTiming} from "../config/UiConfig.js";
 
@@ -496,7 +490,7 @@ class DomWorldmap {
             //    mapImageDiv.style.bottom = zPcnt+"%";  // statusMap.offsetX+'%';
 
                 updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, statusMap.offsetX, statusMap.offsetY, zoom, params.unitScale)
-            //    DomUtils.setElementClass()
+            //    setElementClass()
 
                 /*
 

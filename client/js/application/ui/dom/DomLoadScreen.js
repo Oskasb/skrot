@@ -1,11 +1,12 @@
 import {logChannels, uiTiming} from "../config/UiConfig.js";
+import {applyElementStyleParams, createDivElement, removeElement} from "./DomUtils.js";
 
 // Text colours per log channel: the LogChannels doc (ui_log_channels).
 class DomLoadScreen {
     constructor() {
 
             this.bailTimeout;
-			this.root = DomUtils.createDivElement(document.body, 'load_screen', '', 'point general_map');
+			this.root = createDivElement(document.body, 'load_screen', '', 'point general_map');
             this.buildElements();
 
             this.texts = [];
@@ -27,7 +28,7 @@ class DomLoadScreen {
                 transition: 'all 0.2s ease-in-out'
             };
 
-            DomUtils.applyElementStyleParams(this.root, rootStyle);
+            applyElementStyleParams(this.root, rootStyle);
 
             var hStyle = {
                 width: '100%',
@@ -40,9 +41,9 @@ class DomLoadScreen {
                 transition: 'all 1.6s ease-in-out'
             };
 
-            this.progHeader = DomUtils.createDivElement(this.root, 'phead', 'Loading...', 'point');
+            this.progHeader = createDivElement(this.root, 'phead', 'Loading...', 'point');
 
-            DomUtils.applyElementStyleParams(this.progHeader, hStyle);
+            applyElementStyleParams(this.progHeader, hStyle);
 
             var cStyle = {
                 width: '100%',
@@ -53,9 +54,9 @@ class DomLoadScreen {
                 transition: 'all 0.7s ease-in-out'
             };
 
-            this.progContainer = DomUtils.createDivElement(this.root, 'pcont', '', 'point');
+            this.progContainer = createDivElement(this.root, 'pcont', '', 'point');
 
-            DomUtils.applyElementStyleParams(this.progContainer, cStyle);
+            applyElementStyleParams(this.progContainer, cStyle);
 
             var pStyle = {
                 width: '100%',
@@ -66,9 +67,9 @@ class DomLoadScreen {
                 transform: 'scale3d(0, 1, 1)'
             };
 
-            this.progress = DomUtils.createDivElement(this.progContainer, 'progress', '', 'point');
+            this.progress = createDivElement(this.progContainer, 'progress', '', 'point');
 
-            DomUtils.applyElementStyleParams(this.progress, pStyle);
+            applyElementStyleParams(this.progress, pStyle);
 
             var countStyle = {
                 width: '100%',
@@ -81,9 +82,9 @@ class DomLoadScreen {
                 color: 'rgb(255, 255, 195)'
             };
 
-            this.progCounter = DomUtils.createDivElement(this.progContainer, 'pcounter', 'Prepping Loaders...', 'point');
+            this.progCounter = createDivElement(this.progContainer, 'pcounter', 'Prepping Loaders...', 'point');
 
-            DomUtils.applyElementStyleParams(this.progCounter, countStyle);
+            applyElementStyleParams(this.progCounter, countStyle);
 
             var msgStyle = {
                 width: '40em',
@@ -97,9 +98,9 @@ class DomLoadScreen {
                 color: 'rgb(255, 255, 195)'
             };
 
-            this.progMessage = DomUtils.createDivElement(this.root, 'pmsg', 'The Loading Story', '');
+            this.progMessage = createDivElement(this.root, 'pmsg', 'The Loading Story', '');
 
-            DomUtils.applyElementStyleParams(this.progMessage, msgStyle);
+            applyElementStyleParams(this.progMessage, msgStyle);
 
             var pipeStyle = {
                 width: '40em',
@@ -114,9 +115,9 @@ class DomLoadScreen {
             };
 
 
-            this.pipeMessage = DomUtils.createDivElement(this.root, 'pipemsg', 'File Log', '');
+            this.pipeMessage = createDivElement(this.root, 'pipemsg', 'File Log', '');
 
-            DomUtils.applyElementStyleParams(this.pipeMessage, pipeStyle);
+            applyElementStyleParams(this.pipeMessage, pipeStyle);
 
             this.setProgress(0);
 
@@ -136,7 +137,7 @@ class DomLoadScreen {
             var style = {
                 transform: 'scale3d('+fraction+', 1, 2)'
             };
-            DomUtils.applyElementStyleParams(this.progress, style);
+            applyElementStyleParams(this.progress, style);
 
 		};
 
@@ -191,7 +192,7 @@ class DomLoadScreen {
             var style = {
                 transform: 'translate3d(0px, 40px, 0px)'
             };
-            DomUtils.applyElementStyleParams(this.progContainer, style);
+            applyElementStyleParams(this.progContainer, style);
 
             var _this = this;
 
@@ -201,21 +202,21 @@ class DomLoadScreen {
                     backgroundColor: 'rgba(0, 0, 0, 0)'
                 };
 
-                DomUtils.applyElementStyleParams(_this.root, style);
+                applyElementStyleParams(_this.root, style);
 
                 style = {
                     transform: 'translate3d(0px, -140px, 0px) scale3d(0.2, 0.2, 2)',
                     color: 'rgba(0, 255, 0, 0)'
                 };
 
-                DomUtils.applyElementStyleParams(_this.progHeader, style);
+                applyElementStyleParams(_this.progHeader, style);
 
                 setTimeout(function() {
-                    DomUtils.removeElement(_this.root);
+                    removeElement(_this.root);
                 }, 300);
 
-                DomUtils.removeElement(_this.pipeMessage);
-                DomUtils.removeElement(_this.progMessage);
+                removeElement(_this.pipeMessage);
+                removeElement(_this.progMessage);
 
             },200);
 

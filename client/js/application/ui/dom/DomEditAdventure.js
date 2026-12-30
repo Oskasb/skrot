@@ -6,6 +6,7 @@ import {ConfigData} from "../../utils/ConfigData.js";
 import {WorldModel} from "../../../game/gameworld/WorldModel.js";
 import {WorldAdventure} from "../../../game/gamescenarios/WorldAdventure.js";
 import {addNodeToAdventureAtPos} from "../../utils/AdventureUtils.js";
+import {removeDivElement} from "./DomUtils.js";
 
 let applyContainerDiv = null;
 let idLabelDiv = null;
@@ -318,7 +319,7 @@ class DomEditAdventure {
             closeActiveAdventure()
             idLabelDiv.innerHTML = "--No Selection--";
             while (locationModelDivs.length) {
-                DomUtils.removeDivElement(locationModelDivs.pop());
+                removeDivElement(locationModelDivs.pop());
             }
             closeEditCursors()
             closeButtonLayer()

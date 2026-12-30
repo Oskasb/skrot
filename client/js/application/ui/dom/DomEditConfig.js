@@ -7,6 +7,7 @@ import {
     saveEncounterEdits
 } from "../../utils/ConfigUtils.js";
 import {getEditIndex} from "../../../../../Server/game/utils/EditorFunctions.js";
+import {addClickFunction, createDivElement, removeDivElement} from "./DomUtils.js";
 
 let reverseMap = null;
 
@@ -59,7 +60,7 @@ class DomEditConfig {
             applyContainerDiv = htmlElem.call.getChildElement('apply_container');
        //
        //     addButtonDiv = htmlElem.call.getChildElement('add_button');
-       //     DomUtils.addClickFunction(addButtonDiv, applyAdd)
+       //     addClickFunction(addButtonDiv, applyAdd)
             ThreeAPI.registerPrerenderCallback(update);
             expandConfig(statusMap.config)
             updateSamplingElements()
@@ -174,18 +175,18 @@ class DomEditConfig {
             }
             let div;
             if (sampleUpdates === true) {
-                div = DomUtils.createDivElement(applyContainerDiv, key+"_samples", "", "config_inspect type_"+type)
+                div = createDivElement(applyContainerDiv, key+"_samples", "", "config_inspect type_"+type)
                 updateSamplers.push([div, config, key]);
             } else {
-                div = DomUtils.createDivElement(applyContainerDiv, key, html, "config_inspect type_"+type)
+                div = createDivElement(applyContainerDiv, key, html, "config_inspect type_"+type)
             }
-            DomUtils.addClickFunction(div, onClick)
+            addClickFunction(div, onClick)
             elementDivs.push(div);
         }
 
         let expandConfig = function(config) {
             while (elementDivs.length) {
-                DomUtils.removeDivElement(elementDivs.pop())
+                removeDivElement(elementDivs.pop())
             }
 
             for (let key in config) {

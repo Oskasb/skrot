@@ -8,6 +8,7 @@ import {ConfigData} from "../../utils/ConfigData.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {Quaternion} from "../../../../libs/three/math/Quaternion.js";
 import {LocationModel} from "../../../game/gameworld/LocationModel.js";
+import {addClickFunction} from "./DomUtils.js";
 
 let assetConfigs = null;
 let assets = [""];
@@ -479,7 +480,7 @@ class DomEditAttach {
             changeModelContainer = htmlElem.call.getChildElement('model_container');
             htmlElem.call.populateSelectList('model_list', assets);
             addButtonDiv = htmlElem.call.getChildElement('add_button');
-            DomUtils.addClickFunction(addButtonDiv, applyOperateButton)
+            addClickFunction(addButtonDiv, applyOperateButton)
             ThreeAPI.registerPrerenderCallback(update);
             applySelection(selectionId)
         }.bind(this);

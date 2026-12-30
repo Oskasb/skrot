@@ -13,6 +13,7 @@ import {
 } from "../../utils/ItemUtils.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
 import {playerCanAffordItem} from "../../utils/PlayerUtils.js";
+import {addClickFunction, addElementClass, addMouseMoveFunction, addPointerExitFunction, clearDivArray, createDivElement} from "./DomUtils.js";
 
 let defaultAdsr = {
     attack: {duration:0.5, from:0, to: 1.2, easing:"cubic-bezier(0.7, 0.2, 0.85, 1.15)"},
@@ -69,14 +70,14 @@ class DomInventoryVendor {
                 let slot = htmlElement.call.getChildElement(slotKey);
                 if (slot) {
                     slotElements[slotKey] = slot;
-                    DomUtils.addMouseMoveFunction(slot, mouseMove)
-                    DomUtils.addPointerExitFunction(slot, mouseOut)
+                    addMouseMoveFunction(slot, mouseMove)
+                    addPointerExitFunction(slot, mouseOut)
                 }
             }
 
             let reloadDiv = htmlElement.call.getChildElement('reload');
             if (reloadDiv) {
-                DomUtils.addClickFunction(reloadDiv, retrigger)
+                addClickFunction(reloadDiv, retrigger)
             }
 
         }
@@ -99,10 +100,10 @@ class DomInventoryVendor {
                 let rarity = getItemRarity(currencyTemplate);
                 let vconfig = getVisualConfigByItemId(currencyTemplate);
                 let itemClass = getVisualConfigIconClass(vconfig)
-                DomUtils.addElementClass(frame, rarity);
-                let div = DomUtils.createDivElement(frame, 'c_icon_'+slotIndex, '', 'item_icon')
+                addElementClass(frame, rarity);
+                let div = createDivElement(frame, 'c_icon_'+slotIndex, '', 'item_icon')
                 if (itemClass) {
-                    DomUtils.addElementClass(div, itemClass);
+                    addElementClass(div, itemClass);
                 }
 
         }
@@ -121,22 +122,22 @@ class DomInventoryVendor {
 
             if (currentPageIndex !== statusMap.subpage) {
                 currentPageIndex = statusMap.subpage;
-                DomUtils.clearDivArray(iconDivs);
-                DomUtils.clearDivArray(vendorSlots);
+                clearDivArray(iconDivs);
+                clearDivArray(vendorSlots);
                 for (let i = 0; i < currencyRaritys.length; i++) {
 
 
                     let itemIndex = i+offset;
                     let vendorItem = GameAPI.getItemById(vendorInv[itemIndex])
 
-                    let slotInfoDiv = DomUtils.createDivElement(container, 'slot_info_'+itemIndex, "", "vendor_slot_info")
+                    let slotInfoDiv = createDivElement(container, 'slot_info_'+itemIndex, "", "vendor_slot_info")
                     vendorSlots.push(slotInfoDiv);
                     let slotNr = '<p>'+itemIndex+'</p>'
-                    DomUtils.createDivElement(slotInfoDiv, 'SLOT_VENDOR_'+itemIndex, slotNr, "item_container inv_slot")
+                    createDivElement(slotInfoDiv, 'SLOT_VENDOR_'+itemIndex, slotNr, "item_container inv_slot")
                     let iHtml = '<h2 id=name_'+itemIndex+'></h2>';
                     iHtml += '<div id=currency_'+itemIndex+' class="currency_slot price_item_icon_frame"></div>';
                     iHtml += '<h3 id=price_'+itemIndex+'></h3>';
-                    DomUtils.createDivElement(slotInfoDiv, 'price_container_'+itemIndex, iHtml, "price_container")
+                    createDivElement(slotInfoDiv, 'price_container_'+itemIndex, iHtml, "price_container")
                     // let iHtml = '<div id=slot_info_'+itemIndex+' class=vendor_slot_info>'
 
                     if (vendorItem) {
@@ -204,8 +205,8 @@ class DomInventoryVendor {
                     statusMap['subpage'] = MATH.clamp(statusMap.subpage -1, 1, statusMap.pages_total);
                 }
 
-                DomUtils.addClickFunction(buttonNext, next);
-                DomUtils.addClickFunction(buttonBack, back);
+                addClickFunction(buttonNext, next);
+                addClickFunction(buttonBack, back);
 
             } else {
 

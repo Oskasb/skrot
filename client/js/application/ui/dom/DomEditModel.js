@@ -13,6 +13,7 @@ import {
 import {ConfigData} from "../../utils/ConfigData.js";
 import {WorldModel} from "../../../game/gameworld/WorldModel.js";
 import {getPlayerStatus} from "../../utils/StatusUtils.js";
+import {removeDivElement} from "./DomUtils.js";
 
 let tempVec = new Vector3();
 let frustumFactor = 0.828;
@@ -445,7 +446,7 @@ class DomEditModel {
 
             idLabelDiv.innerHTML = "--No Selection--";
             while (locationModelDivs.length) {
-                DomUtils.removeDivElement(locationModelDivs.pop());
+                removeDivElement(locationModelDivs.pop());
             }
             closeEditCursors()
             if (buttonLayer !== null) {

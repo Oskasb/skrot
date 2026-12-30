@@ -4,6 +4,7 @@ import {getEditIndex} from "../../../../../Server/game/utils/EditorFunctions.js"
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {ENUMS} from "../../ENUMS.js";
 import {WorldModel} from "../../../game/gameworld/WorldModel.js";
+import {addClickFunction} from "./DomUtils.js";
 
 
 let select = []
@@ -165,9 +166,9 @@ class DomEditTemplate {
             saveAsButtonDiv = htmlElem.call.getChildElement('saveas_button');
             loadButtonDiv = htmlElem.call.getChildElement("load_button");
 
-            DomUtils.addClickFunction(saveButtonDiv, applySave)
-            DomUtils.addClickFunction(saveAsButtonDiv, applySaveAs)
-            DomUtils.addClickFunction(loadButtonDiv, applyLoad)
+            addClickFunction(saveButtonDiv, applySave)
+            addClickFunction(saveAsButtonDiv, applySaveAs)
+            addClickFunction(loadButtonDiv, applyLoad)
 
             loadContainerDiv = htmlElem.call.getChildElement('load_container');
 

@@ -1,5 +1,6 @@
 import {poolFetch, poolReturn} from "../../../utils/PoolUtils.js";
 import {fetchConfigByEditId} from "../../../utils/ConfigUtils.js";
+import {addElementClass, clearDivArray, createDivElement, removeElementClass} from "../DomUtils.js";
 
 class DomCharacters {
     constructor(domNavPoints) {
@@ -15,8 +16,8 @@ class DomCharacters {
 
         function addTierSlots(lane, slots, tier) {
             for (let i = 0; i < slots; i++) {
-                let laneSlot = DomUtils.createDivElement(lane, "slot_"+tier+"_"+i, "", "nav_character_slot")
-                DomUtils.addElementClass(laneSlot, "slot_locked");
+                let laneSlot = createDivElement(lane, "slot_"+tier+"_"+i, "", "nav_character_slot")
+                addElementClass(laneSlot, "slot_locked");
             }
         }
 
@@ -30,15 +31,15 @@ class DomCharacters {
                     let slot = testSlots[i]['slot'];
                     let id = "slot_"+tier+"_"+slot;
                     let laneSlot = mainElement.call.getChildElement(id);
-                    DomUtils.removeElementClass(laneSlot, "slot_locked");
+                    removeElementClass(laneSlot, "slot_locked");
                     let state = testSlots[i]['state'];
-                    DomUtils.addElementClass(laneSlot, "slot_"+state);
+                    addElementClass(laneSlot, "slot_"+state);
 
                     if (state === 'populated') {
                         let name = "CharName"
                         let label = '<h1>'+name+'</h1>'
-                        let slotCharacter = DomUtils.createDivElement(laneSlot, "char_"+tier+"_"+slot, label, "nav_slot_character")
-                        DomUtils.addElementClass(slotCharacter, "image_portraits");
+                        let slotCharacter = createDivElement(laneSlot, "char_"+tier+"_"+slot, label, "nav_slot_character")
+                        addElementClass(slotCharacter, "image_portraits");
                         slotCharacter.style.backgroundPositionX = 100 * MATH.calcFraction(0, 13, Math.floor(MATH.randomBetween(0, 14))) + '%';
                         slotCharacter.style.backgroundPositionY = 100 * MATH.calcFraction(0, 4,  Math.floor(MATH.randomBetween(0, 5))) +'%';
                     }
@@ -51,16 +52,16 @@ class DomCharacters {
 
             let slotTiers = progCfg['slot_tiers'];
             let listContainer =  mainElement.call.getChildElement('nav_page_list_container')
-            DomUtils.clearDivArray(tierDivs);
+            clearDivArray(tierDivs);
             for (let i = 0; i < slotTiers.length; i++) {
                 let iHtml = '<h1>'+slotTiers[i].name+'</h1>';
                 let tier = slotTiers[i].tier;
-                let tierDiv = DomUtils.createDivElement(listContainer, "tier_"+tier, "", "nav_page_tier_container");
+                let tierDiv = createDivElement(listContainer, "tier_"+tier, "", "nav_page_tier_container");
                 tierDivs.push(tierDiv);
                 //    setTimeout(function() {
-                let infoDiv = DomUtils.createDivElement(tierDiv, "info_"+tier+i, "", "tier_info")
-                let labelDiv = DomUtils.createDivElement(infoDiv, "label_"+tier+i, iHtml, "tier_label")
-                let laneDiv = DomUtils.createDivElement(tierDiv, "lane_"+tier+i, "", "nav_page_lanes_container")
+                let infoDiv = createDivElement(tierDiv, "info_"+tier+i, "", "tier_info")
+                let labelDiv = createDivElement(infoDiv, "label_"+tier+i, iHtml, "tier_label")
+                let laneDiv = createDivElement(tierDiv, "lane_"+tier+i, "", "nav_page_lanes_container")
                 addTierSlots(laneDiv, slotTiers[i].slots, tier)
             }
             setTimeout(applyTestState, 50)
@@ -70,7 +71,7 @@ class DomCharacters {
 
             let listContainer =  mainElement.call.getChildElement('nav_page_list_container')
             let characters = compList['characters'];
-            DomUtils.clearDivArray(tierDivs);
+            clearDivArray(tierDivs);
             let tiers = {};
 
             for (let i = 0; i < characters.length; i++) {
@@ -100,12 +101,12 @@ class DomCharacters {
             for (let key in tiers) {
                 let iHtml = '<h1>Tier '+key+'</h1>';
                 let tier = key;
-                let tierDiv = DomUtils.createDivElement(listContainer, "tier_"+tier, "", "nav_page_tier_container");
+                let tierDiv = createDivElement(listContainer, "tier_"+tier, "", "nav_page_tier_container");
                 tierDivs.push(tierDiv);
                 //    setTimeout(function() {
-                let infoDiv = DomUtils.createDivElement(tierDiv, "info_"+tier, "", "tier_info")
-                let labelDiv = DomUtils.createDivElement(infoDiv, "label_"+tier, iHtml, "tier_label")
-                let laneDiv = DomUtils.createDivElement(tierDiv, "lane_"+tier, "", "nav_page_lanes_container")
+                let infoDiv = createDivElement(tierDiv, "info_"+tier, "", "tier_info")
+                let labelDiv = createDivElement(infoDiv, "label_"+tier, iHtml, "tier_label")
+                let laneDiv = createDivElement(tierDiv, "lane_"+tier, "", "nav_page_lanes_container")
                 addTierSlots(laneDiv, tiers[key].length, tier)
             }
 
@@ -125,40 +126,40 @@ class DomCharacters {
                         let slot = i;
                         let id = "slot_"+tier+"_"+slot;
                         let laneSlot = mainElement.call.getChildElement(id);
-                        DomUtils.removeElementClass(laneSlot, "slot_locked");
+                        removeElementClass(laneSlot, "slot_locked");
                         let state ='populated';
 
-                        DomUtils.addElementClass(laneSlot, "slot_"+state);
-                        DomUtils.addElementClass(laneSlot, rarity);
+                        addElementClass(laneSlot, "slot_"+state);
+                        addElementClass(laneSlot, rarity);
 
-                            let slotCharacter = DomUtils.createDivElement(laneSlot, "char_"+tier+"_"+slot, "", "nav_slot_character")
-                        let slotNameDiv = DomUtils.createDivElement(slotCharacter, "name_"+tier+"_"+slot, label, "nav_slot_name")
-                            DomUtils.addElementClass(slotCharacter, "image_portraits");
+                            let slotCharacter = createDivElement(laneSlot, "char_"+tier+"_"+slot, "", "nav_slot_character")
+                        let slotNameDiv = createDivElement(slotCharacter, "name_"+tier+"_"+slot, label, "nav_slot_name")
+                            addElementClass(slotCharacter, "image_portraits");
                             slotCharacter.style.backgroundPositionX = 100 * MATH.calcFraction(0, 13, Math.floor(MATH.randomBetween(0, 14))) + '%';
                             slotCharacter.style.backgroundPositionY = 100 * MATH.calcFraction(0, 4,  Math.floor(MATH.randomBetween(0, 5))) +'%';
 
-                        let classesDiv = DomUtils.createDivElement(slotCharacter, "cs_"+id, "", "nav_slot_classes")
-                        let itemIndicators = DomUtils.createDivElement(classesDiv, slot+"_items", "", "nav_slot_items")
+                        let classesDiv = createDivElement(slotCharacter, "cs_"+id, "", "nav_slot_classes")
+                        let itemIndicators = createDivElement(classesDiv, slot+"_items", "", "nav_slot_items")
                         for (let j = 0; j < 10; j++) {
 
-                            let itemIndicator = DomUtils.createDivElement(itemIndicators, slot+"_item_"+j, "", "nav_slot_item")
-                            let itemIcon = DomUtils.createDivElement(itemIndicator, slot+"_item_"+j+"_icon", "|||", "nav_slot_item_icon")
+                            let itemIndicator = createDivElement(itemIndicators, slot+"_item_"+j, "", "nav_slot_item")
+                            let itemIcon = createDivElement(itemIndicator, slot+"_item_"+j+"_icon", "|||", "nav_slot_item_icon")
 
                             let rarity = MATH.getRandomObjectEntry(ENUMS.rarity);
-                            DomUtils.addElementClass(itemIcon, rarity);
+                            addElementClass(itemIcon, rarity);
                         }
 
-                        let starIndicators = DomUtils.createDivElement(classesDiv, slot+"_stars", "", "nav_slot_stars")
+                        let starIndicators = createDivElement(classesDiv, slot+"_stars", "", "nav_slot_stars")
 
                         let starCount = Math.floor(MATH.randomBetween(0, 5))
 
                         for (let j = 0; j < starCount; j++) {
 
-                            let indicator = DomUtils.createDivElement(starIndicators, slot+"_star_"+j, "", "nav_slot_star")
-                            let itemIcon = DomUtils.createDivElement(indicator, slot+"_star_"+j+"_icon", "", "nav_slot_star_icon")
+                            let indicator = createDivElement(starIndicators, slot+"_star_"+j, "", "nav_slot_star")
+                            let itemIcon = createDivElement(indicator, slot+"_star_"+j+"_icon", "", "nav_slot_star_icon")
 
                         //    let rarity = MATH.getRandomObjectEntry(ENUMS.rarity);
-                            DomUtils.addElementClass(itemIcon, 'icon_potency_set_3');
+                            addElementClass(itemIcon, 'icon_potency_set_3');
                         }
 
                         for (let j = 0; j < charClass.length; j++) {
@@ -167,27 +168,27 @@ class DomCharacters {
                             let sClass = subclass[j];
                             let classLevel = levels[j];
                             let label = '<h1>'+classLevel+'</h1>'
-                            let classBox = DomUtils.createDivElement(classesDiv, "cbox_"+id+j, "", "nav_slot_classbox")
+                            let classBox = createDivElement(classesDiv, "cbox_"+id+j, "", "nav_slot_classbox")
 
-                            let cIconDiv = DomUtils.createDivElement(classBox, "cls_"+id+j, label, "nav_slot_class")
-                            DomUtils.addElementClass(cIconDiv, cClass);
-                            DomUtils.addElementClass(cIconDiv, icon)
+                            let cIconDiv = createDivElement(classBox, "cls_"+id+j, label, "nav_slot_class")
+                            addElementClass(cIconDiv, cClass);
+                            addElementClass(cIconDiv, icon)
                             if (typeof (sClass) === 'string') {
                                 let scicon = 'icon_'+sClass;
-                                let scIconDiv = DomUtils.createDivElement(classBox, "scls_"+id+j, "", "nav_slot_subclass")
-                                DomUtils.addElementClass(scIconDiv, scicon);
-                                DomUtils.addElementClass(scIconDiv, cClass);
+                                let scIconDiv = createDivElement(classBox, "scls_"+id+j, "", "nav_slot_subclass")
+                                addElementClass(scIconDiv, scicon);
+                                addElementClass(scIconDiv, cClass);
                             }
 
                         }
 
                         if (viewAllies === false) {
-                            let xpContainer = DomUtils.createDivElement(slotCharacter, "xpcont_"+id, "", "nav_slot_xp_container")
-                            let xp = DomUtils.createDivElement(xpContainer, "xp_"+id, "", "nav_slot_xp_bar")
+                            let xpContainer = createDivElement(slotCharacter, "xpcont_"+id, "", "nav_slot_xp_container")
+                            let xp = createDivElement(xpContainer, "xp_"+id, "", "nav_slot_xp_bar")
                             xp.style.width = MATH.randomBetween(1, 99) + '%';
                         } else {
-                            let xpContainer = DomUtils.createDivElement(slotCharacter, "xpcont_"+id, "", "nav_slot_standing_container")
-                            let xp = DomUtils.createDivElement(xpContainer, "xp_"+id, "", "nav_slot_standing_bar")
+                            let xpContainer = createDivElement(slotCharacter, "xpcont_"+id, "", "nav_slot_standing_container")
+                            let xp = createDivElement(xpContainer, "xp_"+id, "", "nav_slot_standing_bar")
                             xp.style.width = MATH.randomBetween(1, 99) + '%';
                         }
 

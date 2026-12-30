@@ -2,6 +2,7 @@ import {HtmlElement} from "./HtmlElement.js";
 import {uiTiming} from "../config/UiConfig.js";
 import {poolReturn} from "../../utils/PoolUtils.js";
 import {styleIconDivByTemplateId} from "../../utils/ItemUtils.js";
+import {addClickFunction, addElementClass, createDivElement} from "./DomUtils.js";
 
 let noticeQueue = [];
 
@@ -25,10 +26,10 @@ class DomLootNotice {
 
         let selectedActor = GameAPI.getGamePieceSystem().getSelectedGameActor();
 
-        //    let optElem = DomUtils.createDivElement(container, 'option_' + option['interaction'], option['text'], 'option_container ' + option['interaction'])
+        //    let optElem = createDivElement(container, 'option_' + option['interaction'], option['text'], 'option_container ' + option['interaction'])
 
             let addIcon = function () {
-        //        let iconElem = DomUtils.createDivElement(optElem, 'icon_' + option['interaction'], '', 'interact_icon')
+        //        let iconElem = createDivElement(optElem, 'icon_' + option['interaction'], '', 'interact_icon')
             }
 
             setTimeout(addIcon, 100)
@@ -50,14 +51,14 @@ class DomLootNotice {
                 }, 100)
 
                 container = htmlElement.call.getChildElement('notice_container')
-                DomUtils.addElementClass(container, statusMap.rarity)
+                addElementClass(container, statusMap.rarity)
                 let header = htmlElement.call.getChildElement('header')
                 let iconFrame = htmlElement.call.getChildElement('icon_frame')
                 styleIconDivByTemplateId(iconFrame, statusMap.template)
 
             //    header.innerHTML = hostActor.getStatus(ENUMS.ActorStatus.NAME)
-                DomUtils.addClickFunction(header, rebuild)
-                DomUtils.addClickFunction(container, hide)
+                addClickFunction(header, rebuild)
+                addClickFunction(container, hide)
                 setTimeout(hide, uiTiming().lootNoticeSeconds*1000)
                 ThreeAPI.registerPrerenderCallback(update);
             }

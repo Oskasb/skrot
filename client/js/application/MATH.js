@@ -157,7 +157,7 @@ MATH.emptyArray = function(array) {
 };
 
 MATH.isEvenNumber =function(n) {
-	return Math.abs(n % 2) === 1;
+	return n % 2 === 0;
 }
 
 MATH.gridXYfromCountAndIndex = function(count, index, store) {
@@ -201,16 +201,6 @@ MATH.arrayContains = function(array, entry) {
 MATH.getFromArrayByKeyValue = function(array, key, value) {
 	for (let idx = 0; idx < array.length; idx++) {
 		if (array[idx][key] === value) {
-			//	console.lof("Get ", array, idx, key)
-			return array[idx];
-		}
-	}
-};
-
-MATH.getFromArrayByKey = function(array, key, value) {
-	for (let idx = 0; idx < array.length; idx++) {
-		if (array[idx][key]) {
-
 			//	console.lof("Get ", array, idx, key)
 			return array[idx];
 		}
