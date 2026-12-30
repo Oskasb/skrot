@@ -6,7 +6,7 @@ import {debugDrawControllable} from "../../application/utils/DebugUtils.js";
 import {MATH} from "../../application/MATH.js";
 import {evt} from "../../application/event/evt.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
-import {jsonAsset} from "../../application/utils/AssetUtils.js";
+import {loadConfigDoc} from "../../application/physics/PhysicsConfigLoader.js";
 
 // The carrier's thrust: its piece's carrierPropulsion doc (vehicles:Propulsion) applies force as the impulse of every
 // physics step at forcePoint (body frame, at the bow below the waterline). These defaults equal propulsion_cvn65.
@@ -33,7 +33,7 @@ class CarrierControl {
         const thrust = {force: CARRIER_THRUST_DEFAULT.force, forcePoint: CARRIER_THRUST_DEFAULT.forcePoint};
         const propulsionId = cvn.json && cvn.json['carrierPropulsion'];
         if (propulsionId) {
-            jsonAsset(propulsionId, function(propulsion) {
+            loadConfigDoc(propulsionId, function(propulsion) {
                 thrust.force = propulsion.force;
                 thrust.forcePoint = propulsion.forcePoint || CARRIER_THRUST_DEFAULT.forcePoint;
             });
