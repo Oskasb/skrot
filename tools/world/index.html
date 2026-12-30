@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot World</title>
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./world.css">
+	<script type="module" src="./world.js"></script>
+</head>
+<body>
+<div id="viewport"><canvas id="map"></canvas></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>World</h1>
+		<div id="load-state" class="muted">Loading the content index…</div>
+	</header>
+
+	<section>
+		<h2>World</h2>
+		<label class="row">
+			<span>World</span>
+			<select id="world"></select>
+		</label>
+		<div id="world-info" class="muted small"></div>
+		<div class="segmented">
+			<button id="save" title="Write the world document (validated against its schema).">Save</button>
+			<button id="revert" title="Reload the world document from disk, dropping unsaved changes.">Revert</button>
+		</div>
+		<div id="save-state" class="muted small"></div>
+	</section>
+
+	<section>
+		<h2>Terrains</h2>
+		<div id="instances" class="instance-list"></div>
+		<div class="segmented">
+			<button id="add-copy" title="Place another instance of the selected terrain's dataset in clear water. It shares the dataset (heights, ground, roads and sites): editing one edits both.">Add copy</button>
+			<button id="duplicate" title="Give the selected instance a dataset of its own: copies its height and ground files (runtime and base) and its heights and roads documents under a new name.">Duplicate data</button>
+			<button id="remove" title="Remove the selected instance from the world (its dataset stays).">Remove</button>
+		</div>
+	</section>
+
+	<section id="selected-panel">
+		<h2>Selected terrain</h2>
+		<div id="selected"><div class="muted small">Select a terrain on the map or in the list.</div></div>
+	</section>
+
+	<section>
+		<h2>View</h2>
+		<button id="fit" class="wide">Fit the world</button>
+		<div class="muted small">Drag the map to pan, scroll to zoom at the cursor, drag a terrain to move it (snapped to its height spacing). Global x to the right, z down.</div>
+		<div id="cursor-info" class="muted small"></div>
+	</section>
+</aside>
+</body>
+</html>

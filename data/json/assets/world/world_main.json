@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:World",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T17:04:31.338Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "world_main",
+    "label": "Main world",
+    "ocean": "ocean_default",
+    "terrains": [
+      {"id": "main", "label": "Main island", "terrain": "terrain_w01_20", "origin": [0, 0]},
+      {
+        "id": "copy_east",
+        "label": "Main island copy (east)",
+        "terrain": "terrain_w01_20",
+        "origin": [30720, 0]
+      }
+    ]
+  }
+}

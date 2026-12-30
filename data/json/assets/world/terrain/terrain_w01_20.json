@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Terrain",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T17:04:31.337Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "terrain_w01_20",
+    "label": "Main island",
+    "heights": "terrain_heights_w01_20",
+    "ground": "terrainmap_w01_20",
+    "roads": "terrain_roads_w01_20"
+  }
+}

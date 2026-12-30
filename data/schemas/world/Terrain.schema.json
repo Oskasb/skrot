@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Terrain",
+  "description": "A terrain dataset: one island of terrain and everything authored on it, in the terrain's own local frame (x and z from 0 to its extent, (width - 1) * spacing of its height grid; heights in metres above sea level). A world:World places terrains at global origins; the same dataset can be placed more than once.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "heights": {"description": "The height grid (world:TerrainHeights descriptor).", "type": "string", "$refSchema": "urn:skrot:world:TerrainHeights"},
+        "ground": {"description": "Basename of the ground map image (R biome, G vegetation, B paved; two texels per height texel).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "roads": {"description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.", "type": "string", "$refSchema": "urn:skrot:world:TerrainRoads"}
+      },
+      "required": ["id", "heights", "ground"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "World",
+  "description": "A world: the ocean and the terrains placed on it (an archipelago). Each terrain instance puts a world:Terrain dataset at a global origin; the dataset's local (x, z) maps to global (origin x + x, origin z + z), heights unchanged.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "ocean": {"description": "The ocean (world:Ocean).", "type": "string", "$refSchema": "urn:skrot:world:Ocean"},
+        "terrains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"description": "Instance id, unique in this world.", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+              "label": {"type": "string"},
+              "terrain": {"description": "The terrain dataset placed here.", "type": "string", "$refSchema": "urn:skrot:world:Terrain"},
+              "origin": {"description": "Global position of the terrain's local (0, 0): [x, z] in metres, a multiple of the terrain's height spacing.", "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+            },
+            "required": ["id", "terrain", "origin"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "terrains"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}
