@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ground Atlas",
+  "description": "The ground texture atlas: a square grid of texture tiles (colour, normal, physical and roughness maps of the same layout) that the terrain shader picks from by the ground map channels, and the ocean samples for its surface textures. The tools (ground painter, roads, surfaces) describe ground map values by the same layout.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "tiles": {"description": "Tiles per side of the atlas.", "type": "integer", "minimum": 1, "maximum": 16},
+        "tilePad": {"description": "Share of a tile kept clear of its edges when a tile is repeated (filtering would bleed in the neighbours).", "type": "number", "minimum": 0, "maximum": 0.25},
+        "terrainMaterial": {"description": "Material the terrain draws the atlas with.", "type": "string", "$refSchema": "urn:skrot:materials:Material"},
+        "oceanMaterial": {"description": "Material the ocean draws the atlas with.", "type": "string", "$refSchema": "urn:skrot:materials:Material"}
+      },
+      "required": ["id", "tiles", "tilePad", "terrainMaterial", "oceanMaterial"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

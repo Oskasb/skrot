@@ -254,7 +254,8 @@ let getHeightAt = function(pos, array1d, unitScale, terrainSize, segments, norma
     return getDisplacedHeight(array1d, segments, unitScale, x, z, htP, htN, normalStore, terrainScale, terrainOrigin, groundData);
 };
 
-let getGroundDataAt = function(pos, array1d, unitScale, terrainSize, segments, dataStore) {
+// groundRatio: ground map texels per height texel along a side (4096 / 2048 = 2 for the current datasets).
+let getGroundDataAt = function(pos, array1d, unitScale, terrainSize, segments, dataStore, groundRatio = 2) {
     let htP = segments * unitScale;
     let htN = 0;
 
@@ -264,7 +265,7 @@ let getGroundDataAt = function(pos, array1d, unitScale, terrainSize, segments, d
         return false;
     }
 
-    return getDisplacedGround(array1d, segments, pos.x, pos.z, htP, htN, dataStore);
+    return getDisplacedGround(array1d, segments, pos.x, pos.z, htP, htN, dataStore, groundRatio);
 }
 
 let getRGBAAt = function(array1d, segments, x, y, dataStore) {
@@ -296,10 +297,9 @@ let getGroundTexel = function(array1d, segments, x, y, dataStore) {
     return dataStore;
 };
 
-let getDisplacedGround = function(array1d, segments, x, z, htP, htN, dataStore) {
-    // NOTE: the x2 for x and z comes from texture resolution difference between height and ground texture size (2048 and 4096)
-    let  tx = displaceAxisDimensions(x*2, htN, htP, segments);
-    let  tz = displaceAxisDimensions(z*2, htN, htP, segments);
+let getDisplacedGround = function(array1d, segments, x, z, htP, htN, dataStore, groundRatio) {
+    let  tx = displaceAxisDimensions(x*groundRatio, htN, htP, segments);
+    let  tz = displaceAxisDimensions(z*groundRatio, htN, htP, segments);
     return getGroundTexel(array1d, segments, tx, tz, dataStore);
 };
 

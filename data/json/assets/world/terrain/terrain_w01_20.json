@@ -9,6 +9,7 @@
     "label": "Main island",
     "heights": "terrain_heights_w01_20",
     "ground": "terrainmap_w01_20",
+    "map": "worldmap_w01_20",
     "roads": "terrain_roads_w01_20"
   }
 }

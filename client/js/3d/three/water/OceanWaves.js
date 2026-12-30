@@ -27,6 +27,7 @@ import { Color, Vector2 } from "../../../../../libs/three/Three.Core.js";
 import {
     clamp, cos, dFdx, dFdy, float, fract, max, mix, mx_noise_float, sin, smoothstep, sqrt, uniform, vec2, vec3,
 } from "../../../../../libs/three/Three.TSL.js";
+import {GROUND_TILES, GROUND_TILE_PAD} from "../terrain/GroundAtlas.js"; // the ground atlas the ocean samples (world:GroundAtlas)
 
 const MAX_WAVES = 8;
 const GRAVITY = 9.81;
@@ -36,23 +37,17 @@ const GOLDEN_ANGLE = 2.3999632297;
 const SPREAD = Array.from({ length: MAX_WAVES }, (_, i) => ((i * GOLDEN) % 1) * 2 - 1);
 const DETAIL_SPREAD = Array.from({ length: MAX_WAVES }, (_, i) => (((i + 0.5) * GOLDEN * 1.7) % 1) * 2 - 1);
 
+// Fallback for a missing or partial world:Ocean doc: the values of ocean_default.json (a partial doc fills in from here).
 const OCEAN_DEFAULTS = {
-    colors: { deep: '#123a5c', shallow: '#2f8592', foam: '#e6eff2' },
-    depth: { shallow: 2, deep: 40 },
-    surface: { roughness: 0.3, metalness: 0.55 },
-    waves: { count: 6, amplitude: 1.2, wavelength: 180, lengthFalloff: 0.71, amplitudeFalloff: 0.68, direction: 30, spread: 70, speed: 1, steepness: 0.45, groupSize: 900, groupStrength: 0.6, irregularity: 0.35, irregularitySize: 350 },
-    detail: { count: 6, wavelength: 24, strength: 0.6, speed: 1, fadeDistance: 900 },
-    foam: { shoreDepth: 1.5, shore: 0.8, crest: 0.35, crestHeight: 0.75, scale: 14, shoreSurge: 0.6, motion: 1 },
-    textures: {
-        colorTile: [3, 7], colorScale: 60, colorStrength: 0.35, colorScrollSpeed: 0.4, colorScrollDirection: 20,
-        normalTile: [3, 7], normalScale: 30, normalStrength: 0.8, normalScrollSpeed: 0.6, normalScrollDirection: 40,
-        fadeDistance: 1500,
-        normalMacroScale: 600, normalMacroStrength: 0.6, normalMacroFadeIn: 600,
-    },
+    colors: {deep: '#0c365a', shallow: '#2379a4', foam: '#a3d1e0'},
+    depth: {shallow: 4.5, deep: 195},
+    surface: {roughness: 0.21, metalness: 0.86},
+    waves: {count: 4, amplitude: 1.05, wavelength: 145, lengthFalloff: 0.69, amplitudeFalloff: 0.68, direction: 45, spread: 73, speed: 0.95, steepness: 0.39, groupSize: 520, groupStrength: 0.83, irregularity: 0.83, irregularitySize: 270},
+    detail: {count: 3, wavelength: 56, strength: 0.35, speed: 0.4, fadeDistance: 1110},
+    foam: {shoreDepth: 6.8, shore: 0.52, crest: 0.55, crestHeight: 0.14, scale: 8, shoreSurge: 0.6, motion: 1},
+    textures: {colorTile: [3, 7], colorScale: 60, colorStrength: 0.35, colorScrollSpeed: 0.4, colorScrollDirection: 20, normalTile: [3, 7], normalScale: 30, normalStrength: 0.8, normalScrollSpeed: 0.6, normalScrollDirection: 40, fadeDistance: 1500, normalMacroScale: 600, normalMacroStrength: 0.6, normalMacroFadeIn: 600},
 };
 
-const ATLAS_TILES = 8; // tiles per side of the ground atlas
-const TILE_PAD = 0.012; // share of a tile kept clear of its edges (filtering would bleed in the neighbours)
 // Irregularity: how each wave mixes the two noise fields (an angle per wave, stepping by a golden-angle multiple).
 const WARP_MIX = Array.from({ length: MAX_WAVES }, (_, i) => i * GOLDEN_ANGLE * 1.3 + 0.4);
 const WARP_OFFSET = [31.7, -17.3, 5.1]; // the second noise field: the first one, moved away
@@ -63,23 +58,26 @@ const LAYER2_SCROLL_TURN = 1.05; // ... and scrolling 60 degrees to the side, at
 
 /** The uniforms the ocean shader reads (one set per ocean). */
 function createOceanUniforms() {
-    return {
+    // Start values come from OCEAN_DEFAULTS (applyOceanParams below).
+    const u = {
         time: uniform(0), // game time (s): set by the ocean each frame, read by the CPU waves too
         deep: uniform(new Color()), shallow: uniform(new Color()), foam: uniform(new Color()),
-        depthShallow: uniform(2), depthDeep: uniform(40),
-        roughness: uniform(0.3), metalness: uniform(0.55),
-        waveCount: uniform(6), amplitude: uniform(1), wavelength: uniform(180), lengthFalloff: uniform(0.7), amplitudeFalloff: uniform(0.7),
-        direction: uniform(0), spread: uniform(1), speed: uniform(1), steepness: uniform(0.4), groupSize: uniform(900), groupStrength: uniform(0.5),
-        amplitudeSum: uniform(1),
-        irregularity: uniform(0.35), irregularitySize: uniform(350),
-        detailCount: uniform(6), detailWavelength: uniform(24), detailStrength: uniform(0.6), detailSpeed: uniform(1), detailFade: uniform(900),
-        shoreDepth: uniform(1.5), shoreFoam: uniform(0.8), crestFoam: uniform(0.3), crestHeight: uniform(0.75), foamScale: uniform(14),
-        shoreSurge: uniform(0.6), foamMotion: uniform(1),
-        colorTile: uniform(new Vector2(3, 7)), colorScale: uniform(60), colorStrength: uniform(0.35), colorScroll: uniform(new Vector2()), colorScroll2: uniform(new Vector2()),
-        normalTile: uniform(new Vector2(3, 7)), normalScale: uniform(30), normalStrength: uniform(0.8), normalScroll: uniform(new Vector2()), normalScroll2: uniform(new Vector2()),
-        textureFade: uniform(1500),
-        normalMacroScale: uniform(600), normalMacroStrength: uniform(0.6), normalMacroFadeIn: uniform(600),
+        depthShallow: uniform(0), depthDeep: uniform(0),
+        roughness: uniform(0), metalness: uniform(0),
+        waveCount: uniform(0), amplitude: uniform(0), wavelength: uniform(0), lengthFalloff: uniform(0), amplitudeFalloff: uniform(0),
+        direction: uniform(0), spread: uniform(0), speed: uniform(0), steepness: uniform(0), groupSize: uniform(0), groupStrength: uniform(0),
+        amplitudeSum: uniform(0),
+        irregularity: uniform(0), irregularitySize: uniform(0),
+        detailCount: uniform(0), detailWavelength: uniform(0), detailStrength: uniform(0), detailSpeed: uniform(0), detailFade: uniform(0),
+        shoreDepth: uniform(0), shoreFoam: uniform(0), crestFoam: uniform(0), crestHeight: uniform(0), foamScale: uniform(0),
+        shoreSurge: uniform(0), foamMotion: uniform(0),
+        colorTile: uniform(new Vector2()), colorScale: uniform(0), colorStrength: uniform(0), colorScroll: uniform(new Vector2()), colorScroll2: uniform(new Vector2()),
+        normalTile: uniform(new Vector2()), normalScale: uniform(0), normalStrength: uniform(0), normalScroll: uniform(new Vector2()), normalScroll2: uniform(new Vector2()),
+        textureFade: uniform(0),
+        normalMacroScale: uniform(0), normalMacroStrength: uniform(0), normalMacroFadeIn: uniform(0),
     };
+    applyOceanParams(u, null);
+    return u;
 }
 
 /** Merge a (partial) world:Ocean data object over the defaults. */
@@ -242,8 +240,9 @@ function atlasLayer(u, tex, tile, x, y, scale, scroll, turn) {
     const c = Math.cos(turn), s = Math.sin(turn);
     const px = x.sub(scroll.x.mul(u.time)), py = y.sub(scroll.y.mul(u.time));
     const coord = vec2(px.mul(c).sub(py.mul(s)), px.mul(s).add(py.mul(c))).div(scale);
-    const span = (1 - 2 * TILE_PAD) / ATLAS_TILES;
-    const uvNode = tile.add(fract(coord).mul(1 - 2 * TILE_PAD).add(TILE_PAD)).div(ATLAS_TILES);
+    const inner = float(1).sub(GROUND_TILE_PAD.mul(2));
+    const span = inner.div(GROUND_TILES);
+    const uvNode = tile.add(fract(coord).mul(inner).add(GROUND_TILE_PAD)).div(GROUND_TILES);
     // Gradients of the continuous coordinate: fract() jumps at the repeat edges, the mip level must not.
     return tex.sample(uvNode).grad(dFdx(coord).mul(span), dFdy(coord).mul(span));
 }

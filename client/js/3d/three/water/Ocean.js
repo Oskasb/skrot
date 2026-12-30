@@ -55,14 +55,24 @@ import {MATH} from "../../../application/MATH.js";
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {customOceanUv, customTerrainUv, getWorldBoxMax, terrainGlobalUv} from "../terrain/ComputeTerrain.js";
 import {loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
+import {loadGroundAtlas} from "../terrain/GroundAtlas.js";
 import {activateWorldEffects} from "../assets/WorldEffect.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {terrainHeightAtNode} from "../terrain/ComputeTerrain.js";
 import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanTextureColor, oceanTextureSlope, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
 
 // The ocean surface's look comes from a world:Ocean document (OceanWaves.js has the wave model); the editor can change
-// it live through call.applyParams.
-const OCEAN_DOC = 'ocean_default';
+// it live through call.applyParams. The loaded world:World names its ocean (setOceanDoc); before that, and for worlds
+// without one, DEFAULT_OCEAN_DOC.
+const DEFAULT_OCEAN_DOC = 'ocean_default';
+let oceanDocId = DEFAULT_OCEAN_DOC;
+let activeOcean = null;
+
+/** Use the world:Ocean doc id for the ocean (now, if the ocean exists). */
+function setOceanDoc(id) {
+    oceanDocId = id || DEFAULT_OCEAN_DOC;
+    if (activeOcean) activeOcean.call.setDoc(oceanDocId);
+}
 
 let heightTx;
 
@@ -74,8 +84,15 @@ class Ocean {
         const oceanUniforms = createOceanUniforms();
         let oceanData = applyOceanParams(oceanUniforms, null);
         registerOcean(oceanUniforms); // buoyancy reads the same waves (oceanSurfaceHeight)
-        jsonAsset(OCEAN_DOC, (data) => { oceanData = applyOceanParams(oceanUniforms, data); });
+        let docId = null;
+        function setDoc(id) {
+            if (id === docId) return;
+            docId = id;
+            // jsonAsset keeps calling back on hot reload: only the current doc applies.
+            jsonAsset(id, (data) => { if (docId === id) oceanData = applyOceanParams(oceanUniforms, data); });
+        }
         this.call = {
+            setDoc: setDoc,
             setVisible: function(visible) {
                 visuals.visible = visible;
                 if (visuals.water) visuals.water.visible = visible;
@@ -93,8 +110,10 @@ class Ocean {
             getParams: function() {
                 return oceanParams(oceanData);
             },
-            docId: OCEAN_DOC
+            get docId() { return docId; }
         };
+        setDoc(oceanDocId);
+        activeOcean = this;
 
 
         const WORLD_BOX_MAX = getWorldBoxMax();
@@ -255,7 +274,7 @@ class Ocean {
 
         }
 
-        loadAssetMaterial('material_ocean', generateOcean)
+        loadGroundAtlas((atlas) => loadAssetMaterial(atlas.oceanMaterial, generateOcean))
 
 
         function setupSplashes() {
@@ -436,5 +455,6 @@ class Ocean {
 
 
 export {
-    Ocean
+    Ocean,
+    setOceanDoc
 }

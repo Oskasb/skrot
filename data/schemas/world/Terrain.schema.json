@@ -12,6 +12,7 @@
         "label": {"type": "string"},
         "heights": {"description": "The height grid (world:TerrainHeights descriptor).", "type": "string", "$refSchema": "urn:skrot:world:TerrainHeights"},
         "ground": {"description": "Basename of the ground map image (R biome, G vegetation, B paved; two texels per height texel).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "map": {"description": "Basename of the world map image (the minimap and world map draw it).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
         "roads": {"description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.", "type": "string", "$refSchema": "urn:skrot:world:TerrainRoads"}
       },
       "required": ["id", "heights", "ground"],

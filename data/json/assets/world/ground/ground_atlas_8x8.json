@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:GroundAtlas",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T21:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ground_atlas_8x8",
+    "label": "Ground textures 8 x 8",
+    "tiles": 8,
+    "tilePad": 0.012,
+    "terrainMaterial": "material_terrain",
+    "oceanMaterial": "material_ocean"
+  }
+}
