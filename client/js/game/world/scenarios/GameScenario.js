@@ -14,6 +14,7 @@ import {DomControlButton} from "../../../application/ui/dom/ui/DomControlButton.
 import {CameraDynamicPoint} from "../../player/CameraDynamicPoint.js";
 import {getKeyStates, isPressed, keyToValue} from "../../../application/ui/input/KeyboardState.js";
 import {activatePhysicsProbe, debugDrawPhysLodGrid} from "../../../application/physics/PhysicsLodGrid.js";
+import {loadWorldTerrain} from "../WorldLoader.js";
 
 let minimap = null;
 
@@ -229,7 +230,10 @@ class GameScenario {
                     worldLoaded()
                 }
 
-                ThreeAPI.initComputeTerrain(terrainReady)
+                // "terrain": true loads the default world (world_main); a string names the world:World to load.
+                loadWorldTerrain(typeof json['terrain'] === 'string' ? json['terrain'] : null, function() {
+                    ThreeAPI.initComputeTerrain(terrainReady)
+                })
             } else {
                 worldLoaded();
             }
