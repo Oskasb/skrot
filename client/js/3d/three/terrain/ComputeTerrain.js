@@ -126,6 +126,18 @@ function terrainGlobalUv() {
     return vec2(positionLocal.x.div(boxMaxX).add(pxScale.mul(0.25)), positionLocal.z.div(boxMaxY).add(pxScale.mul(0.25)));
 }
 
+/**
+ * World terrain height (m) at a world x / z, from the height texture (TSL; for shaders that need the ground under
+ * them, such as the ocean's water depth). Same mapping as terrainGlobalUv.
+ */
+function terrainHeightAtNode(worldX, worldZ) {
+    const pxScale = ONE.div(4096).mul(4);
+    const uvNode = vec2(worldX.div(WORLD_BOX_MAX.x.add(TILE_SIZE)).add(pxScale.mul(0.25)), worldZ.div(WORLD_BOX_MAX.z.add(TILE_SIZE)).add(pxScale.mul(0.25)));
+    const s = heightTx.sample(uvNode);
+    // encodeTerrainHeight: stored = 255 * (0.1 r + g + 10 b), world = stored + HEIGHT_MIN
+    return s.r.mul(25.5).add(s.g.mul(255)).add(s.b.mul(2550)).add(HEIGHT_MIN);
+}
+
 function customOceanUv() {
 
     const tileSize = ZERO.add(TILE_SIZE);
@@ -899,6 +911,7 @@ export {
     getWorldBoxMax,
     customTerrainUv,
     customOceanUv,
+    terrainHeightAtNode,
     getHeightmapData,
     getGroundDataArray,
     getTerrainParams,

@@ -36,11 +36,12 @@ import { ROAD_DEFAULTS, sampleRoad } from './roads.js';
 import { SurfaceEditor } from './surfaceEditor.js';
 import { SiteEditor } from './siteEditor.js';
 import { SITE_DEFAULTS } from './sites.js';
+import { OceanEditor } from './oceanEditor.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
 
 const ROADS_DOC = 'terrain_roads_w01_20';
 const ROADS_DOC_PATH = 'data/json/assets/world/terrain/terrain_roads_w01_20.json'; // when the index does not list it yet
-const TABS = ['sculpt', 'paint', 'roads', 'settings'];
+const TABS = ['sculpt', 'paint', 'roads', 'ocean', 'settings'];
 
 const STATE_KEY = 'skrot.terrain.state';
 const SCULPT_MODES = ['raise', 'lower', 'flatten', 'smooth'];
@@ -184,6 +185,7 @@ let layers = null; // TerrainLayers: base heights / ground + roads -> the live t
 let roadEditor = null;
 let surfaceEditor = null;
 let siteEditor = null;
+let oceanEditor = null;
 let controls = null;
 const history = { undo: [], redo: [] }; // {tool, stroke}: sculpt and paint strokes in one history
 let store = null;
@@ -198,7 +200,7 @@ function setTab(tab) {
 	settings.tab = tab;
 	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
 	document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.tab === tab));
-	setMode(tab === 'sculpt' ? settings.sculptMode : tab === 'paint' ? 'paint' : tab === 'roads' ? 'roads' : 'off');
+	setMode(tab === 'sculpt' ? settings.sculptMode : tab === 'paint' ? 'paint' : tab === 'roads' ? 'roads' : 'off'); // ocean, settings: navigate
 }
 
 function setMode(mode) {
@@ -306,7 +308,7 @@ function currentRoadsData() {
  * runtime file the first time that changes, so the hand-made terrain is kept.
  */
 function savePlan() {
-	if (!layers || !roadEditor || !surfaceEditor || !siteEditor) return { baseHeights: false, heights: false, baseGround: false, ground: false, roads: false };
+	if (!layers || !roadEditor || !surfaceEditor || !siteEditor) return { baseHeights: false, heights: false, baseGround: false, ground: false, roads: false, ocean: !!(oceanEditor && oceanEditor.dirty) };
 	const c = layers.changes();
 	const roads = roadsOnDisk === null
 		? currentRoadsData().roads.length + currentRoadsData().surfaces.length + currentRoadsData().sites.length > 0
@@ -317,10 +319,11 @@ function savePlan() {
 		baseGround: !!layers.ground && (c.baseGround || (c.ground && !layers.hasBaseGround)),
 		ground: !!layers.ground && c.ground,
 		roads,
+		ocean: !!(oceanEditor && oceanEditor.dirty),
 	};
 }
 
-const PLAN_LABELS = { baseHeights: 'base heights', heights: 'heights', baseGround: 'base ground map', ground: 'ground map', roads: 'roads document' };
+const PLAN_LABELS = { baseHeights: 'base heights', heights: 'heights', baseGround: 'base ground map', ground: 'ground map', roads: 'roads document', ocean: 'ocean document' };
 
 /** The files with unsaved changes, by name. */
 function unsaved() {
@@ -709,6 +712,12 @@ async function saveAll(auto = false) {
 			roadsOnDisk = roadsKey(doc.data);
 			const n = roadEditor.roads.length, m = surfaceEditor.surfaces.length, k = siteEditor.configs.length;
 			done.push(`roads document (${n} road${n === 1 ? '' : 's'}, ${m} runway / apron${m === 1 ? '' : 's'}, ${k} site${k === 1 ? '' : 's'})`);
+		}
+		if (plan.ocean) {
+			setStatus('Saving the ocean…');
+			await writeContent({ writes: [{ path: oceanEditor.path, doc: oceanEditor.doc }] });
+			oceanEditor.markSaved();
+			done.push('ocean document');
 		}
 		for (const t of [brush, painter, roadEditor, surfaceEditor, siteEditor]) if (t) t.dirty = false;
 		updateLayersInfo();
@@ -1522,6 +1531,12 @@ window.AmmoAPI = new AmmoAPI(() => {
 		setLoadState('Loading environment…');
 		window.ThreeAPI.initEnvironment(store, () => {
 			setLoadState('Loading terrain…');
+			oceanEditor = new OceanEditor({ onEdit: (before) => pushHistory(oceanEditor, before), onChange: updateUndoButtons });
+			oceanEditor.build(document.getElementById('ocean-controls'));
+			oceanEditor.load().then(() => {
+				document.getElementById('ocean-info').textContent = `Ocean document: ${oceanEditor.docId}`;
+				updateUndoButtons();
+			}, (e) => { document.getElementById('ocean-controls').innerHTML = `<div class="muted small">Could not load the ocean: ${e.message}</div>`; });
 			window.ThreeAPI.initComputeTerrain(async () => {
 				activateSites();
 				const access = getTerrainEditAccess();

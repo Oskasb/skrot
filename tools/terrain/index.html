@@ -36,6 +36,7 @@
 			<button data-tab="sculpt" title="Shape the heights">Sculpt</button>
 			<button data-tab="paint" title="Paint the ground map: biome, vegetation, paved">Paint</button>
 			<button data-tab="roads" title="Roads, runways and site pads: paved (and graded) into the terrain">Surfaces</button>
+			<button data-tab="ocean" title="The ocean surface: colours, waves and foam">Ocean</button>
 			<button data-tab="settings" title="World switches and view; the mouse only navigates">Settings</button>
 		</div>
 		<div class="se-actions">
@@ -218,6 +219,14 @@
 		<div class="muted small">A building on the ground stands at the base terrain height at its position; levelling brings the ground under its pad to that height. Refresh after editing the site data or sculpting under it.</div>
 	</section>
 	</div>
+	</div>
+
+	<div class="tab-panel" data-tab="ocean">
+	<div id="ocean-controls"><div class="muted small">Loading the ocean…</div></div>
+	<section>
+		<div class="muted small" id="ocean-info"></div>
+		<div class="muted small">Changes show on the ocean at once and are saved with Save (the ocean document). Waves: up to 8 wavelengths falling off by a non-integer ratio, directions spread by golden-angle steps and amplitude varied by drifting wave groups, so the surface does not repeat when seen from far away; detail waves only shade the surface and fade with distance.</div>
+	</section>
 	</div>
 
 	<div class="tab-panel" data-tab="settings">

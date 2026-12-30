@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Ocean",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T12:30:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ocean_default",
+    "colors": {"deep": "#123a5c", "shallow": "#2f8592", "foam": "#e6eff2"},
+    "depth": {"shallow": 2, "deep": 40},
+    "surface": {"roughness": 0.3, "metalness": 0.55},
+    "waves": {
+      "count": 6, "amplitude": 1.2, "wavelength": 180, "lengthFalloff": 0.71, "amplitudeFalloff": 0.68,
+      "direction": 30, "spread": 70, "speed": 1, "steepness": 0.45, "groupSize": 900, "groupStrength": 0.6
+    },
+    "detail": {"count": 6, "wavelength": 24, "strength": 0.6, "speed": 1, "fadeDistance": 900},
+    "foam": {"shoreDepth": 1.5, "shore": 0.8, "crest": 0.35, "crestHeight": 0.75, "scale": 14}
+  }
+}

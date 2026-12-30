@@ -56,6 +56,13 @@ import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {customOceanUv, customTerrainUv, getWorldBoxMax, terrainGlobalUv} from "../terrain/ComputeTerrain.js";
 import {loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {activateWorldEffects} from "../assets/WorldEffect.js";
+import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {terrainHeightAtNode} from "../terrain/ComputeTerrain.js";
+import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanWaves, oceanParams} from "./OceanWaves.js";
+
+// The ocean surface's look comes from a world:Ocean document (OceanWaves.js has the wave model); the editor can change
+// it live through call.applyParams.
+const OCEAN_DOC = 'ocean_default';
 
 let heightTx;
 
@@ -64,6 +71,9 @@ const tempObj = new Object3D()
 class Ocean {
     constructor(store) {
         const visuals = { water: null, splashes: null, visible: true };
+        const oceanUniforms = createOceanUniforms();
+        let oceanData = applyOceanParams(oceanUniforms, null);
+        jsonAsset(OCEAN_DOC, (data) => { oceanData = applyOceanParams(oceanUniforms, data); });
         this.call = {
             setVisible: function(visible) {
                 visuals.visible = visible;
@@ -72,7 +82,17 @@ class Ocean {
             },
             isVisible: function() {
                 return visuals.visible;
-            }
+            },
+            /** Apply world:Ocean data (all of it or some groups) to the shader now. */
+            applyParams: function(data) {
+                oceanData = applyOceanParams(oceanUniforms, data);
+                return oceanData;
+            },
+            /** The parameters in use (world:Ocean data, defaults filled in). */
+            getParams: function() {
+                return oceanParams(oceanData);
+            },
+            docId: OCEAN_DOC
         };
 
 
@@ -152,137 +172,61 @@ class Ocean {
                 // material: make a THREE. = ShaderMaterial clone of THREE.MeshPhongMaterial, with customized position shader.
 
             waterMaterial.side = FrontSide;
-
-            const nmTx = texture(waterMaterial.normalMap);
+            // The look comes from the world:Ocean parameters, not from textures (a tiled texture repeats when seen
+            // from far away).
+            waterMaterial.map = null;
             waterMaterial.normalMap = null;
+            waterMaterial.metalnessMap = null;
+            waterMaterial.roughnessMap = null;
+            waterMaterial.lights = true;
+            const u = oceanUniforms;
 
-            waterMaterial.normalNode = Fn( () => {
-
-                const posNode = positionLocal;
-                const posx = posNode.y.add( posNode.y.mul(0.6).add(posNode.x).mul(0.02).sin().mul(20))
-                const posy = posNode.x.add(posNode.y.mul(0.01).cos().mul(20))
-
-                const wideWaveA = time.add(posx.add(posy.mul(0.0132)).div(0.15)).mul(0.013).sin();
-                const wideWaveB =  time.mul(0.9).add(posy.add(posx.mul(0.0115)).div(0.11)).mul(0.012).cos();
-
-                const waveAx = time.mul(0.9).add(posx.add(posy.mul(0.332)).div(0.45)).mul(0.33).sin().add(wideWaveA.mul(0.5));
-                const waveBx = time.add(posy.add(posx.mul(0.135)).div(0.16)).mul(0.12).cos().add(wideWaveB.mul(0.5));
-
-                const waveAx1 = time.add(waveAx.mul(0.24).add(posy.add(posx.mul(0.16)).mul(0.22)).div(2)).mul(0.23).cos();
-                const waveBx1 = time.mul(2).add(waveBx.mul(0.12).add(posx.add(posy.mul(0.04)).mul(0.45)).div(1.2)).mul(0.7).sin();
-                const waveAx2 = time.mul(5).add(waveAx.mul(0.14).add(posy.add(wideWaveA.mul(0.5)).mul(0.42)).div(3.2)).mul(0.13).cos();
-                const waveBx2 = time.mul(3).add(waveBx.mul(0.09).add(posx.add(wideWaveB.mul(0.5)).mul(0.55)).div(7.5)).mul(0.7).sin();
-
-
-
-                const wave0nm = vec3(waveAx1.add(waveAx2.mul(0.6)).add(wideWaveA.mul(0.8)), waveBx1.add(waveBx2.mul(0.6)).add(wideWaveB.mul(0.8)), 7).normalize();
-
-                const txNormal = nmTx.sample(customOceanUv()).mul(2).sub(1)
-                return transformNormalToView(txNormal.add(wave0nm).mul(0.5)) //.add(txNormal).normalize()); // vec3(txNormal.x, txNormal.z, txNormal.y) // transformNormalToView(vec3(txNormal.x, txNormal.z, txNormal.y));
-            } )();
-
-
-            function oceanFoam() {
-
-                //const localPos = instancePosition //Local;
-                //const camPos = positionWorld;
-                const vPosition = varyingProperty( 'vec3', 'v_positionFinal' );
-                const posx = vPosition.x //.sub(positionWorld.x)
-                const posy = vPosition.y //.sub(positionWorld.z)
-                const offset = posx.mul(0.3).add(posy.mul(0.3))
-                const timeSin = time.mul(0.2).sin();
-                return timeSin.mul(0.2);
-
-                const waveA = cos(add(add(mul(timeSin, 4), add(posx, posy)), posx).mul(0.5));
-                const waveB = sin(add(add(mul(timeSin, 4), mul(add(posx, posy), 1.1)), posy).mul(0.5));
-
-                const waveAx = posx.add(time.add(posy.mul(0.1)).cos().mul(0.05));
-                const waveBx = posy.add(time.add(posx.mul(0.1)).sin().mul(0.05));
-
-                const waveSum = timeSin.mul(1.0).sub(0.5) // waveA.add(waveB) // .add(waveAx).add(waveBx);
-
-                const indexX = min(BOUNDS, max(0, waveAx.mod(BOUNDS_TILES).div(TILE_SIZE)));
-                const indexY = min(BOUNDS, max(0, waveBx.mod(BOUNDS_TILES).div(TILE_SIZE)));
-                const indXFloor = floor(indexX)
-                const indYFloor = floor(indexY)
-                const tileDx = indexX.sub(indXFloor);
-                const tileDy = indexY.sub(indYFloor);
-                const uvIndex = indXFloor.mul(indYFloor)
-                const foamMax = foamStorage.element( uvIndex );
-                return waveSum;
-                const foamFade = max(0, foamMax.mul(tileDx.mul(3.14).sin().mul(tileDy.mul(3.14).sin())));
-                const modulate = foamFade.mul(time.mul(0.8).sin().add(posx.mul(2.6).sin().add(posy.mul(2.6).sin())).abs());
-                const bubbleMod = time.mul(0.4).sin().add(1).mul(0.5).mul(22)
-
-                const foam = max(0, foamFade.mul(tileDx.mul(bubbleMod).add(posx).sin().mul(tileDy.mul(bubbleMod).add(posy).sin()))).add(modulate);
-                return foam;
-                // return max(foam, min(1, height.mul(add(waveA.add(1).add(waveB.add(1)).mul(0.5), 2)).mul(4)));
-            }
-
-                waterMaterial.lights = true
-
-                waterMaterial.rougnessNode_ = Fn( () => {
-
-                    const posNode = positionLocal;
-                    const posx = posNode.y
-                    const posy = posNode.x
-                    const shoreness = oceanShoreness();
-                    const waveAx = posx.add(time.add(posy.mul(0.1)).cos().mul(5));
-                    const waveBx = posy.add(time.add(posx.mul(0.1)).sin().mul(5));
-                    const indexX = min(BOUNDS, max(0, waveAx.mod(BOUNDS_TILES).div(TILE_SIZE)));
-                    const indexY = min(BOUNDS, max(0, waveBx.mod(BOUNDS_TILES).div(TILE_SIZE)));
-                    const indXFloor = floor(indexX)
-                    const indYFloor = floor(indexY)
-                    const tileDx = indexX.sub(indXFloor);
-                    const tileDy = indexY.sub(indYFloor);
-                    const uvIndex = indXFloor.mul(indYFloor)
-                    const foamMax = foamStorage.element( uvIndex );
-
-                    const foamFade = max(0, foamMax.mul(tileDx.mul(3.14).sin().mul(tileDy.mul(3.14).sin())));
-                    const modulate = foamFade.mul(time.mul(0.8).sin().add(posx.mul(2.6).sin().add(posy.mul(2.6).sin())).abs());
-                    const bubbleMod = time.mul(0.4).sin().add(1).mul(0.5).mul(22)
-
-                    const foam = max(0, foamFade.mul(tileDx.mul(bubbleMod).add(posx).sin().mul(tileDy.mul(bubbleMod).add(posy).sin()))).add(modulate).add(shoreness);
-
-                    return foam;
-
-                } )();
-
+            // Plane-local position of the surface point (x, y: the plane, z: height); world x = x, world z = -y.
+            const vPosition = varyingProperty( 'vec3', 'v_positionFinal' );
 
             waterMaterial.positionNode = Fn( () => {
                 const { camPos } = effectController;
-            //    const index = vertexIndex.toVar();
-            //    const xIndex = floor(index.div(WIDTH));
-            //    const yIndex = floor(index.sub(xIndex.mul(WIDTH)));
-                const uvX = positionLocal.x // xIndex.div(WIDTH).sub(0.5)
-                const uvY = positionLocal.y // yIndex.div(WIDTH).sub(0.5)
-                const pX = uvX.mul(BOUNDS)
-                const pZ = uvY.mul(BOUNDS)
-                const camOffsetPos = vec3(floor(camPos.x.div(TILE_SIZE)).mul(TILE_SIZE), 0 , floor(camPos.z.div(TILE_SIZE)).mul(TILE_SIZE));
+                const uvX = positionLocal.x;
+                const uvY = positionLocal.y;
+                const pX = uvX.mul(BOUNDS);
+                const pZ = uvY.mul(BOUNDS);
+                const camOffsetPos = vec3(floor(camPos.x.div(TILE_SIZE)).mul(TILE_SIZE), 0, floor(camPos.z.div(TILE_SIZE)).mul(TILE_SIZE));
                 const globalPos = vec3(pX, 0, pZ).add(camOffsetPos);
 
-                const bnd = vec3(BOUNDS, 1, TILE_SIZE);
-
-                const cX = bnd.y.sub(uvX.mul(2.2).abs()); // ;
-                const cZ = bnd.y.sub(uvY.mul(2.2).abs());
-
+                // The outer ring of the grid stretches out to the horizon; the waves fade out before it.
+                const cX = float(1).sub(uvX.mul(2.2).abs());
+                const cZ = float(1).sub(uvY.mul(2.2).abs());
                 const edgeX = uvX.mul(uvX.abs().mul(2.2).pow(100).mul(100));
                 const edgeZ = uvY.mul(uvY.abs().mul(2.2).pow(100).mul(100));
-
                 const centerNess = max(0, cX.mul(cZ));
 
-                const gain = 2;
+                const x = globalPos.x.add(edgeX);
+                const y = globalPos.z.add(edgeZ);
+                const w = oceanWaves(u, x, y);
+                const fadeIn = min(1, centerNess.mul(4));
+                const vPos = vec3(x.add(w.shiftX.mul(fadeIn)), y.add(w.shiftY.mul(fadeIn)), w.height.mul(fadeIn));
+                vPosition.assign(vPos);
+                varyingProperty( 'vec2', 'v_waveSlope' ).assign(vec2(w.slopeX, w.slopeY).mul(fadeIn));
+                return vPos;
+            } )();
 
-                const height = time.add(pX.sub(camOffsetPos.x).mul(bnd.z.mul(3))).sin().add(pZ.sub(camOffsetPos.z).mul(bnd.z.mul(2))).cos().mul(gain);
-                varyingProperty( 'vec3', 'v_normalView' ).assign(transformNormalToView( vec3(0.5, 0.5, height.mul(centerNess).div(gain)).normalize())  );
+            waterMaterial.normalNode = Fn( () => {
+                const slope = varyingProperty( 'vec2', 'v_waveSlope' );
+                const detail = oceanDetail(u, vPosition.x, vPosition.y, positionView.length());
+                const n = vec3(slope.x.add(detail.slopeX).negate(), slope.y.add(detail.slopeY).negate(), 1).normalize();
+                return transformNormalToView(n);
+            } )();
 
+            function shading() {
+                const depth = max(0, terrainHeightAtNode(vPosition.x, vPosition.y.negate()).negate());
+                return oceanColor(u, depth, vPosition.z, vPosition.x, vPosition.y);
+            }
 
-                const vPosition = vec3( globalPos.x.add(edgeX), globalPos.z.add(edgeZ), height.mul(centerNess));
-                varyingProperty( 'vec3', 'v_positionFinal' ).assign(vPosition);
-                varyingProperty( 'float', 'foam' ).assign(oceanFoam());
-                return vPosition;
-
-            } )()
+            waterMaterial.colorNode = Fn( () => vec4(shading().color, 1) )();
+            // Plain parameters (foam shows in the colour): building the shading again here would repeat the noise
+            // and height lookups for every pixel.
+            waterMaterial.roughnessNode = u.roughness;
+            waterMaterial.metalnessNode = u.metalness;
 
                 waterMesh = new Mesh( waterGeometry, waterMaterial );
                 waterMesh.rotation.x = - Math.PI / 2;

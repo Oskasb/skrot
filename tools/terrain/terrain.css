@@ -26,6 +26,13 @@
 .tab-panel.active { display: block; }
 .tab-panel > section:first-child { border-top: none; }
 #tool-tabs .se-actions button { padding-left: 4px; padding-right: 4px; }
+#tabs button { padding-left: 2px; padding-right: 2px; }
+
+/* Ocean */
+.ocean-color { margin: 4px 0; }
+.ocean-color span:first-child { flex: 1; }
+.ocean-color input[type=color] { width: 44px; height: 24px; padding: 0; border: 1px solid var(--panel-border); border-radius: 4px; background: none; }
+.ocean-color .hex { width: 64px; font-size: 11px; font-variant-numeric: tabular-nums; }
 
 /* Roads */
 #road-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; }
