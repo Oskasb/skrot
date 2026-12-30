@@ -9,6 +9,10 @@
 //
 // The live arrays are ComputeTerrain's (heightArray, the ground map bytes); the brush and painter get proxy access
 // objects whose arrays are the base and whose commit recomposes before committing to the GPU.
+//
+// Change tracking: the layers keep what each file holds on disk (the runtime heights and ground map as loaded, the
+// base layers as loaded - or, without base files, the runtime ones) and the texel areas edits have touched since.
+// changes() compares only those areas, so saving writes just the files that differ (and the editor can say which).
 
 import { gradeHeights, paveGround, roadReach, sampleBounds, sampleRoad, unionRect } from './roads.js';
 import { gradeSurface, paveSurface, surfaceFootprint } from './surfaces.js';
@@ -45,6 +49,61 @@ class TerrainLayers {
 		this.pending = null; // world rect to recompose
 		this.heightUpload = { rect: null, clock: 0 };
 		this.groundUpload = { rect: null, clock: 0 };
+		// What the files hold on disk, and the texel areas touched since ({x0, z0, x1, z1} or null).
+		this.disk = {
+			heights: new Float32Array(access.heights),
+			baseHeights: new Float32Array(this.baseHeights),
+			ground: this.ground ? new Uint8ClampedArray(this.ground.data) : null,
+			baseGround: this.ground ? new Uint8ClampedArray(this.baseGround) : null,
+		};
+		this.touched = { heights: null, baseHeights: null, ground: null, baseGround: null };
+	}
+
+	// ------------------------------------------------------------------------------------------ changes
+
+	/** Note that texels [x0..x1] x [z0..z1] of a layer ('heights', 'baseHeights', 'ground', 'baseGround') may differ. */
+	touch(kind, x0, z0, x1, z1) {
+		const t = this.touched[kind];
+		this.touched[kind] = t
+			? { x0: Math.min(t.x0, x0), z0: Math.min(t.z0, z0), x1: Math.max(t.x1, x1), z1: Math.max(t.z1, z1) }
+			: { x0, z0, x1, z1 };
+	}
+
+	/** The arrays a layer compares: [current, on disk, row length, 32-bit words per texel]. */
+	layerArrays(kind) {
+		if (kind === 'heights') return [this.access.heights, this.disk.heights, this.side];
+		if (kind === 'baseHeights') return [this.baseHeights, this.disk.baseHeights, this.side];
+		const live = kind === 'ground' ? this.ground.data : this.baseGround;
+		const disk = this.disk[kind];
+		return [new Uint32Array(live.buffer, live.byteOffset, live.length / 4), new Uint32Array(disk.buffer, disk.byteOffset, disk.length / 4), this.ground.side];
+	}
+
+	/** Whether a layer differs from its file (scanning only the touched area; a clean scan forgets the area). */
+	differs(kind) {
+		const t = this.touched[kind];
+		if (!t || (kind.endsWith('round') && !this.ground)) return false;
+		const [a, b, side] = this.layerArrays(kind);
+		for (let z = Math.max(0, t.z0); z <= Math.min(side - 1, t.z1); z++) {
+			for (let i = z * side + Math.max(0, t.x0), end = z * side + Math.min(side - 1, t.x1); i <= end; i++) {
+				if (a[i] !== b[i]) return true;
+			}
+		}
+		this.touched[kind] = null;
+		return false;
+	}
+
+	/** Which files differ from disk: {heights, baseHeights, ground, baseGround}. */
+	changes() {
+		return { heights: this.differs('heights'), baseHeights: this.differs('baseHeights'), ground: this.differs('ground'), baseGround: this.differs('baseGround') };
+	}
+
+	/** A layer was written: what is on disk is now the current data. */
+	markSaved(kind) {
+		const [a, b] = this.layerArrays(kind);
+		b.set(a);
+		this.touched[kind] = null;
+		if (kind === 'baseHeights') this.hasBaseHeights = true;
+		if (kind === 'baseGround') this.hasBaseGround = true;
 	}
 
 	// ------------------------------------------------------------------------------------------ base files
@@ -54,6 +113,7 @@ class TerrainLayers {
 		if (world.length !== this.baseHeights.length) throw new Error(`base heights have ${world.length} samples, expected ${this.baseHeights.length}`);
 		this.baseWorld = world;
 		for (let i = 0; i < world.length; i++) this.baseHeights[i] = world[i] - this.offset;
+		this.disk.baseHeights.set(this.baseHeights);
 		this.hasBaseHeights = true;
 	}
 
@@ -61,6 +121,7 @@ class TerrainLayers {
 	setBaseGround(bytes) {
 		if (!this.baseGround || bytes.length !== this.baseGround.length) throw new Error('base ground map size does not match the ground map');
 		this.baseGround.set(bytes);
+		this.disk.baseGround.set(bytes);
 		this.hasBaseGround = true;
 	}
 
@@ -158,6 +219,7 @@ class TerrainLayers {
 		x0 = Math.max(0, x0); z0 = Math.max(0, z0); x1 = Math.min(side - 1, x1); z1 = Math.min(side - 1, z1);
 		if (x1 < x0 || z1 < z0) return;
 		for (let z = z0; z <= z1; z++) live.set(base.subarray(z * side + x0, z * side + x1 + 1), z * side + x0);
+		this.touch('heights', x0, z0, x1, z1);
 		const rect = { minX: x0 * this.spacing, minZ: z0 * this.spacing, maxX: x1 * this.spacing, maxZ: z1 * this.spacing };
 		for (const road of this.roads) {
 			if (!road.grade || !overlaps(this.footprint(road), rect)) continue;
@@ -181,6 +243,7 @@ class TerrainLayers {
 		x0 = Math.max(0, x0); z0 = Math.max(0, z0); x1 = Math.min(side - 1, x1); z1 = Math.min(side - 1, z1);
 		if (x1 < x0 || z1 < z0) return;
 		for (let z = z0; z <= z1; z++) live.set(base.subarray((z * side + x0) * 4, (z * side + x1 + 1) * 4), (z * side + x0) * 4);
+		this.touch('ground', x0, z0, x1, z1);
 		const o = this.groundOrigin;
 		const rect = { minX: o + x0 * texel, minZ: o + z0 * texel, maxX: o + (x1 + 1) * texel, maxZ: o + (z1 + 1) * texel };
 		for (const road of this.roads) {
@@ -256,6 +319,7 @@ class TerrainLayers {
 			...this.access,
 			heights: this.baseHeights,
 			commit(x0, z0, x1, z1, uploadTexture) {
+				layers.touch('baseHeights', Math.floor(x0), Math.floor(z0), Math.ceil(x1), Math.ceil(z1));
 				layers.composeHeights(Math.floor(x0), Math.floor(z0), Math.ceil(x1), Math.ceil(z1));
 				return layers.access.commit(x0, z0, x1, z1, uploadTexture);
 			},
@@ -270,6 +334,7 @@ class TerrainLayers {
 			...this.ground,
 			data: this.baseGround,
 			commit(x0, z0, x1, z1, uploadTexture) {
+				layers.touch('baseGround', Math.floor(x0), Math.floor(z0), Math.ceil(x1), Math.ceil(z1));
 				layers.composeGround(Math.floor(x0), Math.floor(z0), Math.ceil(x1), Math.ceil(z1));
 				return layers.ground.commit(x0, z0, x1, z1, uploadTexture);
 			},

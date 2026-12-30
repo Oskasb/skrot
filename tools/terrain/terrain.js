@@ -286,19 +286,46 @@ function updateUndoButtons() {
 	save.disabled = pending.length === 0 || saving;
 	document.getElementById('revert').disabled = pending.length === 0 || saving;
 	save.textContent = pending.length ? 'Save *' : 'Save';
-	save.title = (pending.length ? `Unsaved: ${pending.join(', ')}` : 'Nothing to save') +
+	save.title = (pending.length ? `Writes: ${pending.join(', ')}` : 'Nothing differs from the files on disk') +
 		(settings.autoSave ? ` · auto-save ${settings.autoSaveDelay} s after the last edit` : '');
+	document.getElementById('pending-info').textContent = pending.length ? `Unsaved: ${pending.join(', ')}` : '';
 }
 
-/** What has unsaved edits: 'heights', 'ground', 'roads', 'runways', 'sites'. */
+/** The roads document's design data as the editors hold it (as it would be written). */
+function currentRoadsData() {
+	return JSON.parse(JSON.stringify({
+		roads: roadEditor.roads.map((r) => ({ ...r, name: r.name || undefined })),
+		surfaces: surfaceEditor.surfaces.map((x) => ({ ...x, name: x.name || undefined })),
+		sites: siteEditor.configs,
+	}));
+}
+
+/**
+ * The files a save would write, from what actually differs from disk (not from which tools were used):
+ * {baseHeights, heights, baseGround, ground, roads}. Without a base file yet, the base is written along with the
+ * runtime file the first time that changes, so the hand-made terrain is kept.
+ */
+function savePlan() {
+	if (!layers || !roadEditor || !surfaceEditor || !siteEditor) return { baseHeights: false, heights: false, baseGround: false, ground: false, roads: false };
+	const c = layers.changes();
+	const roads = roadsOnDisk === null
+		? currentRoadsData().roads.length + currentRoadsData().surfaces.length + currentRoadsData().sites.length > 0
+		: roadsKey(currentRoadsData()) !== roadsOnDisk;
+	return {
+		baseHeights: c.baseHeights || (c.heights && !layers.hasBaseHeights),
+		heights: c.heights,
+		baseGround: !!layers.ground && (c.baseGround || (c.ground && !layers.hasBaseGround)),
+		ground: !!layers.ground && c.ground,
+		roads,
+	};
+}
+
+const PLAN_LABELS = { baseHeights: 'base heights', heights: 'heights', baseGround: 'base ground map', ground: 'ground map', roads: 'roads document' };
+
+/** The files with unsaved changes, by name. */
 function unsaved() {
-	const out = [];
-	if (brush && brush.dirty) out.push('heights');
-	if (painter && painter.dirty) out.push('ground');
-	if (roadEditor && roadEditor.dirty) out.push('roads');
-	if (surfaceEditor && surfaceEditor.dirty) out.push('runways');
-	if (siteEditor && siteEditor.dirty) out.push('sites');
-	return out;
+	const plan = savePlan();
+	return Object.keys(PLAN_LABELS).filter((k) => plan[k]).map((k) => PLAN_LABELS[k]);
 }
 
 function bindPointer(canvas) {
@@ -619,9 +646,6 @@ async function checkRoadsOnDisk() {
 async function saveAll(auto = false) {
 	const access = getTerrainEditAccess();
 	if (!access || !layers || saving) return;
-	const heightsDirty = brush.dirty, groundDirty = !!(painter && painter.dirty), roadsDirty = roadEditor.dirty || surfaceEditor.dirty || siteEditor.dirty;
-	const writeHeights = heightsDirty || roadsDirty;
-	const writeGround = !!layers.ground && (groundDirty || roadsDirty);
 	saving = true;
 	updateUndoButtons();
 	const done = [];
@@ -629,37 +653,50 @@ async function saveAll(auto = false) {
 		layers.update(0, true);
 		await loadIndex();
 		await checkRoadsOnDisk(); // before anything: the composed files depend on the roads too
-		if (writeHeights) {
-			setStatus('Saving heights…');
+		const plan = savePlan();
+		if (plan.heights || plan.baseHeights) {
 			const desc = await fetchDoc(access.heightsDoc);
 			const path = filePath(desc.doc.data.heights);
 			if (!path) throw new Error(`no height file "${desc.doc.data.heights}" in the content index`);
-			const heights = access.exportHeights();
-			let min = Infinity, max = -Infinity;
-			for (let i = 0; i < heights.length; i++) { if (heights[i] < min) min = heights[i]; if (heights[i] > max) max = heights[i]; }
-			await postAsset(basePathFor(path), new Uint8Array(layers.exportBaseHeights().buffer));
-			await postAsset(path, new Uint8Array(heights.buffer));
-			const doc = desc.doc;
-			doc.data.range = [Math.round(min * 10) / 10, Math.round(max * 10) / 10];
-			await writeContent({ writes: [{ path: desc.path, doc }] });
-			layers.hasBaseHeights = true;
-			brush.dirty = false;
-			done.push(`heights (${doc.data.range[0]} .. ${doc.data.range[1]} m)`);
+			if (plan.baseHeights) {
+				setStatus('Saving base heights…');
+				await postAsset(basePathFor(path), new Uint8Array(layers.exportBaseHeights().buffer));
+				layers.markSaved('baseHeights');
+				done.push('base heights');
+			}
+			if (plan.heights) {
+				setStatus('Saving heights…');
+				const heights = access.exportHeights();
+				let min = Infinity, max = -Infinity;
+				for (let i = 0; i < heights.length; i++) { if (heights[i] < min) min = heights[i]; if (heights[i] > max) max = heights[i]; }
+				await postAsset(path, new Uint8Array(heights.buffer));
+				layers.markSaved('heights');
+				const doc = desc.doc;
+				const range = [Math.round(min * 10) / 10, Math.round(max * 10) / 10];
+				if (JSON.stringify(doc.data.range) !== JSON.stringify(range)) {
+					doc.data.range = range;
+					await writeContent({ writes: [{ path: desc.path, doc }] });
+				}
+				done.push(`heights (${range[0]} .. ${range[1]} m)`);
+			}
 		}
-		if (writeGround) {
-			setStatus('Encoding ground maps…');
+		if (plan.ground || plan.baseGround) {
 			const path = filePath(layers.ground.file);
 			if (!path) throw new Error(`no ground map "${layers.ground.file}" in the content index`);
-			const base = await canvasPng(layers.baseGroundCanvas());
-			const composed = await canvasPng(layers.ground.canvas);
-			setStatus('Saving ground maps…');
-			await postAsset(basePathFor(path), base);
-			await postAsset(path, composed);
-			layers.hasBaseGround = true;
-			if (painter) painter.dirty = false;
-			done.push('ground map');
+			if (plan.baseGround) {
+				setStatus('Saving base ground map…');
+				await postAsset(basePathFor(path), await canvasPng(layers.baseGroundCanvas()));
+				layers.markSaved('baseGround');
+				done.push('base ground map');
+			}
+			if (plan.ground) {
+				setStatus('Saving ground map…');
+				await postAsset(path, await canvasPng(layers.ground.canvas));
+				layers.markSaved('ground');
+				done.push('ground map');
+			}
 		}
-		if (roadsDirty) {
+		if (plan.roads) {
 			setStatus('Saving roads…');
 			let path = ROADS_DOC_PATH, doc = null;
 			try { ({ path, doc } = await fetchDoc(ROADS_DOC)); } catch (e) { /* not indexed yet */ }
@@ -667,20 +704,16 @@ async function saveAll(auto = false) {
 				_meta: { $schema: 'urn:skrot:world:TerrainRoads', lineage: { author: 'skrot', createdAt: new Date().toISOString() }, status: 'DRAFT' },
 				data: { id: ROADS_DOC, heights: access.heightsDoc, ground: layers.ground ? layers.ground.file : '' },
 			};
-			doc.data.roads = roadEditor.roads.map((r) => ({ ...r, name: r.name || undefined }));
-			doc.data.surfaces = surfaceEditor.surfaces.map((x) => ({ ...x, name: x.name || undefined }));
-			doc.data.sites = structuredClone(siteEditor.configs);
+			Object.assign(doc.data, currentRoadsData());
 			await writeContent({ writes: [{ path, doc }] });
-			roadsOnDisk = roadsKey(JSON.parse(JSON.stringify(doc.data)));
-			roadEditor.dirty = false;
-			surfaceEditor.dirty = false;
-			siteEditor.dirty = false;
+			roadsOnDisk = roadsKey(doc.data);
 			const n = roadEditor.roads.length, m = surfaceEditor.surfaces.length, k = siteEditor.configs.length;
-			done.push(`${n} road${n === 1 ? '' : 's'}, ${m} runway / apron${m === 1 ? '' : 's'}, ${k} site${k === 1 ? '' : 's'}`);
+			done.push(`roads document (${n} road${n === 1 ? '' : 's'}, ${m} runway / apron${m === 1 ? '' : 's'}, ${k} site${k === 1 ? '' : 's'})`);
 		}
+		for (const t of [brush, painter, roadEditor, surfaceEditor, siteEditor]) if (t) t.dirty = false;
 		updateLayersInfo();
 		const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-		setStatus(`${auto ? 'Auto-saved' : 'Saved'} ${done.join(', ')} at ${time}.`, 'ok');
+		setStatus(done.length ? `${auto ? 'Auto-saved' : 'Saved'} ${done.join(', ')} at ${time}.` : 'Nothing differs from the files on disk.', 'ok');
 	} catch (e) {
 		if (auto) autoSaveBlocked = true;
 		setStatus(`${auto ? 'Auto-save' : 'Save'} failed${done.length ? ` after ${done.join(', ')}` : ''}:\n${e.message}`, 'error');
@@ -923,7 +956,7 @@ function updateSitePanel() {
 			pushSiteEdit(before);
 			layers.update(0, true);
 		});
-		row.addEventListener('click', () => siteEditor.select(s.id));
+		row.addEventListener('click', () => { siteEditor.select(s.id); goToSite(s.id); });
 		box.appendChild(row);
 	}
 	const id = siteEditor.selected;
@@ -974,6 +1007,21 @@ function siteSliderCommit() {
 	layers.update(0, true);
 }
 
+/** Centre the view on a site: its position, from an overview distance, keeping the view direction. */
+function goToSite(siteId) {
+	const info = siteList && siteList.find((s) => s.id === siteId);
+	if (!info) return;
+	const target = new Vector3(info.pos[0], info.pos[1], info.pos[2]);
+	// 600 m away, at least 30 degrees down.
+	const offset = store.camera.position.clone().sub(controls.target);
+	if (offset.lengthSq() < 1) offset.set(0, 1, 1);
+	offset.normalize();
+	offset.y = Math.max(offset.y, 0.5);
+	offset.normalize().multiplyScalar(600);
+	controls.target.copy(target);
+	store.camera.position.copy(target).add(offset);
+}
+
 function buildSiteControls() {
 	const sel = document.getElementById('site-paved');
 	sel.innerHTML = SITE_PAVINGS.map((t) => `<option value="${t.id}">${t.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
@@ -982,19 +1030,7 @@ function buildSiteControls() {
 		if (preset) siteEdit(() => siteEditor.setProp('paved', preset.paved));
 	});
 	document.getElementById('site-grade').addEventListener('change', (e) => siteEdit(() => siteEditor.setProp('grade', e.target.checked)));
-	document.getElementById('site-goto').addEventListener('click', () => {
-		const info = siteList && siteList.find((s) => s.id === siteEditor.selected);
-		if (!info) return;
-		const target = new Vector3(info.pos[0], info.pos[1], info.pos[2]);
-		// Keep the view direction, from an overview distance (600 m, at least 30 degrees down).
-		const offset = store.camera.position.clone().sub(controls.target);
-		if (offset.lengthSq() < 1) offset.set(0, 1, 1);
-		offset.normalize();
-		offset.y = Math.max(offset.y, 0.5);
-		offset.normalize().multiplyScalar(600);
-		controls.target.copy(target);
-		store.camera.position.copy(target).add(offset);
-	});
+	document.getElementById('site-goto').addEventListener('click', () => goToSite(siteEditor.selected));
 	document.getElementById('site-refresh').addEventListener('click', async () => {
 		if (!siteEditor) return;
 		await siteEditor.refresh();
@@ -1274,8 +1310,8 @@ function buildSidebar() {
 		updateUndoButtons();
 	});
 	document.getElementById('revert').addEventListener('click', () => {
-		if (!confirm(`Discard the unsaved edits (${unsaved().join(', ')}) and reload?`)) return;
-		for (const t of [brush, painter, roadEditor]) if (t) t.dirty = false;
+		if (!confirm(`Discard the unsaved changes (${unsaved().join(', ')}) and reload?`)) return;
+		discarding = true; // no leave-page warning: the changes were just discarded
 		location.reload();
 	});
 	document.getElementById('goto-start').addEventListener('click', () => {
@@ -1376,6 +1412,7 @@ function startLoop() {
 		infoClock += frame.tpf;
 		if (infoClock > 0.25) {
 			infoClock = 0;
+			if (layers && !saving) updateUndoButtons();
 			maybeAutoSave();
 			const p = hoverPoint;
 			document.getElementById('cursor-info').textContent = p ? `Cursor ${p.x.toFixed(0)}, ${p.z.toFixed(0)} · height ${p.y.toFixed(1)} m` : '';
@@ -1396,8 +1433,9 @@ function startLoop() {
 	tick();
 }
 
+let discarding = false;
 window.addEventListener('beforeunload', (e) => {
-	if (unsaved().length) {
+	if (!discarding && unsaved().length) {
 		e.preventDefault();
 		e.returnValue = '';
 	}

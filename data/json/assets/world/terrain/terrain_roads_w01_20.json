@@ -64,6 +64,17 @@
         "grade": false,
         "bank": 40
       }
+    ],
+    "sites": [
+      {"site": "site_airport_island", "paved": 202, "margin": 4, "grade": true, "bank": 15},
+      {"site": "site_airport_alpha", "paved": 202, "margin": 8, "grade": true, "bank": 15},
+      {"site": "site_airport_city", "paved": 202, "margin": 5, "grade": true, "bank": 15},
+      {"site": "site_airport_east", "paved": 202, "margin": 4, "grade": true, "bank": 15},
+      {"site": "site_airport_south", "paved": 110, "margin": 3, "grade": true, "bank": 15},
+      {"site": "site_city_center", "paved": 202, "margin": 3, "grade": true, "bank": 15},
+      {"site": "site_compound_one", "paved": 110, "margin": 2, "grade": true, "bank": 15},
+      {"site": "site_compound_two", "paved": 110, "margin": 2, "grade": true, "bank": 15},
+      {"site": "site_compound_three", "paved": 202, "margin": 2, "grade": true, "bank": 15}
     ]
   }
 }
