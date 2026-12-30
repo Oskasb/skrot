@@ -3,7 +3,7 @@
 // Heights are edited in the client's heightArray (stored heights: world - heightOffset) through ComputeTerrain's
 // edit access; every frame of a stroke commits the touched rectangle to the GPU height buffer, the height texture
 // (normals, AO, shoreline) is refreshed a few times a second and at the end of the stroke. Each stroke keeps the
-// original values of the texels it touched, for undo.
+// original values of the texels it touched; the tool keeps the undo history (strokes are undone with swap).
 
 import { Vector3 } from 'three';
 import { terrainAt } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
@@ -18,8 +18,6 @@ class TerrainBrush {
 		this.strength = 40; // m per second at the centre (raise / lower); flatten: blend rate
 		this.hardness = 0.5; // 0 = smooth falloff, 1 = hard edge
 		this.stroke = null;
-		this.undoStack = [];
-		this.redoStack = [];
 		this.dirty = false; // unsaved edits
 	}
 
@@ -149,14 +147,13 @@ class TerrainBrush {
 		this.dirty = true;
 	}
 
+	/** Ends the stroke; returns it for the undo history (null if nothing changed). */
 	endStroke() {
 		const s = this.stroke;
 		this.stroke = null;
-		if (!s || s.original.size === 0) return;
+		if (!s || s.original.size === 0) return null;
 		this.access.commit(s.minX, s.minZ, s.maxX, s.maxZ, true);
-		this.undoStack.push(s);
-		if (this.undoStack.length > 50) this.undoStack.shift();
-		this.redoStack.length = 0;
+		return s;
 	}
 
 	/** Swap a stroke's stored values with the current ones (undo and redo are the same operation). */
@@ -171,21 +168,6 @@ class TerrainBrush {
 		this.dirty = true;
 	}
 
-	undo() {
-		const s = this.undoStack.pop();
-		if (!s) return false;
-		this.swap(s);
-		this.redoStack.push(s);
-		return true;
-	}
-
-	redo() {
-		const s = this.redoStack.pop();
-		if (!s) return false;
-		this.swap(s);
-		this.undoStack.push(s);
-		return true;
-	}
 }
 
 const tmpPos = new Vector3();

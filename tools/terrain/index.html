@@ -32,7 +32,7 @@
 	</header>
 
 	<section>
-		<h2>Brush</h2>
+		<h2>Sculpt</h2>
 		<div class="segmented" id="brush-mode">
 			<button data-mode="off" title="Navigate: left drag orbits, right drag pans, wheel zooms.">Off</button>
 			<button data-mode="raise" title="Raise the ground under the brush.">Raise</button>
@@ -45,10 +45,29 @@
 		<div class="slider" data-key="hardness" data-min="0" data-max="1" data-step="0.05" data-label="Hardness"></div>
 		<div class="muted small" id="brush-help">With a brush on: left drag paints, right drag orbits, middle drag pans, wheel zooms. Double-click centres the view.</div>
 		<div class="se-actions">
-			<button id="undo" disabled title="Ctrl+Z">Undo</button>
+			<button id="undo" disabled title="Ctrl+Z (sculpt and paint strokes)">Undo</button>
 			<button id="redo" disabled title="Ctrl+Y">Redo</button>
 		</div>
 		<div class="muted small" id="cursor-info"></div>
+	</section>
+
+	<section>
+		<h2>Ground paint</h2>
+		<div class="segmented" id="ground-mode">
+			<button data-mode="paint" title="Paint the selected ground layer. Alt+click picks the value under the cursor.">Paint</button>
+		</div>
+		<div class="segmented" id="ground-layer"></div>
+		<div class="slider" data-key="groundValue" data-min="0" data-max="255" data-step="1" data-label="Value"></div>
+		<div class="muted small" id="ground-hint"></div>
+		<div class="muted small">Alt+click picks the value under the cursor. Radius, strength and hardness are shared with sculpting.</div>
+		<canvas id="ground-preview" width="256" height="256" title="The selected layer around the cursor (about 1.3 km across)"></canvas>
+		<div class="muted small" id="ground-under"></div>
+		<div class="se-actions">
+			<button id="save-ground" class="se-save" disabled>Save ground</button>
+			<button id="revert-ground" disabled title="Reload the ground map from disk">Revert</button>
+		</div>
+		<div class="se-status muted small" id="ground-status"></div>
+		<div class="muted small">Ground texture updates as you paint; plants and forests follow the new layout when their area streams in again (or on reload).</div>
 	</section>
 
 	<section>

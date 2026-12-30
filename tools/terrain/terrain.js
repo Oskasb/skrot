@@ -1,5 +1,6 @@
 // Terrain: the game world (environment, terrain, ocean, plants, forests, buildings) with switches for each part,
-// and brushes that shape the terrain heights (raise, lower, flatten, smooth) and save them as the Float32 height grid.
+// brushes that shape the terrain heights (raise, lower, flatten, smooth) and save them as the Float32 height grid, and
+// a ground painter for the ground map (biome, vegetation, paved) that decides the ground texture, plants and forests.
 //
 // The world is started the way a scenario with terrain starts it (GameScenario): initEnvironment, shadows,
 // initComputeTerrain, then activateSites. Sites activate from low-frequency camera callbacks, which in the game come
@@ -24,8 +25,9 @@ import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
-import { fetchDoc, filePath, writeContent } from '../shared/contentClient.js';
+import { fetchDoc, filePath, loadIndex, writeContent } from '../shared/contentClient.js';
 import { TerrainBrush } from './terrainBrush.js';
+import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
 
 const STATE_KEY = 'skrot.terrain.state';
 const START = { target: new Vector3(1402, 41, 3565), camera: new Vector3(900, 700, 2700) }; // the game's start area
@@ -35,6 +37,9 @@ const settings = {
 	radius: 150,
 	strength: 40,
 	hardness: 0.5,
+	groundLayer: 'vegetation',
+	groundValues: { biome: 160, vegetation: 200, paved: 0 },
+	groundValue: 200,
 	toggles: {},
 	camera: null,
 };
@@ -127,7 +132,10 @@ function buildToggles() {
 // ---------------------------------------------------------------------------------------------- brush
 
 let brush = null;
+let painter = null;
 let controls = null;
+const history = { undo: [], redo: [] }; // {tool, stroke}: sculpt and paint strokes in one history
+const SCULPT_MODES = ['raise', 'lower', 'flatten', 'smooth'];
 let store = null;
 const pointer = new Vector2();
 let pointerInside = false;
@@ -138,14 +146,36 @@ const raycaster = new Raycaster();
 function setMode(mode) {
 	settings.mode = mode;
 	saveSettings();
-	document.querySelectorAll('#brush-mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+	document.querySelectorAll('#brush-mode button, #ground-mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
 	document.getElementById('viewport').classList.toggle('painting', mode !== 'off');
 	if (controls) {
 		controls.mouseButtons = mode === 'off'
 			? { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN }
 			: { LEFT: null, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.ROTATE };
 	}
-	if (brush) brush.mode = mode;
+	if (brush && SCULPT_MODES.includes(mode)) brush.mode = mode;
+}
+
+/** The tool the current mode paints with. */
+function activeTool() {
+	if (settings.mode === 'paint') return painter;
+	return SCULPT_MODES.includes(settings.mode) ? brush : null;
+}
+
+function undo() {
+	const entry = history.undo.pop();
+	if (!entry) return;
+	entry.tool.swap(entry.stroke);
+	history.redo.push(entry);
+	updateUndoButtons();
+}
+
+function redo() {
+	const entry = history.redo.pop();
+	if (!entry) return;
+	entry.tool.swap(entry.stroke);
+	history.undo.push(entry);
+	updateUndoButtons();
 }
 
 function pickUnderPointer() {
@@ -155,12 +185,16 @@ function pickUnderPointer() {
 }
 
 function updateUndoButtons() {
-	document.getElementById('undo').disabled = !brush || brush.undoStack.length === 0;
-	document.getElementById('redo').disabled = !brush || brush.redoStack.length === 0;
+	document.getElementById('undo').disabled = history.undo.length === 0;
+	document.getElementById('redo').disabled = history.redo.length === 0;
 	const dirty = !!(brush && brush.dirty);
 	document.getElementById('save-heights').disabled = !dirty;
 	document.getElementById('revert-heights').disabled = !dirty;
 	document.getElementById('save-heights').textContent = dirty ? 'Save heights *' : 'Save heights';
+	const groundDirty = !!(painter && painter.dirty);
+	document.getElementById('save-ground').disabled = !groundDirty;
+	document.getElementById('revert-ground').disabled = !groundDirty;
+	document.getElementById('save-ground').textContent = groundDirty ? 'Save ground *' : 'Save ground';
 }
 
 function bindPointer(canvas) {
@@ -171,17 +205,29 @@ function bindPointer(canvas) {
 	});
 	canvas.addEventListener('pointerleave', () => { pointerInside = false; });
 	canvas.addEventListener('pointerdown', (e) => {
-		if (e.button !== 0 || settings.mode === 'off' || !brush) return;
+		const tool = activeTool();
+		if (e.button !== 0 || !tool) return;
 		const hit = pickUnderPointer();
 		if (!hit) return;
-		brush.beginStroke(hit);
-		painting = true;
+		if (tool === painter && e.altKey) {
+			const v = painter.sample(hit);
+			if (v !== null) setGroundValue(v);
+			return;
+		}
+		tool.beginStroke(hit);
+		painting = tool;
 		canvas.setPointerCapture(e.pointerId);
 	});
 	const stop = () => {
 		if (!painting) return;
+		const tool = painting;
 		painting = false;
-		brush.endStroke();
+		const stroke = tool.endStroke();
+		if (stroke) {
+			history.undo.push({ tool, stroke });
+			if (history.undo.length > 60) history.undo.shift();
+			history.redo.length = 0;
+		}
 		updateUndoButtons();
 	};
 	canvas.addEventListener('pointerup', stop);
@@ -194,9 +240,9 @@ function bindPointer(canvas) {
 		store.camera.position.add(delta);
 	});
 	window.addEventListener('keydown', (e) => {
-		if (!brush || !(e.ctrlKey || e.metaKey)) return;
-		if (e.key === 'z' && !e.shiftKey) { if (brush.undo()) updateUndoButtons(); e.preventDefault(); }
-		else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) { if (brush.redo()) updateUndoButtons(); e.preventDefault(); }
+		if (!(e.ctrlKey || e.metaKey)) return;
+		if (e.key === 'z' && !e.shiftKey) { undo(); e.preventDefault(); }
+		else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) { redo(); e.preventDefault(); }
 	});
 }
 
@@ -204,7 +250,8 @@ const lineEvt = { from: new Vector3(), to: new Vector3(), color: 'YELLOW' };
 
 function drawBrushCursor(point) {
 	const segments = 64;
-	const color = painting ? 'ORANGE' : 'YELLOW';
+	const paintColors = { biome: 'ORANGE', vegetation: 'GREEN', paved: 'CYAN' };
+	const color = settings.mode === 'paint' ? paintColors[settings.groundLayer] : painting ? 'ORANGE' : 'YELLOW';
 	const rings = settings.hardness > 0.02 && settings.hardness < 0.98 ? [1, settings.hardness] : [1];
 	for (const scale of rings) {
 		const r = settings.radius * scale;
@@ -271,6 +318,107 @@ async function saveHeights() {
 	}
 }
 
+// ---------------------------------------------------------------------------------------------- ground paint
+
+function setGroundValue(v) {
+	settings.groundValue = Math.max(0, Math.min(255, Math.round(v)));
+	settings.groundValues[settings.groundLayer] = settings.groundValue;
+	if (painter) painter.value = settings.groundValue;
+	const el = document.querySelector('.slider[data-key="groundValue"]');
+	el.querySelector('input').value = settings.groundValue;
+	el.querySelector('.value').textContent = String(settings.groundValue);
+	document.getElementById('ground-hint').textContent = describeValue(settings.groundLayer, settings.groundValue);
+	saveSettings();
+}
+
+function setGroundLayer(layer) {
+	settings.groundLayer = layer;
+	if (painter) painter.layer = layer;
+	document.querySelectorAll('#ground-layer button').forEach((b) => b.classList.toggle('active', b.dataset.layer === layer));
+	setGroundValue(settings.groundValues[layer] ?? 0);
+	lastPreview = 0;
+}
+
+function buildGroundControls() {
+	const box = document.getElementById('ground-layer');
+	for (const [key, layer] of Object.entries(LAYERS)) {
+		const b = document.createElement('button');
+		b.dataset.layer = key;
+		b.textContent = layer.label;
+		b.title = `${layer.label} (${'RGB'[layer.channel]} channel of the ground map)`;
+		b.addEventListener('click', () => setGroundLayer(key));
+		box.appendChild(b);
+	}
+	document.querySelectorAll('#ground-mode button').forEach((b) => b.addEventListener('click', () => setMode(settings.mode === 'paint' ? 'off' : 'paint')));
+	document.getElementById('save-ground').addEventListener('click', saveGround);
+	document.getElementById('revert-ground').addEventListener('click', () => {
+		if (confirm('Discard the unsaved ground paint and reload?')) { if (painter) painter.dirty = false; if (brush) brush.dirty = false; location.reload(); }
+	});
+}
+
+// Preview: the selected layer around the cursor, one canvas pixel per ground texel.
+let lastPreview = 0;
+function drawGroundPreview(point, now) {
+	if (!painter || !point || now - lastPreview < 200) return;
+	lastPreview = now;
+	const canvas = document.getElementById('ground-preview');
+	const ctx = canvas.getContext('2d');
+	const { data, side, texelSize } = painter.ground;
+	const size = canvas.width;
+	const cx = Math.floor(point.x / texelSize), cz = Math.floor(point.z / texelSize);
+	const channel = LAYERS[settings.groundLayer].channel;
+	const tint = { 0: [255, 180, 70], 1: [80, 230, 90], 2: [100, 150, 255] }[channel];
+	const img = ctx.createImageData(size, size);
+	for (let y = 0; y < size; y++) {
+		const z = cz - size / 2 + y;
+		for (let x = 0; x < size; x++) {
+			const tx = cx - size / 2 + x;
+			const o = (y * size + x) * 4;
+			if (tx < 0 || z < 0 || tx >= side || z >= side) { img.data[o + 3] = 255; continue; }
+			const v = data[(z * side + tx) * 4 + channel] / 255;
+			img.data[o] = tint[0] * v; img.data[o + 1] = tint[1] * v; img.data[o + 2] = tint[2] * v; img.data[o + 3] = 255;
+		}
+	}
+	ctx.putImageData(img, 0, 0);
+	ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+	ctx.beginPath();
+	ctx.arc(size / 2, size / 2, settings.radius / texelSize, 0, Math.PI * 2);
+	ctx.stroke();
+	const under = painter.sample(point);
+	document.getElementById('ground-under').textContent = under === null ? '' : `Under the cursor: ${under} — ${describeValue(settings.groundLayer, under)}`;
+}
+
+function setGroundStatus(text, kind) {
+	const el = document.getElementById('ground-status');
+	el.textContent = text;
+	el.dataset.kind = kind || '';
+}
+
+async function saveGround() {
+	if (!painter) return;
+	try {
+		setGroundStatus('Encoding PNG…');
+		await loadIndex();
+		const path = filePath(painter.ground.file);
+		if (!path) throw new Error(`no ground map "${painter.ground.file}" in the content index`);
+		const blob = await new Promise((resolve) => painter.ground.canvas.toBlob(resolve, 'image/png'));
+		const bytes = new Uint8Array(await blob.arrayBuffer());
+		setGroundStatus('Saving…');
+		const res = await fetch('/api/content/asset', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ path, base64: toBase64(bytes) }),
+		});
+		const body = await res.json().catch(() => ({}));
+		if (!res.ok) throw new Error(body.problems ? body.problems.join('\n') : body.error || res.statusText);
+		painter.dirty = false;
+		updateUndoButtons();
+		setGroundStatus(`Saved ${path.split('/').pop()} (${(body.bytes / 1e6).toFixed(1)} MB).`, 'ok');
+	} catch (e) {
+		setGroundStatus(`Save failed:\n${e.message}`, 'error');
+	}
+}
+
 // ---------------------------------------------------------------------------------------------- sidebar
 
 function buildSidebar() {
@@ -284,24 +432,28 @@ function buildSidebar() {
 		range.value = settings[key];
 		show();
 		range.addEventListener('input', () => {
+			if (key === 'groundValue') { setGroundValue(+range.value); return; }
 			settings[key] = +range.value;
 			if (brush) brush[key] = settings[key];
+			if (painter) painter[key] = settings[key];
 			show();
 			saveSettings();
 		});
 	});
 	document.querySelectorAll('#brush-mode button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-	document.getElementById('undo').addEventListener('click', () => { if (brush && brush.undo()) updateUndoButtons(); });
-	document.getElementById('redo').addEventListener('click', () => { if (brush && brush.redo()) updateUndoButtons(); });
+	document.getElementById('undo').addEventListener('click', undo);
+	document.getElementById('redo').addEventListener('click', redo);
 	document.getElementById('save-heights').addEventListener('click', saveHeights);
 	document.getElementById('revert-heights').addEventListener('click', () => {
-		if (confirm('Discard the unsaved terrain edits and reload?')) { if (brush) brush.dirty = false; location.reload(); }
+		if (confirm('Discard the unsaved terrain edits and reload?')) { if (brush) brush.dirty = false; if (painter) painter.dirty = false; location.reload(); }
 	});
 	document.getElementById('goto-start').addEventListener('click', () => {
 		controls.target.copy(START.target);
 		store.camera.position.copy(START.camera);
 	});
 	buildToggles();
+	buildGroundControls();
+	setGroundLayer(settings.groundLayer);
 }
 
 // ---------------------------------------------------------------------------------------------- scene and loop
@@ -358,8 +510,9 @@ function startLoop() {
 
 		if (brush) {
 			hoverPoint = pointerInside && settings.mode !== 'off' ? pickUnderPointer() : null;
-			if (painting && hoverPoint) brush.apply(hoverPoint, frame.tpf);
+			if (painting && hoverPoint) painting.apply(hoverPoint, frame.tpf);
 			if (hoverPoint) drawBrushCursor(hoverPoint);
+			if (settings.mode === 'paint') drawGroundPreview(hoverPoint, performance.now());
 		}
 
 		toggleClock += frame.tpf;
@@ -390,7 +543,7 @@ function startLoop() {
 }
 
 window.addEventListener('beforeunload', (e) => {
-	if (brush && brush.dirty) {
+	if ((brush && brush.dirty) || (painter && painter.dirty)) {
 		e.preventDefault();
 		e.returnValue = '';
 	}
@@ -422,7 +575,11 @@ window.AmmoAPI = new AmmoAPI(() => {
 				activateSites();
 				const access = getTerrainEditAccess();
 				brush = new TerrainBrush(access);
-				Object.assign(brush, { mode: settings.mode, radius: settings.radius, strength: settings.strength, hardness: settings.hardness });
+				Object.assign(brush, { mode: SCULPT_MODES.includes(settings.mode) ? settings.mode : 'raise', radius: settings.radius, strength: settings.strength, hardness: settings.hardness });
+				if (access.ground) {
+					painter = new GroundPainter(access.ground);
+					Object.assign(painter, { layer: settings.groundLayer, value: settings.groundValue, radius: settings.radius, strength: settings.strength, hardness: settings.hardness });
+				}
 				document.getElementById('heights-info').textContent =
 					`${access.heightsDoc}: ${access.side} × ${access.side} texels, ${access.unitScale} m apart (${((access.side - 1) * access.unitScale / 1000).toFixed(1)} km square)`;
 				updateUndoButtons();

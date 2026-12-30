@@ -108,6 +108,11 @@ let heightTx = texture(new Texture());
 // Edit access (tools/terrain): the GPU height buffer and the height texture, kept at module level.
 let terrainHeightBuffer = null;
 let terrainHeightTexture = null;
+// Ground map (biome R, vegetation G, paved B; 2 texels per height texel): image data, context and texture.
+const GROUND_MAP = 'terrainmap_w01_20';
+let groundImageData = null;
+let groundContext = null;
+let terrainGroundTexture = null;
 let terrainTx;
 
 function getWorldBoxMax() {
@@ -648,6 +653,7 @@ class ComputeTerrain {
             function tx2Loaded(img) {
                 let tx = new CanvasTexture(img);
                 terrainCanvasTx = tx;
+                terrainGroundTexture = tx;
                 tx.generateMipmaps = false;
                 tx.flipY = false;
                 let imgData = tx.source.data
@@ -657,12 +663,14 @@ class ComputeTerrain {
                 groundDataCanvas.height = gdheight;
                 let gdContext = groundDataCanvas.getContext('2d', { willReadFrequently: true } )
                 gdContext.drawImage(imgData, 0, 0, gdwidth, gdheight);
-                groundDataArray = gdContext.getImageData(0, 0, gdwidth, gdheight).data;
+                groundContext = gdContext;
+                groundImageData = gdContext.getImageData(0, 0, gdwidth, gdheight);
+                groundDataArray = groundImageData.data;
 
                 loadAsset('unit_grid_64', 'glb', setupTerrain)
             }
 
-            loadImageAsset('terrainmap_w01_20', tx2Loaded)
+            loadImageAsset(GROUND_MAP, tx2Loaded)
             console.log("Heightmap image", tx, heightData);
 
         }
@@ -795,6 +803,30 @@ function exportTerrainHeights() {
     return out;
 }
 
+/**
+ * Commit ground map changes (groundDataArray, RGBA bytes) in the texel rectangle [x0..x1] x [z0..z1] to the ground
+ * map canvas and texture. Like the height texture, the upload is the whole image (64 MB for 4096 x 4096 RGBA), so a
+ * caller painting every frame can pass uploadTexture = false and upload later.
+ */
+function commitGroundData(x0, z0, x1, z1, uploadTexture = true) {
+    if (groundImageData === null) {
+        return false;
+    }
+    const side = groundImageData.width;
+    x0 = Math.max(0, Math.floor(x0)); z0 = Math.max(0, Math.floor(z0));
+    x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(groundImageData.height - 1, Math.ceil(z1));
+    if (x1 >= x0 && z1 >= z0) {
+        groundContext.putImageData(groundImageData, 0, 0, x0, z0, x1 - x0 + 1, z1 - z0 + 1);
+    }
+    if (terrainGroundTexture.image !== groundDataCanvas) {
+        terrainGroundTexture.image = groundDataCanvas;
+    }
+    if (uploadTexture) {
+        terrainGroundTexture.needsUpdate = true;
+    }
+    return true;
+}
+
 /** What a terrain editor needs, or null before the terrain has loaded. */
 function getTerrainEditAccess() {
     if (heightArray === null || terrainHeightBuffer === null) {
@@ -808,6 +840,14 @@ function getTerrainEditAccess() {
         maxStoredHeight: HEIGHT_DIFF,
         commit: commitTerrainHeights,
         heightsDoc: HEIGHTS_DOC,        // world:TerrainHeights descriptor of the height grid
+        ground: groundImageData === null ? null : {
+            data: groundDataArray,          // RGBA bytes: R biome, G vegetation, B paved, A unused (255)
+            side: groundImageData.width,
+            texelSize: terrainParams.unitScale / 2, // m per ground texel (groundAt reads the map at twice the height resolution)
+            commit: commitGroundData,
+            canvas: groundDataCanvas,       // the ground map as edited (export with canvas.toBlob)
+            file: GROUND_MAP
+        },
         exportHeights: exportTerrainHeights,
         meshes: { terrain: tile32mesh, shadow: shadowMesh }
     };
