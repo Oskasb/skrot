@@ -1,4 +1,5 @@
 import {AmmoVehicleProcessor} from "./AmmoVehicleProcessor.js";
+import {ACTIVATION_STATE} from "./AmmoConstants.js";
 
 let wheelsMat = [
     [-0.1, 0.0, 1], [0.1, 0.0, 1],
@@ -35,8 +36,6 @@ class AmmoVehicle {
 
         let mass = tuningValue('mass')
 
-        let DISABLE_DEACTIVATION = 4;
-
         let wheelMatrix =  wheelsMat;
 
         let maxSusForce = (mass * 10 / wheelsCfg.length) * 10;
@@ -54,7 +53,7 @@ class AmmoVehicle {
         let wheelY = -height / 2 + radius - clearance;
 
 
-        body.setActivationState(DISABLE_DEACTIVATION);
+        body.setActivationState(ACTIVATION_STATE.DISABLE_DEACTIVATION);
 
 
         let mainTuning = tuningCfg['main']

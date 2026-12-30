@@ -16,14 +16,6 @@ let bodyIndex = [];
 
 
 
-let STATE = {
-    ACTIVE : 1,
-    ISLAND_SLEEPING : 2,
-    WANTS_DEACTIVATION : 3,
-    DISABLE_DEACTIVATION : 4,
-    DISABLE_SIMULATION : 5
-}
-
 let status = {
     bodyCount:0,
     updateTime:0

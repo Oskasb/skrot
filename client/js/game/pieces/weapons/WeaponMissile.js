@@ -3,6 +3,7 @@ import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.j
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {setBodyVelocity, transformBody} from "../../../application/utils/PhysicsUtils.js";
+import {COLLISION_FLAGS} from "../../../application/physics/AmmoConstants.js";
 
 // A missile on a hardpoint (Weapon attachment "WeaponMissile"). While loaded the missile is only its model, a child of
 // the carrier's visual at the hardpoint's place (so the scene graph moves it with the carrier, in step with it in
@@ -17,7 +18,7 @@ import {setBodyVelocity, transformBody} from "../../../application/utils/Physics
 // and only the first one still loaded (in the order the trigger lists them) releases its missile. One press, one
 // missile.
 
-const CF_NO_CONTACT_RESPONSE = 4;
+const CF_NO_CONTACT_RESPONSE = COLLISION_FLAGS.CF_NO_CONTACT_RESPONSE;
 const euler = new Euler();
 const tempObj = new Object3D();
 const pointMatrix = new Matrix4();

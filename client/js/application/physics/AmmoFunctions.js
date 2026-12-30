@@ -8,6 +8,7 @@ import {isDev} from "../utils/DebugUtils.js";
 import {MATH} from "../MATH.js";
 import {getBodyVelocity} from "../utils/PhysicsUtils.js";
 import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
+import {ACTIVATION_STATE, PARK_POSITIONS} from "./AmmoConstants.js";
 
 // physics_world doc values (code defaults until it loads): gravity, step, sleep thresholds, body and terrain defaults.
 const worldCfg = getPhysicsWorldConfig();
@@ -38,22 +39,7 @@ let ammoHeightData;
 
 let physicsStepCallbacks = [];
 
-let STATE = {
-    ACTIVE : 1,
-    ISLAND_SLEEPING : 2,
-    WANTS_DEACTIVATION : 3,
-    DISABLE_DEACTIVATION : 4,
-    DISABLE_SIMULATION : 5
-};
-
-let COLLISION_FLAGS = {
-    CF_STATIC_OBJECT:1,
-    CF_KINEMATIC_OBJECT:2,
-    CF_NO_CONTACT_RESPONSE:4,
-    CF_CUSTOM_MATERIAL_CALLBACK:8,
-    CF_CHARACTER_OBJECT:16,
-    CF_DISABLE_VISUALIZE_OBJECT:32,
-    CF_DISABLE_SPU_COLLISION_PROCESSING:64};
+const STATE = ACTIVATION_STATE;
 
 let shapes = [];
 let bodyPools = {};
@@ -322,7 +308,6 @@ let applyBodyParams = function(body) {
 
 let lastTime;
 
-let DISABLE_DEACTIVATION = 4;
 let ZERO_QUATERNION = new Quaternion(0, 0, 0, 1);
 
 let materialDynamic, materialStatic, materialInteractive;
@@ -555,7 +540,7 @@ function clearBodyVelocity(body) {
 }
 
 function clearBodyState(body) {
-    tempVec.set(1000, 0, 1000);
+    MATH.vec3FromArray(tempVec, PARK_POSITIONS.BODY);
     TRANSFORM_AUX.setIdentity();
     TRANSFORM_AUX.getOrigin().setX(tempVec.x);
     TRANSFORM_AUX.getOrigin().setY(tempVec.y);
