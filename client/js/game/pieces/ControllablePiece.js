@@ -27,7 +27,8 @@ class ControllablePiece {
         this.propulsion = {};
         this.hardpoints = {};
 
-        new ControllableForceProcessor(this);
+        this.forceProcessor = new ControllableForceProcessor(this);
+        this.statusProcessor = null;
     }
 
     getLabel() {
@@ -88,7 +89,7 @@ class ControllablePiece {
         function controllableLoaded(assetInstance) {
             console.log("assetInstance Loaded:", assetInstance);
             _this.assetInstance = assetInstance;
-            new ControllableStatusProcessor(_this);
+            _this.statusProcessor = new ControllableStatusProcessor(_this);
             callback(_this)
         }
 
@@ -286,8 +287,11 @@ class ControllablePiece {
         }
     }
 
+    /** Removes the piece from the world: its force and status updates, physics body, effects and visual (UI: detachUi). */
     closeControllablePiece() {
-        this.assetInstance.call.closeInstance();
+        this.forceProcessor.close();
+        if (this.statusProcessor) this.statusProcessor.close();
+        if (this.assetInstance) this.assetInstance.call.closeInstance();
     }
 
     attachPieceToDynamicPoint(point) {

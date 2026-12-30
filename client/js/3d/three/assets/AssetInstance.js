@@ -116,7 +116,7 @@ class AssetInstance {
                 MATH.testVec3ForNaN (obj3d.position)
                 if (settings.json['physical']) {
                     console.log("Load Physical Model", settings.json['physical']);
-                    new PhysicalModel(obj3d, settings.json['physical'], status)
+                    settings.physicalModel = new PhysicalModel(obj3d, settings.json['physical'], status)
                     MATH.testVec3ForNaN (obj3d.position)
                 }
 
@@ -158,6 +158,10 @@ class AssetInstance {
                 controlDynamics[key].call.closeEffects();
             }
             while (closeCallbacks.length) closeCallbacks.pop()();
+            if (settings.physicalModel) {
+                settings.physicalModel.close();
+                settings.physicalModel = null;
+            }
             removeFromScene();
             closeAsset();
         }

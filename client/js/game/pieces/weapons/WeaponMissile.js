@@ -1,14 +1,16 @@
-import {Euler, Object3D} from "three";
+import {Euler, Matrix4, Object3D, Vector3} from "three";
 import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.js";
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {setBodyVelocity, transformBody} from "../../../application/utils/PhysicsUtils.js";
 
-// A missile on a hardpoint (Weapon attachment "WeaponMissile"). While loaded the missile is only its model, following
-// the hardpoint: no physics body, no flight model. On release the missile piece (options.piece, e.g.
+// A missile on a hardpoint (Weapon attachment "WeaponMissile"). While loaded the missile is only its model, a child of
+// the carrier's visual at the hardpoint's place (so the scene graph moves it with the carrier, in step with it in
+// every frame): no physics body, no flight model. On release the missile piece (options.piece, e.g.
 // controllable_aim54) is spawned at the hardpoint with the hardpoint's orientation and velocity and flies on its own,
-// motor lit for options.burn seconds; it collides with nothing for options.release seconds, clear of the carrier. The
-// model on the hardpoint goes once the spawned missile is there.
+// motor lit for options.burn seconds; it collides with nothing for options.release seconds, clear of the carrier, and
+// is removed from the world options.lifetime seconds after release. The model on the hardpoint goes once the spawned
+// missile is there.
 //
 // The hardpoints of a piece form its missile rack: a trigger press goes to every missile hardpoint in the same frame,
 // and only the first one still loaded (in the order the trigger lists them) releases its missile. One press, one
@@ -17,6 +19,9 @@ import {setBodyVelocity, transformBody} from "../../../application/utils/Physics
 const CF_NO_CONTACT_RESPONSE = 4;
 const euler = new Euler();
 const tempObj = new Object3D();
+const pointMatrix = new Matrix4();
+const localMatrix = new Matrix4();
+const unitScale = new Vector3(1, 1, 1);
 
 function rackOf(piece) {
     if (!piece.missileRack) piece.missileRack = { pressFrame: -1, released: false };
@@ -40,17 +45,26 @@ class WeaponMissile {
             loaded: false,
             triggerActive: false,
             release: 0.5,
-            burn: 30
+            burn: 30,
+            lifetime: 60
         };
 
-        /** The carried missile's model follows the hardpoint. */
-        function followPoint() {
-            if (info.visual) info.point.getTransformWS(info.visual);
+        /**
+         * Places the carried model at the hardpoint, in the carrier visual's local space: the inverse of the carrier's
+         * world matrix (which carries the model's scale) times the hardpoint's world transform.
+         */
+        function mountVisual(visual) {
+            const carrierObj3d = info.carrier.getObj3d();
+            info.point.getTransformWS(tempObj);
+            carrierObj3d.updateWorldMatrix(true, false);
+            pointMatrix.compose(tempObj.position, tempObj.quaternion, unitScale);
+            localMatrix.copy(carrierObj3d.matrixWorld).invert().multiply(pointMatrix);
+            localMatrix.decompose(visual.position, visual.quaternion, visual.scale);
+            carrierObj3d.add(visual);
         }
 
         function removeVisual(visual) {
-            ThreeAPI.unregisterPrerenderCallback(followPoint);
-            ThreeAPI.removeFromScene(visual);
+            visual.removeFromParent();
         }
 
         /** Shows the missile's model on the hardpoint (the model named by the missile piece's vehicle). */
@@ -60,9 +74,7 @@ class WeaponMissile {
                     const visual = new Object3D();
                     loadAssetModel(vehicle.model, function(modelObj3d) {
                         info.visual = modelObj3d;
-                        followPoint();
-                        ThreeAPI.addToScene(modelObj3d);
-                        ThreeAPI.registerPrerenderCallback(followPoint);
+                        mountVisual(modelObj3d);
                         info.loaded = true;
                     }, visual);
                 });
@@ -98,6 +110,7 @@ class WeaponMissile {
                 flying.setInputTargetState('INPUT_POWER', 1);
                 setTimeout(function() { setContactResponse(flying.getAmmoBody(), true); }, info.release * 1000);
                 setTimeout(function() { flying.setInputTargetState('INPUT_POWER', 0); }, info.burn * 1000);
+                setTimeout(function() { flying.closeControllablePiece(); }, info.lifetime * 1000);
             }
         }
 
@@ -107,6 +120,7 @@ class WeaponMissile {
             info.piece = opts.piece;
             info.release = opts.release ?? 0.5;
             info.burn = opts.burn ?? 30;
+            info.lifetime = opts.lifetime ?? 60;
             load();
         }
 

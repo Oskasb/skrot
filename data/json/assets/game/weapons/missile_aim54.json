@@ -9,7 +9,7 @@
     "attachments": [
       {
         "attach": "WeaponMissile",
-        "options": {"piece": "controllable_aim54", "release": 0.6, "burn": 30}
+        "options": {"piece": "controllable_aim54", "release": 0.6, "burn": 30, "lifetime": 60}
       }
     ]
   }

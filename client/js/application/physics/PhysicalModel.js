@@ -315,11 +315,28 @@ get_m_worldTransform
 
 
         let ammoVehicle = null;
+        let closed = false;
+
+        // Takes the body out of the physics world and stops updating it (the piece is going away).
+        this.close = function() {
+            closed = true;
+            AmmoAPI.unregisterPhysicsStepCallback(updateBodyObj3d);
+            ThreeAPI.unregisterPostrenderCallback(alignVisualModel);
+            const body = obj3d.userData.body;
+            if (body) {
+                AmmoAPI.excludeBody(body);
+                obj3d.userData.body = null;
+            }
+        };
 
         function onConf(config) {
             console.log("Physical Config", config);
 
             function bodyReadyCB(body) {
+                if (closed) {
+                    AmmoAPI.excludeBody(body); // closed before its body was ready
+                    return;
+                }
                 if (config['tuning']) {
                     ammoVehicle = new AmmoVehicle(getPhysicalWorld(), body, config['wheels'], config['tuning'])
                     console.log("ammoVehicle:", ammoVehicle); // getChassisWorldTransform

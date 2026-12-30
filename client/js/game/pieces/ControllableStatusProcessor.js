@@ -101,6 +101,10 @@ class ControllableStatusProcessor {
         }
 
         ThreeAPI.addPrerenderCallback(updateControllableStatus)
+
+        this.close = function() {
+            ThreeAPI.unregisterPrerenderCallback(updateControllableStatus);
+        };
     }
 }
 

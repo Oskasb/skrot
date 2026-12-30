@@ -323,6 +323,10 @@ class ControllableForceProcessor {
 
         AmmoAPI.registerPhysicsStepCallback(update);
 
+        this.close = function() {
+            AmmoAPI.unregisterPhysicsStepCallback(update);
+        };
+
     }
 }
 

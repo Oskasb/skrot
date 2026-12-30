@@ -126,6 +126,11 @@
                           "type": "number",
                           "minimum": 0,
                           "description": "Seconds the motor burns after release."
+                        },
+                        "lifetime": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "description": "Seconds after release until the missile is removed from the world."
                         }
                       },
                       "required": [
