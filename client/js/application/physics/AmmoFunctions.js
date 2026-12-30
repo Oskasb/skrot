@@ -285,10 +285,10 @@ let applyBodyParams = function(body) {
     let bodyParams = bodyParamsDefault;
     const defaults = worldCfg.body;
 
-    let friction = typeof body.bodyFriction === 'number' ? body.bodyFriction : defaults.friction;
-    body.setRestitution(defaults.restitution);
-    body.setFriction(friction);
-    body.setDamping(defaults.damping, defaults.angularDamping);
+    const valueOr = (value, fallback) => typeof value === 'number' ? value : fallback;
+    body.setRestitution(valueOr(body.bodyRestitution, defaults.restitution));
+    body.setFriction(valueOr(body.bodyFriction, defaults.friction));
+    body.setDamping(valueOr(body.bodyDamping, defaults.damping), valueOr(body.bodyAngularDamping, defaults.angularDamping));
 
     if (bodyParams.angular_factor) {
         let af = bodyParams.angular_factor;
@@ -499,8 +499,12 @@ let geoCallbacks = {};
 
 
 
-function setBodyTransform(body, position, quaternion, friction) {
+function setBodyTransform(body, position, quaternion, friction, material) {
     if (typeof friction === 'number') body.bodyFriction = friction;
+    // Per-shape material of the physical doc (unset: the physics_world body defaults, see applyBodyParams).
+    body.bodyRestitution = material ? material.restitution : undefined;
+    body.bodyDamping = material ? material.damping : undefined;
+    body.bodyAngularDamping = material ? material.angular_damping : undefined;
 
 
 
@@ -1124,7 +1128,7 @@ class AmmoFunctions {
     };
 
 
-    createRigidBody(obj3d, shapeKey, mass, friction, pos, rot, scale, assetId, convex, children, onReady) {
+    createRigidBody(obj3d, shapeKey, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material) {
 
 
         let dataKey = assetId || shapeKey
@@ -1181,7 +1185,7 @@ class AmmoFunctions {
             rigidBody.dataKey = dataKey;
             //    position.y += args[2] / 2;
         //    console.log("Box", scaleVec, rigidBody)
-            setBodyTransform(rigidBody, position, quaternion, friction);
+            setBodyTransform(rigidBody, position, quaternion, friction, material);
             onReady(rigidBody)
             return;
         }
@@ -1206,7 +1210,7 @@ class AmmoFunctions {
             rigidBody.forceActivationState(STATE.ACTIVE);
             rigidBody.dataKey = dataKey;
             MATH.vec3FromArray(position, pos);
-            setBodyTransform(rigidBody, position, quaternion, friction);
+            setBodyTransform(rigidBody, position, quaternion, friction, material);
             onReady(rigidBody)
             return;
         }
@@ -1233,7 +1237,7 @@ class AmmoFunctions {
             }
             rigidBody.dataKey = dataKey;
             //    position.y += args[2] / 2;
-            setBodyTransform(rigidBody, position, quaternion, friction);
+            setBodyTransform(rigidBody, position, quaternion, friction, material);
             onReady(rigidBody)
             return;
         }
@@ -1283,7 +1287,7 @@ class AmmoFunctions {
             }
             body.forceActivationState(STATE.ACTIVE);
             body.dataKey = dataKey;
-            setBodyTransform(body, position, quaternion, friction);
+            setBodyTransform(body, position, quaternion, friction, material);
             onReady(body)
 
         } else {

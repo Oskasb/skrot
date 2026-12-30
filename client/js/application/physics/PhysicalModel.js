@@ -21,6 +21,9 @@ import {getPhysicsWorldConfig} from "./PhysicsConfig.js";
 
 const worldCfg = getPhysicsWorldConfig();
 
+// Buoyancy gain of a body without buoyancy_force in its physical doc (newtons per unit of submersion).
+const BUOYANCY_FORCE_DEFAULT = 100000;
+
 const tempVec = new Vector3();
 
 const tempVec2 = new Vector3();
@@ -52,6 +55,7 @@ class PhysicalModel {
     constructor(obj3d, fileName, assetStatus) {
 
         let buoyancy = []
+        let buoyancyForce = BUOYANCY_FORCE_DEFAULT;
 
         let wheelStates = [];
         this.wheelStates = wheelStates;
@@ -86,7 +90,7 @@ class PhysicalModel {
 
                 if (submersion > 0) {
                     isFloating = 1;
-                    tempVec2.y = submersion * 100000 * AmmoAPI.getStepTime();
+                    tempVec2.y = submersion * buoyancyForce * AmmoAPI.getStepTime();
                     AmmoAPI.applyForceAtPointToBody(tempVec2, tempVec3, obj3d.userData.body)
 
                     if (splash > Math.random()) {
@@ -379,6 +383,7 @@ get_m_worldTransform
             if (config['buoyancy']) {
                 setBuoyancy(config['buoyancy']);
             }
+            buoyancyForce = typeof config['buoyancy_force'] === 'number' ? config['buoyancy_force'] : BUOYANCY_FORCE_DEFAULT;
 
             let mass = 0;
 
@@ -388,7 +393,7 @@ get_m_worldTransform
 
                 MATH.vec3ToArray(obj3d.position, posArray);
                 MATH.rotObj3dToArray(obj3d, rotArray)
-                AmmoAPI.setupRigidBody(obj3d, conf['shape'], conf['mass'], conf['friction'], posArray, rotArray, conf['scale'], conf['asset'], conf['convex'], conf['children'], bodyReadyCB)
+                AmmoAPI.setupRigidBody(obj3d, conf['shape'], conf['mass'], conf['friction'], posArray, rotArray, conf['scale'], conf['asset'], conf['convex'], conf['children'], bodyReadyCB, conf)
             }
         }
 

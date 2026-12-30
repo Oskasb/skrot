@@ -23,6 +23,7 @@
             "additionalProperties": false
           }
         },
+        "buoyancy_force": {"type": "number", "minimum": 0, "description": "Buoyancy gain: newtons per unit of submersion of a buoyancy point (size² × depth). Without it 100000."},
         "wheels": {
           "type": "array",
           "items": {
@@ -39,9 +40,9 @@
               "type": "object",
               "properties": {
                 "max_sus_force": {"type": "integer"},
-                "sus_length": {"type": "number"},
-                "radius": {"type": "number"},
-                "sus_stiffness": {"type": "integer"}
+                "sus_length": {"type": "number", "description": "Suspension rest length, m (without it 2.6)."},
+                "radius": {"type": "number", "description": "Wheel radius, m (without it 0.5)."},
+                "sus_stiffness": {"type": "integer", "description": "Not read: every wheel uses the main stiffness (as the game has it)."}
               },
               "required": ["max_sus_force", "sus_length", "radius"],
               "additionalProperties": false
@@ -50,13 +51,19 @@
               "type": "object",
               "properties": {
                 "max_sus_force": {"type": "integer"},
-                "sus_length": {"type": "number"},
-                "radius": {"type": "number"},
-                "sus_stiffness": {"type": "integer"}
+                "sus_length": {"type": "number", "description": "Suspension rest length, m (without it 2.6); also sizes the default travel."},
+                "radius": {"type": "number", "description": "Wheel radius, m (without it 0.5)."},
+                "sus_stiffness": {"type": "integer", "description": "Suspension stiffness of every wheel (without it 25)."}
               },
               "required": ["max_sus_force", "sus_length", "radius"],
               "additionalProperties": false
-            }
+            },
+            "friction_slip": {"type": "number", "minimum": 0, "description": "Tyre friction slip of every wheel (without it 3)."},
+            "damping_relaxation": {"type": "number", "minimum": 0, "description": "Suspension damping while extending (without it 6)."},
+            "damping_compression": {"type": "number", "minimum": 0, "description": "Suspension damping while compressing (without it 2.7)."},
+            "roll_influence": {"type": "number", "minimum": 0, "description": "Roll influence of the wheel forces (without it 0.1)."},
+            "travel_cm": {"type": "number", "minimum": 0, "description": "Max suspension travel of every wheel, cm (without it main sus_length × 50)."},
+            "mass": {"type": "number", "minimum": 0, "description": "Sizes the default max suspension force (mass × 100 / wheel count) of a wheel set without max_sus_force (without it 200000)."}
           },
           "required": ["front", "main"],
           "additionalProperties": false
@@ -73,6 +80,9 @@
               "convex": {"type": "boolean"},
               "mass": {"type": "integer"},
               "friction": {"type": "number"},
+              "restitution": {"type": "number", "minimum": 0, "description": "Without it the physics_world body restitution."},
+              "damping": {"type": "number", "minimum": 0, "description": "Linear damping; without it the physics_world body damping. A controllable sets its own damping every step."},
+              "angular_damping": {"type": "number", "minimum": 0, "description": "Without it the physics_world body angular damping."},
               "children": {
                 "type": "array",
                 "items": {

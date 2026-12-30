@@ -6,6 +6,7 @@
   },
   "data": {
     "id": "physical_enterprise",
+    "buoyancy_force": 100000,
     "buoyancy": [
       {"pos": [-4, 2, -152], "size": 11, "splash": 1},
       {"pos": [4, 2, -152], "size": 11, "splash": 1},

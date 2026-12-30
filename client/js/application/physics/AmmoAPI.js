@@ -117,7 +117,9 @@ class AmmoAPI {
         loaded();
     }
 
-    setupRigidBody = function(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, bodyReadyCB) {
+    // material (optional): restitution, damping and angular_damping of the body (a physical doc shape); unset values
+    // fall back to the physics_world body defaults.
+    setupRigidBody = function(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, bodyReadyCB, material) {
 
         let onReady = function(body, bdCfg) {
 /*
@@ -137,21 +139,21 @@ class AmmoAPI {
             let loadedBuffer = ammoFunctions.getGeometryBuffer(assetId)
 
             if (loadedBuffer) {
-                ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady);
+                ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
             } else {
 
                 function onModel(model) {
                     console.log("physics buffer model", model.scene);
                     let mesh = model.scene.children[0];
                     window.AmmoAPI.registerGeoBuffer(assetId, mesh.geometry.attributes.position.array)
-                    ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady);
+                    ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
                 }
                 loadModelAsset(assetId, onModel)
             }
 
 
         } else {
-            ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady);
+            ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
         }
 
     };

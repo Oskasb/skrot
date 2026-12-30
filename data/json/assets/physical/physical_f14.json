@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "physical_f14",
+    "buoyancy_force": 100000,
     "buoyancy": [
       {"pos": [0, 0, 4], "size": 1.4},
       {"pos": [0, 0, -4], "size": 1.4},
@@ -28,7 +29,9 @@
     ],
     "tuning": {
       "front": {"sus_stiffness": 70, "max_sus_force": 710000, "sus_length": 1.45, "radius": 0.4},
-      "main":  {"sus_stiffness": 90,"max_sus_force": 7950000, "sus_length": 1.35, "radius": 0.6}
+      "main":  {"sus_stiffness": 90,"max_sus_force": 7950000, "sus_length": 1.35, "radius": 0.6},
+      "friction_slip": 3, "damping_relaxation": 6, "damping_compression": 2.7, "roll_influence": 0.1,
+      "travel_cm": 67.5
     },
     "shapes": [
       {
