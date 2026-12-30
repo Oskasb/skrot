@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ParticleGeometryType",
+  "description": "Particle mesh builders (effects:ParticleGeometry geometry).",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": ["Sprite", "Quad"]
+}

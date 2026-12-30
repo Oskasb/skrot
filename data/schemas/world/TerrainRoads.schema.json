@@ -101,10 +101,7 @@
               },
               "type": {
                 "description": "runway: asphalt with markings; apron: plain asphalt.",
-                "enum": [
-                  "runway",
-                  "apron"
-                ]
+                "$ref": "urn:skrot:enums:RoadSurfaceType"
               },
               "x0": {
                 "description": "First ground map texel column.",

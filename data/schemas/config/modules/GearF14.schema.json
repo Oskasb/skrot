@@ -58,7 +58,7 @@
               ]
             },
             "sampleSource": {"type": "string"},
-            "applyState": {"type": "string"},
+            "applyState": {"$ref": "urn:skrot:enums:ModuleApplyState"},
             "target": {
               "anyOf": [
                 {

@@ -158,7 +158,7 @@
     "point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "[x, y] in atlas pixels."},
     "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
     "value": {
-      "enum": ["pitch", "roll", "heading", "altitude", "speed", "climb", "aoa"],
+      "$ref": "urn:skrot:enums:LightTextureValue",
       "description": "Flight value the instrument shows: pitch, roll, heading and aoa in radians (heading 0 = north, -z, clockwise), altitude in metres, speed and climb in metres per second."
     },
     "glyphs": {
@@ -187,7 +187,7 @@
       "type": "object",
       "properties": {
         "id": {"type": "string"},
-        "type": {"enum": ["digits", "ruler", "tape", "ladder", "rose"]},
+        "type": {"$ref": "urn:skrot:enums:LightTextureInstrument"},
         "value": {"$ref": "#/$defs/value"},
         "factor": {"type": "number", "default": 1, "description": "Multiplies the value before it is shown (unit conversion, sign)."}
       },

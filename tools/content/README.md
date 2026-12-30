@@ -199,8 +199,9 @@ All content is typed. For a new content type:
 
 1. Write `data/schemas/<category>/<Name>.schema.json` as a document schema: `_meta` (`$ref` `urn:skrot:shared:Meta`)
    and `data` with `id` (`$ref` `urn:skrot:shared:DataId`) plus the content's fields. See
-   `data/schemas/vehicles/Vehicle.schema.json`. Use the client code that reads the data as the source of truth for
-   enums (for example, `Dynamic.call` mirrors `jointCalls` in `ControlUtils.js`).
+   `data/schemas/vehicles/Vehicle.schema.json`. A string set that code and data share goes in the enum master
+   doc and the property `$ref`s `urn:skrot:enums:<Group>` (for example, `Dynamic.call` refs `JointCall`, which
+   `jointCalls` in `ControlUtils.js` must match); see Enums above.
 2. Lists of objects with ids are entry documents: give the entry its own schema and make the list
    `{ "type": "array", "items": { "type": "string", "$refSchema": "<entry urn>" } }`.
 3. Mark the fields that name other documents with `$refSchema`.

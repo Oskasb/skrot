@@ -32,7 +32,7 @@
             "source": {"type": "string"},
             "sampleSource": {"type": "string"},
             "target": {"type": "string"},
-            "applyState": {"type": "string"},
+            "applyState": {"$ref": "urn:skrot:enums:ModuleApplyState"},
             "feedback": {
               "type": "object",
               "properties": {

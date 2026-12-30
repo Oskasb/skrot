@@ -326,6 +326,61 @@
           "SPLASH_OCEAN",
           "CAMERA_SELECTION"
         ]
+      },
+      "JointCall": {
+        "description": "Joint calls a vehicle Dynamic target applies to a bone (vehicles:Dynamic joints[].call).",
+        "source": "master",
+        "mirrors": ["client/js/application/utils/ControlUtils.js jointCalls"],
+        "values": ["applyBoneScale", "applyBoneRotation", "setBoneRotation", "setBonePosition"]
+      },
+      "LightTextureValue": {
+        "description": "Flight values a light-texture instrument shows (visuals:LightTexture instruments[].value).",
+        "source": "master",
+        "mirrors": ["client/js/3d/three/textures/LightTexture.js LIGHT_TEXTURE_VALUES"],
+        "values": ["pitch", "roll", "heading", "altitude", "speed", "climb", "aoa"]
+      },
+      "LightTextureInstrument": {
+        "description": "Kinds of light-texture instrument (visuals:LightTexture instruments[].type).",
+        "source": "master",
+        "mirrors": ["client/js/3d/three/textures/LightTexture.js instrument() switch cases"],
+        "values": ["digits", "ruler", "tape", "ladder", "rose"]
+      },
+      "WeaponClass": {
+        "description": "Attachment classes of a weapon (game:Weapon attachments[].attach); each is a pool registered by class name.",
+        "source": "master",
+        "mirrors": ["client/js/application/utils/PoolUtils.js registerPool(Weapon*)"],
+        "values": ["WeaponCannon", "WeaponMissile"]
+      },
+      "RoadSurfaceType": {
+        "description": "Kinds of paved surface on the ground map (world:TerrainRoads surfaces[].type): runway with markings, apron plain asphalt.",
+        "source": "master",
+        "mirrors": ["tools/terrain/surfaces.js SURFACE_TYPES"],
+        "values": ["runway", "apron"]
+      },
+      "ModuleApplyState": {
+        "description": "applyState of the F-14 vehicle module configs (config/modules/*F14). No client code reads them today; the set is frozen to the values the docs use.",
+        "source": "master",
+        "values": [
+          "applyForce",
+          "applyModuleTargetState",
+          "applyRotationX",
+          "applyRotationY",
+          "cameraMode",
+          "effectEmitter",
+          "flightComputerMasterSystem",
+          "lightMasterSystem",
+          "limitByTargetControlState",
+          "limitByTargetModuleState",
+          "linkControlTargetStates",
+          "rotateShape",
+          "trimControl"
+        ]
+      },
+      "ParticleGeometryType": {
+        "description": "Particle mesh builders (effects:ParticleGeometry geometry).",
+        "source": "master",
+        "mirrors": ["client/js/3d/three/fx/NodeParticleGeometry.js geometries"],
+        "values": ["Sprite", "Quad"]
       }
     }
   }

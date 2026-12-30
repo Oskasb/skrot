@@ -82,4 +82,60 @@ export const PointStatus = Object.freeze({
     FORCE_Z: 'FORCE_Z'
 });
 
-export const GENERATED_ENUMS = Object.freeze({InstanceStatus, ControllableStatus, PointStatus});
+export const JointCall = Object.freeze({
+    applyBoneScale: 'applyBoneScale',
+    applyBoneRotation: 'applyBoneRotation',
+    setBoneRotation: 'setBoneRotation',
+    setBonePosition: 'setBonePosition'
+});
+
+export const LightTextureValue = Object.freeze({
+    pitch: 'pitch',
+    roll: 'roll',
+    heading: 'heading',
+    altitude: 'altitude',
+    speed: 'speed',
+    climb: 'climb',
+    aoa: 'aoa'
+});
+
+export const LightTextureInstrument = Object.freeze({
+    digits: 'digits',
+    ruler: 'ruler',
+    tape: 'tape',
+    ladder: 'ladder',
+    rose: 'rose'
+});
+
+export const WeaponClass = Object.freeze({
+    WeaponCannon: 'WeaponCannon',
+    WeaponMissile: 'WeaponMissile'
+});
+
+export const RoadSurfaceType = Object.freeze({
+    runway: 'runway',
+    apron: 'apron'
+});
+
+export const ModuleApplyState = Object.freeze({
+    applyForce: 'applyForce',
+    applyModuleTargetState: 'applyModuleTargetState',
+    applyRotationX: 'applyRotationX',
+    applyRotationY: 'applyRotationY',
+    cameraMode: 'cameraMode',
+    effectEmitter: 'effectEmitter',
+    flightComputerMasterSystem: 'flightComputerMasterSystem',
+    lightMasterSystem: 'lightMasterSystem',
+    limitByTargetControlState: 'limitByTargetControlState',
+    limitByTargetModuleState: 'limitByTargetModuleState',
+    linkControlTargetStates: 'linkControlTargetStates',
+    rotateShape: 'rotateShape',
+    trimControl: 'trimControl'
+});
+
+export const ParticleGeometryType = Object.freeze({
+    Sprite: 'Sprite',
+    Quad: 'Quad'
+});
+
+export const GENERATED_ENUMS = Object.freeze({InstanceStatus, ControllableStatus, PointStatus, JointCall, LightTextureValue, LightTextureInstrument, WeaponClass, RoadSurfaceType, ModuleApplyState, ParticleGeometryType});
