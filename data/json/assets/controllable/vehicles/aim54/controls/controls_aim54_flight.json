@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Controls",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_aim54_flight",
+    "items": [
+      "controls_aim54_flight__input_pitch",
+      "controls_aim54_flight__input_yaw",
+      "controls_aim54_flight__input_roll",
+      "controls_aim54_flight__input_power"
+    ]
+  }
+}

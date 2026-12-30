@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_aim54_surfaces__wing_top",
+    "entry_id": "WING_TOP",
+    "pos": [0, 0.3, 0.15],
+    "rot": [0, 0, 0]
+  }
+}

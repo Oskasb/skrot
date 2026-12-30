@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_aim54_engine",
+    "dynamic": "ENGINE",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 2},
+    "targets": [{"emitters": [{"point": "ENGINE", "particles": ["particles_jet_exhaust"]}]}]
+  }
+}

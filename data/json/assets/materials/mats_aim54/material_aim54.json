@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:materials:Material",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_aim54",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      {"slot": "map", "tx": "texture_plane_atlas"},
+      {"slot": "normalMap", "tx": "texture_plane_atlas_normal"},
+      {"slot": "metalnessMap", "tx": "texture_plane_atlas_metalness"},
+      {"slot": "roughnessMap", "tx": "texture_plane_atlas_roughness"},
+      {"slot": "aoMap", "tx": "texture_aim54_ao"}
+    ],
+    "settings": {
+      "color": [1, 1, 1],
+      "metalness": 1,
+      "roughness": 1,
+      "aoMapIntensity": 1,
+      "envMapIntensity": 1
+    },
+    "shadows": {"cast": true, "receive": true}
+  }
+}

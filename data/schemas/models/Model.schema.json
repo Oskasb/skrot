@@ -22,7 +22,7 @@
             "additionalProperties": false
           }
         },
-        "skeleton_file": {"type": "string"},
+        "skeleton_file": {"type": "string", "description": "Asset file holding the skinned mesh and its skeleton; leave out for models without one (rigid models, e.g. missiles)."},
         "rotation": {"$ref": "urn:skrot:shared:Vec3"},
         "scale": {"$ref": "urn:skrot:shared:Vec3"},
         "assets_": {
@@ -38,7 +38,7 @@
           }
         }
       },
-      "required": ["id", "assets", "skeleton_file", "rotation", "scale"],
+      "required": ["id", "assets", "rotation", "scale"],
       "additionalProperties": false
     }
   },

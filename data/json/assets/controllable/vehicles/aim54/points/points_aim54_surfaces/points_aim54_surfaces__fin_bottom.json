@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_aim54_surfaces__fin_bottom",
+    "entry_id": "FIN_BOTTOM",
+    "pos": [0, -0.32, -1.85],
+    "rot": [0, 0, 0],
+    "sample": [{"dynamic": "SURFACE_YAW", "axis": "rotateY", "factor": 0.35}]
+  }
+}

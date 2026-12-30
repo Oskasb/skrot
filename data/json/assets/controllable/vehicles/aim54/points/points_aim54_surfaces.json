@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_aim54_surfaces",
+    "items": [
+      "points_aim54_surfaces__fuselage",
+      "points_aim54_surfaces__wing_l",
+      "points_aim54_surfaces__wing_top",
+      "points_aim54_surfaces__wing_bottom",
+      "points_aim54_surfaces__fin_l",
+      "points_aim54_surfaces__fin_top",
+      "points_aim54_surfaces__fin_bottom"
+    ]
+  }
+}

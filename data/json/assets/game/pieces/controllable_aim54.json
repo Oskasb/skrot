@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_aim54",
+    "label": "AIM-54 Phoenix",
+    "controllable": "vehicle_aim54",
+    "ui": [],
+    "inputs": [
+      "controllable_aim54__inputs_input_pitch",
+      "controllable_aim54__inputs_input_yaw",
+      "controllable_aim54__inputs_input_roll",
+      "controllable_aim54__inputs_input_power"
+    ],
+    "controls": ["controllable_aim54__controls_controls_flight"],
+    "propulsion": [{"point": "ENGINE", "file": "propulsion_aim54_motor"}],
+    "surfaces": [
+      {"point": "FUSELAGE", "file": "surface_aim54_body"},
+      {"point": "WING_L", "file": "surface_aim54_wing"},
+      {"point": "WING_TOP", "file": "surface_aim54_wing_vertical"},
+      {"point": "WING_BOTTOM", "file": "surface_aim54_wing_vertical"},
+      {"point": "FIN_L", "file": "surface_aim54_fin"},
+      {"point": "FIN_TOP", "file": "surface_aim54_fin_vertical"},
+      {"point": "FIN_BOTTOM", "file": "surface_aim54_fin_vertical"}
+    ]
+  }
+}

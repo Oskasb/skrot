@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "points_aim54_engine", "items": ["points_aim54_engine__engine"]}
+}

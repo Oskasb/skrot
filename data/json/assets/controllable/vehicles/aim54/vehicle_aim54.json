@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Vehicle",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_aim54",
+    "model": "model_aim54",
+    "physical": "physical_aim54",
+    "points": ["vehicle_aim54__points_surfaces", "vehicle_aim54__points_engine"],
+    "control_dynamics": [
+      "vehicle_aim54__control_dynamics_dynamic_pitch",
+      "vehicle_aim54__control_dynamics_dynamic_yaw",
+      "vehicle_aim54__control_dynamics_dynamic_roll_l",
+      "vehicle_aim54__control_dynamics_dynamic_roll_r",
+      "vehicle_aim54__control_dynamics_dynamic_engine"
+    ]
+  }
+}

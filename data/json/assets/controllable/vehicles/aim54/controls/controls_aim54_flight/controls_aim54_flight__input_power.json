@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_aim54_flight__input_power",
+    "entry_id": "INPUT_POWER",
+    "targets": [{"dynamic": "DYNAMIC_ENGINE", "factor": 1}]
+  }
+}

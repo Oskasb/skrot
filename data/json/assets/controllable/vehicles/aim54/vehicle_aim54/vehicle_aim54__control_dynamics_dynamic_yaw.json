@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_aim54__control_dynamics_dynamic_yaw",
+    "entry_id": "DYNAMIC_YAW",
+    "file": "dynamic_aim54_yaw"
+  }
+}

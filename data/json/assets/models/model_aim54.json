@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:02:16.924Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_aim54",
+    "assets": [{"file": "aim54", "material": "material_aim54"}],
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}
