@@ -29,7 +29,6 @@ import { bodyTransformToObj3d, getBodyVelocity, setPhysicalWorld } from '../../c
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
 import { SurfaceEditor } from './surfaceEditor.js';
-import { PieceLightTexture } from '../../client/js/game/pieces/PieceLightTexture.js';
 import { setParticleFrameVelocity } from '../../client/js/3d/three/fx/ParticleNodes.js';
 import { engineState, throttleForStage } from '../../client/js/game/controls/EngineEnvelope.js';
 
@@ -702,12 +701,11 @@ function updateLightPreview() {
 /** The piece's lights texture (lamps and cockpit screens drawn on the GPU), with its controls in the sidebar. */
 function startLights(loaded) {
 	const box = document.getElementById('lights');
-	const id = loaded.json && loaded.json.lightTexture;
-	if (!id) {
+	if (!loaded.lights) {
 		box.innerHTML = '<div class="muted small">This vehicle has no lights texture.</div>';
 		return;
 	}
-	new PieceLightTexture(loaded, id, (lt) => {
+	loaded.lights.whenReady((lt) => {
 		lights = lt;
 		buildLights(lt);
 	});
@@ -926,7 +924,6 @@ function startLoop(grid) {
 		}
 		controls.update();
 		if (lights) {
-			lights.update(window.ThreeAPI.getRenderer(), frame.systemTime);
 			updateLightPreview();
 			updateLightValues(performance.now());
 		}

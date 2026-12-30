@@ -8,6 +8,8 @@ import {ControllableForceProcessor} from "./ControllableForceProcessor.js";
 import {PieceSurface} from "../controls/PieceSurface.js";
 import {ControllableStatusProcessor} from "./ControllableStatusProcessor.js";
 import {PieceHardpoint} from "../controls/PieceHardpoint.js";
+import {PieceLightTexture} from "./PieceLightTexture.js";
+import {getFrame} from "../../application/utils/DataUtils.js";
 import {MATH} from "../../application/MATH.js";
 import {ENUMS} from "../../application/ENUMS.js";
 
@@ -29,6 +31,7 @@ class ControllablePiece {
 
         this.forceProcessor = new ControllableForceProcessor(this);
         this.statusProcessor = null;
+        this.lights = null;
     }
 
     getLabel() {
@@ -90,6 +93,7 @@ class ControllablePiece {
             console.log("assetInstance Loaded:", assetInstance);
             _this.assetInstance = assetInstance;
             _this.statusProcessor = new ControllableStatusProcessor(_this);
+            _this.startLights();
             callback(_this)
         }
 
@@ -234,6 +238,32 @@ class ControllablePiece {
         }
     }
 
+    // Lamps and cockpit screens (the piece's "lightTexture"), renewed before every rendered frame. The lights are
+    // there at once and ready when their files have loaded: this.lights.whenReady(callback).
+    startLights() {
+        const id = this.json['lightTexture'];
+        if (!id) {
+            return;
+        }
+        const lights = new PieceLightTexture(this, id);
+        this.lights = lights;
+        this.updateLights = function() {
+            const setup = ThreeAPI.getSetup();
+            if (setup.rendererReady) {
+                lights.update(ThreeAPI.getRenderer(), getFrame().systemTime);
+            }
+        };
+        ThreeAPI.addPrerenderCallback(this.updateLights);
+    }
+
+    closeLights() {
+        if (this.lights) {
+            ThreeAPI.unregisterPrerenderCallback(this.updateLights);
+            this.lights.dispose();
+            this.lights = null;
+        }
+    }
+
     getInputState(id) {
         return this.inputs[id].getValue();
     }
@@ -291,6 +321,7 @@ class ControllablePiece {
     closeControllablePiece() {
         this.forceProcessor.close();
         if (this.statusProcessor) this.statusProcessor.close();
+        this.closeLights();
         if (this.assetInstance) this.assetInstance.call.closeInstance();
     }
 

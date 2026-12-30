@@ -239,10 +239,10 @@ class LightTexture {
 		}
 	}
 
-	/** Runs the pass when something changed (screens: every frame they are lit). */
-	update(renderer, time) {
+	/** Runs the pass when something changed; with screens in sight, every frame. */
+	update(renderer, time, screensInSight = true) {
 		this.time.value = time % 1000;
-		if (!this.dirty && !this.hasScreens) return;
+		if (!this.dirty && !(this.hasScreens && screensInSight)) return;
 		this.dirty = false;
 		renderer.compute(this.compute);
 	}
@@ -250,6 +250,7 @@ class LightTexture {
 	dispose() {
 		this.texture.dispose();
 		this.indexMap.dispose();
+		this.compute.dispose();
 	}
 }
 

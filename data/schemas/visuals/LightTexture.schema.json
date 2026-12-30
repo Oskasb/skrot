@@ -19,6 +19,20 @@
           "description": "Light-system modules (applyState lightMasterSystem) that drive lamps: each lamp of a system follows the system's curve over its cycle time, shifted by the lamp's offset, times the lamp's gain and the system's master level.",
           "items": {"type": "string", "$refSchema": "urn:skrot:config:modules:CockpitF14"}
         },
+        "masters": {
+          "type": "array",
+          "description": "Master levels of light systems. A system without an entry is on.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "system": {"type": "string", "$refSchema": "urn:skrot:config:modules:CockpitF14"},
+              "level": {"type": "number", "minimum": 0, "maximum": 1, "default": 1},
+              "dynamic": {"type": "string", "pattern": "^DYNAMIC_", "description": "The level follows this control dynamic (landing lights with the gear)."}
+            },
+            "required": ["system"],
+            "additionalProperties": false
+          }
+        },
         "drivers": {
           "type": "array",
           "description": "Lamps that follow the vehicle's state: the current value of a control dynamic (gear, doors, brakes; 0..1 as animated) or an engine's lamp level from its envelope (dry power, afterburner stages), times gain plus bias, clamped to 0..1. A lamp driven by several sources (systems, drivers) shows the brightest.",
@@ -145,7 +159,7 @@
     "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
     "value": {
       "enum": ["pitch", "roll", "heading", "altitude", "speed", "climb", "aoa"],
-      "description": "Flight value the instrument shows: pitch, roll, heading and aoa in radians (heading 0 = north, +z, clockwise), altitude in metres, speed and climb in metres per second."
+      "description": "Flight value the instrument shows: pitch, roll, heading and aoa in radians (heading 0 = north, -z, clockwise), altitude in metres, speed and climb in metres per second."
     },
     "glyphs": {
       "type": "object",

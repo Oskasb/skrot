@@ -2,13 +2,15 @@
 //   - finds the piece's meshes with the texture's material and gives them their own copy of it, showing the texture
 //   - lamps of the light systems (lightMasterSystem modules) follow the system's curve over its cycle time, shifted
 //     by the lamp's offset, times the lamp's gain and the system's master level; a system's feedback lamp shows its
-//     master level
+//     master level. Masters are on, or follow a control dynamic (the document's "masters"), until setSystemMaster
+//     takes one over
 //   - lamp groups of the document do the same without a module: a curve over a cycle time at a level, and a chase
 //     that runs the curve along the vehicle, lamp by lamp, by where each lamp is (runway lights)
 //   - the optical landing aid (LandingAid.js) lights the cell of its ball that the camera should see
 //   - drivers: lamps following the vehicle's state, the current value of a control dynamic (gear, doors, brakes)
 //     or an engine's lamp level from its envelope (dry power, afterburner stages), times gain plus bias, with optional flicker; a lamp lit by several sources shows the brightest
 //   - lamp overrides (a lamp test, a tool toggling a lamp) win over the systems and drivers
+//   - the screens are drawn while the camera is near enough to see them (SCREEN_DISTANCE)
 //   - flight values for the screens come from the piece's body: pitch, roll, heading, altitude, speed, climb, aoa
 //
 // Vehicles face +Z with the left wing at +X and up at +Y.
@@ -21,6 +23,7 @@ import { MATH } from '../../application/MATH.js';
 import { LightTexture } from '../../3d/three/textures/LightTexture.js';
 import { LandingAid } from './LandingAid.js';
 
+const SCREEN_DISTANCE = 150; // metres
 const once = (fn) => { let done = false; return (...a) => { if (!done) { done = true; fn(...a); } }; };
 const fwd = new Vector3(), up = new Vector3(), right = new Vector3(), vel = new Vector3(), local = new Vector3();
 const invQuat = new Quaternion();
@@ -90,12 +93,20 @@ class PieceLightTexture {
 		this.lightTexture = null;
 		this.meshes = [];
 		this.values = { pitch: 0, roll: 0, heading: 0, altitude: 0, speed: 0, climb: 0, aoa: 0 };
-		this.onReady = onReady;
+		this.readyCallbacks = onReady ? [onReady] : [];
+		this.closed = false;
 
 		jsonAsset(id, once((config) => this.load(config)));
 	}
 
+	/** Calls back with these lights once they are on the model (at once when they already are). */
+	whenReady(callback) {
+		if (this.ready) callback(this);
+		else this.readyCallbacks.push(callback);
+	}
+
 	load(config) {
+		if (this.closed) return;
 		this.config = { ...config, id: config.id || this.id };
 		this.setupGroups();
 		let pending = 1 + (config.systems || []).length;
@@ -117,6 +128,8 @@ class PieceLightTexture {
 					curve: target.curve || 'constantOne',
 					cycleTime: target.cycle_time || 1,
 					master: 0,
+					rule: (config.masters || []).find((rule) => rule.system === systemId) || null,
+					manual: false,
 					lamps: [],
 					feedback: d.feedback && d.feedback.light ? d.feedback.light : null,
 				};
@@ -191,6 +204,7 @@ class PieceLightTexture {
 	}
 
 	start() {
+		if (this.closed) return;
 		this.lightTexture = new LightTexture(this.config, this.atlas);
 		loadAssetMaterial(this.config.material, once((matSettings) => {
 			this.sharedMaterial = matSettings.material;
@@ -200,6 +214,7 @@ class PieceLightTexture {
 
 	/** Gives the piece's meshes using the shared material their own copy showing the texture. Retried until found. */
 	attach() {
+		if (this.closed) return;
 		const obj3d = this.piece.getObj3d && this.piece.getObj3d();
 		const found = [];
 		if (obj3d) obj3d.traverse((child) => { if (child.isMesh && child.material === this.sharedMaterial) found.push(child); });
@@ -223,11 +238,28 @@ class PieceLightTexture {
 		}
 		this.meshes = found;
 		this.ready = true;
-		if (this.onReady) this.onReady(this);
+		for (const callback of this.readyCallbacks.splice(0)) callback(this);
 	}
 
+	/** Sets a system's master level; from then on it no longer follows its rule. */
 	setSystemMaster(index, value) {
-		if (this.systems[index]) this.systems[index].master = value;
+		const system = this.systems[index];
+		if (!system) return;
+		system.master = value;
+		system.manual = true;
+	}
+
+	/** Lets a system's master follow its rule again. */
+	releaseSystemMaster(index) {
+		if (this.systems[index]) this.systems[index].manual = false;
+	}
+
+	/** Master level by the document: on, unless its rule names a level or a control dynamic to follow. */
+	ruleMaster(system) {
+		const rule = system.rule;
+		if (!rule) return 1;
+		const value = rule.dynamic ? this.readDynamic(rule.dynamic) || 0 : 1;
+		return MATH.clamp(value * (rule.level ?? 1), 0, 1);
 	}
 
 	/** Lamp override (null clears it, so the lamp follows its systems again). */
@@ -265,7 +297,7 @@ class PieceLightTexture {
 		const v = this.values;
 		v.pitch = Math.asin(MATH.clamp(fwd.y, -1, 1));
 		v.roll = Math.atan2(-right.y, up.y);
-		v.heading = Math.atan2(fwd.x, fwd.z);
+		v.heading = Math.atan2(fwd.x, -fwd.z); // north is -z, clockwise, like the game's compass
 		v.altitude = obj3d.position.y;
 		v.speed = vel.length();
 		v.climb = vel.y;
@@ -282,6 +314,7 @@ class PieceLightTexture {
 		for (const lamp of this.config.lamps) target.set(lamp.id, 0);
 		for (const system of this.systems) {
 			if (!system) continue;
+			if (!system.manual) system.master = this.ruleMaster(system);
 			const curve = MATH.curves[system.curve] || MATH.curves.constantOne;
 			for (const lamp of system.lamps) {
 				if (!lamp) continue;
@@ -300,11 +333,14 @@ class PieceLightTexture {
 		}
 		for (const [id, value] of this.overrides) target.set(id, value);
 		for (const [id, value] of target) lt.setLamp(id, value);
-		lt.setValues(this.readFlightValues());
-		lt.update(renderer, time);
+		const near = window.ThreeAPI.getCamera().position.distanceTo(this.piece.getObj3d().position) < SCREEN_DISTANCE;
+		if (near) lt.setValues(this.readFlightValues());
+		lt.update(renderer, time, near);
 	}
 
 	dispose() {
+		this.closed = true;
+		this.ready = false;
 		if (this.lightTexture) this.lightTexture.dispose();
 		if (this.material) {
 			this.meshes.forEach((mesh, i) => {

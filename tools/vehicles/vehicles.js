@@ -26,7 +26,6 @@ import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
 import { bodyTransformToObj3d, getBodyVelocity, setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
-import { PieceLightTexture } from '../../client/js/game/pieces/PieceLightTexture.js';
 import { EffectEditor } from '../effects/effectEditor.js';
 import { docPath, fetchDoc, loadIndex } from '../shared/contentClient.js';
 import { LightEditor } from './lightEditor.js';
@@ -453,12 +452,11 @@ async function startEffects() {
 }
 
 function startLights() {
-	const id = piece.json && piece.json.lightTexture;
-	if (!id) {
+	if (!piece.lights) {
 		el('lights').innerHTML = '<div class="muted small">This vehicle has no lights texture, so there are no lamps to edit. The F-14 and the Enterprise have one.</div>';
 		return;
 	}
-	new PieceLightTexture(piece, id, (lt) => {
+	piece.lights.whenReady((lt) => {
 		lights = lt;
 		const editor = new LightEditor(el('lights'), lt, { approach: viewApproach });
 		editor.load().then(() => { lightEditor = editor; }, (e) => { el('lights').textContent = `Could not load the lights: ${e.message}`; });
@@ -650,7 +648,6 @@ function startLoop() {
 			updateInfo(now);
 			if (settings.showPoints) debugDrawControllable(piece);
 			if (shapeEditor) shapeEditor.update(now, settings.tab === 'shapes');
-			if (lights) lights.update(window.ThreeAPI.getRenderer(), frame.systemTime);
 			if (settings.tab === 'lights' && lightEditor) lightEditor.draw(frame.systemTime);
 		} else {
 			controls.update();

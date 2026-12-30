@@ -17,6 +17,9 @@
       "modules_tomcat_cockpit__cockpit_f14_form_lights",
       "modules_tomcat_cockpit__cockpit_f14_landing_lights"
     ],
+    "masters": [
+      {"system": "modules_tomcat_cockpit__cockpit_f14_landing_lights", "dynamic": "DYNAMIC_GEAR_R"}
+    ],
     "drivers": [
       {"lamp": "wheels", "dynamic": "DYNAMIC_GEAR_R"},
       {"lamp": "yx_99", "dynamic": "DYNAMIC_DOORS_NOSE"},
