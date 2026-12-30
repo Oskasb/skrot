@@ -58,7 +58,7 @@ import {loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {activateWorldEffects} from "../assets/WorldEffect.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {terrainHeightAtNode} from "../terrain/ComputeTerrain.js";
-import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
+import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanTextureColor, oceanTextureSlope, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
 
 // The ocean surface's look comes from a world:Ocean document (OceanWaves.js has the wave model); the editor can change
 // it live through call.applyParams.
@@ -173,8 +173,10 @@ class Ocean {
                 // material: make a THREE. = ShaderMaterial clone of THREE.MeshPhongMaterial, with customized position shader.
 
             waterMaterial.side = FrontSide;
-            // The look comes from the world:Ocean parameters, not from textures (a tiled texture repeats when seen
-            // from far away).
+            // The material's ground atlas textures are sampled by the ocean's texture layers (world:Ocean textures),
+            // not through the material's own map slots.
+            const atlasColor = waterMaterial.map ? texture(waterMaterial.map) : null;
+            const atlasNormal = waterMaterial.normalMap ? texture(waterMaterial.normalMap) : null;
             waterMaterial.map = null;
             waterMaterial.normalMap = null;
             waterMaterial.metalnessMap = null;
@@ -213,14 +215,25 @@ class Ocean {
 
             waterMaterial.normalNode = Fn( () => {
                 const slope = varyingProperty( 'vec2', 'v_waveSlope' );
-                const detail = oceanDetail(u, vPosition.x, vPosition.y, positionView.length());
-                const n = vec3(slope.x.add(detail.slopeX).negate(), slope.y.add(detail.slopeY).negate(), 1).normalize();
+                const distance = positionView.length();
+                const detail = oceanDetail(u, vPosition.x, vPosition.y, distance);
+                let sx = slope.x.add(detail.slopeX), sy = slope.y.add(detail.slopeY);
+                if (atlasNormal) {
+                    const tex = oceanTextureSlope(u, atlasNormal, vPosition.x, vPosition.y, distance);
+                    sx = sx.add(tex.slopeX);
+                    sy = sy.add(tex.slopeY);
+                }
+                const n = vec3(sx.negate(), sy.negate(), 1).normalize();
                 return transformNormalToView(n);
             } )();
 
             function shading() {
-                const depth = max(0, terrainHeightAtNode(vPosition.x, vPosition.y.negate()).negate());
-                return oceanColor(u, depth, vPosition.z, vPosition.x, vPosition.y);
+                // The waves evaluated per pixel, at full height: the geometry's waves fade out towards the outer ring
+                // (and the grid is coarse), but the tint follows the wave surface everywhere.
+                const surface = oceanWaves(u, vPosition.x, vPosition.y).height;
+                const depth = max(0, surface.sub(terrainHeightAtNode(vPosition.x, vPosition.y.negate())));
+                const tint = atlasColor ? oceanTextureColor(u, atlasColor, vPosition.x, vPosition.y, positionView.length()) : null;
+                return oceanColor(u, depth, surface, vPosition.x, vPosition.y, tint);
             }
 
             waterMaterial.colorNode = Fn( () => vec4(shading().color, 1) )();

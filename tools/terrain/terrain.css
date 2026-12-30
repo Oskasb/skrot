@@ -33,6 +33,9 @@
 .ocean-color span:first-child { flex: 1; }
 .ocean-color input[type=color] { width: 44px; height: 24px; padding: 0; border: 1px solid var(--panel-border); border-radius: 4px; background: none; }
 .ocean-color .hex { width: 64px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.ocean-tile { margin: 6px 0; }
+.ocean-tile .head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.ocean-tile canvas { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--panel-border); border-radius: 4px; cursor: pointer; image-rendering: auto; }
 
 /* Roads */
 #road-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; }

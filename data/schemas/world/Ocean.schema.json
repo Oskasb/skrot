@@ -1,91 +1,347 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ocean",
-  "description": "Parameters of the ocean surface shader (client/js/3d/three/water/Ocean.js). The surface follows a sum of Gerstner waves whose wavelengths fall off by a non-integer ratio and whose directions spread by golden-angle steps, with their amplitude modulated by low-frequency noise (wave groups), so the pattern does not repeat; shorter detail waves add to the normals only and fade with distance. Water depth below sea level, read from the terrain heights, blends the shallow and deep colours and drives the shore foam.",
+  "description": "Parameters of the ocean surface shader (client/js/3d/three/water/Ocean.js). The surface follows a sum of Gerstner waves whose wavelengths fall off by a non-integer ratio and whose directions spread by golden-angle steps, with their amplitude modulated by low-frequency noise (wave groups), so the pattern does not repeat; shorter detail waves add to the normals only and fade with distance. Water depth below sea level, read from the terrain heights, blends the shallow and deep colours and drives the shore foam. Optional texture layers from the ground tile atlas add colour and normal detail.",
   "type": "object",
   "properties": {
-    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
     "data": {
       "type": "object",
       "properties": {
-        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
         "colors": {
           "type": "object",
           "properties": {
-            "deep": {"description": "Water colour over deep water.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
-            "shallow": {"description": "Water colour over shallow water.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
-            "foam": {"description": "Foam colour.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
+            "deep": {
+              "description": "Water colour over deep water.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "shallow": {
+              "description": "Water colour over shallow water.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "foam": {
+              "description": "Foam colour.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
           },
-          "required": ["deep", "shallow", "foam"],
+          "required": [
+            "deep",
+            "shallow",
+            "foam"
+          ],
           "additionalProperties": false
         },
         "depth": {
           "type": "object",
           "properties": {
-            "shallow": {"description": "Depth (m) down to which the water has the shallow colour.", "type": "number", "minimum": 0},
-            "deep": {"description": "Depth (m) from which it has the deep colour.", "type": "number", "minimum": 0}
+            "shallow": {
+              "description": "Depth (m) down to which the water has the shallow colour.",
+              "type": "number",
+              "minimum": 0
+            },
+            "deep": {
+              "description": "Depth (m) from which it has the deep colour.",
+              "type": "number",
+              "minimum": 0
+            }
           },
-          "required": ["shallow", "deep"],
+          "required": [
+            "shallow",
+            "deep"
+          ],
           "additionalProperties": false
         },
         "surface": {
           "type": "object",
           "properties": {
-            "roughness": {"type": "number", "minimum": 0, "maximum": 1},
-            "metalness": {"type": "number", "minimum": 0, "maximum": 1}
+            "roughness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
           },
-          "required": ["roughness", "metalness"],
+          "required": [
+            "roughness",
+            "metalness"
+          ],
           "additionalProperties": false
         },
         "waves": {
           "description": "The waves that move the surface.",
           "type": "object",
           "properties": {
-            "count": {"description": "Number of waves (1..8).", "type": "integer", "minimum": 1, "maximum": 8},
-            "amplitude": {"description": "Amplitude of the longest wave (m).", "type": "number", "minimum": 0},
-            "wavelength": {"description": "Wavelength of the longest wave (m).", "type": "number", "exclusiveMinimum": 0},
-            "lengthFalloff": {"description": "Each next wave's wavelength as a share of the previous one.", "type": "number", "exclusiveMinimum": 0, "maximum": 1},
-            "amplitudeFalloff": {"description": "Each next wave's amplitude as a share of the previous one.", "type": "number", "minimum": 0, "maximum": 1},
-            "direction": {"description": "Main direction the waves travel (degrees, 0 = +X, 90 = +Z).", "type": "number"},
-            "spread": {"description": "How far the wave directions spread round the main direction (degrees).", "type": "number", "minimum": 0, "maximum": 180},
-            "speed": {"description": "Speed factor on deep-water wave speed.", "type": "number", "minimum": 0},
-            "steepness": {"description": "Gerstner steepness: sharper crests and wider troughs (0..1).", "type": "number", "minimum": 0, "maximum": 1},
-            "groupSize": {"description": "Size of the wave groups (m): the reach of the noise that varies the amplitude.", "type": "number", "exclusiveMinimum": 0},
-            "groupStrength": {"description": "How much the wave groups vary the amplitude (0..1).", "type": "number", "minimum": 0, "maximum": 1}
+            "count": {
+              "description": "Number of waves (1..8).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "amplitude": {
+              "description": "Amplitude of the longest wave (m).",
+              "type": "number",
+              "minimum": 0
+            },
+            "wavelength": {
+              "description": "Wavelength of the longest wave (m).",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lengthFalloff": {
+              "description": "Each next wave's wavelength as a share of the previous one.",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "amplitudeFalloff": {
+              "description": "Each next wave's amplitude as a share of the previous one.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "direction": {
+              "description": "Main direction the waves travel (degrees, 0 = +X, 90 = +Z).",
+              "type": "number"
+            },
+            "spread": {
+              "description": "How far the wave directions spread round the main direction (degrees).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180
+            },
+            "speed": {
+              "description": "Speed factor on deep-water wave speed.",
+              "type": "number",
+              "minimum": 0
+            },
+            "steepness": {
+              "description": "Gerstner steepness: sharper crests and wider troughs (0..1).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "groupSize": {
+              "description": "Size of the wave groups (m): the reach of the noise that varies the amplitude.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "groupStrength": {
+              "description": "How much the wave groups vary the amplitude (0..1).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
           },
-          "required": ["count", "amplitude", "wavelength", "lengthFalloff", "amplitudeFalloff", "direction", "spread", "speed", "steepness", "groupSize", "groupStrength"],
+          "required": [
+            "count",
+            "amplitude",
+            "wavelength",
+            "lengthFalloff",
+            "amplitudeFalloff",
+            "direction",
+            "spread",
+            "speed",
+            "steepness",
+            "groupSize",
+            "groupStrength"
+          ],
           "additionalProperties": false
         },
         "detail": {
           "description": "Shorter waves that only shade the surface (normals).",
           "type": "object",
           "properties": {
-            "count": {"description": "Number of detail waves (1..8).", "type": "integer", "minimum": 1, "maximum": 8},
-            "wavelength": {"description": "Wavelength of the longest detail wave (m).", "type": "number", "exclusiveMinimum": 0},
-            "strength": {"description": "Slope of the detail waves.", "type": "number", "minimum": 0},
-            "speed": {"description": "Speed factor on deep-water wave speed.", "type": "number", "minimum": 0},
-            "fadeDistance": {"description": "Distance (m) over which the detail fades out.", "type": "number", "exclusiveMinimum": 0}
+            "count": {
+              "description": "Number of detail waves (1..8).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "wavelength": {
+              "description": "Wavelength of the longest detail wave (m).",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "strength": {
+              "description": "Slope of the detail waves.",
+              "type": "number",
+              "minimum": 0
+            },
+            "speed": {
+              "description": "Speed factor on deep-water wave speed.",
+              "type": "number",
+              "minimum": 0
+            },
+            "fadeDistance": {
+              "description": "Distance (m) over which the detail fades out.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
           },
-          "required": ["count", "wavelength", "strength", "speed", "fadeDistance"],
+          "required": [
+            "count",
+            "wavelength",
+            "strength",
+            "speed",
+            "fadeDistance"
+          ],
           "additionalProperties": false
         },
         "foam": {
           "type": "object",
           "properties": {
-            "shoreDepth": {"description": "Depth (m) up to which shore foam forms.", "type": "number", "minimum": 0},
-            "shore": {"description": "Shore foam strength (0..1).", "type": "number", "minimum": 0, "maximum": 1},
-            "crest": {"description": "Crest foam strength (0..1).", "type": "number", "minimum": 0, "maximum": 1},
-            "crestHeight": {"description": "Share of the wave height above which crests foam (0..1).", "type": "number", "minimum": 0, "maximum": 1},
-            "scale": {"description": "Size of the foam patches (m).", "type": "number", "exclusiveMinimum": 0}
+            "shoreDepth": {
+              "description": "Depth (m) up to which shore foam forms.",
+              "type": "number",
+              "minimum": 0
+            },
+            "shore": {
+              "description": "Shore foam strength (0..1).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "crest": {
+              "description": "Crest foam strength (0..1).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "crestHeight": {
+              "description": "Share of the wave height above which crests foam (0..1).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "scale": {
+              "description": "Size of the foam patches (m).",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
           },
-          "required": ["shoreDepth", "shore", "crest", "crestHeight", "scale"],
+          "required": [
+            "shoreDepth",
+            "shore",
+            "crest",
+            "crestHeight",
+            "scale"
+          ],
+          "additionalProperties": false
+        },
+        "textures": {
+          "description": "Texture layers from the ground tile atlas (the ocean material's texture_ground8x8 and its normal map, 8 x 8 tiles): one tile repeated over the water. Each is sampled twice - a second, larger layer, turned and scrolling another way - and blended, so the tile does not repeat visibly; both fade out with distance.",
+          "type": "object",
+          "properties": {
+            "colorTile": {
+              "description": "Atlas tile [column, row] of the colour texture (0..7; row 0 at the top).",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "colorScale": {
+              "description": "Size of one repeat of the colour texture (m).",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "colorStrength": {
+              "description": "How much the colour texture shows in the water colour (0 = off).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "colorScrollSpeed": {
+              "description": "Scroll speed of the colour texture (m/s).",
+              "type": "number",
+              "minimum": 0
+            },
+            "colorScrollDirection": {
+              "description": "Scroll direction of the colour texture (degrees, 0 = +X, 90 = +Z).",
+              "type": "number"
+            },
+            "normalTile": {
+              "description": "Atlas tile [column, row] of the normal map.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "normalScale": {
+              "description": "Size of one repeat of the normal map (m).",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "normalStrength": {
+              "description": "Slope the normal map adds (0 = off).",
+              "type": "number",
+              "minimum": 0
+            },
+            "normalScrollSpeed": {
+              "description": "Scroll speed of the normal map (m/s).",
+              "type": "number",
+              "minimum": 0
+            },
+            "normalScrollDirection": {
+              "description": "Scroll direction of the normal map (degrees).",
+              "type": "number"
+            },
+            "fadeDistance": {
+              "description": "Distance (m) over which the textures fade out.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "colorTile",
+            "colorScale",
+            "colorStrength",
+            "colorScrollSpeed",
+            "colorScrollDirection",
+            "normalTile",
+            "normalScale",
+            "normalStrength",
+            "normalScrollSpeed",
+            "normalScrollDirection",
+            "fadeDistance"
+          ],
           "additionalProperties": false
         }
       },
-      "required": ["id", "colors", "depth", "surface", "waves", "detail", "foam"],
+      "required": [
+        "id",
+        "colors",
+        "depth",
+        "surface",
+        "waves",
+        "detail",
+        "foam"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["_meta", "data"],
+  "required": [
+    "_meta",
+    "data"
+  ],
   "additionalProperties": false
 }

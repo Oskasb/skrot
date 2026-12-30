@@ -10,13 +10,18 @@
 // Water depth below sea level comes from the terrain height texture; it blends the shallow and deep colours and drives
 // the shore foam. Crest foam forms where the waves are high.
 //
+// Optional texture layers (oceanTextureColor / oceanTextureSlope) repeat one tile of the ground atlas - the colour
+// texture and normal map the ocean material loads - over the water: each is sampled twice, the second layer larger,
+// turned and scrolling another way, and blended so the tile does not repeat visibly. A tile is repeated with fract(),
+// so the samples use explicit gradients of the continuous coordinate (no mip seams at the repeat edges).
+//
 // The same waves run on the CPU (oceanSurfaceHeight) for buoyancy: the shader reads the ocean's own time uniform, set
 // from the game time each frame, and the wave groups use a JavaScript port of the MaterialX Perlin noise the shader
 // uses, so floating bodies follow the visible surface.
 
-import { Color } from "../../../../../libs/three/Three.Core.js";
+import { Color, Vector2 } from "../../../../../libs/three/Three.Core.js";
 import {
-    clamp, cos, float, max, mix, mx_noise_float, sin, smoothstep, sqrt, uniform, vec2, vec3,
+    clamp, cos, dFdx, dFdy, float, fract, max, mix, mx_noise_float, sin, smoothstep, sqrt, uniform, vec2, vec3,
 } from "../../../../../libs/three/Three.TSL.js";
 
 const MAX_WAVES = 8;
@@ -34,7 +39,18 @@ const OCEAN_DEFAULTS = {
     waves: { count: 6, amplitude: 1.2, wavelength: 180, lengthFalloff: 0.71, amplitudeFalloff: 0.68, direction: 30, spread: 70, speed: 1, steepness: 0.45, groupSize: 900, groupStrength: 0.6 },
     detail: { count: 6, wavelength: 24, strength: 0.6, speed: 1, fadeDistance: 900 },
     foam: { shoreDepth: 1.5, shore: 0.8, crest: 0.35, crestHeight: 0.75, scale: 14 },
+    textures: {
+        colorTile: [3, 7], colorScale: 60, colorStrength: 0.35, colorScrollSpeed: 0.4, colorScrollDirection: 20,
+        normalTile: [3, 7], normalScale: 30, normalStrength: 0.8, normalScrollSpeed: 0.6, normalScrollDirection: 40,
+        fadeDistance: 1500,
+    },
 };
+
+const ATLAS_TILES = 8; // tiles per side of the ground atlas
+const TILE_PAD = 0.012; // share of a tile kept clear of its edges (filtering would bleed in the neighbours)
+const LAYER2_SCALE = 2.618; // second texture layer: larger by the golden ratio squared ...
+const LAYER2_TURN = 0.646; // ... turned 37 degrees ...
+const LAYER2_SCROLL_TURN = 1.05; // ... and scrolling 60 degrees to the side, at 0.73 of the speed
 
 /** The uniforms the ocean shader reads (one set per ocean). */
 function createOceanUniforms() {
@@ -48,6 +64,9 @@ function createOceanUniforms() {
         amplitudeSum: uniform(1),
         detailCount: uniform(6), detailWavelength: uniform(24), detailStrength: uniform(0.6), detailSpeed: uniform(1), detailFade: uniform(900),
         shoreDepth: uniform(1.5), shoreFoam: uniform(0.8), crestFoam: uniform(0.3), crestHeight: uniform(0.75), foamScale: uniform(14),
+        colorTile: uniform(new Vector2(3, 7)), colorScale: uniform(60), colorStrength: uniform(0.35), colorScroll: uniform(new Vector2()), colorScroll2: uniform(new Vector2()),
+        normalTile: uniform(new Vector2(3, 7)), normalScale: uniform(30), normalStrength: uniform(0.8), normalScroll: uniform(new Vector2()), normalScroll2: uniform(new Vector2()),
+        textureFade: uniform(1500),
     };
 }
 
@@ -95,6 +114,23 @@ function applyOceanParams(u, data) {
     u.crestFoam.value = f.crest;
     u.crestHeight.value = f.crestHeight;
     u.foamScale.value = f.scale;
+    const t = p.textures;
+    // Scroll velocities in plane coordinates (local y = -world z); the second layer's is turned and slower.
+    const scroll = (speed, deg, turn, factor) => {
+        const a = (deg * Math.PI) / 180 + turn;
+        return new Vector2(Math.cos(a) * speed * factor, -Math.sin(a) * speed * factor);
+    };
+    u.colorTile.value.set(t.colorTile[0], t.colorTile[1]);
+    u.colorScale.value = t.colorScale;
+    u.colorStrength.value = t.colorStrength;
+    u.colorScroll.value.copy(scroll(t.colorScrollSpeed, t.colorScrollDirection, 0, 1));
+    u.colorScroll2.value.copy(scroll(t.colorScrollSpeed, t.colorScrollDirection, LAYER2_SCROLL_TURN, 0.73));
+    u.normalTile.value.set(t.normalTile[0], t.normalTile[1]);
+    u.normalScale.value = t.normalScale;
+    u.normalStrength.value = t.normalStrength;
+    u.normalScroll.value.copy(scroll(t.normalScrollSpeed, t.normalScrollDirection, 0, 1));
+    u.normalScroll2.value.copy(scroll(t.normalScrollSpeed, t.normalScrollDirection, LAYER2_SCROLL_TURN, 0.73));
+    u.textureFade.value = t.fadeDistance;
     return p;
 }
 
@@ -153,14 +189,53 @@ function oceanDetail(u, x, y, distance) {
  * Water colour and foam amount at a point: depth below sea level (m, >= 0), the wave height there (m) and the point
  * (local x / y) for the foam noise. TSL.
  */
-function oceanColor(u, depth, waveHeight, x, y) {
-    const water = mix(u.shallow, u.deep, smoothstep(u.depthShallow, u.depthDeep, depth));
+function oceanColor(u, depth, waveHeight, x, y, tint = null) {
+    let water = mix(u.shallow, u.deep, smoothstep(u.depthShallow, u.depthDeep, depth));
+    if (tint) water = mix(water, tint.rgb, tint.amount);
     const patches = mx_noise_float(vec3(x.div(u.foamScale), y.div(u.foamScale), u.time.mul(0.25))).mul(0.5).add(0.5);
     const shore = float(1).sub(smoothstep(0, u.shoreDepth, depth)).mul(u.shoreFoam).mul(patches.mul(0.7).add(0.3));
     const crestLevel = waveHeight.div(u.amplitudeSum);
     const crest = smoothstep(u.crestHeight, 1, crestLevel).mul(u.crestFoam).mul(patches);
     const foam = clamp(shore.add(crest), 0, 1);
     return { color: mix(water, u.foam, foam), foam };
+}
+
+/**
+ * One atlas tile repeated over plane coordinates (x, y): repeat size `scale` (m), scrolling by `scroll` (m/s),
+ * turned by `turn` (radians). Returns the texture sample (TSL vec4).
+ */
+function atlasLayer(u, tex, tile, x, y, scale, scroll, turn) {
+    const c = Math.cos(turn), s = Math.sin(turn);
+    const px = x.sub(scroll.x.mul(u.time)), py = y.sub(scroll.y.mul(u.time));
+    const coord = vec2(px.mul(c).sub(py.mul(s)), px.mul(s).add(py.mul(c))).div(scale);
+    const span = (1 - 2 * TILE_PAD) / ATLAS_TILES;
+    const uvNode = tile.add(fract(coord).mul(1 - 2 * TILE_PAD).add(TILE_PAD)).div(ATLAS_TILES);
+    // Gradients of the continuous coordinate: fract() jumps at the repeat edges, the mip level must not.
+    return tex.sample(uvNode).grad(dFdx(coord).mul(span), dFdy(coord).mul(span));
+}
+
+/** How much the textures show at a distance (m). */
+function textureFade(u, distance) {
+    return clamp(float(1).sub(distance.div(u.textureFade)), 0, 1);
+}
+
+/** The colour texture at a point: rgb, and how much of it to blend into the water colour. TSL. */
+function oceanTextureColor(u, tex, x, y, distance) {
+    const a = atlasLayer(u, tex, u.colorTile, x, y, u.colorScale, u.colorScroll, 0);
+    const b = atlasLayer(u, tex, u.colorTile, x, y, u.colorScale.mul(LAYER2_SCALE), u.colorScroll2, LAYER2_TURN);
+    return { rgb: mix(a.rgb, b.rgb, 0.5), amount: u.colorStrength.mul(textureFade(u, distance)) };
+}
+
+/** The normal map at a point, as extra slope (dh/dx, dh/dy) in plane coordinates. TSL. */
+function oceanTextureSlope(u, tex, x, y, distance) {
+    const a = atlasLayer(u, tex, u.normalTile, x, y, u.normalScale, u.normalScroll, 0).xy.mul(2).sub(1);
+    const bRaw = atlasLayer(u, tex, u.normalTile, x, y, u.normalScale.mul(LAYER2_SCALE), u.normalScroll2, LAYER2_TURN).xy.mul(2).sub(1);
+    // The second layer's normals are in its turned frame: turn them back.
+    const c = Math.cos(-LAYER2_TURN), s = Math.sin(-LAYER2_TURN);
+    const b = vec2(bRaw.x.mul(c).sub(bRaw.y.mul(s)), bRaw.x.mul(s).add(bRaw.y.mul(c)));
+    const n = a.add(b).mul(0.5).mul(u.normalStrength).mul(textureFade(u, distance));
+    // A normal (nx, ny, 1) means a slope of (-nx, -ny).
+    return { slopeX: n.x.negate(), slopeY: n.y.negate() };
 }
 
 // ---------------------------------------------------------------------------------------------- CPU waves
@@ -246,4 +321,4 @@ function oceanSurfaceHeight(worldX, worldZ, t = activeOcean ? activeOcean.time.v
     return wavesAt(activeOcean, x, y, t).height;
 }
 
-export { MAX_WAVES, OCEAN_DEFAULTS, createOceanUniforms, oceanParams, applyOceanParams, oceanWaves, oceanDetail, oceanColor, registerOcean, oceanSurfaceHeight, perlinNoise3 };
+export { MAX_WAVES, OCEAN_DEFAULTS, createOceanUniforms, oceanParams, applyOceanParams, oceanWaves, oceanDetail, oceanColor, oceanTextureColor, oceanTextureSlope, registerOcean, oceanSurfaceHeight, perlinNoise3 };

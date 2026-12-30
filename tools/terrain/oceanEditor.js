@@ -40,6 +40,19 @@ const FIELDS = [
 		{ key: 'speed', label: 'Speed', min: 0, max: 3, step: 0.05, unit: '×' },
 		{ key: 'fadeDistance', label: 'Fade distance', min: 50, max: 5000, step: 10, unit: 'm' },
 	] },
+	{ group: 'textures', title: 'Textures', items: [
+		{ key: 'colorTile', label: 'Colour texture tile', type: 'tile', atlas: '/data/assets/images/textures/tiles/ground8x8.png' },
+		{ key: 'colorStrength', label: 'Colour strength', min: 0, max: 1, step: 0.01 },
+		{ key: 'colorScale', label: 'Colour repeat size', min: 2, max: 400, step: 1, unit: 'm' },
+		{ key: 'colorScrollSpeed', label: 'Colour scroll speed', min: 0, max: 5, step: 0.05, unit: 'm/s' },
+		{ key: 'colorScrollDirection', label: 'Colour scroll direction', min: 0, max: 360, step: 1, unit: '°' },
+		{ key: 'normalTile', label: 'Normal map tile', type: 'tile', atlas: '/data/assets/images/textures/tiles/ground8x8nm.png' },
+		{ key: 'normalStrength', label: 'Normal strength', min: 0, max: 3, step: 0.05 },
+		{ key: 'normalScale', label: 'Normal repeat size', min: 2, max: 400, step: 1, unit: 'm' },
+		{ key: 'normalScrollSpeed', label: 'Normal scroll speed', min: 0, max: 5, step: 0.05, unit: 'm/s' },
+		{ key: 'normalScrollDirection', label: 'Normal scroll direction', min: 0, max: 360, step: 1, unit: '°' },
+		{ key: 'fadeDistance', label: 'Texture fade distance', min: 100, max: 6000, step: 10, unit: 'm' },
+	] },
 	{ group: 'foam', title: 'Foam', items: [
 		{ key: 'shoreDepth', label: 'Shore foam to', min: 0, max: 10, step: 0.1, unit: 'm' },
 		{ key: 'shore', label: 'Shore foam', min: 0, max: 1, step: 0.01 },
@@ -113,6 +126,28 @@ class OceanEditor {
 			s.innerHTML = `<h2>${section.title}</h2>`;
 			for (const f of section.items) {
 				const row = document.createElement('div');
+				if (f.type === 'tile') {
+					row.className = 'ocean-tile';
+					row.innerHTML = `<div class="head"><span>${f.label}</span><span class="value muted"></span></div><canvas width="256" height="256" title="Click a tile of the atlas"></canvas>`;
+					const canvas = row.querySelector('canvas');
+					const ctl = { group: section.group, key: f.key, input: canvas, value: row.querySelector('.value'), field: f, image: new Image() };
+					ctl.image.onload = () => this.drawTile(ctl);
+					ctl.image.src = f.atlas;
+					canvas.addEventListener('click', (e) => {
+						const r = canvas.getBoundingClientRect();
+						const col = Math.min(7, Math.floor(((e.clientX - r.left) / r.width) * 8));
+						const rowIndex = Math.min(7, Math.floor(((e.clientY - r.top) / r.height) * 8));
+						this.before = this.snapshot();
+						this.doc.data[ctl.group][ctl.key] = [col, rowIndex];
+						this.show(ctl);
+						this.apply();
+						this.onChange();
+						this.commit();
+					});
+					this.controls.push(ctl);
+					s.appendChild(row);
+					continue;
+				}
 				if (f.type === 'color') {
 					row.className = 'row ocean-color';
 					row.innerHTML = `<span>${f.label}</span><input type="color"><span class="muted hex"></span>`;
@@ -151,9 +186,35 @@ class OceanEditor {
 		if (before && JSON.stringify(before.data) !== JSON.stringify(this.doc.data)) this.onEdit(before);
 	}
 
+	/** Atlas picker: the atlas with an 8 x 8 grid and the chosen tile outlined. */
+	drawTile(ctl) {
+		const canvas = ctl.input;
+		const ctx = canvas.getContext('2d');
+		const n = canvas.width;
+		ctx.clearRect(0, 0, n, n);
+		if (ctl.image.complete && ctl.image.naturalWidth) ctx.drawImage(ctl.image, 0, 0, n, n);
+		ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+		ctx.lineWidth = 1;
+		for (let i = 1; i < 8; i++) {
+			ctx.beginPath(); ctx.moveTo((i * n) / 8 + 0.5, 0); ctx.lineTo((i * n) / 8 + 0.5, n); ctx.stroke();
+			ctx.beginPath(); ctx.moveTo(0, (i * n) / 8 + 0.5); ctx.lineTo(n, (i * n) / 8 + 0.5); ctx.stroke();
+		}
+		const v = this.doc && this.doc.data[ctl.group] && this.doc.data[ctl.group][ctl.key];
+		if (v) {
+			ctx.strokeStyle = '#ffd54a';
+			ctx.lineWidth = 3;
+			ctx.strokeRect((v[0] * n) / 8 + 1.5, (v[1] * n) / 8 + 1.5, n / 8 - 3, n / 8 - 3);
+		}
+	}
+
 	show(ctl) {
 		const v = this.doc.data[ctl.group][ctl.key];
 		const f = ctl.field;
+		if (f.type === 'tile') {
+			ctl.value.textContent = v ? `column ${v[0]}, row ${v[1]}` : '';
+			this.drawTile(ctl);
+			return;
+		}
 		ctl.value.textContent = f.type === 'color' ? v : `${(+v).toFixed(f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0)}${f.unit ? ' ' + f.unit : ''}`;
 	}
 
@@ -162,7 +223,7 @@ class OceanEditor {
 		for (const ctl of this.controls) {
 			const v = this.doc.data[ctl.group] && this.doc.data[ctl.group][ctl.key];
 			if (v === undefined) continue;
-			if (document.activeElement !== ctl.input) ctl.input.value = v;
+			if (ctl.field.type !== 'tile' && document.activeElement !== ctl.input) ctl.input.value = v;
 			this.show(ctl);
 		}
 	}
