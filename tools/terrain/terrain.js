@@ -657,6 +657,7 @@ async function saveAll(auto = false) {
 		await loadIndex();
 		await checkRoadsOnDisk(); // before anything: the composed files depend on the roads too
 		const plan = savePlan();
+		if (plan.ocean) await oceanEditor.checkOnDisk();
 		if (plan.heights || plan.baseHeights) {
 			const desc = await fetchDoc(access.heightsDoc);
 			const path = filePath(desc.doc.data.heights);

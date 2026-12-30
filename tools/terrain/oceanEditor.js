@@ -54,6 +54,9 @@ const FIELDS = [
 		{ key: 'normalScrollSpeed', label: 'Normal scroll speed', min: 0, max: 5, step: 0.05, unit: 'm/s' },
 		{ key: 'normalScrollDirection', label: 'Normal scroll direction', min: 0, max: 360, step: 1, unit: '°' },
 		{ key: 'fadeDistance', label: 'Texture fade distance', min: 100, max: 6000, step: 10, unit: 'm' },
+		{ key: 'normalMacroStrength', label: 'Macro normal strength', min: 0, max: 3, step: 0.05 },
+		{ key: 'normalMacroScale', label: 'Macro normal repeat size', min: 50, max: 5000, step: 10, unit: 'm' },
+		{ key: 'normalMacroFadeIn', label: 'Macro normal full from', min: 0, max: 6000, step: 10, unit: 'm' },
 	] },
 	{ group: 'foam', title: 'Foam', items: [
 		{ key: 'shoreDepth', label: 'Shore foam to', min: 0, max: 10, step: 0.1, unit: 'm' },
@@ -118,6 +121,18 @@ class OceanEditor {
 
 	markSaved() {
 		this.onDisk = JSON.stringify(this.doc.data);
+	}
+
+	/**
+	 * Refuse to save over an ocean document that changed on disk since this tab loaded or saved it (another tab or
+	 * tool): saving would drop those changes, including groups this tab does not know about.
+	 */
+	async checkOnDisk() {
+		let data = null;
+		try { data = (await fetchDoc(this.docId)).doc.data; } catch (e) { return; }
+		if (JSON.stringify(data) !== this.onDisk) {
+			throw new Error('The ocean document changed on disk since this tab loaded it (another tab or tool saved it). Nothing was saved: saving now would overwrite those changes. Reload the tool to pick them up.');
+		}
 	}
 
 	/** Build the controls into a container. */

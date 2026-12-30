@@ -252,7 +252,7 @@
           "additionalProperties": false
         },
         "textures": {
-          "description": "Texture layers from the ground tile atlas (the ocean material's texture_ground8x8 and its normal map, 8 x 8 tiles): one tile repeated over the water. Each is sampled twice - a second, larger layer, turned and scrolling another way - and blended, so the tile does not repeat visibly; both fade out with distance.",
+          "description": "Texture layers from the ground tile atlas (the ocean material's texture_ground8x8 and its normal map, 8 x 8 tiles): one tile repeated over the water. Each is sampled twice - a second, larger layer, turned and scrolling another way - and blended, so the tile does not repeat visibly; both fade out with distance, while a macro layer of the normal map (a much larger repeat) fades in.",
           "type": "object",
           "properties": {
             "colorTile": {
@@ -320,6 +320,21 @@
               "description": "Distance (m) over which the textures fade out.",
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "normalMacroScale": {
+              "description": "Repeat size (m) of the macro normal layer: the normal map tile again at a much larger scale, for the view from high up and far out.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "normalMacroStrength": {
+              "description": "Slope the macro normal layer adds at full strength (0 = off).",
+              "type": "number",
+              "minimum": 0
+            },
+            "normalMacroFadeIn": {
+              "description": "Distance (m) at which the macro normal layer reaches full strength (it fades in from the camera).",
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [

@@ -15,7 +15,9 @@
 // Optional texture layers (oceanTextureColor / oceanTextureSlope) repeat one tile of the ground atlas - the colour
 // texture and normal map the ocean material loads - over the water: each is sampled twice, the second layer larger,
 // turned and scrolling another way, and blended so the tile does not repeat visibly. A tile is repeated with fract(),
-// so the samples use explicit gradients of the continuous coordinate (no mip seams at the repeat edges).
+// so the samples use explicit gradients of the continuous coordinate (no mip seams at the repeat edges). The normal
+// map also has a macro layer - the same tile at a much larger repeat size - that fades in with distance instead of out,
+// so the surface keeps its shading from high up and far out.
 //
 // The same waves run on the CPU (oceanSurfaceHeight) for buoyancy: the shader reads the ocean's own time uniform, set
 // from the game time each frame, and the wave groups use a JavaScript port of the MaterialX Perlin noise the shader
@@ -45,6 +47,7 @@ const OCEAN_DEFAULTS = {
         colorTile: [3, 7], colorScale: 60, colorStrength: 0.35, colorScrollSpeed: 0.4, colorScrollDirection: 20,
         normalTile: [3, 7], normalScale: 30, normalStrength: 0.8, normalScrollSpeed: 0.6, normalScrollDirection: 40,
         fadeDistance: 1500,
+        normalMacroScale: 600, normalMacroStrength: 0.6, normalMacroFadeIn: 600,
     },
 };
 
@@ -74,6 +77,7 @@ function createOceanUniforms() {
         colorTile: uniform(new Vector2(3, 7)), colorScale: uniform(60), colorStrength: uniform(0.35), colorScroll: uniform(new Vector2()), colorScroll2: uniform(new Vector2()),
         normalTile: uniform(new Vector2(3, 7)), normalScale: uniform(30), normalStrength: uniform(0.8), normalScroll: uniform(new Vector2()), normalScroll2: uniform(new Vector2()),
         textureFade: uniform(1500),
+        normalMacroScale: uniform(600), normalMacroStrength: uniform(0.6), normalMacroFadeIn: uniform(600),
     };
 }
 
@@ -140,6 +144,9 @@ function applyOceanParams(u, data) {
     u.normalScroll.value.copy(scroll(t.normalScrollSpeed, t.normalScrollDirection, 0, 1));
     u.normalScroll2.value.copy(scroll(t.normalScrollSpeed, t.normalScrollDirection, LAYER2_SCROLL_TURN, 0.73));
     u.textureFade.value = t.fadeDistance;
+    u.normalMacroScale.value = t.normalMacroScale;
+    u.normalMacroStrength.value = t.normalMacroStrength;
+    u.normalMacroFadeIn.value = Math.max(t.normalMacroFadeIn, 1);
     return p;
 }
 
@@ -241,14 +248,25 @@ function oceanTextureColor(u, tex, x, y, distance) {
     return { rgb: mix(a.rgb, b.rgb, 0.5), amount: u.colorStrength.mul(textureFade(u, distance)) };
 }
 
-/** The normal map at a point, as extra slope (dh/dx, dh/dy) in plane coordinates. TSL. */
-function oceanTextureSlope(u, tex, x, y, distance) {
-    const a = atlasLayer(u, tex, u.normalTile, x, y, u.normalScale, u.normalScroll, 0).xy.mul(2).sub(1);
-    const bRaw = atlasLayer(u, tex, u.normalTile, x, y, u.normalScale.mul(LAYER2_SCALE), u.normalScroll2, LAYER2_TURN).xy.mul(2).sub(1);
+/** The normal map's xy at a repeat size, from two blended layers (the second larger and turned, turned back). TSL. */
+function normalPair(u, tex, x, y, scale) {
+    const a = atlasLayer(u, tex, u.normalTile, x, y, scale, u.normalScroll, 0).xy.mul(2).sub(1);
+    const bRaw = atlasLayer(u, tex, u.normalTile, x, y, scale.mul(LAYER2_SCALE), u.normalScroll2, LAYER2_TURN).xy.mul(2).sub(1);
     // The second layer's normals are in its turned frame: turn them back.
     const c = Math.cos(-LAYER2_TURN), s = Math.sin(-LAYER2_TURN);
     const b = vec2(bRaw.x.mul(c).sub(bRaw.y.mul(s)), bRaw.x.mul(s).add(bRaw.y.mul(c)));
-    const n = a.add(b).mul(0.5).mul(u.normalStrength).mul(textureFade(u, distance));
+    return a.add(b).mul(0.5);
+}
+
+/**
+ * The normal map at a point, as extra slope (dh/dx, dh/dy) in plane coordinates: the near layer fading out with
+ * distance, and the macro layer (much larger repeat) fading in, for the view from high up and far out. TSL.
+ */
+function oceanTextureSlope(u, tex, x, y, distance) {
+    const near = normalPair(u, tex, x, y, u.normalScale).mul(u.normalStrength).mul(textureFade(u, distance));
+    const macroWeight = smoothstep(0, u.normalMacroFadeIn, distance).mul(u.normalMacroStrength);
+    const macro = normalPair(u, tex, x, y, u.normalMacroScale).mul(macroWeight);
+    const n = near.add(macro);
     // A normal (nx, ny, 1) means a slope of (-nx, -ny).
     return { slopeX: n.x.negate(), slopeY: n.y.negate() };
 }
