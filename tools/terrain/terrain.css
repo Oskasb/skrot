@@ -46,4 +46,27 @@
 	font: inherit;
 }
 #node-props .row { margin: 4px 0; }
+#roads-mode { margin-bottom: 0; }
+.roads-sub { display: none; }
+.roads-sub.active { display: block; }
+.road-type { margin-bottom: 6px; }
+.road-type span, .road-name span { width: 42px; }
+.segmented.grow { flex: 1; margin-bottom: 0; }
+#surface-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+#surface-list button { text-align: left; display: flex; justify-content: space-between; gap: 8px; }
+#surface-list button .muted { font-size: 11px; }
+#surface-list button.active { background: var(--accent); border-color: var(--accent-hover); }
+#surface-list button.active .muted { color: inherit; opacity: 0.85; }
+#surface-list .empty { font-size: 11px; }
+.ends-grid { display: grid; grid-template-columns: 74px 1fr 1fr; gap: 4px 6px; align-items: center; margin: 6px 0; }
+.ends-grid input {
+	min-width: 0;
+	background: var(--field);
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	padding: 3px 5px;
+	font: inherit;
+}
+#surface-props input:disabled, #surface-props select:disabled { opacity: 0.5; }
 #ground-preview { display: block; width: 100%; aspect-ratio: 1; margin-top: 6px; border: 1px solid var(--panel-border); border-radius: 4px; background: #000; image-rendering: pixelated; }

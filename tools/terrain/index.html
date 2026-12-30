@@ -106,6 +106,14 @@
 
 	<div class="tab-panel" data-tab="roads">
 	<section>
+		<div class="segmented" id="roads-mode">
+			<button data-sub="splines" title="Road splines">Splines</button>
+			<button data-sub="surfaces" title="Runways and aprons: rectangles on the ground map's texel grid">Surfaces</button>
+		</div>
+	</section>
+
+	<div class="roads-sub" data-sub="splines">
+	<section>
 		<h2>Roads</h2>
 		<div id="road-list"></div>
 		<div class="se-actions">
@@ -118,10 +126,12 @@
 	<section id="road-props">
 		<h2>Road</h2>
 		<div class="row road-name"><span>Name</span><input id="road-name" type="text" spellcheck="false"></div>
+		<div class="row road-type"><span>Type</span><select id="road-type"></select></div>
 		<div class="slider" data-key="roadWidth" data-min="1" data-max="40" data-step="0.5" data-unit="m" data-label="Width"></div>
 		<div class="slider" data-key="roadShoulder" data-min="0" data-max="30" data-step="0.5" data-unit="m" data-label="Shoulder"></div>
 		<div class="slider" data-key="roadPaved" data-min="1" data-max="255" data-step="1" data-label="Paved value"></div>
 		<div class="muted small" id="road-paved-hint"></div>
+		<label class="check"><input type="checkbox" id="road-centerline"> White centre line</label>
 		<label class="check"><input type="checkbox" id="road-grade"> Level the terrain under the road</label>
 		<div class="slider" data-key="roadBank" data-min="0" data-max="150" data-step="1" data-unit="m" data-label="Bank"></div>
 		<div class="muted small" id="road-info"></div>
@@ -137,6 +147,54 @@
 			<button id="node-delete" disabled title="Delete or Backspace">Delete node</button>
 		</div>
 	</section>
+	</div>
+
+	<div class="roads-sub" data-sub="surfaces">
+	<section>
+		<h2>Surfaces</h2>
+		<div id="surface-list"></div>
+		<div class="row"><span>New</span>
+			<div class="segmented grow" id="surface-new-type">
+				<button data-type="runway">Runway</button>
+				<button data-type="apron">Apron</button>
+			</div>
+		</div>
+		<div class="se-actions">
+			<button id="surface-delete" disabled title="Delete or Backspace">Delete surface</button>
+		</div>
+		<div class="muted small">Drag on the ground to lay out a new surface, snapped to the ground map's texels (5 m); a runway runs along its longer side and its markings follow the bitmap axes. Click a surface to select it, drag inside to move it, drag an edge or corner to resize it.</div>
+	</section>
+
+	<section id="surface-props">
+		<h2>Surface</h2>
+		<div class="row road-name"><span>Name</span><input id="surface-name" type="text" spellcheck="false"></div>
+		<div class="row road-type"><span>Type</span><select id="surface-type"><option value="runway">Runway</option><option value="apron">Apron</option></select></div>
+		<div class="muted small" id="surface-info"></div>
+		<div id="runway-props">
+			<div class="ends-grid">
+				<span></span><span class="muted" id="end-name-0">-Z end</span><span class="muted" id="end-name-1">+Z end</span>
+				<span>Designator</span><input id="des-0" type="text" maxlength="3" spellcheck="false"><input id="des-1" type="text" maxlength="3" spellcheck="false">
+				<span>Overrun</span><input id="overrun-0" type="number" min="0" step="1"><input id="overrun-1" type="number" min="0" step="1">
+			</div>
+			<label class="check"><input type="checkbox" id="surf-thresholds"> Threshold bars</label>
+			<label class="check"><input type="checkbox" id="surf-touchdown"> Touchdown bars</label>
+			<label class="check"><input type="checkbox" id="surf-centerline"> Centre line</label>
+		</div>
+		<label class="check"><input type="checkbox" id="surf-edges"> Edge lines</label>
+		<div class="slider" data-key="surfShoulder" data-min="0" data-max="10" data-step="1" data-unit="px" data-label="Shoulder"></div>
+		<label class="check"><input type="checkbox" id="surf-grade"> Level the terrain under it</label>
+		<div class="slider" data-key="surfBank" data-min="0" data-max="200" data-step="5" data-unit="m" data-label="Bank"></div>
+		<div class="ends-grid">
+			<span></span><span class="muted" id="end-name-h0">-Z end</span><span class="muted" id="end-name-h1">+Z end</span>
+			<span>Height m</span><input id="sheight-0" type="number" step="0.1"><input id="sheight-1" type="number" step="0.1">
+		</div>
+		<div class="se-actions">
+			<button id="surf-level" title="Both ends at their average height">Level ends</button>
+			<button id="surf-ground" title="End heights from the base terrain">From ground</button>
+		</div>
+		<div class="muted small">Overrun is in texels (5 m) inside the rectangle; designators are read landing over that end (empty: from the axis, with -Z as north). End heights follow the ground when the surface is moved or resized.</div>
+	</section>
+	</div>
 	</div>
 
 	<div class="tab-panel" data-tab="settings">

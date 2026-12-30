@@ -3,7 +3,8 @@
 // A road is a centripetal Catmull-Rom spline through its nodes ([x, y, z], y = road surface height). Applied to the
 // terrain it
 //   - paves the ground map: texels within half the width get the road's blue value (the paved tile); texels on the
-//     shoulders that are natural ground get SHOULDER_PAVED (natural ground texture, plants kept away),
+//     shoulders that are natural ground get SHOULDER_PAVED (natural ground texture, plants kept away); with
+//     `centerline` on, texels on the centre line are white (CENTERLINE, as the taxiways in the map),
 //   - grades the heights (when `grade` is on): texels within half the width (plus half a height texel, so the
 //     triangles under the road are level) take the road height; over `bank` metres beyond that they blend back to
 //     the base terrain with a smoothstep.
@@ -11,6 +12,7 @@
 
 const SAMPLE_STEP = 2; // m between spline samples
 const SHOULDER_PAVED = 10; // blue value: natural ground texture, plants blocked (any value >= 3)
+const CENTERLINE = 232; // blue value: white paved tile, as the taxiway centre lines in the map
 
 const ROAD_DEFAULTS = { name: '', width: 8, shoulder: 4, paved: 100, grade: true, bank: 20 };
 
@@ -148,7 +150,8 @@ function paveGround(road, samples, data, side, texel, x0, z0, x1, z1) {
 	const core = Math.max(road.width / 2, texel * 0.5);
 	rasterize(samples, core + road.shoulder, texel, 0.5, x0, z0, x1, z1, (x, z, d) => {
 		const i = (z * side + x) * 4 + 2;
-		if (d <= core) data[i] = road.paved;
+		if (road.centerline && d <= texel * 0.5) data[i] = CENTERLINE;
+		else if (d <= core) data[i] = road.paved;
 		else if (data[i] < 3) data[i] = SHOULDER_PAVED;
 	});
 }

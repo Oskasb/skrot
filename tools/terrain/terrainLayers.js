@@ -10,6 +10,7 @@
 // objects whose arrays are the base and whose commit recomposes before committing to the GPU.
 
 import { gradeHeights, paveGround, roadReach, sampleBounds, sampleRoad, unionRect } from './roads.js';
+import { gradeSurface, paveSurface, surfaceFootprint } from './surfaces.js';
 
 const HEIGHT_UPLOAD_S = 0.25;
 const GROUND_UPLOAD_S = 0.4;
@@ -35,6 +36,7 @@ class TerrainLayers {
 		this.hasBaseHeights = false; // a base height file was loaded from resources/
 		this.hasBaseGround = false;
 		this.roads = [];
+		this.surfaces = []; // axis-aligned paved areas (runways, aprons), applied after the roads
 		this.samples = new Map(); // road -> spline samples (cached per road object)
 		this.pending = null; // world rect to recompose
 		this.heightUpload = { rect: null, clock: 0 };
@@ -95,6 +97,15 @@ class TerrainLayers {
 		this.samples.clear();
 	}
 
+	setSurfaces(surfaces) {
+		this.surfaces = surfaces;
+	}
+
+	/** World rect a surface affects. */
+	surfaceFootprint(surface) {
+		return surfaceFootprint(surface, this.ground ? this.ground.texelSize : this.spacing / 2, this.spacing);
+	}
+
 	samplesOf(road) {
 		let s = this.samples.get(road);
 		if (!s) { s = sampleRoad(road.nodes); this.samples.set(road, s); }
@@ -113,9 +124,10 @@ class TerrainLayers {
 		return sampleBounds(s, roadReach(road, this.spacing, this.ground ? this.ground.texelSize : this.spacing / 2).any + this.spacing);
 	}
 
-	footprintAll(roads = this.roads) {
+	footprintAll(roads = this.roads, surfaces = this.surfaces) {
 		let r = null;
 		for (const road of roads) r = unionRect(r, this.footprint(road));
+		for (const s of surfaces) r = unionRect(r, this.surfaceFootprint(s));
 		return r;
 	}
 
@@ -137,6 +149,11 @@ class TerrainLayers {
 			if (!road.grade || !overlaps(this.footprint(road), rect)) continue;
 			gradeHeights(road, this.samplesOf(road), live, side, this.spacing, this.offset, this.maxStored, x0, z0, x1, z1);
 		}
+		const texel = this.ground ? this.ground.texelSize : this.spacing / 2;
+		for (const s of this.surfaces) {
+			if (!s.grade || !overlaps(this.surfaceFootprint(s), rect)) continue;
+			gradeSurface(s, live, side, this.spacing, texel, this.offset, this.maxStored, x0, z0, x1, z1);
+		}
 	}
 
 	/** Recompose ground texels [x0..x1] x [z0..z1]: base, then the paved roads. */
@@ -150,6 +167,10 @@ class TerrainLayers {
 		for (const road of this.roads) {
 			if (!overlaps(this.footprint(road), rect)) continue;
 			paveGround(road, this.samplesOf(road), live, side, texel, x0, z0, x1, z1);
+		}
+		for (const s of this.surfaces) {
+			if (!overlaps(this.surfaceFootprint(s), rect)) continue;
+			paveSurface(s, live, side, x0, z0, x1, z1);
 		}
 	}
 

@@ -1,7 +1,7 @@
 // Terrain: the game world (environment, terrain, ocean, plants, forests, buildings) with switches for each part,
 // brushes that shape the terrain heights (raise, lower, flatten, smooth) and save them as the Float32 height grid, and
 // a ground painter for the ground map (biome, vegetation, paved) that decides the ground texture, plants and forests,
-// and road splines paved and graded into the terrain. Sculpt and Paint edit base layers; the terrain the game loads is
+// road splines and axis-aligned surfaces (runways with their markings, aprons) paved and graded into the terrain. Sculpt and Paint edit base layers; the terrain the game loads is
 // base + roads (terrainLayers.js).
 //
 // The world is started the way a scenario with terrain starts it (GameScenario): initEnvironment, shadows,
@@ -33,6 +33,8 @@ import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
 import { TerrainLayers, basePathFor } from './terrainLayers.js';
 import { RoadEditor } from './roadEditor.js';
 import { ROAD_DEFAULTS, sampleRoad } from './roads.js';
+import { SurfaceEditor } from './surfaceEditor.js';
+import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
 
 const ROADS_DOC = 'terrain_roads_w01_20';
 const ROADS_DOC_PATH = 'data/json/assets/world/terrain/terrain_roads_w01_20.json'; // when the index does not list it yet
@@ -62,6 +64,10 @@ const settings = {
 	roadPaved: ROAD_DEFAULTS.paved,
 	roadBank: ROAD_DEFAULTS.bank,
 	roadGrade: ROAD_DEFAULTS.grade,
+	roadsSub: 'splines', // Roads tab: 'splines' | 'surfaces'
+	surfaceType: 'runway', // type of the next surface
+	surfShoulder: 3, // shown for the selected surface
+	surfBank: 40,
 	autoSave: false,
 	autoSaveDelay: 20, // s after the last edit
 	toggles: {},
@@ -168,6 +174,7 @@ let brush = null;
 let painter = null;
 let layers = null; // TerrainLayers: base heights / ground + roads -> the live terrain
 let roadEditor = null;
+let surfaceEditor = null;
 let controls = null;
 const history = { undo: [], redo: [] }; // {tool, stroke}: sculpt and paint strokes in one history
 let store = null;
@@ -230,6 +237,12 @@ function pushRoadEdit(before) {
 	else updateUndoButtons();
 }
 
+/** Push a surface edit made from the panel: before = surfaceEditor.snapshot() taken before it. */
+function pushSurfaceEdit(before) {
+	if (before && JSON.stringify(before.surfaces) !== JSON.stringify(surfaceEditor.surfaces)) pushHistory(surfaceEditor, before);
+	else updateUndoButtons();
+}
+
 function undo() {
 	const entry = history.undo.pop();
 	if (!entry) return;
@@ -274,6 +287,7 @@ function unsaved() {
 	if (brush && brush.dirty) out.push('heights');
 	if (painter && painter.dirty) out.push('ground');
 	if (roadEditor && roadEditor.dirty) out.push('roads');
+	if (surfaceEditor && surfaceEditor.dirty) out.push('surfaces');
 	return out;
 }
 
@@ -285,6 +299,14 @@ function bindPointer(canvas) {
 	});
 	canvas.addEventListener('pointerleave', () => { pointerInside = false; });
 	canvas.addEventListener('pointerdown', (e) => {
+		if (settings.mode === 'roads' && surfaceEditor && settings.roadsSub === 'surfaces' && e.button === 0) {
+			const hit = pickUnderPointer();
+			if (surfaceEditor.down(hit, hit ? store.camera.position.distanceTo(hit) : 0)) {
+				painting = surfaceEditor;
+				canvas.setPointerCapture(e.pointerId);
+			}
+			return;
+		}
 		if (settings.mode === 'roads' && roadEditor && e.button === 0) {
 			const r = canvas.getBoundingClientRect();
 			const dragging = roadEditor.down(e.clientX - r.left, e.clientY - r.top, pickUnderPointer(), { shift: e.shiftKey, alt: e.altKey });
@@ -314,8 +336,8 @@ function bindPointer(canvas) {
 		if (!painting) return;
 		const tool = painting;
 		painting = false;
-		if (tool === roadEditor) {
-			pushHistory(roadEditor, roadEditor.up());
+		if (tool === roadEditor || tool === surfaceEditor) {
+			pushHistory(tool, tool.up());
 			layers.update(0, true);
 			return;
 		}
@@ -334,7 +356,15 @@ function bindPointer(canvas) {
 	window.addEventListener('keydown', (e) => {
 		const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox';
 		if (settings.mode === 'roads' && roadEditor && !typing && !painting) {
-			if (e.key === 'Delete' || e.key === 'Backspace') {
+			if (settings.roadsSub === 'surfaces' && surfaceEditor) {
+				if (e.key === 'Delete' || e.key === 'Backspace') {
+					const before = surfaceEditor.snapshot();
+					if (surfaceEditor.deleteSelected()) { pushSurfaceEdit(before); layers.update(0, true); }
+					e.preventDefault();
+					return;
+				}
+				if (e.key === 'Escape') { surfaceEditor.select(-1); return; }
+			} else if (e.key === 'Delete' || e.key === 'Backspace') {
 				const before = roadEditor.snapshot();
 				if (roadEditor.deleteNode()) { pushRoadEdit(before); layers.update(0, true); }
 				e.preventDefault();
@@ -481,6 +511,19 @@ function drawBrushCursor(point) {
 		drawGroundCursor(point, color);
 		return;
 	}
+	if (settings.mode === 'roads' && settings.roadsSub === 'surfaces' && layers && layers.ground) {
+		const t = layers.ground.texelSize;
+		const x0 = Math.floor(point.x / t) * t, z0 = Math.floor(point.z / t) * t;
+		const corners = [[x0, z0], [x0 + t, z0], [x0 + t, z0 + t], [x0, z0 + t], [x0, z0]];
+		for (let i = 0; i < 4; i++) {
+			const [ax, az] = corners[i], [bx, bz] = corners[i + 1];
+			lineEvt.from.set(ax, brush.heightAt(ax, az) + 1, az);
+			lineEvt.to.set(bx, brush.heightAt(bx, bz) + 1, bz);
+			lineEvt.color = 'WHITE';
+			evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, lineEvt);
+		}
+		return;
+	}
 	if (settings.mode === 'roads') {
 		const dist = store.camera.position.distanceTo(point);
 		evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, { pos: point, color: 'WHITE', size: Math.max(1, dist * 0.006) });
@@ -547,7 +590,7 @@ let saving = false;
 async function saveAll(auto = false) {
 	const access = getTerrainEditAccess();
 	if (!access || !layers || saving) return;
-	const heightsDirty = brush.dirty, groundDirty = !!(painter && painter.dirty), roadsDirty = roadEditor.dirty;
+	const heightsDirty = brush.dirty, groundDirty = !!(painter && painter.dirty), roadsDirty = roadEditor.dirty || surfaceEditor.dirty;
 	const writeHeights = heightsDirty || roadsDirty;
 	const writeGround = !!layers.ground && (groundDirty || roadsDirty);
 	saving = true;
@@ -595,9 +638,12 @@ async function saveAll(auto = false) {
 				data: { id: ROADS_DOC, heights: access.heightsDoc, ground: layers.ground ? layers.ground.file : '' },
 			};
 			doc.data.roads = roadEditor.roads.map((r) => ({ ...r, name: r.name || undefined }));
+			doc.data.surfaces = surfaceEditor.surfaces.map((x) => ({ ...x, name: x.name || undefined }));
 			await writeContent({ writes: [{ path, doc }] });
 			roadEditor.dirty = false;
-			done.push(`${roadEditor.roads.length} road${roadEditor.roads.length === 1 ? '' : 's'}`);
+			surfaceEditor.dirty = false;
+			const n = roadEditor.roads.length, m = surfaceEditor.surfaces.length;
+			done.push(`${n} road${n === 1 ? '' : 's'}, ${m} surface${m === 1 ? '' : 's'}`);
 		}
 		updateLayersInfo();
 		const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -774,6 +820,9 @@ function updateRoadPanel() {
 	if (document.activeElement !== name) name.value = road ? road.name || '' : '';
 	name.placeholder = road ? `Road ${roadEditor.selected.road + 1}` : 'Select a road';
 	document.getElementById('road-paved-hint').textContent = describeValue('paved', src.paved);
+	document.getElementById('road-centerline').checked = !!src.centerline;
+	const preset = ROAD_TYPES.find((t) => t.id === src.type) || ROAD_TYPES.find((t) => t.paved === src.paved && t.centerline === !!src.centerline);
+	document.getElementById('road-type').value = preset ? preset.id : 'custom';
 	document.getElementById('road-props').querySelector('h2').textContent = road ? 'Road' : 'Next road';
 	document.getElementById('road-delete').disabled = !road;
 	document.getElementById('road-info').textContent = road
@@ -789,10 +838,162 @@ function updateRoadPanel() {
 	if (document.activeElement !== height) height.value = node ? node[1].toFixed(1) : '';
 	document.getElementById('node-snap').disabled = !node;
 	document.getElementById('node-delete').disabled = !node;
+	updateSurfacePanel();
 	updateUndoButtons();
 }
 
+const SURF_SLIDERS = { surfShoulder: 'shoulder', surfBank: 'bank' };
+let surfPropBefore = null;
+
+function setRoadsSub(sub) {
+	settings.roadsSub = sub;
+	saveSettings();
+	document.querySelectorAll('#roads-mode button').forEach((b) => b.classList.toggle('active', b.dataset.sub === sub));
+	document.querySelectorAll('.roads-sub').forEach((p) => p.classList.toggle('active', p.dataset.sub === sub));
+}
+
+function updateSurfacePanel() {
+	if (!surfaceEditor) return;
+	const t = surfaceEditor.texel;
+	const list = document.getElementById('surface-list');
+	list.innerHTML = '';
+	surfaceEditor.surfaces.forEach((sf, i) => {
+		const b = document.createElement('button');
+		const w = sf.x1 - sf.x0 + 1, l = sf.z1 - sf.z0 + 1;
+		const extra = sf.type === 'runway' ? ` · ${designatorsOf(sf).join('/')}` : '';
+		b.innerHTML = `<span></span><span class="muted">${(w * t).toFixed(0)} × ${(l * t).toFixed(0)} m${extra}</span>`;
+		b.firstChild.textContent = sf.name || `${SURFACE_TYPES[sf.type].label} ${i + 1}`;
+		b.classList.toggle('active', i === surfaceEditor.selected);
+		b.addEventListener('click', () => surfaceEditor.select(i));
+		list.appendChild(b);
+	});
+	if (!surfaceEditor.surfaces.length) list.innerHTML = '<div class="muted empty">No surfaces yet: drag on the ground to lay one out.</div>';
+	document.querySelectorAll('#surface-new-type button').forEach((b) => b.classList.toggle('active', b.dataset.type === surfaceEditor.newType));
+
+	const sf = surfaceEditor.surface;
+	document.getElementById('surface-delete').disabled = !sf;
+	const props = document.getElementById('surface-props');
+	props.querySelectorAll('input, select, button').forEach((el) => { el.disabled = !sf; });
+	props.querySelector('h2').textContent = sf ? 'Surface' : 'Surface (select one)';
+	if (!sf) {
+		document.getElementById('surface-info').textContent = '';
+		return;
+	}
+	const name = document.getElementById('surface-name');
+	if (document.activeElement !== name) name.value = sf.name || '';
+	document.getElementById('surface-type').value = sf.type;
+	const w = sf.x1 - sf.x0 + 1, l = sf.z1 - sf.z0 + 1;
+	const axis = surfaceAxis(sf);
+	document.getElementById('surface-info').textContent =
+		`${w} × ${l} texels (${(w * t).toFixed(0)} × ${(l * t).toFixed(0)} m) at ${sf.x0}, ${sf.z0}${sf.type === 'runway' ? ` · runs along ${axis.toUpperCase()}` : ''}`;
+	document.getElementById('runway-props').style.display = sf.type === 'runway' ? '' : 'none';
+	const names = endNames(sf), auto = designatorsOf({ ...sf, designators: ['', ''] });
+	for (const e of [0, 1]) {
+		document.getElementById(`end-name-${e}`).textContent = names[e];
+		document.getElementById(`end-name-h${e}`).textContent = names[e];
+		const des = document.getElementById(`des-${e}`);
+		if (document.activeElement !== des) des.value = (sf.designators && sf.designators[e]) || '';
+		des.placeholder = auto[e];
+		const ov = document.getElementById(`overrun-${e}`);
+		if (document.activeElement !== ov) ov.value = (sf.overrun && sf.overrun[e]) || 0;
+		const h = document.getElementById(`sheight-${e}`);
+		if (document.activeElement !== h) h.value = sf.heights[e].toFixed(1);
+	}
+	document.getElementById('surf-thresholds').checked = sf.thresholds !== false;
+	document.getElementById('surf-touchdown').checked = sf.touchdown !== false;
+	document.getElementById('surf-centerline').checked = sf.centerline !== false;
+	document.getElementById('surf-edges').checked = !!sf.edgeLines;
+	document.getElementById('surf-grade').checked = !!sf.grade;
+	if (!surfPropBefore) { setSlider('surfShoulder', sf.shoulder || 0); setSlider('surfBank', sf.bank); }
+}
+
+/** A surface panel edit: one undo entry. */
+function surfaceEdit(fn) {
+	if (!surfaceEditor || !surfaceEditor.surface) return;
+	const before = surfaceEditor.snapshot();
+	fn();
+	pushSurfaceEdit(before);
+	layers.update(0, true);
+}
+
+function surfSliderInput(key, value) {
+	settings[key] = value;
+	if (!surfaceEditor || !surfaceEditor.surface) return;
+	if (!surfPropBefore) surfPropBefore = surfaceEditor.snapshot();
+	surfaceEditor.setProp(SURF_SLIDERS[key], value);
+}
+
+function surfSliderCommit() {
+	if (!surfaceEditor) return;
+	const before = surfPropBefore;
+	surfPropBefore = null;
+	pushSurfaceEdit(before);
+	layers.update(0, true);
+}
+
+function buildSurfaceControls() {
+	document.querySelectorAll('#roads-mode button').forEach((b) => b.addEventListener('click', () => setRoadsSub(b.dataset.sub)));
+	document.querySelectorAll('#surface-new-type button').forEach((b) => b.addEventListener('click', () => {
+		settings.surfaceType = b.dataset.type;
+		saveSettings();
+		if (surfaceEditor) { surfaceEditor.newType = b.dataset.type; updateSurfacePanel(); }
+	}));
+	document.getElementById('surface-delete').addEventListener('click', () => surfaceEdit(() => surfaceEditor.deleteSelected()));
+	document.getElementById('surface-name').addEventListener('change', (e) => surfaceEdit(() => surfaceEditor.setProp('name', e.target.value.trim())));
+	document.getElementById('surface-type').addEventListener('change', (e) => surfaceEdit(() => surfaceEditor.setProp('type', e.target.value)));
+	const check = (id, key) => document.getElementById(id).addEventListener('change', (e) => surfaceEdit(() => surfaceEditor.setProp(key, e.target.checked)));
+	check('surf-thresholds', 'thresholds');
+	check('surf-touchdown', 'touchdown');
+	check('surf-centerline', 'centerline');
+	check('surf-edges', 'edgeLines');
+	check('surf-grade', 'grade');
+	for (const e of [0, 1]) {
+		document.getElementById(`des-${e}`).addEventListener('change', (ev) => {
+			const v = ev.target.value.toUpperCase().replace(/[^0-9LRC]/g, '').slice(0, 3);
+			ev.target.value = v;
+			surfaceEdit(() => surfaceEditor.setEnd('designators', e, v));
+		});
+		document.getElementById(`overrun-${e}`).addEventListener('change', (ev) => {
+			const v = Math.max(0, Math.round(+ev.target.value || 0));
+			surfaceEdit(() => surfaceEditor.setEnd('overrun', e, v));
+		});
+		document.getElementById(`sheight-${e}`).addEventListener('change', (ev) => {
+			if (ev.target.value === '' || !Number.isFinite(+ev.target.value)) return;
+			surfaceEdit(() => surfaceEditor.setEnd('heights', e, Math.round(+ev.target.value * 10) / 10));
+		});
+	}
+	document.getElementById('surf-level').addEventListener('click', () => surfaceEdit(() => surfaceEditor.level()));
+	document.getElementById('surf-ground').addEventListener('click', () => surfaceEdit(() => surfaceEditor.heightsFromGround()));
+}
+
+/** Apply a road type preset (paved value, centre line) to the selected road or the next one. */
+function applyRoadType(id) {
+	const preset = ROAD_TYPES.find((t) => t.id === id);
+	if (!roadEditor || !preset) return;
+	const before = roadEditor.snapshot();
+	roadEditor.setProp('paved', preset.paved);
+	roadEditor.setProp('centerline', preset.centerline);
+	roadEditor.setProp('type', preset.id);
+	settings.roadPaved = preset.paved;
+	saveSettings();
+	pushRoadEdit(before);
+	layers.update(0, true);
+	queueRoadPanel();
+}
+
 function buildRoadControls() {
+	const typeSelect = document.getElementById('road-type');
+	typeSelect.innerHTML = ROAD_TYPES.map((t) => `<option value="${t.id}">${t.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
+	typeSelect.addEventListener('change', () => applyRoadType(typeSelect.value));
+	document.getElementById('road-centerline').addEventListener('change', (e) => {
+		if (!roadEditor) return;
+		const before = roadEditor.snapshot();
+		roadEditor.setProp('centerline', e.target.checked);
+		roadEditor.setProp('type', undefined);
+		pushRoadEdit(before);
+		layers.update(0, true);
+		queueRoadPanel();
+	});
 	document.getElementById('road-new').addEventListener('click', () => roadEditor && roadEditor.newRoad());
 	document.getElementById('road-delete').addEventListener('click', () => {
 		if (!roadEditor || !roadEditor.road) return;
@@ -843,7 +1044,10 @@ function roadSliderInput(key, value) {
 	if (!roadEditor) return;
 	if (!roadPropBefore && roadEditor.road) roadPropBefore = roadEditor.snapshot();
 	roadEditor.setProp(ROAD_SLIDERS[key], value);
-	if (key === 'roadPaved') document.getElementById('road-paved-hint').textContent = describeValue('paved', value);
+	if (key === 'roadPaved') {
+		document.getElementById('road-paved-hint').textContent = describeValue('paved', value);
+		roadEditor.setProp('type', undefined);
+	}
 }
 
 function roadSliderCommit() {
@@ -869,6 +1073,7 @@ function buildSidebar() {
 		range.addEventListener('input', () => {
 			if (key === 'groundValue') { setGroundValue(+range.value); return; }
 			if (key in ROAD_SLIDERS) { roadSliderInput(key, +range.value); show(); saveSettings(); return; }
+			if (key in SURF_SLIDERS) { surfSliderInput(key, +range.value); show(); saveSettings(); return; }
 			settings[key] = +range.value;
 			if (key in GROUND_BRUSH_KEYS || key === 'groundFlow') applyGroundBrush();
 			else if (key === 'autoSaveDelay') updateUndoButtons();
@@ -877,6 +1082,7 @@ function buildSidebar() {
 			saveSettings();
 		});
 		if (key in ROAD_SLIDERS) range.addEventListener('change', roadSliderCommit);
+		if (key in SURF_SLIDERS) range.addEventListener('change', surfSliderCommit);
 	});
 	document.querySelectorAll('#brush-mode button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 	document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
@@ -903,6 +1109,8 @@ function buildSidebar() {
 	buildToggles();
 	buildGroundControls();
 	buildRoadControls();
+	buildSurfaceControls();
+	setRoadsSub(settings.roadsSub);
 	setGroundLayer(settings.groundLayer);
 	applyGroundBrush();
 }
@@ -937,7 +1145,7 @@ function initScene() {
 
 /** Auto-save once edits have been quiet for the set delay (not during a stroke, drag or slider drag). */
 function maybeAutoSave() {
-	if (!settings.autoSave || saving || autoSaveBlocked || painting || roadPropBefore || !layers) return;
+	if (!settings.autoSave || saving || autoSaveBlocked || painting || roadPropBefore || surfPropBefore || !layers) return;
 	if (!unsaved().length) return;
 	if (performance.now() - lastEdit < settings.autoSaveDelay * 1000) return;
 	saveAll(true);
@@ -971,10 +1179,13 @@ function startLoop() {
 
 		if (brush) {
 			hoverPoint = pointerInside && settings.mode !== 'off' ? pickUnderPointer() : null;
-			if (painting === roadEditor) roadEditor.move(hoverPoint);
+			if (painting === roadEditor || painting === surfaceEditor) painting.move(hoverPoint);
 			else if (painting && hoverPoint) painting.apply(hoverPoint, frame.tpf);
 			layers.update(frame.tpf);
-			if (settings.mode === 'roads') roadEditor.draw(store.camera);
+			if (settings.mode === 'roads') {
+				roadEditor.draw(store.camera);
+				surfaceEditor.draw(store.camera, (x, z) => brush.heightAt(x, z));
+			}
 			if (hoverPoint) drawBrushCursor(hoverPoint);
 			if (settings.mode === 'paint') drawGroundPreview(hoverPoint, performance.now());
 		}
@@ -1039,12 +1250,15 @@ async function loadLayers(access) {
 			layers.setBaseGround(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data);
 		}
 	} catch (e) { problems.push(`base ground map: ${e.message}`); }
-	let roads = [];
+	let roads = [], surfaces = [];
 	try {
-		roads = (await fetchDoc(ROADS_DOC)).doc.data.roads || [];
+		const data = (await fetchDoc(ROADS_DOC)).doc.data;
+		roads = data.roads || [];
+		surfaces = data.surfaces || [];
 	} catch (e) { /* no roads document yet */ }
 	layers.setRoads(roads);
-	if (layers.hasBaseHeights || layers.hasBaseGround || roads.length) layers.composeAll();
+	layers.setSurfaces(surfaces);
+	if (layers.hasBaseHeights || layers.hasBaseGround || roads.length || surfaces.length) layers.composeAll();
 	if (problems.length) setStatus(`Could not load:\n${problems.join('\n')}`, 'error');
 }
 
@@ -1096,6 +1310,8 @@ window.AmmoAPI = new AmmoAPI(() => {
 					`${access.heightsDoc}: ${access.side} × ${access.side} texels, ${access.unitScale} m apart (${((access.side - 1) * access.unitScale / 1000).toFixed(1)} km square)`;
 				roadEditor = new RoadEditor(layers, { toScreen, heightAt: (x, z) => brush.heightAt(x, z), onChange: queueRoadPanel });
 				Object.assign(roadEditor.defaults, { width: settings.roadWidth, shoulder: settings.roadShoulder, paved: settings.roadPaved, bank: settings.roadBank, grade: settings.roadGrade });
+				surfaceEditor = new SurfaceEditor(layers, { onChange: queueRoadPanel });
+				surfaceEditor.newType = settings.surfaceType;
 				updateLayersInfo();
 				updateRoadPanel();
 				updateUndoButtons();

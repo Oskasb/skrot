@@ -1,42 +1,218 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Terrain Roads",
-  "description": "Road splines for a terrain: design input of the terrain tool. The tool keeps the hand-made terrain as base layers (resources/<path of the runtime file>: the base height grid and the base ground map) and rebuilds the files the game loads (the height grid of the heights descriptor and the ground map) as base + roads: each road paves its ground map texels (blue channel) and, when graded, levels the terrain under it to the road's height.",
+  "description": "Road splines for a terrain: design input of the terrain tool. The tool keeps the hand-made terrain as base layers (resources/<path of the runtime file>: the base height grid and the base ground map) and rebuilds the files the game loads (the height grid of the heights descriptor and the ground map) as base + roads: each road paves its ground map texels (blue channel) and, when graded, levels the terrain under it to the road's height; then each surface (an axis-aligned rectangle of ground map texels: a runway with its markings, or an apron) paves and levels its area.",
   "type": "object",
   "properties": {
-    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
     "data": {
       "type": "object",
       "properties": {
-        "id": {"$ref": "urn:skrot:shared:DataId"},
-        "heights": {"description": "Id of the world:TerrainHeights descriptor the roads grade.", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
-        "ground": {"description": "Basename of the ground map image the roads pave.", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "heights": {
+          "description": "Id of the world:TerrainHeights descriptor the roads grade.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "ground": {
+          "description": "Basename of the ground map image the roads pave.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
         "roads": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "name": {"description": "Label in the editor.", "type": "string"},
-              "width": {"description": "Paved width (m).", "type": "number", "exclusiveMinimum": 0},
-              "shoulder": {"description": "Strip beside the paving on each side where plants are kept away (m); the ground keeps its natural look.", "type": "number", "minimum": 0},
-              "paved": {"description": "Ground map blue value of the paving (selects the paved tile, 1..255).", "type": "integer", "minimum": 1, "maximum": 255},
-              "grade": {"description": "Level the terrain under the road to the road's height.", "type": "boolean"},
-              "bank": {"description": "Width of the slope that blends the graded road into the terrain on each side (m).", "type": "number", "minimum": 0},
+              "name": {
+                "description": "Label in the editor.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Road type preset the editor last applied (asphalt, taxiway, stones, cobbles, gravel, dirt); informational.",
+                "type": "string"
+              },
+              "width": {
+                "description": "Paved width (m).",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "shoulder": {
+                "description": "Strip beside the paving on each side where plants are kept away (m); the ground keeps its natural look.",
+                "type": "number",
+                "minimum": 0
+              },
+              "paved": {
+                "description": "Ground map blue value of the paving (selects the paved tile, 1..255).",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 255
+              },
+              "centerline": {
+                "description": "White centre line (as on taxiways).",
+                "type": "boolean"
+              },
+              "grade": {
+                "description": "Level the terrain under the road to the road's height.",
+                "type": "boolean"
+              },
+              "bank": {
+                "description": "Width of the slope that blends the graded road into the terrain on each side (m).",
+                "type": "number",
+                "minimum": 0
+              },
               "nodes": {
                 "description": "Control points [x, y, z] in world metres; the road is a Catmull-Rom spline through them (y: road surface height).",
                 "type": "array",
-                "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
               }
             },
-            "required": ["width", "shoulder", "paved", "grade", "bank", "nodes"],
+            "required": [
+              "width",
+              "shoulder",
+              "paved",
+              "grade",
+              "bank",
+              "nodes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "surfaces": {
+          "description": "Axis-aligned paved areas on the ground map texel grid, applied after the roads. End 0 is the end at the lower coordinate (-Z or -X), end 1 the higher one; a runway runs along its longer side.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Label in the editor.",
+                "type": "string"
+              },
+              "type": {
+                "description": "runway: asphalt with markings; apron: plain asphalt.",
+                "enum": [
+                  "runway",
+                  "apron"
+                ]
+              },
+              "x0": {
+                "description": "First ground map texel column.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "z0": {
+                "description": "First ground map texel row.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "x1": {
+                "description": "Last texel column (inclusive).",
+                "type": "integer",
+                "minimum": 0
+              },
+              "z1": {
+                "description": "Last texel row (inclusive).",
+                "type": "integer",
+                "minimum": 0
+              },
+              "designators": {
+                "description": "Runway designators read by a pilot landing over each end (digits, L, R, C); empty: from the axis (18 / 36 along Z, 09 / 27 along X, with -Z as north).",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9LRClrc]{0,3}$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "thresholds": {
+                "description": "Threshold bars at each runway end.",
+                "type": "boolean"
+              },
+              "centerline": {
+                "description": "Dashed runway centre line.",
+                "type": "boolean"
+              },
+              "edgeLines": {
+                "description": "Edge lines (runway: one texel inside each long side; apron: round the edge).",
+                "type": "boolean"
+              },
+              "touchdown": {
+                "description": "Touchdown zone bars after each designator.",
+                "type": "boolean"
+              },
+              "overrun": {
+                "description": "Chevron overrun pad at each end, inside the rectangle (texels).",
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "shoulder": {
+                "description": "Dark asphalt shoulder outside the rectangle (texels): along the long sides of a runway, all round an apron.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "grade": {
+                "description": "Level the terrain under the surface to a plane between the end heights.",
+                "type": "boolean"
+              },
+              "bank": {
+                "description": "Width of the slope that blends the levelled surface into the terrain (m).",
+                "type": "number",
+                "minimum": 0
+              },
+              "heights": {
+                "description": "Surface height at each end (m).",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "type",
+              "x0",
+              "z0",
+              "x1",
+              "z1",
+              "shoulder",
+              "grade",
+              "bank",
+              "heights"
+            ],
             "additionalProperties": false
           }
         }
       },
-      "required": ["id", "heights", "ground", "roads"],
+      "required": [
+        "id",
+        "heights",
+        "ground",
+        "roads"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["_meta", "data"],
+  "required": [
+    "_meta",
+    "data"
+  ],
   "additionalProperties": false
 }
