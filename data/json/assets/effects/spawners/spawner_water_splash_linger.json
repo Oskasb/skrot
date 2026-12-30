@@ -27,6 +27,7 @@
       "pSizeMod": [29, 142.3],
       "pIntensity": [0.1, 0.7],
       "pScaleExp": [0.18, 0.8],
+      "pLight": [1, 0.5],
       "pRotation": [0, 360],
       "pSpin": [-3, 3],
       "pBrightness": [0.85, 1.1]

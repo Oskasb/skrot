@@ -33,6 +33,19 @@ function setParticleFrameVelocity(x, y, z) {
     frameVelocity.value.set(x, y, z);
 }
 
+// Light on particles, shared by every pool: the environment's sun plus ambient colour, the values the ocean and the
+// clouds use. Without an environment (the windtunnel, the effects tool) there is no light to follow: particles are
+// drawn as authored.
+const environmentLight = uniform(new Vector3(1, 1, 1));
+const environmentLit = uniform(0);
+
+function updateEnvironmentLight() {
+    const environment = ThreeAPI.getEnvironment();
+    const colors = environment && environment.enabled ? environment.world.uniforms : null;
+    if (colors) environmentLight.value.copy(colors.sun).add(colors.ambient);
+    environmentLit.value = colors && environmentLight.value.lengthSq() > 0 ? 1 : 0;
+}
+
 let tempVec = new Vector3();
 const DEG = Math.PI / 180;
 
@@ -54,6 +67,9 @@ const DEG = Math.PI / 180;
 // (pRotation, degrees) and spin (pSpin, degrees per second), brightness (pBrightness) and an atlas tile offset
 // (pSpriteVar: tiles to pick from, right and down of pSprite). pGravity[0] is an acceleration (m/s², negative pulls
 // down), on top of the pool's shared constant gravity drift.
+//
+// Light. pLight [share, gain]: how much the particles are lit by the environment (0 = they glow by themselves, as
+// flames do; 1 = fully lit, as water) and the factor on its sun plus ambient colour.
 //
 // Per emitter. The params are shared by every emitter of the pool; an emitter can scale its own particles through
 // its Object3D's userData: emitBrightness (brightness), emitLength (lifetime and size growth: a longer plume) and
@@ -108,6 +124,7 @@ class ParticleNodes {
         const pSpriteVar = uniform(new Vector2(1, 1))
         const pGravity = uniform(new Vector2())
         const pEmitterResponse = uniform(new Vector2(1, 1))
+        const pLight = uniform(new Vector2(0, 0.5))
         const pSpriteX = uniform(0, 'uint')
         const pSpriteY = uniform(0, 'uint')
 
@@ -184,7 +201,8 @@ class ParticleNodes {
 
             const txColor = colorTx.sample(customSpriteUv8x8());
             const finalColor = txColor.mul(intensityColor);
-            return finalColor;
+            const light = mix(vec3(1, 1, 1), environmentLight.mul(pLight.y), pLight.x.mul(environmentLit));
+            return vec4(finalColor.rgb.mul(light), finalColor.a);
         } )();
 
         const computePosition = Fn( () => {
@@ -388,6 +406,7 @@ class ParticleNodes {
             frameSeed.value = (frameSeed.value + 1) % 1000003;
 
             isActive = true;
+            updateEnvironmentLight();
             tpf.value = dt;
             if (emitterObjects.length !== 0) {
                 ThreeAPI.getRenderer().compute( updateEmitters );
@@ -478,6 +497,8 @@ class ParticleNodes {
             const fall = pair('pGravity', [0, 0]);
             const response = pair('pEmitterResponse', [1, 1]);
             pEmitterResponse.value.set(response[0], response[1]);
+            const light = pair('pLight', [0, 0.5]);
+            pLight.value.set(light[0], light[1]);
             pRotation.value.set(rotation[0] * DEG, rotation[1] * DEG);
             pSpin.value.set(spin[0] * DEG, spin[1] * DEG);
             pBrightness.value.set(brightness[0], brightness[1]);

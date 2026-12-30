@@ -4,7 +4,7 @@ import {uniform, uv, vec2} from "three/tsl";
 import {positionGeometry, positionLocal, varyingProperty} from "../../../../../libs/three/Three.TSL.js";
 import {ParticleNodes} from "./ParticleNodes.js";
 import {Texture} from "../../../../../libs/three/textures/Texture.js";
-import {ClampToEdgeWrapping, SRGBColorSpace} from "../../../../../libs/three/constants.js";
+import {ClampToEdgeWrapping, OneFactor, OneMinusSrcAlphaFactor, SRGBColorSpace} from "../../../../../libs/three/constants.js";
 import {loadImageAsset} from "../../../application/utils/DataUtils.js";
 import {SpriteNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
 import {TiledLambertNodeMaterial8x8, TiledSpriteNodeMaterial8x8} from "../assets/ModelMaterial.js";
@@ -114,6 +114,13 @@ class NodeParticleGeometry {
             material.blendSrcAlpha = sourceMat.blendSrcAlpha;
             material.blendDstAlpha = sourceMat.blendDstAlpha;
             material.blendEquationAlpha = sourceMat.blendEquationAlpha;
+            // Without alpha factors of their own the colour factors are used for alpha too, and every particle then
+            // lowers the alpha of the opaque scene behind it. The final output is multiplied by that alpha, so
+            // overlapping particles turned black. Blended this way the scene stays opaque.
+            if (material.blendDst === OneMinusSrcAlphaFactor && material.blendSrcAlpha === null && material.blendDstAlpha === null) {
+                material.blendSrcAlpha = OneFactor;
+                material.blendDstAlpha = OneMinusSrcAlphaFactor;
+            }
             material.lights = false;
 
             if (typeof(geoMatEffects[matName]) === 'object') {

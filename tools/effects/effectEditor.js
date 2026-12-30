@@ -40,6 +40,7 @@ const QUALITY_PARAMS = [
 	['pBrightness', 'Brightness multiplier, random between min and max', [0, 0], 0.05, [1, 1]],
 	['pSpriteVar', 'Atlas tiles to pick from at random: columns · rows, starting at Sprite', [0, 0], 1, [1, 1]],
 	['pGravity', 'Acceleration (m/s², negative pulls down) · y unused', [0, 1], 0.5, [0, 0]],
+	['pLight', 'Share lit by the sun and ambient light (0 glows by itself, 1 fully lit) · gain on that light. No effect in tools without an environment.', [0, 0], 0.05, [0, 0.5]],
 ];
 const DEFAULTS = Object.fromEntries(QUALITY_PARAMS.map(([key, , , , def]) => [key, def]));
 
