@@ -7,7 +7,7 @@
   "data": {
     "id": "points_aim54_surfaces__wing_bottom",
     "entry_id": "WING_BOTTOM",
-    "pos": [0, -0.3, 0.15],
+    "pos": [0, -0.3, -0.8],
     "rot": [0, 0, 0]
   }
 }

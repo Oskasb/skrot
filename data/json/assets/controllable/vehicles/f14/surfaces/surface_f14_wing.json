@@ -1,14 +1,8 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Surface",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2025-01-02T13:39:02.000Z"
-    },
+    "lineage": {"author": "oskar", "createdAt": "2025-01-02T13:39:02.000Z"},
     "status": "DRAFT"
   },
-  "data": {
-    "id": "surface_f14_wing",
-    "size": [7.0, 0, 2.5]
-  }
+  "data": {"id": "surface_f14_wing", "size": [10, 0, 2.3]}
 }

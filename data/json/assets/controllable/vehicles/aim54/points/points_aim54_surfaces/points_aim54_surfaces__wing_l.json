@@ -7,7 +7,7 @@
   "data": {
     "id": "points_aim54_surfaces__wing_l",
     "entry_id": "WING_L",
-    "pos": [0.3, 0, 0.15],
+    "pos": [0.3, 0, -0.8],
     "rot": [0, 0, 0],
     "mirror": "WING_R"
   }

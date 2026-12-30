@@ -7,7 +7,7 @@
   "data": {
     "id": "points_f14_surfaces__wing_l",
     "entry_id": "WING_L",
-    "pos": [6.5, 0.6, -0.5],
+    "pos": [4.4, 0.6, -0.2],
     "rot": [0, 0.195, 0],
     "mirror": "WING_R",
     "sample": [

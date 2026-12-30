@@ -1,14 +1,8 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Surface",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2025-02-25T06:48:03.000Z"
-    },
+    "lineage": {"author": "oskar", "createdAt": "2025-02-25T06:48:03.000Z"},
     "status": "DRAFT"
   },
-  "data": {
-    "id": "surface_2x2",
-    "size": [2, 0, 2]
-  }
+  "data": {"id": "surface_2x2", "size": [2.8, 0, 2.5]}
 }

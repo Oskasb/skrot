@@ -7,7 +7,7 @@
   "data": {
     "id": "points_aim54_surfaces__fuselage",
     "entry_id": "FUSELAGE",
-    "pos": [0, 0, 0],
+    "pos": [0, 0, -0.5],
     "rot": [0, 0, 0]
   }
 }
