@@ -1,12 +1,14 @@
 // Terrain: the game world (environment, terrain, ocean, plants, forests, buildings) with switches for each part,
 // brushes that shape the terrain heights (raise, lower, flatten, smooth) and save them as the Float32 height grid, and
-// a ground painter for the ground map (biome, vegetation, paved) that decides the ground texture, plants and forests.
+// a ground painter for the ground map (biome, vegetation, paved) that decides the ground texture, plants and forests,
+// and road splines paved and graded into the terrain. Sculpt and Paint edit base layers; the terrain the game loads is
+// base + roads (terrainLayers.js).
 //
 // The world is started the way a scenario with terrain starts it (GameScenario): initEnvironment, shadows,
 // initComputeTerrain, then activateSites. Sites activate from low-frequency camera callbacks, which in the game come
 // from PlayerCamera; here the tool sends them as the camera moves.
 
-import { MOUSE, Raycaster, Timer, Vector2, Vector3 } from 'three';
+import { MOUSE, Quaternion, Raycaster, Timer, Vector2, Vector3 } from 'three';
 import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
 
 import { ENUMS } from '../../client/js/application/ENUMS.js';
@@ -28,15 +30,22 @@ import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/ComputeTe
 import { fetchDoc, filePath, loadIndex, writeContent } from '../shared/contentClient.js';
 import { TerrainBrush } from './terrainBrush.js';
 import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
+import { TerrainLayers, basePathFor } from './terrainLayers.js';
+import { RoadEditor } from './roadEditor.js';
+import { ROAD_DEFAULTS, sampleRoad } from './roads.js';
+
+const ROADS_DOC = 'terrain_roads_w01_20';
+const ROADS_DOC_PATH = 'data/json/assets/world/terrain/terrain_roads_w01_20.json'; // when the index does not list it yet
+const TABS = ['sculpt', 'paint', 'roads', 'settings'];
 
 const STATE_KEY = 'skrot.terrain.state';
 const SCULPT_MODES = ['raise', 'lower', 'flatten', 'smooth'];
 const START = { target: new Vector3(1402, 41, 3565), camera: new Vector3(900, 700, 2700) }; // the game's start area
 
 const settings = {
-	tab: 'settings', // 'sculpt' | 'paint' | 'settings'
+	tab: 'settings', // 'sculpt' | 'paint' | 'roads' | 'settings'
 	sculptMode: 'raise', // the sculpt brush the Sculpt tab uses
-	mode: 'off', // derived from the tab: a sculpt mode, 'paint' or 'off'
+	mode: 'off', // derived from the tab: a sculpt mode, 'paint', 'roads' or 'off'
 	radius: 150,
 	strength: 40,
 	hardness: 0.5,
@@ -48,6 +57,11 @@ const settings = {
 	groundCore: 0.5,
 	groundFlow: 15, // %
 	groundNoise: 0,
+	roadWidth: ROAD_DEFAULTS.width, // shown for the selected road; with none selected, the next road's settings
+	roadShoulder: ROAD_DEFAULTS.shoulder,
+	roadPaved: ROAD_DEFAULTS.paved,
+	roadBank: ROAD_DEFAULTS.bank,
+	roadGrade: ROAD_DEFAULTS.grade,
 	toggles: {},
 	camera: null,
 };
@@ -62,7 +76,7 @@ function loadSettings() {
 	}
 	if (SCULPT_MODES.includes(settings.mode)) settings.sculptMode = settings.mode;
 	if (!SCULPT_MODES.includes(settings.sculptMode)) settings.sculptMode = 'raise';
-	if (!['sculpt', 'paint', 'settings'].includes(settings.tab)) settings.tab = 'settings';
+	if (!TABS.includes(settings.tab)) settings.tab = 'settings';
 }
 function saveSettings() {
 	try { localStorage.setItem(STATE_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
@@ -150,6 +164,8 @@ function buildToggles() {
 
 let brush = null;
 let painter = null;
+let layers = null; // TerrainLayers: base heights / ground + roads -> the live terrain
+let roadEditor = null;
 let controls = null;
 const history = { undo: [], redo: [] }; // {tool, stroke}: sculpt and paint strokes in one history
 let store = null;
@@ -164,7 +180,7 @@ function setTab(tab) {
 	settings.tab = tab;
 	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
 	document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.tab === tab));
-	setMode(tab === 'sculpt' ? settings.sculptMode : tab === 'paint' ? 'paint' : 'off');
+	setMode(tab === 'sculpt' ? settings.sculptMode : tab === 'paint' ? 'paint' : tab === 'roads' ? 'roads' : 'off');
 }
 
 function setMode(mode) {
@@ -174,9 +190,10 @@ function setMode(mode) {
 	document.querySelectorAll('#brush-mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === settings.sculptMode));
 	document.getElementById('viewport').classList.toggle('painting', mode !== 'off');
 	if (controls) {
+		// Orbit (around the point under the cursor) and zoom are done here; OrbitControls only pans.
 		controls.mouseButtons = mode === 'off'
-			? { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN }
-			: { LEFT: null, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.ROTATE };
+			? { LEFT: null, MIDDLE: null, RIGHT: MOUSE.PAN }
+			: { LEFT: null, MIDDLE: MOUSE.PAN, RIGHT: null };
 	}
 	if (brush && SCULPT_MODES.includes(mode)) brush.mode = mode;
 }
@@ -187,10 +204,26 @@ function activeTool() {
 	return SCULPT_MODES.includes(settings.mode) ? brush : null;
 }
 
+/** Push an undo entry (null strokes are ignored). */
+function pushHistory(tool, stroke) {
+	if (!stroke) return;
+	history.undo.push({ tool, stroke });
+	if (history.undo.length > 60) history.undo.shift();
+	history.redo.length = 0;
+	updateUndoButtons();
+}
+
+/** Push a road edit made outside the viewport (panel buttons): before = roadEditor.snapshot() taken before it. */
+function pushRoadEdit(before) {
+	if (before && JSON.stringify(before.roads) !== JSON.stringify(roadEditor.roads)) pushHistory(roadEditor, before);
+	else updateUndoButtons();
+}
+
 function undo() {
 	const entry = history.undo.pop();
 	if (!entry) return;
 	entry.tool.swap(entry.stroke);
+	if (layers) layers.update(0, true);
 	history.redo.push(entry);
 	updateUndoButtons();
 }
@@ -199,6 +232,7 @@ function redo() {
 	const entry = history.redo.pop();
 	if (!entry) return;
 	entry.tool.swap(entry.stroke);
+	if (layers) layers.update(0, true);
 	history.undo.push(entry);
 	updateUndoButtons();
 }
@@ -212,14 +246,21 @@ function pickUnderPointer() {
 function updateUndoButtons() {
 	document.getElementById('undo').disabled = history.undo.length === 0;
 	document.getElementById('redo').disabled = history.redo.length === 0;
-	const dirty = !!(brush && brush.dirty);
-	document.getElementById('save-heights').disabled = !dirty;
-	document.getElementById('revert-heights').disabled = !dirty;
-	document.getElementById('save-heights').textContent = dirty ? 'Save heights *' : 'Save heights';
-	const groundDirty = !!(painter && painter.dirty);
-	document.getElementById('save-ground').disabled = !groundDirty;
-	document.getElementById('revert-ground').disabled = !groundDirty;
-	document.getElementById('save-ground').textContent = groundDirty ? 'Save ground *' : 'Save ground';
+	const pending = unsaved();
+	const save = document.getElementById('save');
+	save.disabled = pending.length === 0 || saving;
+	document.getElementById('revert').disabled = pending.length === 0 || saving;
+	save.textContent = pending.length ? 'Save *' : 'Save';
+	save.title = pending.length ? `Unsaved: ${pending.join(', ')}` : 'Nothing to save';
+}
+
+/** What has unsaved edits: 'heights', 'ground', 'roads'. */
+function unsaved() {
+	const out = [];
+	if (brush && brush.dirty) out.push('heights');
+	if (painter && painter.dirty) out.push('ground');
+	if (roadEditor && roadEditor.dirty) out.push('roads');
+	return out;
 }
 
 function bindPointer(canvas) {
@@ -230,6 +271,18 @@ function bindPointer(canvas) {
 	});
 	canvas.addEventListener('pointerleave', () => { pointerInside = false; });
 	canvas.addEventListener('pointerdown', (e) => {
+		if (settings.mode === 'roads' && roadEditor && e.button === 0) {
+			const r = canvas.getBoundingClientRect();
+			const dragging = roadEditor.down(e.clientX - r.left, e.clientY - r.top, pickUnderPointer(), { shift: e.shiftKey, alt: e.altKey });
+			if (dragging) {
+				painting = roadEditor;
+				canvas.setPointerCapture(e.pointerId);
+			} else {
+				pushHistory(roadEditor, roadEditor.up());
+				layers.update(0, true);
+			}
+			return;
+		}
 		const tool = activeTool();
 		if (e.button !== 0 || !tool) return;
 		const hit = pickUnderPointer();
@@ -247,12 +300,12 @@ function bindPointer(canvas) {
 		if (!painting) return;
 		const tool = painting;
 		painting = false;
-		const stroke = tool.endStroke();
-		if (stroke) {
-			history.undo.push({ tool, stroke });
-			if (history.undo.length > 60) history.undo.shift();
-			history.redo.length = 0;
+		if (tool === roadEditor) {
+			pushHistory(roadEditor, roadEditor.up());
+			layers.update(0, true);
+			return;
 		}
+		pushHistory(tool, tool.endStroke());
 		updateUndoButtons();
 	};
 	canvas.addEventListener('pointerup', stop);
@@ -265,10 +318,108 @@ function bindPointer(canvas) {
 		store.camera.position.add(delta);
 	});
 	window.addEventListener('keydown', (e) => {
-		if (!(e.ctrlKey || e.metaKey)) return;
+		const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox';
+		if (settings.mode === 'roads' && roadEditor && !typing && !painting) {
+			if (e.key === 'Delete' || e.key === 'Backspace') {
+				const before = roadEditor.snapshot();
+				if (roadEditor.deleteNode()) { pushRoadEdit(before); layers.update(0, true); }
+				e.preventDefault();
+				return;
+			}
+			if (e.key === 'Escape') { roadEditor.newRoad(); return; }
+		}
+		if (!(e.ctrlKey || e.metaKey) || typing) return;
 		if (e.key === 'z' && !e.shiftKey) { undo(); e.preventDefault(); }
 		else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) { redo(); e.preventDefault(); }
 	});
+}
+
+// ---------------------------------------------------------------------------------------------- camera
+
+// Orbit: rotate the camera around the ground point under the cursor when the drag starts (the camera's view
+// direction turns with it, so that point stays put on screen). Yaw turns around the world up axis, pitch around the
+// camera's right axis. OrbitControls' target is kept on the view ray so its update agrees with the new view.
+// Zoom: scale the camera's distance to the point under the cursor (the view direction does not change).
+
+const UP = new Vector3(0, 1, 0);
+const orbit = { active: false, pivot: new Vector3(), x: 0, y: 0, pointerId: -1 };
+const camTmp = { fwd: new Vector3(), right: new Vector3(), offset: new Vector3(), q: new Quaternion(), qp: new Quaternion() };
+
+function orbitButton() {
+	return settings.mode === 'off' ? 0 : 2; // left in Settings, right while a tool is active
+}
+
+function setPointerFromEvent(canvas, e) {
+	const r = canvas.getBoundingClientRect();
+	pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+}
+
+/** Rotate the camera around pivot by yaw (around world up) and pitch (around the camera's right axis), radians. */
+function orbitAround(pivot, yaw, pitch) {
+	const cam = store.camera;
+	const { fwd, right, offset, q, qp } = camTmp;
+	cam.getWorldDirection(fwd);
+	const current = Math.asin(MATH.clamp(fwd.y, -1, 1));
+	pitch = MATH.clamp(current + pitch, -1.5, 1.2) - current; // no flipping over the top
+	right.crossVectors(fwd, UP).normalize();
+	qp.setFromAxisAngle(right, pitch);
+	q.setFromAxisAngle(UP, yaw).multiply(qp);
+	offset.subVectors(cam.position, pivot).applyQuaternion(q);
+	cam.position.copy(pivot).add(offset);
+	fwd.applyQuaternion(q);
+	controls.target.copy(cam.position).addScaledVector(fwd, Math.max(1, offset.length()));
+	cam.lookAt(controls.target);
+}
+
+/** Zoom by factor (< 1 closer) toward the ground point under the cursor. */
+function zoomToward(factor) {
+	const cam = store.camera;
+	const hit = pickUnderPointer();
+	if (hit) {
+		const dist = cam.position.distanceTo(hit);
+		factor = Math.max(factor, 3 / Math.max(dist, 3)); // stop a few metres short of the ground
+		cam.position.sub(hit).multiplyScalar(factor).add(hit);
+		controls.target.sub(hit).multiplyScalar(factor).add(hit);
+		return;
+	}
+	// Over the sky: move along the cursor ray by the same share of the distance to the target.
+	raycaster.setFromCamera(pointer, cam);
+	const step = cam.position.distanceTo(controls.target) * (1 - factor);
+	cam.position.addScaledVector(raycaster.ray.direction, step);
+	controls.target.addScaledVector(raycaster.ray.direction, step);
+}
+
+function bindCamera(canvas) {
+	canvas.addEventListener('pointerdown', (e) => {
+		if (e.button !== orbitButton() || orbit.active) return;
+		setPointerFromEvent(canvas, e);
+		const hit = pickUnderPointer();
+		orbit.pivot.copy(hit || controls.target);
+		orbit.active = true;
+		orbit.x = e.clientX;
+		orbit.y = e.clientY;
+		orbit.pointerId = e.pointerId;
+		canvas.setPointerCapture(e.pointerId);
+	});
+	canvas.addEventListener('pointermove', (e) => {
+		if (!orbit.active || e.pointerId !== orbit.pointerId) return;
+		const k = (2 * Math.PI) / canvas.clientHeight;
+		orbitAround(orbit.pivot, -(e.clientX - orbit.x) * k, -(e.clientY - orbit.y) * k);
+		orbit.x = e.clientX;
+		orbit.y = e.clientY;
+	});
+	const end = (e) => {
+		if (orbit.active && e.pointerId === orbit.pointerId) orbit.active = false;
+	};
+	canvas.addEventListener('pointerup', end);
+	canvas.addEventListener('pointercancel', end);
+	canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+	canvas.addEventListener('wheel', (e) => {
+		e.preventDefault();
+		setPointerFromEvent(canvas, e);
+		const delta = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+		zoomToward(Math.pow(1.0015, MATH.clamp(delta, -300, 300)));
+	}, { passive: false });
 }
 
 const lineEvt = { from: new Vector3(), to: new Vector3(), color: 'YELLOW' };
@@ -316,6 +467,11 @@ function drawBrushCursor(point) {
 		drawGroundCursor(point, color);
 		return;
 	}
+	if (settings.mode === 'roads') {
+		const dist = store.camera.position.distanceTo(point);
+		evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, { pos: point, color: 'WHITE', size: Math.max(1, dist * 0.006) });
+		return;
+	}
 	const rings = settings.hardness > 0.02 && settings.hardness < 0.98 ? [1, settings.hardness] : [1];
 	for (const scale of rings) {
 		const r = settings.radius * scale;
@@ -345,41 +501,106 @@ function toBase64(bytes) {
 	return btoa(out);
 }
 
-function setHeightsStatus(text, kind) {
-	const el = document.getElementById('heights-status');
+function setStatus(text, kind) {
+	const el = document.getElementById('save-status');
 	el.textContent = text;
 	el.dataset.kind = kind || '';
 }
 
-async function saveHeights() {
+async function postAsset(path, bytes) {
+	const res = await fetch('/api/content/asset', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ path, base64: toBase64(bytes) }),
+	});
+	const body = await res.json().catch(() => ({}));
+	if (!res.ok) throw new Error(body.problems ? body.problems.join('\n') : body.error || res.statusText);
+	return body.bytes;
+}
+
+async function canvasPng(canvas) {
+	const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+	return new Uint8Array(await blob.arrayBuffer());
+}
+
+let saving = false;
+
+/**
+ * Save what changed. Heights or roads changed: the base height grid (resources/) and the composed one the game
+ * loads (data/, plus the descriptor's range). Ground or roads changed: the base and composed ground maps. Roads
+ * changed: the roads document.
+ */
+async function saveAll() {
 	const access = getTerrainEditAccess();
-	if (!access || !brush) return;
+	if (!access || !layers || saving) return;
+	const heightsDirty = brush.dirty, groundDirty = !!(painter && painter.dirty), roadsDirty = roadEditor.dirty;
+	const writeHeights = heightsDirty || roadsDirty;
+	const writeGround = !!layers.ground && (groundDirty || roadsDirty);
+	saving = true;
+	updateUndoButtons();
+	const done = [];
 	try {
-		setHeightsStatus('Saving…');
-		const desc = await fetchDoc(access.heightsDoc);
-		const path = filePath(desc.doc.data.heights);
-		if (!path) throw new Error(`no height file "${desc.doc.data.heights}" in the content index`);
-		const heights = access.exportHeights();
-		let min = Infinity, max = -Infinity;
-		for (let i = 0; i < heights.length; i++) { if (heights[i] < min) min = heights[i]; if (heights[i] > max) max = heights[i]; }
-
-		const res = await fetch('/api/content/asset', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ path, base64: toBase64(new Uint8Array(heights.buffer)) }),
-		});
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) throw new Error(body.problems ? body.problems.join('\n') : body.error || res.statusText);
-
-		const doc = desc.doc;
-		doc.data.range = [Math.round(min * 10) / 10, Math.round(max * 10) / 10];
-		await writeContent({ writes: [{ path: desc.path, doc }] });
-		brush.dirty = false;
-		updateUndoButtons();
-		setHeightsStatus(`Saved ${path.split('/').pop()} (${(body.bytes / 1e6).toFixed(1)} MB), ${doc.data.range[0]} .. ${doc.data.range[1]} m.`, 'ok');
+		layers.update(0, true);
+		await loadIndex();
+		if (writeHeights) {
+			setStatus('Saving heights…');
+			const desc = await fetchDoc(access.heightsDoc);
+			const path = filePath(desc.doc.data.heights);
+			if (!path) throw new Error(`no height file "${desc.doc.data.heights}" in the content index`);
+			const heights = access.exportHeights();
+			let min = Infinity, max = -Infinity;
+			for (let i = 0; i < heights.length; i++) { if (heights[i] < min) min = heights[i]; if (heights[i] > max) max = heights[i]; }
+			await postAsset(basePathFor(path), new Uint8Array(layers.exportBaseHeights().buffer));
+			await postAsset(path, new Uint8Array(heights.buffer));
+			const doc = desc.doc;
+			doc.data.range = [Math.round(min * 10) / 10, Math.round(max * 10) / 10];
+			await writeContent({ writes: [{ path: desc.path, doc }] });
+			layers.hasBaseHeights = true;
+			brush.dirty = false;
+			done.push(`heights (${doc.data.range[0]} .. ${doc.data.range[1]} m)`);
+		}
+		if (writeGround) {
+			setStatus('Encoding ground maps…');
+			const path = filePath(layers.ground.file);
+			if (!path) throw new Error(`no ground map "${layers.ground.file}" in the content index`);
+			const base = await canvasPng(layers.baseGroundCanvas());
+			const composed = await canvasPng(layers.ground.canvas);
+			setStatus('Saving ground maps…');
+			await postAsset(basePathFor(path), base);
+			await postAsset(path, composed);
+			layers.hasBaseGround = true;
+			if (painter) painter.dirty = false;
+			done.push('ground map');
+		}
+		if (roadsDirty) {
+			setStatus('Saving roads…');
+			let path = ROADS_DOC_PATH, doc = null;
+			try { ({ path, doc } = await fetchDoc(ROADS_DOC)); } catch (e) { /* not indexed yet */ }
+			doc = doc || {
+				_meta: { $schema: 'urn:skrot:world:TerrainRoads', lineage: { author: 'skrot', createdAt: new Date().toISOString() }, status: 'DRAFT' },
+				data: { id: ROADS_DOC, heights: access.heightsDoc, ground: layers.ground ? layers.ground.file : '' },
+			};
+			doc.data.roads = roadEditor.roads.map((r) => ({ ...r, name: r.name || undefined }));
+			await writeContent({ writes: [{ path, doc }] });
+			roadEditor.dirty = false;
+			done.push(`${roadEditor.roads.length} road${roadEditor.roads.length === 1 ? '' : 's'}`);
+		}
+		updateLayersInfo();
+		setStatus(`Saved ${done.join(', ')}.`, 'ok');
 	} catch (e) {
-		setHeightsStatus(`Save failed:\n${e.message}`, 'error');
+		setStatus(`Save failed${done.length ? ` after ${done.join(', ')}` : ''}:\n${e.message}`, 'error');
+	} finally {
+		saving = false;
+		updateUndoButtons();
 	}
+}
+
+function updateLayersInfo() {
+	if (!layers) return;
+	const parts = [];
+	parts.push(layers.hasBaseHeights ? 'base heights from resources/' : 'no base heights saved yet (the runtime heights are the base)');
+	if (layers.ground) parts.push(layers.hasBaseGround ? 'base ground map from resources/' : 'no base ground map saved yet (the runtime map is the base)');
+	document.getElementById('layers-info').textContent = `Layers: ${parts.join('; ')}.`;
 }
 
 // ---------------------------------------------------------------------------------------------- ground paint
@@ -438,10 +659,6 @@ function buildGroundControls() {
 		lastPreview = 0;
 	}));
 	document.getElementById('refresh-plants').addEventListener('click', refreshPlants);
-	document.getElementById('save-ground').addEventListener('click', saveGround);
-	document.getElementById('revert-ground').addEventListener('click', () => {
-		if (confirm('Discard the unsaved ground paint and reload?')) { if (painter) painter.dirty = false; if (brush) brush.dirty = false; location.reload(); }
-	});
 }
 
 /** Place the plants and forests near the camera again from the current ground map and heights. */
@@ -451,7 +668,7 @@ function refreshPlants() {
 	for (const key of ['vegetation', 'vegetationNear', 'groundLodGrid']) {
 		if (ws[key] && ws[key].call && ws[key].call.refresh) { ws[key].call.refresh(); n++; }
 	}
-	setGroundStatus(n ? 'Plants and forests refreshed.' : 'Plants and forests have not loaded yet.', n ? 'ok' : '');
+	setStatus(n ? 'Plants and forests refreshed.' : 'Plants and forests have not loaded yet.', n ? 'ok' : '');
 }
 
 // Preview: the selected layer around the cursor, one canvas pixel per ground texel.
@@ -461,7 +678,7 @@ function drawGroundPreview(point, now) {
 	lastPreview = now;
 	const canvas = document.getElementById('ground-preview');
 	const ctx = canvas.getContext('2d');
-	const { data, side, texelSize } = painter.ground;
+	const { data, side, texelSize } = getTerrainEditAccess().ground; // what the game sees (base + roads)
 	const size = canvas.width;
 	const cx = Math.floor(point.x / texelSize), cz = Math.floor(point.z / texelSize);
 	const channel = LAYERS[settings.groundLayer].channel;
@@ -484,39 +701,141 @@ function drawGroundPreview(point, now) {
 	if (settings.groundShape === 'square' || settings.groundSize <= 1) ctx.rect(size / 2 - half, size / 2 - half, half * 2, half * 2);
 	else ctx.arc(size / 2, size / 2, half, 0, Math.PI * 2);
 	ctx.stroke();
-	const under = painter.sample(point);
+	const tx = Math.floor(point.x / texelSize), tz = Math.floor(point.z / texelSize);
+	const under = tx < 0 || tz < 0 || tx >= side || tz >= side ? null : data[(tz * side + tx) * 4 + channel];
 	document.getElementById('ground-under').textContent = under === null ? '' : `Under the cursor: ${under} — ${describeValue(settings.groundLayer, under)}`;
 }
 
-function setGroundStatus(text, kind) {
-	const el = document.getElementById('ground-status');
-	el.textContent = text;
-	el.dataset.kind = kind || '';
+// ---------------------------------------------------------------------------------------------- roads panel
+
+const ROAD_SLIDERS = { roadWidth: 'width', roadShoulder: 'shoulder', roadPaved: 'paved', roadBank: 'bank' };
+let roadPropBefore = null; // snapshot taken at the first input of a slider drag, pushed on change
+let roadPanelQueued = false;
+
+function setSlider(key, v) {
+	settings[key] = v;
+	const el = document.querySelector(`.slider[data-key="${key}"]`);
+	if (!el) return;
+	el.querySelector('input').value = v;
+	el.querySelector('.value').textContent = `${(+v).toFixed(el.dataset.step < 1 ? 2 : 0)}${el.dataset.unit ? ' ' + el.dataset.unit : ''}`;
 }
 
-async function saveGround() {
-	if (!painter) return;
-	try {
-		setGroundStatus('Encoding PNG…');
-		await loadIndex();
-		const path = filePath(painter.ground.file);
-		if (!path) throw new Error(`no ground map "${painter.ground.file}" in the content index`);
-		const blob = await new Promise((resolve) => painter.ground.canvas.toBlob(resolve, 'image/png'));
-		const bytes = new Uint8Array(await blob.arrayBuffer());
-		setGroundStatus('Saving…');
-		const res = await fetch('/api/content/asset', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ path, base64: toBase64(bytes) }),
-		});
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) throw new Error(body.problems ? body.problems.join('\n') : body.error || res.statusText);
-		painter.dirty = false;
-		updateUndoButtons();
-		setGroundStatus(`Saved ${path.split('/').pop()} (${(body.bytes / 1e6).toFixed(1)} MB).`, 'ok');
-	} catch (e) {
-		setGroundStatus(`Save failed:\n${e.message}`, 'error');
-	}
+function roadLength(road) {
+	const s = sampleRoad(road.nodes);
+	let len = 0;
+	for (let i = 1; i < s.length; i++) len += Math.hypot(s[i].x - s[i - 1].x, s[i].z - s[i - 1].z);
+	return len;
+}
+
+/** Refresh the roads panel (batched to once per frame: drags change the roads every frame). */
+function queueRoadPanel() {
+	if (roadPanelQueued) return;
+	roadPanelQueued = true;
+	requestAnimationFrame(() => { roadPanelQueued = false; updateRoadPanel(); });
+}
+
+function updateRoadPanel() {
+	if (!roadEditor) return;
+	const list = document.getElementById('road-list');
+	list.innerHTML = '';
+	roadEditor.roads.forEach((road, i) => {
+		const b = document.createElement('button');
+		const len = roadLength(road);
+		b.innerHTML = `<span></span><span class="muted">${road.nodes.length} node${road.nodes.length === 1 ? '' : 's'} · ${len >= 1000 ? (len / 1000).toFixed(2) + ' km' : len.toFixed(0) + ' m'}</span>`;
+		b.firstChild.textContent = road.name || `Road ${i + 1}`;
+		b.classList.toggle('active', i === roadEditor.selected.road);
+		b.addEventListener('click', () => roadEditor.select(i, road.nodes.length - 1));
+		list.appendChild(b);
+	});
+	if (!roadEditor.roads.length) list.innerHTML = '<div class="muted empty">No roads yet: click the ground to start one.</div>';
+
+	const road = roadEditor.road;
+	const src = road || roadEditor.defaults;
+	for (const [key, prop] of Object.entries(ROAD_SLIDERS)) if (!roadPropBefore) setSlider(key, src[prop]);
+	document.getElementById('road-grade').checked = !!src.grade;
+	const name = document.getElementById('road-name');
+	name.disabled = !road;
+	if (document.activeElement !== name) name.value = road ? road.name || '' : '';
+	name.placeholder = road ? `Road ${roadEditor.selected.road + 1}` : 'Select a road';
+	document.getElementById('road-paved-hint').textContent = describeValue('paved', src.paved);
+	document.getElementById('road-props').querySelector('h2').textContent = road ? 'Road' : 'Next road';
+	document.getElementById('road-delete').disabled = !road;
+	document.getElementById('road-info').textContent = road
+		? `${road.nodes.length} nodes, ${roadLength(road).toFixed(0)} m${road.nodes.length < 2 ? ' — add a second node to lay it down' : ''}`
+		: '';
+
+	const node = road && road.nodes[roadEditor.selected.node];
+	const height = document.getElementById('node-height');
+	document.getElementById('node-info').textContent = node
+		? `Node ${roadEditor.selected.node + 1} of ${road.nodes.length} at ${node[0].toFixed(0)}, ${node[2].toFixed(0)} · ground ${layers.baseHeightAt(node[0], node[2]).toFixed(1)} m`
+		: 'No node selected.';
+	height.disabled = !node;
+	if (document.activeElement !== height) height.value = node ? node[1].toFixed(1) : '';
+	document.getElementById('node-snap').disabled = !node;
+	document.getElementById('node-delete').disabled = !node;
+	updateUndoButtons();
+}
+
+function buildRoadControls() {
+	document.getElementById('road-new').addEventListener('click', () => roadEditor && roadEditor.newRoad());
+	document.getElementById('road-delete').addEventListener('click', () => {
+		if (!roadEditor || !roadEditor.road) return;
+		const before = roadEditor.snapshot();
+		roadEditor.deleteRoad();
+		pushRoadEdit(before);
+		layers.update(0, true);
+	});
+	document.getElementById('road-grade').addEventListener('change', (e) => {
+		if (!roadEditor) return;
+		settings.roadGrade = e.target.checked;
+		saveSettings();
+		const before = roadEditor.snapshot();
+		roadEditor.setProp('grade', e.target.checked);
+		pushRoadEdit(before);
+		layers.update(0, true);
+	});
+	document.getElementById('road-name').addEventListener('change', (e) => {
+		if (!roadEditor || !roadEditor.road) return;
+		const before = roadEditor.snapshot();
+		roadEditor.setProp('name', e.target.value.trim());
+		pushRoadEdit(before);
+	});
+	document.getElementById('node-height').addEventListener('change', (e) => {
+		if (!roadEditor || !Number.isFinite(+e.target.value) || e.target.value === '') return;
+		const before = roadEditor.snapshot();
+		roadEditor.setNodeHeight(+e.target.value);
+		pushRoadEdit(before);
+		layers.update(0, true);
+	});
+	document.getElementById('node-snap').addEventListener('click', () => {
+		if (!roadEditor) return;
+		const before = roadEditor.snapshot();
+		roadEditor.setNodeHeight(null);
+		pushRoadEdit(before);
+		layers.update(0, true);
+	});
+	document.getElementById('node-delete').addEventListener('click', () => {
+		if (!roadEditor) return;
+		const before = roadEditor.snapshot();
+		if (roadEditor.deleteNode()) { pushRoadEdit(before); layers.update(0, true); }
+	});
+}
+
+/** A road slider moved: change the selected road (or the next road's settings). */
+function roadSliderInput(key, value) {
+	settings[key] = value;
+	if (!roadEditor) return;
+	if (!roadPropBefore && roadEditor.road) roadPropBefore = roadEditor.snapshot();
+	roadEditor.setProp(ROAD_SLIDERS[key], value);
+	if (key === 'roadPaved') document.getElementById('road-paved-hint').textContent = describeValue('paved', value);
+}
+
+function roadSliderCommit() {
+	if (!roadEditor) return;
+	const before = roadPropBefore;
+	roadPropBefore = null;
+	pushRoadEdit(before);
+	layers.update(0, true);
 }
 
 // ---------------------------------------------------------------------------------------------- sidebar
@@ -533,20 +852,24 @@ function buildSidebar() {
 		show();
 		range.addEventListener('input', () => {
 			if (key === 'groundValue') { setGroundValue(+range.value); return; }
+			if (key in ROAD_SLIDERS) { roadSliderInput(key, +range.value); show(); saveSettings(); return; }
 			settings[key] = +range.value;
 			if (key in GROUND_BRUSH_KEYS || key === 'groundFlow') applyGroundBrush();
 			else if (brush) brush[key] = settings[key];
 			show();
 			saveSettings();
 		});
+		if (key in ROAD_SLIDERS) range.addEventListener('change', roadSliderCommit);
 	});
 	document.querySelectorAll('#brush-mode button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 	document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 	document.getElementById('undo').addEventListener('click', undo);
 	document.getElementById('redo').addEventListener('click', redo);
-	document.getElementById('save-heights').addEventListener('click', saveHeights);
-	document.getElementById('revert-heights').addEventListener('click', () => {
-		if (confirm('Discard the unsaved terrain edits and reload?')) { if (brush) brush.dirty = false; if (painter) painter.dirty = false; location.reload(); }
+	document.getElementById('save').addEventListener('click', saveAll);
+	document.getElementById('revert').addEventListener('click', () => {
+		if (!confirm(`Discard the unsaved edits (${unsaved().join(', ')}) and reload?`)) return;
+		for (const t of [brush, painter, roadEditor]) if (t) t.dirty = false;
+		location.reload();
 	});
 	document.getElementById('goto-start').addEventListener('click', () => {
 		controls.target.copy(START.target);
@@ -554,6 +877,7 @@ function buildSidebar() {
 	});
 	buildToggles();
 	buildGroundControls();
+	buildRoadControls();
 	setGroundLayer(settings.groundLayer);
 	applyGroundBrush();
 }
@@ -573,10 +897,12 @@ function initScene() {
 	controls = new OrbitControls(camera, renderer.domElement);
 	controls.target.copy(cam ? new Vector3().fromArray(cam.target) : START.target);
 	controls.enableDamping = true;
-	controls.zoomToCursor = true;
+	controls.enableRotate = false; // orbit and zoom: bindCamera()
+	controls.enableZoom = false;
 	controls.update();
 	setTab(settings.tab);
 	bindPointer(renderer.domElement);
+	bindCamera(renderer.domElement);
 	window.addEventListener('resize', () => {
 		camera.aspect = window.innerWidth / window.innerHeight;
 		camera.updateProjectionMatrix();
@@ -612,7 +938,10 @@ function startLoop() {
 
 		if (brush) {
 			hoverPoint = pointerInside && settings.mode !== 'off' ? pickUnderPointer() : null;
-			if (painting && hoverPoint) painting.apply(hoverPoint, frame.tpf);
+			if (painting === roadEditor) roadEditor.move(hoverPoint);
+			else if (painting && hoverPoint) painting.apply(hoverPoint, frame.tpf);
+			layers.update(frame.tpf);
+			if (settings.mode === 'roads') roadEditor.draw(store.camera);
 			if (hoverPoint) drawBrushCursor(hoverPoint);
 			if (settings.mode === 'paint') drawGroundPreview(hoverPoint, performance.now());
 		}
@@ -645,11 +974,54 @@ function startLoop() {
 }
 
 window.addEventListener('beforeunload', (e) => {
-	if ((brush && brush.dirty) || (painter && painter.dirty)) {
+	if (unsaved().length) {
 		e.preventDefault();
 		e.returnValue = '';
 	}
 });
+
+/** Base layers (resources/) and roads; then compose base + roads into the live terrain. */
+async function loadLayers(access) {
+	const problems = [];
+	try {
+		await loadIndex();
+		const desc = await fetchDoc(access.heightsDoc);
+		const heightsPath = filePath(desc.doc.data.heights);
+		const res = heightsPath && await fetch('/' + basePathFor(heightsPath), { cache: 'no-store' });
+		const buf = res && res.ok ? await res.arrayBuffer() : null;
+		if (buf && buf.byteLength) layers.setBaseHeights(new Float32Array(buf)); // the static server answers a missing file with an empty 200
+	} catch (e) { problems.push(`base heights: ${e.message}`); }
+	try {
+		const groundPath = access.ground && filePath(access.ground.file);
+		const res = groundPath && await fetch('/' + basePathFor(groundPath), { cache: 'no-store' });
+		const blob = res && res.ok ? await res.blob() : null;
+		if (blob && blob.size) {
+			const bitmap = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+			const canvas = document.createElement('canvas');
+			canvas.width = bitmap.width;
+			canvas.height = bitmap.height;
+			const ctx = canvas.getContext('2d', { willReadFrequently: true });
+			ctx.drawImage(bitmap, 0, 0);
+			layers.setBaseGround(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data);
+		}
+	} catch (e) { problems.push(`base ground map: ${e.message}`); }
+	let roads = [];
+	try {
+		roads = (await fetchDoc(ROADS_DOC)).doc.data.roads || [];
+	} catch (e) { /* no roads document yet */ }
+	layers.setRoads(roads);
+	if (layers.hasBaseHeights || layers.hasBaseGround || roads.length) layers.composeAll();
+	if (problems.length) setStatus(`Could not load:\n${problems.join('\n')}`, 'error');
+}
+
+const projected = new Vector3();
+/** World point -> CSS pixels in the viewport, or null behind the camera. */
+function toScreen(x, y, z) {
+	projected.set(x, y, z).project(store.camera);
+	if (projected.z > 1) return null;
+	const r = store.renderer.domElement.getBoundingClientRect();
+	return { x: (projected.x + 1) / 2 * r.width, y: (1 - projected.y) / 2 * r.height };
+}
 
 // ---------------------------------------------------------------------------------------------- boot
 
@@ -673,18 +1045,25 @@ window.AmmoAPI = new AmmoAPI(() => {
 		setLoadState('Loading environment…');
 		window.ThreeAPI.initEnvironment(store, () => {
 			setLoadState('Loading terrain…');
-			window.ThreeAPI.initComputeTerrain(() => {
+			window.ThreeAPI.initComputeTerrain(async () => {
 				activateSites();
 				const access = getTerrainEditAccess();
-				brush = new TerrainBrush(access);
+				setLoadState('Loading terrain layers…');
+				layers = new TerrainLayers(access);
+				await loadLayers(access);
+				brush = new TerrainBrush(layers.heightsAccess());
 				Object.assign(brush, { mode: SCULPT_MODES.includes(settings.mode) ? settings.mode : 'raise', radius: settings.radius, strength: settings.strength, hardness: settings.hardness });
 				if (access.ground) {
-					painter = new GroundPainter(access.ground);
+					painter = new GroundPainter(layers.groundAccess());
 					Object.assign(painter, { layer: settings.groundLayer, value: settings.groundValue });
 					applyGroundBrush();
 				}
 				document.getElementById('heights-info').textContent =
 					`${access.heightsDoc}: ${access.side} × ${access.side} texels, ${access.unitScale} m apart (${((access.side - 1) * access.unitScale / 1000).toFixed(1)} km square)`;
+				roadEditor = new RoadEditor(layers, { toScreen, heightAt: (x, z) => brush.heightAt(x, z), onChange: queueRoadPanel });
+				Object.assign(roadEditor.defaults, { width: settings.roadWidth, shoulder: settings.roadShoulder, paved: settings.roadPaved, bank: settings.roadBank, grade: settings.roadGrade });
+				updateLayersInfo();
+				updateRoadPanel();
 				updateUndoButtons();
 				applyToggles();
 				setLoadState('Running');

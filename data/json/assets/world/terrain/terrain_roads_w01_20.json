@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:TerrainRoads",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T10:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "terrain_roads_w01_20",
+    "heights": "terrain_heights_w01_20",
+    "ground": "terrainmap_w01_20",
+    "roads": []
+  }
+}

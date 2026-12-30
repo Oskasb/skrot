@@ -35,12 +35,16 @@
 		<div class="segmented" id="tabs">
 			<button data-tab="sculpt" title="Shape the heights">Sculpt</button>
 			<button data-tab="paint" title="Paint the ground map: biome, vegetation, paved">Paint</button>
+			<button data-tab="roads" title="Road splines: paved and graded into the terrain">Roads</button>
 			<button data-tab="settings" title="World switches and view; the mouse only navigates">Settings</button>
 		</div>
 		<div class="se-actions">
-			<button id="undo" disabled title="Ctrl+Z (sculpt and paint strokes)">Undo</button>
+			<button id="undo" disabled title="Ctrl+Z (sculpt, paint and road edits)">Undo</button>
 			<button id="redo" disabled title="Ctrl+Y">Redo</button>
+			<button id="save" class="se-save" disabled title="Save the base layers, the roads and the terrain the game loads (base + roads)">Save</button>
+			<button id="revert" disabled title="Discard unsaved edits and reload">Revert</button>
 		</div>
+		<div class="se-status muted small" id="save-status"></div>
 		<div class="muted small" id="cursor-info"></div>
 	</div>
 
@@ -56,18 +60,14 @@
 		<div class="slider" data-key="radius" data-min="10" data-max="1500" data-step="10" data-unit="m" data-label="Radius"></div>
 		<div class="slider" data-key="strength" data-min="1" data-max="300" data-step="1" data-unit="m/s" data-label="Strength"></div>
 		<div class="slider" data-key="hardness" data-min="0" data-max="1" data-step="0.05" data-label="Hardness"></div>
-		<div class="muted small brush-help">Left drag sculpts, right drag orbits, middle drag pans, wheel zooms. Double-click centres the view.</div>
+		<div class="muted small brush-help">Left drag sculpts. Right drag orbits around the point under the cursor, wheel zooms toward it, middle drag pans. Double-click centres the view.</div>
 	</section>
 
 	<section>
 		<h2>Heights</h2>
 		<div class="muted small" id="heights-info"></div>
-		<div class="se-actions">
-			<button id="save-heights" class="se-save" disabled>Save heights</button>
-			<button id="revert-heights" disabled title="Reload the heights from disk">Revert</button>
-		</div>
-		<div class="se-status muted small" id="heights-status"></div>
-		<div class="muted small">Saved as Float32 world heights (m). Physics, plants and building placement pick up the new shape on reload.</div>
+		<div class="muted small" id="layers-info"></div>
+		<div class="muted small">Sculpt and Paint edit the base layers; roads go on top. Save writes the base (resources/) and the terrain the game loads (data/: Float32 world heights in m, the ground map PNG). Physics, plants and building placement pick up the new shape on reload.</div>
 	</section>
 	</div>
 
@@ -92,27 +92,57 @@
 		<div class="slider" data-key="groundNoise" data-min="0" data-max="1" data-step="0.05" data-label="Noise"></div>
 		<div class="muted small" id="ground-brush-info"></div>
 		<div class="muted small">Size 1 paints the single texel under the cursor (5 m). Core is the part at full weight, fading to the edge. Flow 100% sets the value at once. Noise breaks the stroke up.</div>
-		<div class="muted small brush-help">Left drag paints, right drag orbits, middle drag pans, wheel zooms.</div>
+		<div class="muted small brush-help">Left drag paints. Right drag orbits around the cursor, wheel zooms toward it, middle drag pans.</div>
 	</section>
 
 	<section>
 		<h2>Ground map</h2>
 		<canvas id="ground-preview" width="256" height="256" title="The selected layer around the cursor (about 1.3 km across)"></canvas>
 		<div class="muted small" id="ground-under"></div>
-		<div class="se-actions">
-			<button id="save-ground" class="se-save" disabled>Save ground</button>
-			<button id="revert-ground" disabled title="Reload the ground map from disk">Revert</button>
-		</div>
-		<div class="se-status muted small" id="ground-status"></div>
 		<button id="refresh-plants" class="wide" title="Place the plants and forests near the camera again from the current ground map and heights">Refresh plants and forests</button>
 		<div class="muted small">The ground texture updates as you paint; plants and forests follow when refreshed, when their area streams in again, or on reload.</div>
+	</section>
+	</div>
+
+	<div class="tab-panel" data-tab="roads">
+	<section>
+		<h2>Roads</h2>
+		<div id="road-list"></div>
+		<div class="se-actions">
+			<button id="road-new" title="Deselect; the next click on the ground starts a new road (Escape)">New road</button>
+			<button id="road-delete" disabled>Delete road</button>
+		</div>
+		<div class="muted small">Click the ground to add a node at the selected end of the selected road. Drag a node to move it. Shift+click near the road inserts a node; Alt+click or Delete removes one. Escape starts a new road. Right drag orbits around the cursor, wheel zooms toward it, middle drag pans.</div>
+	</section>
+
+	<section id="road-props">
+		<h2>Road</h2>
+		<div class="row road-name"><span>Name</span><input id="road-name" type="text" spellcheck="false"></div>
+		<div class="slider" data-key="roadWidth" data-min="1" data-max="40" data-step="0.5" data-unit="m" data-label="Width"></div>
+		<div class="slider" data-key="roadShoulder" data-min="0" data-max="30" data-step="0.5" data-unit="m" data-label="Shoulder"></div>
+		<div class="slider" data-key="roadPaved" data-min="1" data-max="255" data-step="1" data-label="Paved value"></div>
+		<div class="muted small" id="road-paved-hint"></div>
+		<label class="check"><input type="checkbox" id="road-grade"> Level the terrain under the road</label>
+		<div class="slider" data-key="roadBank" data-min="0" data-max="150" data-step="1" data-unit="m" data-label="Bank"></div>
+		<div class="muted small" id="road-info"></div>
+		<div class="muted small">Width is paved; the shoulder keeps plants away and the natural look. Bank blends the levelled road back into the terrain. With no road selected these are the settings for the next road.</div>
+	</section>
+
+	<section id="node-props">
+		<h2>Node</h2>
+		<div class="muted small" id="node-info">No node selected.</div>
+		<div class="row"><span>Height</span><input id="node-height" type="number" step="0.1" disabled><span class="muted">m</span></div>
+		<div class="se-actions">
+			<button id="node-snap" disabled title="Put the node on the base terrain">Snap to ground</button>
+			<button id="node-delete" disabled title="Delete or Backspace">Delete node</button>
+		</div>
 	</section>
 	</div>
 
 	<div class="tab-panel" data-tab="settings">
 	<section>
 		<h2>Navigation</h2>
-		<div class="muted small">Left drag orbits, right drag pans, wheel zooms. Double-click centres the view.</div>
+		<div class="muted small">Left drag orbits around the point under the cursor, wheel zooms toward it, right drag pans. Double-click centres the view.</div>
 	</section>
 
 	<section>

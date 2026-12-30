@@ -89,14 +89,15 @@ export function writeContent(batch) {
 	return { written: planned.map((w) => w.relPath), deleted: removals.map((d) => d.relPath) };
 }
 
-const ASSET_ROOT = path.join(REPO_ROOT, 'data', 'assets');
+// Runtime assets, and their editor-side sources (resources/assets mirrors data/assets: the terrain tool's base layers).
+const ASSET_ROOTS = [path.join(REPO_ROOT, 'data', 'assets'), path.join(REPO_ROOT, 'resources', 'assets')];
 const ASSET_TYPES = {
 	'.r32': (buf) => (buf.length % 4 === 0 ? null : 'not a whole number of Float32 samples'),
 	'.png': (buf) => (buf.length > 8 && buf.readUInt32BE(0) === 0x89504e47 ? null : 'not a PNG'),
 };
 
 /**
- * Write a binary asset (raw height grids, images) under data/assets.
+ * Write a binary asset (raw height grids, images) under data/assets or resources/assets.
  * @param {{path: string, base64: string}} body  repository-relative path and the file content, base64-encoded
  * @returns {{written: string, bytes: number}}
  */
@@ -104,8 +105,8 @@ export function writeAsset(body) {
 	const relPath = body?.path;
 	if (typeof relPath !== 'string') throw new Error('path missing');
 	const abs = path.resolve(REPO_ROOT, relPath);
-	const rel = path.relative(ASSET_ROOT, abs);
-	if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error(`outside data/assets: ${relPath}`);
+	const inside = ASSET_ROOTS.some((root) => { const rel = path.relative(root, abs); return rel && !rel.startsWith('..') && !path.isAbsolute(rel); });
+	if (!inside) throw new Error(`outside data/assets and resources/assets: ${relPath}`);
 	const check = ASSET_TYPES[path.extname(abs).toLowerCase()];
 	if (!check) throw new Error(`unsupported asset type: ${relPath} (${Object.keys(ASSET_TYPES).join(', ')})`);
 	if (typeof body.base64 !== 'string' || !body.base64.length) throw new Error('content missing');

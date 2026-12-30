@@ -25,4 +25,25 @@
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 .tab-panel > section:first-child { border-top: none; }
+#tool-tabs .se-actions button { padding-left: 4px; padding-right: 4px; }
+
+/* Roads */
+#road-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; }
+#road-list button { text-align: left; display: flex; justify-content: space-between; gap: 8px; }
+#road-list button .muted { font-size: 11px; }
+#road-list button.active { background: var(--accent); border-color: var(--accent-hover); }
+#road-list button.active .muted { color: inherit; opacity: 0.85; }
+#road-list .empty { font-size: 11px; }
+.road-name { margin-bottom: 6px; }
+.road-name input, #node-height {
+	flex: 1;
+	min-width: 0;
+	background: var(--field);
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	padding: 3px 5px;
+	font: inherit;
+}
+#node-props .row { margin: 4px 0; }
 #ground-preview { display: block; width: 100%; aspect-ratio: 1; margin-top: 6px; border: 1px solid var(--panel-border); border-radius: 4px; background: #000; image-rendering: pixelated; }

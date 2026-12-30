@@ -18,8 +18,8 @@
 // Content writes (the windtunnel surface editor):
 //   POST /api/content/write        -> body {writes: [{path, doc}], deletes: [path]}: validate every document
 //                                     against its schema, then write / delete (tools/content/contentWrite.js)
-//   POST /api/content/asset        -> body {path, base64}: write a binary asset under data/assets (.r32 height
-//                                     grids, .png), for the terrain tool
+//   POST /api/content/asset        -> body {path, base64}: write a binary asset under data/assets or
+//                                     resources/assets (.r32 height grids, .png), for the terrain tool
 //
 // The API only answers loopback requests.
 

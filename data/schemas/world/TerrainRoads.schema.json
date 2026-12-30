@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Terrain Roads",
+  "description": "Road splines for a terrain: design input of the terrain tool. The tool keeps the hand-made terrain as base layers (resources/<path of the runtime file>: the base height grid and the base ground map) and rebuilds the files the game loads (the height grid of the heights descriptor and the ground map) as base + roads: each road paves its ground map texels (blue channel) and, when graded, levels the terrain under it to the road's height.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "heights": {"description": "Id of the world:TerrainHeights descriptor the roads grade.", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "ground": {"description": "Basename of the ground map image the roads pave.", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "roads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"description": "Label in the editor.", "type": "string"},
+              "width": {"description": "Paved width (m).", "type": "number", "exclusiveMinimum": 0},
+              "shoulder": {"description": "Strip beside the paving on each side where plants are kept away (m); the ground keeps its natural look.", "type": "number", "minimum": 0},
+              "paved": {"description": "Ground map blue value of the paving (selects the paved tile, 1..255).", "type": "integer", "minimum": 1, "maximum": 255},
+              "grade": {"description": "Level the terrain under the road to the road's height.", "type": "boolean"},
+              "bank": {"description": "Width of the slope that blends the graded road into the terrain on each side (m).", "type": "number", "minimum": 0},
+              "nodes": {
+                "description": "Control points [x, y, z] in world metres; the road is a Catmull-Rom spline through them (y: road surface height).",
+                "type": "array",
+                "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+              }
+            },
+            "required": ["width", "shoulder", "paved", "grade", "bank", "nodes"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "heights", "ground", "roads"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}
