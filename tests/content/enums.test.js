@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readMasterGroups } from '../../tools/content/enums.js';
+import { readMasterGroups, checkEnumOutputs, buildEnumOutputs } from '../../tools/content/enums.js';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { SURFACE_TYPES } from '../../tools/terrain/surfaces.js';
 
@@ -15,6 +15,25 @@ const groups = readMasterGroups();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const matches = (text, re) => [...text.matchAll(re)].map((m) => m[1]);
 const sorted = (list) => [...list].sort();
+
+test('generated enum schemas and ENUMS.generated.js match the master doc (run npm run gen:enums)', () => {
+	assert.deepEqual(checkEnumOutputs(groups), []);
+});
+
+test('the staleness check notices a changed master doc', () => {
+	const changed = structuredClone(groups);
+	changed.InstanceStatus.values.push('STATUS_NEW');
+	changed.Extra = { description: 'x', source: 'master', values: ['A'] };
+	delete changed.PointStatus;
+	const problems = checkEnumOutputs(changed).map((p) => `${p.problem} ${p.file}`).sort();
+	assert.deepEqual(problems, [
+		'extra data/schemas/enums/PointStatus.schema.json',
+		'missing data/schemas/enums/Extra.schema.json',
+		'stale client/js/application/ENUMS.generated.js',
+		'stale data/schemas/enums/InstanceStatus.schema.json',
+	]);
+	assert.ok(buildEnumOutputs(changed).get(path.join(ROOT, 'client/js/application/ENUMS.generated.js')).includes("STATUS_NEW: 'STATUS_NEW'"));
+});
 
 test('master groups are in ENUMS with the same names, in order', () => {
 	for (const [name, group] of Object.entries(groups)) {
