@@ -1,5 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
-import {uiTiming} from "../config/UiConfig.js";
+import {formatUnit, uiTiming} from "../config/UiConfig.js";
 import {poolReturn} from "../../utils/PoolUtils.js";
 import {
     getItemConfigByItemId,
@@ -251,7 +251,7 @@ class DomAdventureNote {
                         }
                     }
 
-                    statusMap.distance = MATH.numberToDigits(distance, 1, 1)+'m'
+                    statusMap.distance = formatUnit('distance', distance, true)
 
                     let lvl = worldAdventure.config.level || '??';
                     statusMap.level = 'Level: ' + lvl

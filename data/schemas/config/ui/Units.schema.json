@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Units",
+  "description": "Display unit and decimals per quantity, used by formatUnit (client/js/application/ui/config/UiConfig.js, which also holds the code copy and the conversion factors). Values are converted from SI (m/s, m). At 0 decimals the value is rounded, above it is truncated (MATH.numberToDigits).",
+  "type": "object",
+  "$defs": {
+    "speedUnit": {
+      "type": "object",
+      "properties": {
+        "unit": {"enum": ["m/s", "km/h", "knots"]},
+        "decimals": {"type": "integer", "minimum": 0, "maximum": 6}
+      },
+      "required": ["unit", "decimals"],
+      "additionalProperties": false
+    },
+    "lengthUnit": {
+      "type": "object",
+      "properties": {
+        "unit": {"enum": ["m", "km", "ft"]},
+        "decimals": {"type": "integer", "minimum": 0, "maximum": 6}
+      },
+      "required": ["unit", "decimals"],
+      "additionalProperties": false
+    },
+    "climbUnit": {
+      "type": "object",
+      "properties": {
+        "unit": {"enum": ["m/s", "ft/min"]},
+        "decimals": {"type": "integer", "minimum": 0, "maximum": 6}
+      },
+      "required": ["unit", "decimals"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "speed": {
+          "description": "Airspeed / ground speed.",
+          "$ref": "#/$defs/speedUnit"
+        },
+        "altitude": {
+          "description": "Altitude above sea level.",
+          "$ref": "#/$defs/lengthUnit"
+        },
+        "climb": {
+          "description": "Climb rate.",
+          "$ref": "#/$defs/climbUnit"
+        },
+        "distance": {
+          "description": "Distances shown in the UI (e.g. to an adventure).",
+          "$ref": "#/$defs/lengthUnit"
+        }
+      },
+      "required": ["id", "speed", "altitude", "climb", "distance"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

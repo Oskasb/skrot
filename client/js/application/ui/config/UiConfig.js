@@ -1,4 +1,5 @@
 import {lazyUiConfig} from "./UiConfigDocs.js";
+import {MATH} from "../../MATH.js";
 
 // Code copies of the UI config docs in data/json/ui/config (schemas in data/schemas/config/ui). Each getter returns
 // the copy, into which its doc is merged when it loads (and again on hot reload). Keep the values equal to the docs.
@@ -74,9 +75,42 @@ const MAP = {
     }
 };
 
+// ui_units (urn:skrot:config:ui:Units): display unit and decimals per quantity (see formatUnit).
+const UNITS = {
+    speed:{unit:"km/h", decimals:0},
+    altitude:{unit:"m", decimals:0},
+    climb:{unit:"m/s", decimals:1},
+    distance:{unit:"m", decimals:1}
+};
+
 const inputTiming = lazyUiConfig('ui_input_timing', INPUT_TIMING);
 const uiTiming = lazyUiConfig('ui_timing', UI_TIMING);
 const logChannels = lazyUiConfig('ui_log_channels', LOG_CHANNELS);
 const mapConfig = lazyUiConfig('ui_map', MAP);
+const unitsConfig = lazyUiConfig('ui_units', UNITS);
 
-export {inputTiming, uiTiming, logChannels, mapConfig}
+// Display units: value in the unit per SI unit (m/s for speeds, m for lengths). The Units schema lists the same names.
+const UNIT_FACTORS = {
+    "m/s":1,
+    "km/h":3.6,
+    "knots":1 / 0.514444,
+    "m":1,
+    "km":0.001,
+    "ft":1 / 0.3048,
+    "ft/min":60 / 0.3048
+};
+
+// Formats an SI value (m/s or m) for display in its quantity's unit with its decimals (MATH.numberToDigits rounds
+// at 0 decimals and truncates above). withUnit appends the unit name.
+function formatUnit(quantity, siValue, withUnit) {
+    let cfg = unitsConfig()[quantity];
+    if (!cfg) {
+        return MATH.numberToDigits(siValue);
+    }
+    let factor = UNIT_FACTORS[cfg.unit] || 1;
+    let value = factor === 1 ? siValue : siValue * factor;
+    let text = cfg.decimals === 0 ? MATH.numberToDigits(value, 0) : MATH.numberToDigits(value, cfg.decimals, cfg.decimals);
+    return withUnit ? text + cfg.unit : text;
+}
+
+export {inputTiming, uiTiming, logChannels, mapConfig, unitsConfig, formatUnit}
