@@ -36,6 +36,11 @@ class SurfaceEditor {
 		return this.layers.ground ? this.layers.ground.texelSize : this.layers.spacing / 2;
 	}
 
+	/** World x / z where ground texel 0 starts. */
+	get origin() {
+		return (this.layers.ground && this.layers.ground.origin) || 0;
+	}
+
 	snapshot() {
 		return { surfaces: structuredClone(this.surfaces), selected: this.selected };
 	}
@@ -98,12 +103,12 @@ class SurfaceEditor {
 	// ------------------------------------------------------------------------------------------ pointer
 
 	texelAt(hit) {
-		return [Math.floor(hit.x / this.texel), Math.floor(hit.z / this.texel)];
+		return [Math.floor((hit.x - this.origin) / this.texel), Math.floor((hit.z - this.origin) / this.texel)];
 	}
 
 	/** Which edges of a surface a ground point grabs (within tol metres), or null. */
 	edgesAt(s, hit, tol) {
-		const r = surfaceRect(s, this.texel);
+		const r = surfaceRect(s, this.texel, 0, this.origin);
 		if (hit.x < r.minX - tol || hit.x > r.maxX + tol || hit.z < r.minZ - tol || hit.z > r.maxZ + tol) return null;
 		const e = {
 			minX: Math.abs(hit.x - r.minX) <= tol, maxX: Math.abs(hit.x - r.maxX) <= tol,
@@ -118,7 +123,7 @@ class SurfaceEditor {
 		const order = this.surfaces.map((_, i) => i).reverse();
 		if (this.selected >= 0) order.unshift(this.selected);
 		for (const i of order) {
-			const r = surfaceRect(this.surfaces[i], this.texel);
+			const r = surfaceRect(this.surfaces[i], this.texel, 0, this.origin);
 			if (hit.x >= r.minX && hit.x <= r.maxX && hit.z >= r.minZ && hit.z <= r.maxZ) return i;
 		}
 		return -1;
@@ -229,7 +234,7 @@ class SurfaceEditor {
 			}
 		};
 		this.surfaces.forEach((s, i) => {
-			const r = surfaceRect(s, this.texel);
+			const r = surfaceRect(s, this.texel, 0, this.origin);
 			const selected = i === this.selected;
 			const color = selected ? 'YELLOW' : s.type === 'runway' ? 'WHITE' : 'CYAN';
 			seg(r.minX, r.minZ, r.maxX, r.minZ, color);

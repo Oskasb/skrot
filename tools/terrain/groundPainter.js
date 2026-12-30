@@ -68,7 +68,8 @@ class GroundPainter {
 	/** Channel value (0..255) at a world point, or null outside the map. */
 	sample(point, layer = this.layer) {
 		const { data, side, texelSize } = this.ground;
-		const x = Math.floor(point.x / texelSize), z = Math.floor(point.z / texelSize);
+		const o = this.ground.origin || 0;
+		const x = Math.floor((point.x - o) / texelSize), z = Math.floor((point.z - o) / texelSize);
 		if (x < 0 || z < 0 || x >= side || z >= side) return null;
 		return data[(z * side + x) * 4 + LAYERS[layer].channel];
 	}
@@ -92,7 +93,8 @@ class GroundPainter {
 		const s = this.stroke;
 		if (!s) return;
 		const { data, side, texelSize } = this.ground;
-		const cx = point.x / texelSize, cz = point.z / texelSize;
+		const o = this.ground.origin || 0; // texel i covers [o + i * size, o + (i + 1) * size]
+		const cx = (point.x - o) / texelSize, cz = (point.z - o) / texelSize;
 		const half = this.size / 2;
 		let x0, x1, z0, z1;
 		if (this.size <= 1) {

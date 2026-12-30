@@ -34,6 +34,7 @@ class TerrainLayers {
 		this.baseHeights = new Float32Array(access.heights);
 		this.baseWorld = access.exportHeights();
 		this.ground = access.ground;
+		this.groundOrigin = (access.ground && access.ground.origin) || 0; // world x / z where ground texel 0 starts
 		this.baseGround = this.ground ? new Uint8ClampedArray(this.ground.data) : null;
 		this.hasBaseHeights = false; // a base height file was loaded from resources/
 		this.hasBaseGround = false;
@@ -115,7 +116,7 @@ class TerrainLayers {
 
 	/** World rect a surface affects. */
 	surfaceFootprint(surface) {
-		return surfaceFootprint(surface, this.ground ? this.ground.texelSize : this.spacing / 2, this.spacing);
+		return surfaceFootprint(surface, this.ground ? this.ground.texelSize : this.spacing / 2, this.spacing, this.groundOrigin);
 	}
 
 	samplesOf(road) {
@@ -169,7 +170,7 @@ class TerrainLayers {
 		const texel = this.ground ? this.ground.texelSize : this.spacing / 2;
 		for (const s of this.surfaces) {
 			if (!s.grade || !overlaps(this.surfaceFootprint(s), rect)) continue;
-			gradeSurface(s, live, base, side, this.spacing, texel, this.maxStored, x0, z0, x1, z1);
+			gradeSurface(s, live, base, side, this.spacing, texel, this.maxStored, x0, z0, x1, z1, this.groundOrigin);
 		}
 	}
 
@@ -180,14 +181,15 @@ class TerrainLayers {
 		x0 = Math.max(0, x0); z0 = Math.max(0, z0); x1 = Math.min(side - 1, x1); z1 = Math.min(side - 1, z1);
 		if (x1 < x0 || z1 < z0) return;
 		for (let z = z0; z <= z1; z++) live.set(base.subarray((z * side + x0) * 4, (z * side + x1 + 1) * 4), (z * side + x0) * 4);
-		const rect = { minX: x0 * texel, minZ: z0 * texel, maxX: (x1 + 1) * texel, maxZ: (z1 + 1) * texel };
+		const o = this.groundOrigin;
+		const rect = { minX: o + x0 * texel, minZ: o + z0 * texel, maxX: o + (x1 + 1) * texel, maxZ: o + (z1 + 1) * texel };
 		for (const road of this.roads) {
 			if (!overlaps(this.footprint(road), rect)) continue;
-			paveGround(road, this.samplesOf(road), live, side, texel, x0, z0, x1, z1);
+			paveGround(road, this.samplesOf(road), live, side, texel, x0, z0, x1, z1, o);
 		}
 		for (const site of this.sites) {
 			if (!overlaps(this.siteFootprint(site), rect)) continue;
-			paveSite(site.cfg, site.pads, live, side, texel, x0, z0, x1, z1);
+			paveSite(site.cfg, site.pads, live, side, texel, x0, z0, x1, z1, o);
 		}
 		for (const s of this.surfaces) {
 			if (!overlaps(this.surfaceFootprint(s), rect)) continue;
@@ -200,7 +202,8 @@ class TerrainLayers {
 		const s = this.spacing;
 		const h = [Math.floor(rect.minX / s), Math.floor(rect.minZ / s), Math.ceil(rect.maxX / s), Math.ceil(rect.maxZ / s)];
 		const t = this.ground ? this.ground.texelSize : 1;
-		const g = [Math.floor(rect.minX / t), Math.floor(rect.minZ / t), Math.ceil(rect.maxX / t), Math.ceil(rect.maxZ / t)];
+		const o = this.groundOrigin;
+		const g = [Math.floor((rect.minX - o) / t), Math.floor((rect.minZ - o) / t), Math.ceil((rect.maxX - o) / t), Math.ceil((rect.maxZ - o) / t)];
 		return { h, g };
 	}
 

@@ -125,15 +125,16 @@ function siteFootprint(cfg, pads, spacing) {
 }
 
 /** Pave a site's pads into ground map bytes (blue channel) in the texel region. */
-function paveSite(cfg, pads, data, side, texel, x0, z0, x1, z1) {
+function paveSite(cfg, pads, data, side, texel, x0, z0, x1, z1, origin = 0) {
 	const margin = cfg.margin || 0;
 	for (const p of pads) {
 		const r = padRect(p, margin);
-		const gx0 = Math.max(x0, 0, Math.floor(r.minX / texel)), gx1 = Math.min(x1, side - 1, Math.ceil(r.maxX / texel));
-		const gz0 = Math.max(z0, 0, Math.floor(r.minZ / texel)), gz1 = Math.min(z1, side - 1, Math.ceil(r.maxZ / texel));
+		const gx0 = Math.max(x0, 0, Math.floor((r.minX - origin) / texel)), gx1 = Math.min(x1, side - 1, Math.ceil((r.maxX - origin) / texel));
+		const gz0 = Math.max(z0, 0, Math.floor((r.minZ - origin) / texel)), gz1 = Math.min(z1, side - 1, Math.ceil((r.maxZ - origin) / texel));
 		for (let z = gz0; z <= gz1; z++) {
 			for (let x = gx0; x <= gx1; x++) {
-				if (padDistance(p, (x + 0.5) * texel, (z + 0.5) * texel, margin) === 0) data[(z * side + x) * 4 + 2] = cfg.paved;
+				// Texel centres sit at origin + (i + 0.5) * texel.
+				if (padDistance(p, origin + (x + 0.5) * texel, origin + (z + 0.5) * texel, margin) === 0) data[(z * side + x) * 4 + 2] = cfg.paved;
 			}
 		}
 	}

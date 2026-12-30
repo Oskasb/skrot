@@ -267,16 +267,17 @@ function paveSurface(surface, data, side, x0, z0, x1, z1) {
 }
 
 /** World rect of a surface's texels (plus `grow` metres). */
-function surfaceRect(surface, texel, grow = 0) {
+function surfaceRect(surface, texel, grow = 0, origin = 0) {
+	// Ground texel i covers [origin + i * texel, origin + (i + 1) * texel].
 	return {
-		minX: surface.x0 * texel - grow, minZ: surface.z0 * texel - grow,
-		maxX: (surface.x1 + 1) * texel + grow, maxZ: (surface.z1 + 1) * texel + grow,
+		minX: origin + surface.x0 * texel - grow, minZ: origin + surface.z0 * texel - grow,
+		maxX: origin + (surface.x1 + 1) * texel + grow, maxZ: origin + (surface.z1 + 1) * texel + grow,
 	};
 }
 
 /** World rect a surface affects. */
-function surfaceFootprint(surface, texel, spacing) {
-	return surfaceRect(surface, texel, (surface.shoulder || 0) * texel + spacing + (surface.grade ? surface.bank : 0));
+function surfaceFootprint(surface, texel, spacing, origin = 0) {
+	return surfaceRect(surface, texel, (surface.shoulder || 0) * texel + spacing + (surface.grade ? surface.bank : 0), origin);
 }
 
 /** Blur (box of radius k texels, rows then columns) a w x h block. */
@@ -307,11 +308,11 @@ function boxBlur(src, w, h, k) {
  * Smooth the terrain under a surface into stored heights (world - offset): blend toward the blurred base terrain
  * (`base`, the same units), fully inside the surface and its shoulders, fading out over the bank.
  */
-function gradeSurface(surface, heights, base, side, spacing, texel, maxStored, x0, z0, x1, z1) {
+function gradeSurface(surface, heights, base, side, spacing, texel, maxStored, x0, z0, x1, z1, origin = 0) {
 	if (!surface.grade) return;
 	const strength = Math.max(0, Math.min(1, surface.strength ?? 1));
 	if (strength === 0) return;
-	const flat = surfaceRect(surface, texel, (surface.shoulder || 0) * texel + spacing * 0.5);
+	const flat = surfaceRect(surface, texel, (surface.shoulder || 0) * texel + spacing * 0.5, origin);
 	const bank = Math.max(1e-3, surface.bank);
 	const k = Math.max(1, Math.round((surface.smooth ?? 60) / spacing));
 	// Texels the blend reaches, inside the region.

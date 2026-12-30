@@ -494,8 +494,9 @@ function drawGroundCursor(point, color) {
 	const outline = (half, c) => {
 		if (settings.groundShape === 'square' || settings.groundSize <= 1) {
 			// Square brushes and the single texel: outline whole texels around the brush centre.
-			const cx = settings.groundSize <= 1 ? (Math.floor(point.x / texel) + 0.5) * texel : point.x;
-			const cz = settings.groundSize <= 1 ? (Math.floor(point.z / texel) + 0.5) * texel : point.z;
+			const o = painter.ground.origin || 0;
+			const cx = settings.groundSize <= 1 ? o + (Math.floor((point.x - o) / texel) + 0.5) * texel : point.x;
+			const cz = settings.groundSize <= 1 ? o + (Math.floor((point.z - o) / texel) + 0.5) * texel : point.z;
 			const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]];
 			for (let i = 0; i < 4; i++) {
 				const [ax, az] = corners[i], [bx, bz] = corners[i + 1];
@@ -527,8 +528,8 @@ function drawBrushCursor(point) {
 		return;
 	}
 	if (settings.mode === 'roads' && settings.roadsSub === 'runways' && layers && layers.ground) {
-		const t = layers.ground.texelSize;
-		const x0 = Math.floor(point.x / t) * t, z0 = Math.floor(point.z / t) * t;
+		const t = layers.ground.texelSize, o = layers.groundOrigin;
+		const x0 = o + Math.floor((point.x - o) / t) * t, z0 = o + Math.floor((point.z - o) / t) * t;
 		const corners = [[x0, z0], [x0 + t, z0], [x0 + t, z0 + t], [x0, z0 + t], [x0, z0]];
 		for (let i = 0; i < 4; i++) {
 			const [ax, az] = corners[i], [bx, bz] = corners[i + 1];
@@ -772,9 +773,9 @@ function drawGroundPreview(point, now) {
 	lastPreview = now;
 	const canvas = document.getElementById('ground-preview');
 	const ctx = canvas.getContext('2d');
-	const { data, side, texelSize } = getTerrainEditAccess().ground; // what the game sees (base + roads)
+	const { data, side, texelSize, origin = 0 } = getTerrainEditAccess().ground; // what the game sees (base + roads)
 	const size = canvas.width;
-	const cx = Math.floor(point.x / texelSize), cz = Math.floor(point.z / texelSize);
+	const cx = Math.floor((point.x - origin) / texelSize), cz = Math.floor((point.z - origin) / texelSize);
 	const channel = LAYERS[settings.groundLayer].channel;
 	const tint = { 0: [255, 180, 70], 1: [80, 230, 90], 2: [100, 150, 255] }[channel];
 	const img = ctx.createImageData(size, size);
@@ -795,7 +796,7 @@ function drawGroundPreview(point, now) {
 	if (settings.groundShape === 'square' || settings.groundSize <= 1) ctx.rect(size / 2 - half, size / 2 - half, half * 2, half * 2);
 	else ctx.arc(size / 2, size / 2, half, 0, Math.PI * 2);
 	ctx.stroke();
-	const tx = Math.floor(point.x / texelSize), tz = Math.floor(point.z / texelSize);
+	const tx = Math.floor((point.x - origin) / texelSize), tz = Math.floor((point.z - origin) / texelSize);
 	const under = tx < 0 || tz < 0 || tx >= side || tz >= side ? null : data[(tz * side + tx) * 4 + channel];
 	document.getElementById('ground-under').textContent = under === null ? '' : `Under the cursor: ${under} — ${describeValue(settings.groundLayer, under)}`;
 }
@@ -985,8 +986,12 @@ function buildSiteControls() {
 		const info = siteList && siteList.find((s) => s.id === siteEditor.selected);
 		if (!info) return;
 		const target = new Vector3(info.pos[0], info.pos[1], info.pos[2]);
+		// Keep the view direction, from an overview distance (600 m, at least 30 degrees down).
 		const offset = store.camera.position.clone().sub(controls.target);
-		if (offset.length() > 900) offset.setLength(900);
+		if (offset.lengthSq() < 1) offset.set(0, 1, 1);
+		offset.normalize();
+		offset.y = Math.max(offset.y, 0.5);
+		offset.normalize().multiplyScalar(600);
 		controls.target.copy(target);
 		store.camera.position.copy(target).add(offset);
 	});

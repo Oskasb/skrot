@@ -844,6 +844,10 @@ function getTerrainEditAccess() {
             data: groundDataArray,          // RGBA bytes: R biome, G vegetation, B paved, A unused (255)
             side: groundImageData.width,
             texelSize: terrainParams.unitScale / 2, // m per ground texel (groundAt reads the map at twice the height resolution)
+            // World x (and z) where ground texel 0 starts, as the terrain shader samples the map: terrainGlobalUv adds
+            // 1/4096 to u (half a height texel, so heights sample their texel centres), which on the 4096 ground map is
+            // a whole texel - texel i covers [(i - 1), i] * texelSize. groundAt reads the same texel.
+            origin: -terrainParams.unitScale / 2,
             commit: commitGroundData,
             canvas: groundDataCanvas,       // the ground map as edited (export with canvas.toBlob)
             file: GROUND_MAP
@@ -872,9 +876,15 @@ function groundAt(pos, dataStore) {
         dataStore.w = 0;
         return dataStore;
     }
-    TerrainFunctions.getGroundDataAt(pos, groundDataArray, terrainParams.unitScale, terrainParams.tx_width *2, (terrainParams.tx_width * 2) - 1, dataStore);
+    // Read the texel the terrain shader shows at pos: it samples ground texel i over [(i - 1), i] * texelSize (see
+    // terrainGlobalUv), one texel on from floor(x / texelSize), which getGroundDataAt reads.
+    const texelSize = terrainParams.unitScale / 2;
+    groundLookupPos.set(pos.x + texelSize, pos.y, pos.z + texelSize);
+    TerrainFunctions.getGroundDataAt(groundLookupPos, groundDataArray, terrainParams.unitScale, terrainParams.tx_width *2, (terrainParams.tx_width * 2) - 1, dataStore);
     return dataStore;
 }
+
+const groundLookupPos = new Vector3();
 
 export {
     ComputeTerrain,

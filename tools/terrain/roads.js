@@ -146,9 +146,10 @@ function gradeHeights(road, samples, heights, side, spacing, offset, maxStored, 
 }
 
 /** Pave a road into ground map bytes (blue channel) in the texel region. */
-function paveGround(road, samples, data, side, texel, x0, z0, x1, z1) {
+function paveGround(road, samples, data, side, texel, x0, z0, x1, z1, origin = 0) {
 	const core = Math.max(road.width / 2, texel * 0.5);
-	rasterize(samples, core + road.shoulder, texel, 0.5, x0, z0, x1, z1, (x, z, d) => {
+	// Texel centres sit at origin + (i + 0.5) * texel.
+	rasterize(samples, core + road.shoulder, texel, 0.5 + origin / texel, x0, z0, x1, z1, (x, z, d) => {
 		const i = (z * side + x) * 4 + 2;
 		if (road.centerline && d <= texel * 0.5) data[i] = CENTERLINE;
 		else if (d <= core) data[i] = road.paved;
