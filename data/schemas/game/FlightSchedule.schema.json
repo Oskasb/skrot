@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flight Schedule",
+  "description": "Instance statuses a piece sets from its Mach number and stick every frame (ControllableStatusProcessor), for its dynamics to follow. A game:Piece names one in flightSchedule; each block is optional and a missing block leaves its status alone.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "autoBrake": {
+          "type": "object",
+          "description": "STATUS_BRAKE = (throttleBelow - throttle) * gain while the throttle is below throttleBelow, else 0. Skipped on pieces with an INPUT_BRAKE control (they brake by it).",
+          "properties": {
+            "throttleBelow": {"type": "number", "minimum": 0, "maximum": 1},
+            "gain": {"type": "number", "minimum": 0}
+          },
+          "required": ["throttleBelow", "gain"],
+          "additionalProperties": false
+        },
+        "slats": {
+          "type": "object",
+          "description": "SLAT_ENGAGE = 1 while the pitch input is above pitchInputAbove and the Mach number below machBelow, else 0.",
+          "properties": {
+            "pitchInputAbove": {"type": "number"},
+            "machBelow": {"type": "number", "minimum": 0}
+          },
+          "required": ["pitchInputAbove", "machBelow"],
+          "additionalProperties": false
+        },
+        "canards": {
+          "type": "object",
+          "description": "Between machMin and machMax, CANARD_ENGAGE = |pitch input| * pitchGain (not clamped); outside the range it keeps its last value.",
+          "properties": {
+            "machMin": {"type": "number", "minimum": 0},
+            "machMax": {"type": "number", "minimum": 0},
+            "pitchGain": {"type": "number", "minimum": 0}
+          },
+          "required": ["machMin", "machMax", "pitchGain"],
+          "additionalProperties": false
+        },
+        "sweep": {
+          "type": "object",
+          "description": "SWEEP_ENGAGE rises from 0 at machStart to 1 at machFull; 0 at or below machStart.",
+          "properties": {
+            "machStart": {"type": "number", "minimum": 0},
+            "machFull": {"type": "number", "minimum": 0}
+          },
+          "required": ["machStart", "machFull"],
+          "additionalProperties": false
+        },
+        "flaps": {
+          "type": "object",
+          "description": "FLAP_ENGAGE is the value of the first step whose machBelow is above the Mach number, or otherwise past the last step.",
+          "properties": {
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "machBelow": {"type": "number", "minimum": 0},
+                  "value": {"type": "number"}
+                },
+                "required": ["machBelow", "value"],
+                "additionalProperties": false
+              }
+            },
+            "otherwise": {"type": "number"}
+          },
+          "required": ["steps", "otherwise"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

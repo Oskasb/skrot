@@ -1,0 +1,11 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:FlightSchedule",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T18:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "flight_schedule_car",
+    "autoBrake": {"throttleBelow": 0.4, "gain": 2}
+  }
+}

@@ -8,6 +8,7 @@
     "id": "controllable_pv9031",
     "label": "9031",
     "controllable": "vehicle_pv9031",
+    "flightSchedule": "flight_schedule_car",
     "ui": [
       "controllable_pv9031__ui_flight_stick",
       "controllable_pv9031__ui_yaw_pedals",
