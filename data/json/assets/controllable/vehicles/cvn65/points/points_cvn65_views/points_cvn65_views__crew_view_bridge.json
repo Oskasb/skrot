@@ -7,7 +7,7 @@
   "data": {
     "id": "points_cvn65_views__crew_view_bridge",
     "entry_id": "CREW_VIEW_BRIDGE",
-    "pos": [24, 41.7, 22],
-    "rot": [0, 0, 0]
+    "pos": [-24, 41.7, -22],
+    "rot": [0, 3.14159, 0]
   }
 }

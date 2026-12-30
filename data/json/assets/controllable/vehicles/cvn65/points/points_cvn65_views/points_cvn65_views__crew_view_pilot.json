@@ -7,7 +7,7 @@
   "data": {
     "id": "points_cvn65_views__crew_view_pilot",
     "entry_id": "CREW_VIEW_PILOT",
-    "pos": [10, 45.7, 25],
-    "rot": [0, 0, 0]
+    "pos": [-10, 45.7, -25],
+    "rot": [0, 3.14159, 0]
   }
 }

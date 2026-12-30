@@ -7,7 +7,7 @@
   "data": {
     "id": "points_cvn65_hardpoints__cat_1_ready",
     "entry_id": "CAT_1_READY",
-    "pos": [13.1, 23.6, -82],
-    "rot": [0, 3.22, 0]
+    "pos": [-13.1, 23.6, 82],
+    "rot": [0, 0.07841, 0]
   }
 }

@@ -7,7 +7,7 @@
   "data": {
     "id": "points_cvn65_views__view_camera_1",
     "entry_id": "VIEW_CAMERA_1",
-    "pos": [-1.7, 3.55, 6.95],
-    "rot": [0, 3.14159, 0]
+    "pos": [1.7, 3.55, -6.95],
+    "rot": [0, -0, 0]
   }
 }

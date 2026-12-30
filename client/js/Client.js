@@ -64,7 +64,8 @@ function startGameWorld() {
         ctrl.call.playerControl(true)
     }
 
-    getGameWorld().call.loadGamePiece('controllable_enterprise', cvn, [-2800, 0, 18000], [0, 0, 0])
+    // Yaw pi: the carrier faces +Z in its own frame, and sails towards world -Z here as it always has.
+    getGameWorld().call.loadGamePiece('controllable_enterprise', cvn, [-2800, 0, 18000], [0, Math.PI, 0])
 
 }
 

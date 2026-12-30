@@ -7,7 +7,7 @@
   "data": {
     "id": "points_cvn65_views__crew_view_mast",
     "entry_id": "CREW_VIEW_MAST",
-    "pos": [7.7, 74.2, 32.5],
-    "rot": [0, 0, 0]
+    "pos": [-7.7, 74.2, -32.5],
+    "rot": [0, 3.14159, 0]
   }
 }

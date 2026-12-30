@@ -55,9 +55,10 @@ class CarrierControl {
             cvn.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.RADAR_SPIN, getFrame().gameTime)
             let obj3d = cvn.getObj3d();
             let body = obj3d.userData.body;
-            ThreeAPI.tempVec3.set(0, 0, -9999999);
+            // The carrier faces +Z like every vehicle: it is pushed forward, at the bow below the waterline.
+            ThreeAPI.tempVec3.set(0, 0, 9999999);
             ThreeAPI.tempVec3.applyQuaternion(obj3d.quaternion);
-            ThreeAPI.tempVec3b.set(-0, -4, -140);
+            ThreeAPI.tempVec3b.set(0, -4, 140);
             ThreeAPI.tempVec3b.applyQuaternion(obj3d.quaternion);
             //    ThreeAPI.tempVec3b.add(obj3d.position)
             AmmoAPI.applyForceAtPointToBody(ThreeAPI.tempVec3, ThreeAPI.tempVec3b, body)
@@ -66,7 +67,7 @@ class CarrierControl {
                 splashEvt.pos.copy(ThreeAPI.tempVec3b);
                 splashEvt.pos.y = 0;
                 splashEvt.pos.applyQuaternion(obj3d.quaternion);
-                splashEvt.normal.set(0, 10, 100);
+                splashEvt.normal.set(0, 10, -100);
                 splashEvt.velocity.set(0, 0, 0);
                 splashEvt.normal.applyQuaternion(obj3d.quaternion);
                 splashEvt.velocity.applyQuaternion(obj3d.quaternion);

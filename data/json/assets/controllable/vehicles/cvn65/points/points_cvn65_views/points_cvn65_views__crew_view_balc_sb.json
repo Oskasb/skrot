@@ -7,7 +7,7 @@
   "data": {
     "id": "points_cvn65_views__crew_view_balc_sb",
     "entry_id": "CREW_VIEW_BALC_SB",
-    "pos": [42, 36.2, 27],
-    "rot": [0, 0, 0]
+    "pos": [-42, 36.2, -27],
+    "rot": [0, 3.14159, 0]
   }
 }
