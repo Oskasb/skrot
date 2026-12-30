@@ -3,44 +3,32 @@
 // Every physics step (100 a second) a point that is under water lifts the body, and with the chance "splash" it tries
 // to throw up a splash: a ray along the water surface towards the point finds the hull, so a splash only appears where
 // the hull is met at the water line. How the splash itself looks is the particle effect (Effects tab).
+//
+// One of the two lists of the Shapes tab; shapeEditor.js draws the points, moves them with the gizmo and saves them.
 
-import { evt } from '../../client/js/application/event/evt.js';
-import { ENUMS } from '../../client/js/application/ENUMS.js';
-import { Vector3 } from 'three';
-import { fetchDoc } from '../shared/contentClient.js';
-import { SaveBar } from './saveBar.js';
-
-const EDGES = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
-const corners = Array.from({ length: 8 }, () => new Vector3());
-const line = { from: new Vector3(), to: new Vector3(), color: 'WHITE' };
-const round = (v) => Math.round(v * 1000) / 1000;
+import { BOX, numberRow, round } from './shapeUtils.js';
 
 class SplashEditor {
-	constructor(root, piece, bounds) {
+	constructor(root, piece, bounds, host) {
 		this.root = root;
 		this.piece = piece;
 		this.bounds = bounds; // Box3 in the vehicle's own axes
+		this.host = host; // ShapeEditor
 		this.selected = 0;
 		this.solo = false;
-		this.showBoxes = true;
 		this.rates = [];
 		this.lastCounts = [];
 		this.lastRateTime = 0;
 	}
 
 	get model() { return this.piece.assetInstance.physicalModel; }
-	get points() { return this.rec.doc.data.buoyancy; }
+	get points() { return this.host.doc.buoyancy; }
+	get items() { return this.points; }
 
-	async load() {
-		this.rec = await fetchDoc(this.piece.assetInstance.physicalId);
-		if (!this.points) this.rec.doc.data.buoyancy = []; // only written if a point is added
+	load() {
 		this.selected = Math.min(this.selected, Math.max(0, this.points.length - 1));
 		this.apply();
 		this.render();
-	}
-
-	hasUnsavedChanges() {
-		return !!this.bar && this.bar.hasUnsavedChanges();
 	}
 
 	apply() {
@@ -50,15 +38,46 @@ class SplashEditor {
 
 	edited() {
 		this.apply();
-		this.bar.mark(this.rec);
+		this.host.mark();
 	}
 
 	select(i) {
 		this.selected = i;
 		if (this.solo) this.apply();
+		this.refresh();
+		this.host.selectionChanged();
+	}
+
+	refresh() {
 		this.renderList();
 		this.renderPoint();
 	}
+
+	// ------------------------------------------------------------------------------------------ for the gizmo and view
+
+	modes() { return ['translate', 'scale']; }
+
+	color(i) { return i === this.selected && this.host.active === this ? 'MAGENTA' : this.points[i].splash ? 'CYAN' : 'GREY'; }
+
+	readTransform(i, object) {
+		object.position.fromArray(this.points[i].pos);
+		object.quaternion.identity();
+		object.scale.setScalar(this.points[i].size);
+	}
+
+	writeTransform(i, object, mode, axis) {
+		const p = this.points[i];
+		if (mode === 'translate') p.pos = object.position.toArray().map(round);
+		if (mode === 'scale') { // a cube: the axis that is pulled sets the size
+			const pulled = object.scale.getComponent(Math.max(0, 'XYZ'.indexOf(axis[0])));
+			p.size = Math.max(0.1, round(Math.abs(pulled)));
+			object.scale.setScalar(p.size);
+		}
+	}
+
+	wire() { return BOX; }
+
+	// ------------------------------------------------------------------------------------------ list
 
 	render() {
 		this.root.innerHTML = `
@@ -66,16 +85,13 @@ class SplashEditor {
 			<table class="sp-list"></table>
 			<div class="le-buttons"><button data-do="add">Add copy</button><button data-do="mirror" title="Add a copy on the other side (x to -x)">Mirror</button><button data-do="remove">Remove</button></div>
 			<div class="sp-point"></div>
-			<label class="check"><input type="checkbox" data-set="solo"> Splash from the selected point only</label>
-			<label class="check"><input type="checkbox" data-set="showBoxes"> Show points in the view</label>`;
+			<label class="check"><input type="checkbox" data-set="solo"> Splash from the selected point only</label>`;
 		this.root.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => this[b.dataset.do]()));
 		this.root.querySelectorAll('[data-set]').forEach((box) => {
 			box.checked = this[box.dataset.set];
 			box.addEventListener('change', () => { this[box.dataset.set] = box.checked; this.apply(); });
 		});
-		this.bar = new SaveBar(this.root, () => this.load());
-		this.renderList();
-		this.renderPoint();
+		this.refresh();
 	}
 
 	add(mirror = false) {
@@ -91,7 +107,7 @@ class SplashEditor {
 
 	remove() {
 		if (this.points.length <= 1) {
-			this.bar.setStatus('A vehicle needs at least one buoyancy point.', 'error');
+			this.host.bar.setStatus('A vehicle needs at least one buoyancy point.', 'error');
 			return;
 		}
 		this.points.splice(this.selected, 1);
@@ -128,35 +144,15 @@ class SplashEditor {
 			['x (left +)', ...pad(min.x, max.x), 0.1, p.pos[0], (v) => { p.pos[0] = v; }],
 			['y (up +)', ...pad(min.y, Math.min(max.y, 20)), 0.1, p.pos[1], (v) => { p.pos[1] = v; }],
 			['z (nose +)', ...pad(min.z, max.z), 0.1, p.pos[2], (v) => { p.pos[2] = v; }],
-			['Size (m)', 0.1, Math.max(20, p.size), 0.1, p.size, (v) => { p.size = v; }],
-			['Chance', 0, 1, 0.01, p.splash || 0, (v) => { if (v > 0) p.splash = v; else delete p.splash; }],
+			['Size (m)', 0.1, Math.max(20, p.size), 0.1, p.size, (v) => { p.size = v; }, 0.1],
+			['Chance', 0, 1, 0.01, p.splash || 0, (v) => { if (v > 0) p.splash = v; else delete p.splash; }, 0, 1],
 		];
-		for (const [label, lo, hi, step, value, onSet] of rows) {
-			const row = document.createElement('label');
-			row.className = 'le-row';
-			row.innerHTML = `<span>${label}</span><input type="range" min="${lo}" max="${hi}" step="${step}"><input type="number" step="${step}">`;
-			const [range, num] = row.querySelectorAll('input');
-			range.value = num.value = value;
-			const set = (v, from) => {
-				v = parseFloat(v);
-				if (!isFinite(v)) return;
-				if (label === 'Chance') v = Math.min(1, Math.max(0, v));
-				if (label === 'Size (m)') v = Math.max(0.1, v);
-				if (from !== range) range.value = v;
-				if (from !== num || +num.value !== v) num.value = v;
-				onSet(v);
-				this.edited();
-				this.renderList();
-			};
-			range.addEventListener('input', () => set(range.value, range));
-			num.addEventListener('change', () => set(num.value, num));
-			box.appendChild(row);
-		}
+		for (const row of rows) box.appendChild(numberRow(row, () => { this.edited(); this.renderList(); }));
 	}
 
-	/** Per frame while the panel is shown: point boxes in the view, splash rates in the list. */
-	draw(obj3d, now) {
-		if (!this.rec || !this.rateCells) return;
+	/** Per frame while the list is shown: splashes per second of each point. */
+	updateRates(now) {
+		if (!this.rateCells) return;
 		if (now - this.lastRateTime > 1000) {
 			const running = this.model.call.getBuoyancy();
 			const dt = (now - this.lastRateTime) / 1000;
@@ -167,20 +163,6 @@ class SplashEditor {
 			});
 			this.lastRateTime = now;
 		}
-		if (!this.showBoxes) return;
-		this.points.forEach((p, i) => {
-			const h = p.size / 2;
-			for (let c = 0; c < 8; c++) {
-				corners[c].set(p.pos[0] + (c & 1 ? h : -h), p.pos[1] + (c & 2 ? h : -h), p.pos[2] + (c & 4 ? h : -h))
-					.applyQuaternion(obj3d.quaternion).add(obj3d.position);
-			}
-			line.color = i === this.selected ? 'YELLOW' : p.splash ? 'CYAN' : 'GREY';
-			for (const [a, b] of EDGES) {
-				line.from.copy(corners[a]);
-				line.to.copy(corners[b]);
-				evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, line);
-			}
-		});
 	}
 }
 

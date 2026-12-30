@@ -1318,6 +1318,33 @@ class AmmoFunctions {
     };
 
 
+    /**
+     * Gives a body of a compound shape other children (the vehicle tool, while shapes are edited). Their geometry
+     * buffers must be loaded. The body keeps its pose, velocity and mass.
+     */
+    replaceCompoundShape(world, body, children, mass) {
+        const shape = ammoCompoundShape(children);
+        shape.setMargin(0);
+        world.removeRigidBody(body); // drops its contacts with the old shape
+        body.setCollisionShape(shape);
+        // A body with hulls is created before they have all loaded, so its inertia lacks them: kept as the game has it.
+        if (mass && !children.some((child) => child.shape === 'convex')) {
+            const inertia = new Ammo.btVector3(0, 0, 0);
+            shape.calculateLocalInertia(mass, inertia);
+            body.setMassProps(mass, inertia);
+            body.updateInertiaTensor();
+            Ammo.destroy(inertia);
+        }
+        world.addRigidBody(body);
+        body.activate(true);
+        const old = body.replacedShape; // only shapes made here; the first one belongs to the body pool
+        if (old) {
+            for (let i = 0; i < old.getNumChildShapes(); i++) Ammo.destroy(old.getChildShape(i));
+            Ammo.destroy(old);
+        }
+        body.replacedShape = shape;
+    };
+
     getAuxTransform() {
         return TRANSFORM_AUX
     }

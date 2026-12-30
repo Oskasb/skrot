@@ -100,6 +100,20 @@ class AmmoAPI {
 
     }
 
+    /** Replaces the children of a body's compound shape, once the geometry of its hulls has loaded. */
+    replaceBodyShape(body, children, mass) {
+        const request = {};
+        body.shapeRequest = request; // a later call wins over one still waiting for geometry
+        const assets = [...new Set(children.filter((c) => c.shape === 'convex').map((c) => c.asset))];
+        let waiting = assets.length + 1;
+        const loaded = () => {
+            waiting--;
+            if (waiting === 0 && body.shapeRequest === request) ammoFunctions.replaceCompoundShape(world, body, children, mass);
+        };
+        for (const asset of assets) this.getGeoBuffer(asset, loaded);
+        loaded();
+    }
+
     setupRigidBody = function(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, bodyReadyCB) {
 
         let onReady = function(body, bdCfg) {

@@ -24,7 +24,13 @@
 .le-buttons { display: flex; gap: 6px; margin: 6px 0; }
 .le-buttons button { flex: 1; }
 
-/* Splash points */
+/* Shapes */
+[data-list][hidden], .sh-tools[hidden] { display: none; }
+.sh-edit { margin-bottom: 6px; }
+.sh-edit.active { background: var(--accent); border-color: var(--accent-hover); }
+.sh-hull { flex: 2; min-width: 0; }
+
+/* Shape and splash point lists */
 .sp-list { font-size: 11px; margin: 6px 0; }
 .sp-list th { color: var(--muted); font-weight: 600; text-align: right; }
 .sp-list td { text-align: right; padding: 2px 3px; cursor: pointer; }

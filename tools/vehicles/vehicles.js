@@ -5,8 +5,8 @@
 //   water   floating on the ocean with the game's buoyancy and waves. Hold drives it at the set speed and turn rate
 //   ground  on a flat concrete pad, on its wheels (or hull). Hold drives it, or keeps it parked at speed 0
 //
-// Editors: lights and cockpit screens (lightEditor.js), buoyancy and splash points (splashEditor.js), particle effects
-// (the effects tool's EffectEditor). Everything applies live and is saved to the content documents.
+// Editors: lights and cockpit screens (lightEditor.js), collision shapes, buoyancy and splash points (shapeEditor.js),
+// particle effects (the effects tool's EffectEditor). Everything applies live and is saved to the content documents.
 //
 // Vehicles face +Z with the left wing at +X and up at +Y.
 
@@ -30,7 +30,7 @@ import { PieceLightTexture } from '../../client/js/game/pieces/PieceLightTexture
 import { EffectEditor } from '../effects/effectEditor.js';
 import { docPath, fetchDoc, loadIndex } from '../shared/contentClient.js';
 import { LightEditor } from './lightEditor.js';
-import { SplashEditor } from './splashEditor.js';
+import { ShapeEditor } from './shapeEditor.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.vehicles.state';
@@ -66,6 +66,9 @@ const settings = {
 	tab: 'lights',
 	environment: '',
 	showPoints: false,
+	showCollision: false,
+	showBuoyancy: false,
+	shapeKind: 'collision',
 	flight: { speed: 150, altitude: 300, pitch: 4, roll: 0 },
 	water: { speed: 15, turn: 0 },
 	ground: { speed: 0, turn: 0 },
@@ -190,7 +193,7 @@ function stateStep(dt) {
 		return;
 	}
 
-	if (settings.freeze) {
+	if (settings.freeze || (shapeEditor && shapeEditor.editing)) {
 		if (!frozenAt) frozenAt = { pos: pose.position.clone(), quat: pose.quaternion.clone() };
 		setBodyPose(frozenAt.pos, frozenAt.quat);
 		setVelocity(0, 0, 0);
@@ -309,6 +312,7 @@ function showState() {
 }
 
 function showTab(tab) {
+	if (tab === 'water') tab = 'shapes'; // its name in settings saved before the collision shapes
 	if (!document.querySelector(`[data-panel="${tab}"]`)) tab = 'lights';
 	settings.tab = tab;
 	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -318,10 +322,10 @@ function showTab(tab) {
 
 let lights = null;
 let lightEditor = null;
-let splashEditor = null;
+let shapeEditor = null;
 let effectEditor = null;
 let leaving = false;
-const unsaved = () => [lightEditor, splashEditor, effectEditor].some((e) => e && e.hasUnsavedChanges());
+const unsaved = () => [lightEditor, shapeEditor, effectEditor].some((e) => e && e.hasUnsavedChanges());
 
 function buildSidebar() {
 	document.querySelectorAll('#state button').forEach((b) => b.addEventListener('click', () => setState(b.dataset.state)));
@@ -336,6 +340,10 @@ function buildSidebar() {
 	document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 	el('show-points').checked = settings.showPoints;
 	el('show-points').addEventListener('change', () => { settings.showPoints = el('show-points').checked; saveSettings(); });
+	for (const [id, key] of [['show-collision', 'showCollision'], ['show-buoyancy', 'showBuoyancy']]) {
+		el(id).checked = settings[key];
+		el(id).addEventListener('change', () => { settings[key] = el(id).checked; saveSettings(); });
+	}
 	el('view').add(new Option('Orbit', ''));
 	el('view').addEventListener('change', () => setView(el('view').value));
 	showState();
@@ -457,9 +465,10 @@ function startLights() {
 	});
 }
 
-function startSplashes() {
-	const editor = new SplashEditor(el('splashes'), piece, bounds);
-	editor.load().then(() => { splashEditor = editor; }, (e) => { el('splashes').textContent = `Could not load the splash points: ${e.message}`; });
+function startShapes() {
+	const view = { camera: store.camera, dom: store.renderer.domElement, setOrbit: (on) => { controls.enabled = on && !atViewPoint(); } };
+	const editor = new ShapeEditor(el('shapes'), piece, bounds, view, settings);
+	editor.load().then(() => { shapeEditor = editor; }, (e) => { el('shapes').textContent = `Could not load the shapes: ${e.message}`; });
 }
 
 function loadVehicle() {
@@ -498,7 +507,7 @@ function vehicleReady(loaded) {
 	setGear(true);
 	setTimeout(() => setGear(settings.state === 'ground'), 3000);
 	startLights();
-	startSplashes();
+	startShapes();
 	startEffects().catch((e) => { el('effect-editor').textContent = `Could not list the effects: ${e.message}`; });
 	const size = bounds.getSize(new Vector3());
 	frameVehicle(size.length());
@@ -512,6 +521,7 @@ function vehicleReady(loaded) {
 let store = null;
 let controls = null;
 let view = null; // DynamicPoint the camera sits on, or null for orbit
+const atViewPoint = () => view !== null;
 const look = { yaw: 0, pitch: 0 };
 const lastTarget = new Vector3();
 const lookQuat = new Quaternion();
@@ -629,7 +639,7 @@ function startLoop() {
 			updateCamera();
 			updateInfo(now);
 			if (settings.showPoints) debugDrawControllable(piece);
-			if (settings.tab === 'water' && splashEditor) splashEditor.draw(piece.getObj3d(), now);
+			if (shapeEditor) shapeEditor.update(now, settings.tab === 'shapes');
 			if (lights) lights.update(window.ThreeAPI.getRenderer(), frame.systemTime);
 			if (settings.tab === 'lights' && lightEditor) lightEditor.draw(frame.systemTime);
 		} else {
@@ -698,7 +708,7 @@ window.vehicleTool = {
 	get piece() { return piece; },
 	get body() { return body; },
 	get lights() { return lights; },
-	get editors() { return { lights: lightEditor, splashes: splashEditor, effects: effectEditor }; },
+	get editors() { return { lights: lightEditor, shapes: shapeEditor, effects: effectEditor }; },
 	get camera() { return store.camera; },
 	get controls() { return controls; },
 };
