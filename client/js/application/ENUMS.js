@@ -941,7 +941,8 @@ ENUMS.Dynamic = {
         CAM_GRID:'CAM_GRID',
         CAM_HIGH:'CAM_HIGH',
         CAM_LEVEL:'CAM_LEVEL',
-        CAM_POINT:'CAM_POINT'
+        CAM_POINT:'CAM_POINT',
+        CAM_WORLD:'CAM_WORLD' // cameraFunctions in CameraFunctions.js, used by PlayerCamera.js
     }
 
     ENUMS.CameraStatus = {
@@ -1399,6 +1400,8 @@ ENUMS.Dynamic = {
     };
 
 
+    // Not an enum: buffer sizes, pointer offsets and counts (config, a candidate for a config doc). Left here because
+    // the code reads them synchronously at module load (DynamicMain.js, InputState.js).
     ENUMS.Numbers = {
         event_buffer_size_per_worker:100000,
         POINTER_MOUSE:  0,
