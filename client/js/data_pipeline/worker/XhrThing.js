@@ -7,7 +7,8 @@ define([
 
 		) {
 
-        var fileServerUrl = "http://localhost:3000";
+        // saveJson posts to the server that served the page (the worker runs on the page's origin).
+        var fileServerUrl = self.location.origin;
 
         var paths = [];
         var fileSystem;
