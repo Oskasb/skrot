@@ -18,6 +18,9 @@ import {loadWorldTerrain} from "../WorldLoader.js";
 
 let minimap = null;
 
+// The edit-mode cannon of a scenario without edit_weapon.
+const DEFAULT_EDIT_WEAPON = 'cannon_vulcan';
+
 class GameScenario {
     constructor(fileName) {
 
@@ -154,21 +157,20 @@ class GameScenario {
                 scenarioUi.thumbstick = new DomThumbstick();
                 scenarioUi.trigger    = new DomControlButton();
 
-                const editCannon = new WeaponCannon();
-                editCannon.call.applyHardpointOptions(
-                    new CameraDynamicPoint(),
-                    {
-                        "rate": 100,
-                        "velocity":1030,
-                        "bullet": {
-                            "mass": 0.099,
-                            "duration": 12,
-                            "caliber": 0.02,
-                            "spread":8,
-                            "hit_fx": ["particles_hit_cannon"]
-                        }
+                // The camera's cannon: the WeaponCannon attachment of the scenario's edit_weapon (game:Weapon).
+                let editCannon = null;
+                const cannonPoint = new CameraDynamicPoint();
+                const weaponId = json['edit_weapon'] || DEFAULT_EDIT_WEAPON;
+                jsonAsset(weaponId, function(weapon) {
+                    const attachments = (weapon && weapon['attachments']) || [];
+                    const cannon = attachments.find((a) => a['attach'] === 'WeaponCannon');
+                    if (!cannon) {
+                        console.warn('Edit weapon ' + weaponId + ' has no WeaponCannon attachment');
+                        return;
                     }
-                )
+                    if (editCannon === null) editCannon = new WeaponCannon();
+                    editCannon.call.applyHardpointOptions(cannonPoint, cannon['options']);
+                });
 
 
                     const csMap = {};
@@ -189,7 +191,7 @@ class GameScenario {
 
                             const active = csMap['PRESS'];
                             scenarioUi.trigger.call.update();
-                            editCannon.call.onAttachmentStateChange(active);
+                            if (editCannon !== null) editCannon.call.onAttachmentStateChange(active);
                             activatePhysicsProbe(getGamePlayer().getPos())
 
                         //    debugDrawPhysLodGrid()

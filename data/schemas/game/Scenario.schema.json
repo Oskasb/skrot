@@ -16,6 +16,7 @@
         },
         "terrain": {"description": "Load the world: true for the default world (world_main), or the id of a world:World.", "oneOf": [{"type": "boolean"}, {"type": "string", "$refSchema": "urn:skrot:world:World"}]},
         "edit_mode": {"type": "boolean"},
+        "edit_weapon": {"type": "string", "$refSchema": "urn:skrot:game:Weapon", "description": "Edit mode: the weapon whose WeaponCannon attachment the camera fires with the trigger (without it cannon_vulcan)."},
         "keep_ui": {"type": "boolean"}
       },
       "required": ["id", "controllables"],

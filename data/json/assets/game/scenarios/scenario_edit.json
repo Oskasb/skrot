@@ -11,6 +11,7 @@
     "id": "scenario_edit",
     "controllables": [],
     "edit_mode": true,
+    "edit_weapon": "cannon_vulcan",
     "terrain": true,
     "keep_ui": false
   }
