@@ -1,4 +1,4 @@
-import {jsonAsset} from "../../application/utils/AssetUtils.js";
+import {followDoc} from "../../application/load/ConfigDocs.js";
 import {
     ACESFilmicToneMapping, AgXToneMapping, CineonToneMapping, LinearToneMapping, NeutralToneMapping, NoToneMapping, ReinhardToneMapping
 } from "../../../../libs/three/constants.js";
@@ -28,38 +28,12 @@ const cameraConfig = {
     },
 };
 
-function mergeInto(target, data) {
-    for (const key of Object.keys(data)) {
-        if (key === 'id') continue;
-        const value = data[key];
-        if (value && typeof value === 'object' && !Array.isArray(value) && target[key] && typeof target[key] === 'object') {
-            mergeInto(target[key], value);
-        } else {
-            target[key] = value;
-        }
-    }
-}
-
-/** Merge a config doc into target (in place) now and on every hot reload: onReady the first time, onChange after. */
-function follow(docId, target, onReady, onChange) {
-    let first = true;
-    jsonAsset(docId, function(data) {
-        mergeInto(target, data);
-        if (first) {
-            first = false;
-            if (onReady) onReady(target);
-        } else if (onChange) {
-            onChange(target);
-        }
-    });
-}
-
 /** Load both docs; onReady(renderConfig, cameraConfig) once both are in, onChange() on each hot reload after. */
 function loadRenderConfig(onReady, onChange) {
     let waiting = 2;
     const done = () => { if (--waiting === 0 && onReady) onReady(renderConfig, cameraConfig); };
-    follow(RENDER_DOC, renderConfig, done, onChange);
-    follow(CAMERA_DOC, cameraConfig, done, onChange);
+    followDoc(RENDER_DOC, renderConfig, done, onChange);
+    followDoc(CAMERA_DOC, cameraConfig, done, onChange);
 }
 
 const TONE_MAPPINGS = {
@@ -79,4 +53,4 @@ function applyCameraLens(camera, lens = cameraConfig.lens) {
     camera.updateProjectionMatrix();
 }
 
-export { renderConfig, cameraConfig, loadRenderConfig, toneMappingFor, applyCameraLens, follow as followConfig };
+export { renderConfig, cameraConfig, loadRenderConfig, toneMappingFor, applyCameraLens };

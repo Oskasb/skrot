@@ -17,6 +17,16 @@ let frame = {
 };
 
 let configs = null;
+const indexReadyCallbacks = [];
+
+/** cb() once the data index (data/json/index.json) has loaded: at once if it has. */
+function onDataIndexReady(cb) {
+    if (configs && configs.files && configs.files['json']) {
+        cb();
+    } else {
+        indexReadyCallbacks.push(cb);
+    }
+}
 
 let loadDoneCBs = [];
 
@@ -80,6 +90,7 @@ function loadEditIndex(url, callback) {
 
     let loadInitOk = function(msg) {
         configs = msg;
+        while (indexReadyCallbacks.length) indexReadyCallbacks.shift()();
         console.log("Load init Ok", configs);
     }
 
@@ -165,6 +176,7 @@ function listJsonFilesByFirstSubstring(substr, splitBy, store, ext) {
 }
 
 export {
+    onDataIndexReady,
     pipeMsgCB,
     pipeMsgLoadInitCB,
     urlFromMessageEntry,

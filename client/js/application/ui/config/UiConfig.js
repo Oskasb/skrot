@@ -1,4 +1,4 @@
-import {lazyUiConfig} from "./UiConfigDocs.js";
+import {lazyDoc} from "../../load/ConfigDocs.js";
 import {MATH} from "../../MATH.js";
 
 // Code copies of the UI config docs in data/json/ui/config (schemas in data/schemas/config/ui). Each getter returns
@@ -86,11 +86,11 @@ const UNITS = {
     distance:{unit:"m", decimals:1}
 };
 
-const inputTiming = lazyUiConfig('ui_input_timing', INPUT_TIMING);
-const uiTiming = lazyUiConfig('ui_timing', UI_TIMING);
-const logChannels = lazyUiConfig('ui_log_channels', LOG_CHANNELS);
-const mapConfig = lazyUiConfig('ui_map', MAP);
-const unitsConfig = lazyUiConfig('ui_units', UNITS);
+const inputTiming = lazyDoc('ui_input_timing', INPUT_TIMING);
+const uiTiming = lazyDoc('ui_timing', UI_TIMING);
+const logChannels = lazyDoc('ui_log_channels', LOG_CHANNELS);
+const mapConfig = lazyDoc('ui_map', MAP);
+const unitsConfig = lazyDoc('ui_units', UNITS);
 
 // Display units: value in the unit per SI unit (m/s for speeds, m for lengths). The Units schema lists the same names.
 const UNIT_FACTORS = {

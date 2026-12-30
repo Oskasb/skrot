@@ -11,7 +11,7 @@ import {PieceHardpoint} from "../controls/PieceHardpoint.js";
 import {PieceLightTexture} from "./PieceLightTexture.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
-import {loadConfigDoc} from "../../application/physics/PhysicsConfigLoader.js";
+import {loadDoc} from "../../application/load/ConfigDocs.js";
 
 let tempArray = [];
 
@@ -154,7 +154,7 @@ class ControllablePiece {
             // The flight schedule (game:FlightSchedule) the status processor applies; pieces without one skip it.
             _this.flightSchedule = null;
             if (json['flightSchedule']) {
-                loadConfigDoc(json['flightSchedule'], function(schedule) {
+                loadDoc(json['flightSchedule'], function(schedule) {
                     _this.flightSchedule = schedule;
                 });
             }

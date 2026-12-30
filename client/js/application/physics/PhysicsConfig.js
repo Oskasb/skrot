@@ -1,3 +1,4 @@
+import {mergeInto} from "../utils/ObjectUtils.js"; // no other imports: safe to load before the asset system
 // Physics config docs (data/json/config/physics). The objects below are the code defaults and equal the docs; a doc
 // overwrites its object in place when it arrives (and again on every hot reload), so modules that hold a reference
 // to one always read the current values. A missing doc leaves the defaults in place.
@@ -54,18 +55,6 @@ const configs = {};
 configs[PHYSICS_WORLD_DOC] = {target: PHYSICS_WORLD, listeners: []};
 configs[ATMOSPHERE_DOC] = {target: ATMOSPHERE, listeners: []};
 
-function assignDeep(target, source) {
-    for (const key in source) {
-        const value = source[key];
-        if (value && typeof value === 'object' && !Array.isArray(value)
-            && target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])) {
-            assignDeep(target[key], value);
-        } else if (key !== 'id') {
-            target[key] = value;
-        }
-    }
-}
-
 /** The ids of the physics config docs. */
 function physicsConfigDocIds() {
     return Object.keys(configs);
@@ -75,7 +64,7 @@ function physicsConfigDocIds() {
 function applyPhysicsConfigDoc(docId, data) {
     const config = configs[docId];
     if (!config || !data) return;
-    assignDeep(config.target, data);
+    mergeInto(config.target, data);
     for (let i = 0; i < config.listeners.length; i++) {
         config.listeners[i](config.target);
     }

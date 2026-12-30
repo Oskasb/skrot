@@ -22,9 +22,9 @@ import { getBodyVelocity } from '../../application/utils/PhysicsUtils.js';
 import { MATH } from '../../application/MATH.js';
 import { LightTexture } from '../../3d/three/textures/LightTexture.js';
 import { LandingAid } from './LandingAid.js';
+import {once} from "../../application/utils/ObjectUtils.js";
 
 const SCREEN_DISTANCE = 150; // metres
-const once = (fn) => { let done = false; return (...a) => { if (!done) { done = true; fn(...a); } }; };
 const fwd = new Vector3(), up = new Vector3(), right = new Vector3(), vel = new Vector3(), local = new Vector3();
 const invQuat = new Quaternion();
 

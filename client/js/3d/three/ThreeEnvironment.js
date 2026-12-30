@@ -4,7 +4,7 @@ import {ENUMS} from "../../application/ENUMS.js";
 import {MATH} from "../../application/MATH.js";
 import {getSetting} from "../../application/utils/StatusUtils.js";
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
-import {followConfig} from "./RenderConfig.js";
+import {followDoc} from "../../application/load/ConfigDocs.js";
 import {getTerrainParams} from "./terrain/ComputeTerrain.js";
 
 // world:Sky (sky_default): transition times, fog scaling, sun and moon placement. Fallback = the doc values.
@@ -418,7 +418,7 @@ class ThreeEnvironment {
 
     initEnvironment(store, ready) {
         store.env = this.world;
-        followConfig('sky_default', skyConfig);
+        followDoc('sky_default', skyConfig);
     //    console.log("Init Env")
 
         let _this = this;

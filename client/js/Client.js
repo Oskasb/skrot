@@ -20,7 +20,7 @@ import {PlayerCamera} from "./game/player/PlayerCamera.js";
 import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
 import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/RenderConfig.js";
 import {CarrierControl} from "./game/player/CarrierControl.js";
-import {loadConfigDoc} from "./application/physics/PhysicsConfigLoader.js";
+import {loadDoc} from "./application/load/ConfigDocs.js";
 
 // The host carrier is the first controllable of the start scenario (game:Scenario); without the doc, these values.
 // Yaw pi: the carrier faces +Z in its own frame, and sails towards world -Z here as it always has.
@@ -68,7 +68,7 @@ function startGameWorld() {
     }
 
     let spawned = false; // the doc callback runs again on every reload
-    const found = loadConfigDoc(START_SCENARIO, function(scenario) {
+    loadDoc(START_SCENARIO, function(scenario) {
         if (spawned) return;
         spawned = true;
         const host = scenario && scenario['controllables'] && scenario['controllables'][0];
@@ -78,8 +78,9 @@ function startGameWorld() {
             console.warn(START_SCENARIO + ' has no host controllable with a position: using the default');
             spawnHost(HOST_DEFAULT);
         }
+    }, function() {
+        spawnHost(HOST_DEFAULT);
     });
-    if (!found) spawnHost(HOST_DEFAULT);
 
 }
 

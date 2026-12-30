@@ -2,7 +2,7 @@ import {getUrlParam} from "./DebugUtils.js";
 import {ENUMS} from "../ENUMS.js";
 import {getLocalAccountStatus, storeLocalAccountStatus} from "../setup/Database.js";
 import {SETTINGS_FALLBACK, settingsDefaults} from "../ui/config/SettingsTable.js";
-import {loadUiConfig} from "../ui/config/UiConfigDocs.js";
+import {loadDoc} from "../load/ConfigDocs.js";
 
 // Setting defaults come from the settings table (ui/config/SettingsTable.js, live copy in the doc ui_settings), with
 // the ?low, ?hi, ?wild and ?dev presets applied. The doc is requested on the first getSetting call.
@@ -17,7 +17,7 @@ function applySettingsTable(table) {
 
 function requestSettingsDoc() {
     settingsDocRequested = true;
-    loadUiConfig(SETTINGS_FALLBACK.id, applySettingsTable);
+    loadDoc(SETTINGS_FALLBACK.id, applySettingsTable);
 }
 
 function getSettingsTable() {
