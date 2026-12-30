@@ -295,3 +295,57 @@ div.input_state_y_feedback {
     background-color: rgba(0, 110, 129, 0.2);
     transform-origin: 50% 50%;
 }
+
+/* Throttle engine states (DomPower): dry band to MIL, then afterburner stages; the commanded one lit. */
+div.throttle_segments {
+    pointer-events: none;
+    position: absolute;
+    left: 46%;
+    right: 4%;
+    top: 0;
+    bottom: 0;
+}
+
+div.throttle_band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    border-top: 0.15em solid rgba(255, 255, 255, 0.35);
+    font-size: 1.1em;
+    line-height: 1.2em;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.55);
+    overflow: hidden;
+}
+
+div.throttle_dry {
+    background: linear-gradient(to top, rgba(40, 110, 150, 0.08), rgba(90, 200, 255, 0.25));
+    border-top-color: rgba(160, 240, 255, 0.8);
+}
+
+div.throttle_band.active {
+    color: rgb(255, 255, 230);
+    box-shadow: inset 0 0 0.8em rgba(255, 255, 210, 0.7);
+}
+
+div.lever_label {
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.3em;
+    text-align: center;
+    font-size: 1.5em;
+    color: rgb(236, 255, 220);
+}
+
+div.throttle_target {
+    bottom: 1.8em;
+    font-size: 1.7em;
+}
+
+div.throttle_engines {
+    font-size: 1.1em;
+    color: rgba(255, 210, 150, 0.9);
+}

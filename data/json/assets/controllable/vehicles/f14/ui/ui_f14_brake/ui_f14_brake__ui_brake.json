@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T14:06:11.764Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_brake__ui_brake",
+    "entry_id": "UI_BRAKE",
+    "ui": "DomBrake",
+    "html": "ui_control_brake",
+    "class": "ui_brake",
+    "input_targets": [
+      {"sample": "AXIS_Y", "target": "INPUT_BRAKE", "init": 0, "keyAdd": "b", "keySub": "v"}
+    ]
+  }
+}

@@ -43,6 +43,13 @@ class PieceInput {
 
             for (let i = 0; i < dynamicTargets.length; i++) {
                 let dynamicId = dynamicTargets[i].dynamic;
+                if (!dynamicId) {
+                    // A status target (e.g. STATUS_BRAKE): the widget shows the status.
+                    let statusKey = dynamicTargets[i].status;
+                    let instance = controllablePiece.assetInstance;
+                    if (statusKey && instance) statusMap[statusKey] = instance.status.getStatus(statusKey) || 0;
+                    continue;
+                }
                 let dynamic = controllablePiece.assetInstance.getControlDynamic(dynamicId)
                 if (typeof (setValue) === 'number') {
                     dynamic.setTargetState(setValue);
@@ -69,6 +76,8 @@ class PieceInput {
             for (let i = 0; i < inputTargets.length; i++) {
                 updateInputStatus(inputTargets[i]);
             }
+            // The piece's engines (PiecePropulsion: envelope and live state), for throttle widgets.
+            statusMap['engines'] = controllablePiece.propulsion;
 
             for (let i = 0; i < feedback.length; i++) {
                 let statusKey = feedback[i].status;

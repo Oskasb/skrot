@@ -396,6 +396,19 @@ iframe.ui_power {
     color: #ecffdc;
 }
 
+iframe.ui_brake {
+    z-index: 100000;
+    bottom: 60em;
+    right: 560em;
+    left: auto;
+    top: auto;
+    width: 100em;
+    height: 200em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 iframe.bar_right {
     z-index: 100000;
     top: 180em;

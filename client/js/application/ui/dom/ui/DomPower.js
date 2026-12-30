@@ -10,6 +10,11 @@ import {
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
 import {InputDragPointer} from "../pointer/InputDragPointer.js";
+import {engineState} from "../../../../game/controls/EngineEnvelope.js";
+
+// Throttle lever. With an engine envelope (Propulsion "envelope") the lever track shows the engine states: the dry
+// band from idle to military (MIL), then one band per afterburner stage; the band of the commanded state lights up,
+// and the labels show the commanded state and each engine's actual state (they lag while spooling).
 
 
 class DomPower {
@@ -27,6 +32,57 @@ class DomPower {
         let dynamicRollL;
         let dynamicRollR;
 
+        let segments = null;
+        let bands = [];
+        let targetLabel;
+        let enginesLabel;
+        const targetState = {};
+
+        function firstEnvelope(engines) {
+            for (const key in engines) if (engines[key].envelope) return engines[key].envelope;
+            return null;
+        }
+
+        /** Bands for the envelope, once: top/height in % of the track (throttle 1 at the top). */
+        function buildBands(envelope) {
+            const doc = segments.ownerDocument;
+            const add = (from, to, cls, text, tint) => {
+                const el = doc.createElement('div');
+                el.className = 'throttle_band ' + cls;
+                el.style.top = ((1 - to) * 100) + '%';
+                el.style.height = ((to - from) * 100) + '%';
+                if (tint) el.style.backgroundColor = tint;
+                el.textContent = text;
+                segments.appendChild(el);
+                bands.push(el);
+            };
+            add(0, envelope.military, 'throttle_dry', 'MIL');
+            const n = envelope.afterburner.length;
+            const span = 1 - envelope.military;
+            envelope.afterburner.forEach((stage, i) => {
+                const heat = (i + 1) / n;
+                add(envelope.military + span * i / n, envelope.military + span * (i + 1) / n, 'throttle_ab',
+                    stage.label || ('AB ' + (i + 1)), 'rgba(255, ' + Math.round(170 - 110 * heat) + ', 40, ' + (0.12 + 0.28 * heat) + ')');
+            });
+        }
+
+        function updateEnvelope() {
+            const engines = statusMap['engines'];
+            if (!segments || !engines) return;
+            const envelope = firstEnvelope(engines);
+            if (!envelope) return;
+            if (!bands.length) buildBands(envelope);
+            engineState(envelope, statusMap['INPUT_POWER'], targetState);
+            for (let i = 0; i < bands.length; i++) bands[i].classList.toggle('active', i === targetState.stage);
+            targetLabel.textContent = targetState.label;
+            let text = '';
+            for (const key in engines) {
+                const st = engines[key].state;
+                if (st) text += (text ? ' ' : '') + key.replace('ENGINE_', '') + ' ' + st.label;
+            }
+            enginesLabel.textContent = text;
+        }
+
         function update() {
             inputDragPointer.call.updateKeyState();
 
@@ -42,6 +98,7 @@ class DomPower {
             translateElement3DPercent(dynamicRollL, -70, dynL,0  );
             translateElement3DPercent(dynamicRollR, 70, dynR,  0);
 
+            updateEnvelope();
         }
 
 
@@ -52,6 +109,9 @@ class DomPower {
             stickElement = htmlElement.call.getChildElement('input_state')
             dynamicRollL = htmlElement.call.getChildElement('dynamic_l')
             dynamicRollR = htmlElement.call.getChildElement('dynamic_r')
+            segments = htmlElement.call.getChildElement('segments')
+            targetLabel = htmlElement.call.getChildElement('throttle_target')
+            enginesLabel = htmlElement.call.getChildElement('throttle_engines')
 
             let opts = [
                 {axis:"Y", min:0, max:1, origin: 0, margin:0.25, invert:true, autoZero:false, additive:true, keys:{add:'r', sub:'f'}}

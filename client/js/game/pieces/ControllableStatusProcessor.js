@@ -33,11 +33,14 @@ function sampleSpatialState(controllable) {
         controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_SPEED, MATH.numberToDigits(MATH.mpsToKmph(assetStatus.getStatus(ENUMS.InstanceStatus.SPEED_AIR)), 0));
         controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_CLIMB_RATE, MATH.numberToDigits(ammoVel.y(), 1, 1));
 
-        const throttle = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_THROTTLE);
-        if (throttle < 0.4) {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, (0.4 - throttle)*2);
-        } else {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0);
+        // Pieces with a brake control (INPUT_BRAKE) set STATUS_BRAKE from it; others brake when the throttle is low.
+        if (!controllable.controlStates['INPUT_BRAKE']) {
+            const throttle = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_THROTTLE);
+            if (throttle < 0.4) {
+                assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, (0.4 - throttle)*2);
+            } else {
+                assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0);
+            }
         }
         const pitchInput = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_PITCH_INPUT);
 

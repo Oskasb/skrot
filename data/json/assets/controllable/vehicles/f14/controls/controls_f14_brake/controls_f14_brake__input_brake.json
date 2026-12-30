@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T14:06:11.764Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_f14_brake__input_brake",
+    "entry_id": "INPUT_BRAKE",
+    "targets": [{"status": "STATUS_BRAKE", "factor": 1}]
+  }
+}

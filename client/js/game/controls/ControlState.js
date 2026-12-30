@@ -17,6 +17,13 @@ class ControlState {
 
         function applyStateToDynamicTarget(value, target) {
             currentValue = value;
+            // A status target writes the value to an instance status (e.g. STATUS_BRAKE), which sampled dynamics
+            // and the physics read.
+            if (target.status) {
+                let assetInstance = controllablePiece.assetInstance;
+                if (assetInstance) assetInstance.status.setStatusKey(target.status, value * (target['factor'] ?? 1));
+                return;
+            }
             let dynamicId = target.dynamic;
             let factor = target['factor'] || 1;
             let assetInstance = controllablePiece.assetInstance;
