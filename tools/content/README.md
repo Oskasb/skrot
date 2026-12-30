@@ -191,6 +191,7 @@ content ids. The audit reports a document whose data.id equals a schema file nam
 | `ENTRY_MISSING` | error | A document lists an entry document that does not exist |
 | `REF_UNRESOLVED` | error | `$refSchema` value is not the data.id of any document |
 | `REF_WRONG_TYPE` | error | `$refSchema` value is the data.id of a document of a different schema |
+| `NAME_UNDEFINED` | warning | An `INPUT_*` / `DYNAMIC_*` name in a piece's UI elements, Control entries, Dynamic docs or light texture is not defined by that piece (its inputs and Control entries, its vehicle's control_dynamics). The client skips such a target with a log, and a condition on it is never met |
 | `SCHEMA_PARSE` / `SCHEMA_INVALID` / `SCHEMA_ID_MISMATCH` / `SCHEMA_REF_UNRESOLVED` / `SCHEMA_DEF_UNRESOLVED` / `SCHEMA_REF_TARGET_UNKNOWN` | error | Problems in the schemas themselves |
 
 ## Adding a schema for a new content type
