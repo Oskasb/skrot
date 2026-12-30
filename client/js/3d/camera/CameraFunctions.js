@@ -4,6 +4,10 @@ import {MATH} from "../../application/MATH.js";
 import {Quaternion} from "../../../../libs/three/math/Quaternion.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {getGamePlayer} from "../../Client.js";
+import {cameraConfig} from "../three/RenderConfig.js";
+
+// Orbit limits and followed points per mode: config_camera modes.
+const modes = cameraConfig.modes;
 
 let lastTargetPos = new Vector3();
 let lastCamPos = new Vector3();
@@ -15,7 +19,8 @@ let tempObj = new Object3D();
 
 
 function CAM_ORBIT(controllable, orbitControls) {
-    const pointName = 'CREW_VIEW_PILOT';
+    const cfg = modes.CAM_ORBIT;
+    const pointName = cfg.point;
     lastCamPos.copy(orbitControls.target);
     if (controllable !== null) {
         const point = controllable.getDynamicPoint(pointName);
@@ -33,8 +38,8 @@ function CAM_ORBIT(controllable, orbitControls) {
         orbitControls.camera.position.add(posFrameDelta);
 
         orbitControls.camera.up.copy(tempVec)
-        orbitControls.minDistance = 0.5;
-        orbitControls.maxDistance = 8000;
+        orbitControls.minDistance = cfg.min;
+        orbitControls.maxDistance = cfg.max;
         orbitControls.update();
         lastCamPos.copy(orbitControls.camera.position);
 
@@ -43,7 +48,8 @@ function CAM_ORBIT(controllable, orbitControls) {
 
 function CAM_FOLLOW(controllable, orbitControls) {
     const tpf = getFrame().tpf;
-    const pointName = 'CREW_VIEW_PILOT';
+    const cfg = modes.CAM_FOLLOW;
+    const pointName = cfg.point;
     const point = controllable.getDynamicPoint(pointName);
     point.updateDynamicPoint()
     tempVec.set(0, 1, 0);
@@ -51,15 +57,15 @@ function CAM_FOLLOW(controllable, orbitControls) {
     tempObj.lookAt(tempVec);
 
     lastCamPos.copy(orbitControls.target);
-    tempVec.multiplyScalar(3)
+    tempVec.multiplyScalar(cfg.lead)
 
     orbitControls.target.copy(point.getPos());
     orbitControls.target.add(tempVec)
     posFrameDelta.subVectors(orbitControls.target, lastCamPos)
 
     orbitControls.camera.up.lerp(tempVec, tpf)
-    orbitControls.minDistance = 50;
-    orbitControls.maxDistance = 50;
+    orbitControls.minDistance = cfg.min;
+    orbitControls.maxDistance = cfg.max;
     orbitControls.update();
     lastCamPos.copy(orbitControls.camera.position);
 }
@@ -67,7 +73,8 @@ function CAM_FOLLOW(controllable, orbitControls) {
 function CAM_PILOT(controllable, orbitControls) {
 
     const tpf = getFrame().tpf;
-    const pointName = 'CREW_VIEW_PILOT';
+    const cfg = modes.CAM_PILOT;
+    const pointName = cfg.point;
     const point = controllable.getDynamicPoint(pointName);
     point.updateDynamicPoint()
     tempVec.set(0, 1, 0);
@@ -85,8 +92,8 @@ function CAM_PILOT(controllable, orbitControls) {
         orbitControls.target.copy(point.getPos());
         orbitControls.camera.up.copy(tempVec)
         //  orbitControls.camera.quaternion.slerp(tempObj.quaternion, MATH.clamp(tpf * 2, 0, 0.5) )
-        orbitControls.minDistance = 0.35;
-        orbitControls.maxDistance = 0.35;
+        orbitControls.minDistance = cfg.min;
+        orbitControls.maxDistance = cfg.max;
         orbitControls.update();
         lastCamPos.copy(orbitControls.camera.position);
     }
@@ -95,8 +102,8 @@ function CAM_PILOT(controllable, orbitControls) {
 }
 
 function CAM_WORLD(targetPos, orbitControls) {
-    orbitControls.minDistance = 0.5;
-    orbitControls.maxDistance = 8000;
+    orbitControls.minDistance = modes.CAM_WORLD.min;
+    orbitControls.maxDistance = modes.CAM_WORLD.max;
     lastCamPos.copy(orbitControls.target);
     orbitControls.target.copy(targetPos);
     posFrameDelta.subVectors(orbitControls.target, lastCamPos)
@@ -121,8 +128,8 @@ function CAM_POINT(controllable, orbitControls, pointName, params) {
     }
 
     orbitControls.camera.up.copy(tempVec)
-    orbitControls.minDistance = params.min || 0.5;
-    orbitControls.maxDistance = params.max || 8000;
+    orbitControls.minDistance = params.min || modes.CAM_POINT.min;
+    orbitControls.maxDistance = params.max || modes.CAM_POINT.max;
 
     orbitControls.update();
 

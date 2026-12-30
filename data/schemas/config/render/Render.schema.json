@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Render",
+  "description": "Renderer settings: tone mapping, sun shadows (cascaded shadow maps), bloom and the live terrain's level-of-detail rings.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "toneMapping": {"description": "Three.js tone mapping.", "enum": ["None", "Linear", "Reinhard", "Cineon", "ACESFilmic", "AgX", "Neutral"]},
+        "shadows": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "mapSize": {"description": "Shadow map size (texels per side, per cascade).", "type": "integer", "minimum": 128, "maximum": 8192},
+            "cascades": {"type": "integer", "minimum": 1, "maximum": 8},
+            "mode": {"description": "Cascade split mode.", "enum": ["uniform", "logarithmic", "practical"]},
+            "maxFar": {"description": "Distance the cascades cover (m).", "type": "number", "exclusiveMinimum": 0},
+            "near": {"description": "Shadow camera near plane (m).", "type": "number", "exclusiveMinimum": 0},
+            "far": {"description": "Shadow camera far plane (m).", "type": "number", "exclusiveMinimum": 0},
+            "extent": {"description": "Half size of the shadow camera frustum (m).", "type": "number", "exclusiveMinimum": 0},
+            "bias": {"type": "number"}
+          },
+          "required": ["enabled", "mapSize", "cascades", "mode", "maxFar", "near", "far", "extent", "bias"],
+          "additionalProperties": false
+        },
+        "bloom": {
+          "type": "object",
+          "properties": {
+            "strength": {"type": "number", "minimum": 0},
+            "radius": {"type": "number", "minimum": 0},
+            "threshold": {"type": "number", "minimum": 0}
+          },
+          "required": ["strength", "radius", "threshold"],
+          "additionalProperties": false
+        },
+        "terrainLod": {
+          "description": "Live terrain tiles: a centre grid of full-detail tiles, then rings of tiles each 3 times larger.",
+          "type": "object",
+          "properties": {
+            "centerSize": {"description": "Height texels per side of the full-detail centre.", "type": "integer", "minimum": 4},
+            "layers": {"description": "Rings around the centre.", "type": "integer", "minimum": 0, "maximum": 5}
+          },
+          "required": ["centerSize", "layers"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "toneMapping", "shadows", "bloom", "terrainLod"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

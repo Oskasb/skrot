@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:render:Camera",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T21:10:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "config_camera",
+    "lens": {"fov": 45, "near": 0.25, "far": 40000},
+    "modes": {
+      "CAM_ORBIT": {"min": 0.5, "max": 8000, "point": "CREW_VIEW_PILOT"},
+      "CAM_FOLLOW": {"min": 50, "max": 50, "point": "CREW_VIEW_PILOT", "lead": 3},
+      "CAM_PILOT": {"min": 0.35, "max": 0.35, "point": "CREW_VIEW_PILOT"},
+      "CAM_WORLD": {"min": 0.5, "max": 8000},
+      "CAM_POINT": {"min": 0.5, "max": 8000}
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Camera",
+  "description": "The player camera: lens and the orbit limits of each camera mode (CameraFunctions). A mode that follows a vehicle point names the point (a point id in the vehicle's points).",
+  "type": "object",
+  "$defs": {
+    "range": {
+      "type": "object",
+      "properties": {
+        "min": {"description": "Closest orbit distance (m).", "type": "number", "exclusiveMinimum": 0},
+        "max": {"description": "Farthest orbit distance (m).", "type": "number", "exclusiveMinimum": 0},
+        "point": {"description": "Vehicle point the camera follows.", "type": "string"},
+        "lead": {"description": "Distance (m) the target sits ahead of the point along the point's up axis.", "type": "number"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "lens": {
+          "type": "object",
+          "properties": {
+            "fov": {"description": "Vertical field of view (degrees).", "type": "number", "exclusiveMinimum": 0, "maximum": 179},
+            "near": {"description": "Near plane (m).", "type": "number", "exclusiveMinimum": 0},
+            "far": {"description": "Far plane (m).", "type": "number", "exclusiveMinimum": 0}
+          },
+          "required": ["fov", "near", "far"],
+          "additionalProperties": false
+        },
+        "modes": {
+          "type": "object",
+          "properties": {
+            "CAM_ORBIT": {"$ref": "#/$defs/range"},
+            "CAM_FOLLOW": {"$ref": "#/$defs/range"},
+            "CAM_PILOT": {"$ref": "#/$defs/range"},
+            "CAM_WORLD": {"$ref": "#/$defs/range"},
+            "CAM_POINT": {"$ref": "#/$defs/range"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "lens", "modes"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Sky",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T21:20:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "sky_default",
+    "transition": {"initial": 25, "default": 8},
+    "fog": {"densityScale": 0.005, "elevationScale": 0.8, "applyScale": 0.3, "underwaterFactor": 20, "unitScaleFactor": 0.1},
+    "sun": {"distanceScale": 0.01},
+    "moon": {"offset": [10, 1000, 10], "sunFactor": [-0.2, 5, -0.2]}
+  }
+}

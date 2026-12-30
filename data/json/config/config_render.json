@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:render:Render",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T21:10:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "config_render",
+    "toneMapping": "ACESFilmic",
+    "shadows": {"enabled": true, "mapSize": 1024, "cascades": 4, "mode": "practical", "maxFar": 2500, "near": 1, "far": 2400, "extent": 1000, "bias": -0.0005},
+    "bloom": {"strength": 0.2, "radius": 1, "threshold": 0.85},
+    "terrainLod": {"centerSize": 60, "layers": 4}
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sky",
+  "description": "How the environment (ThreeEnvironment) turns world:Environment configs into sky, sun, moon and fog: transition times, fog scaling by density and camera elevation, and the sun and moon placement.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "transition": {
+          "type": "object",
+          "properties": {
+            "initial": {"description": "Blend time (s) into the first environment.", "type": "number", "minimum": 0},
+            "default": {"description": "Blend time (s) when an environment change gives none.", "type": "number", "minimum": 0}
+          },
+          "required": ["initial", "default"],
+          "additionalProperties": false
+        },
+        "fog": {
+          "type": "object",
+          "properties": {
+            "densityScale": {"description": "Fog density = config density x this (scene fog).", "type": "number", "minimum": 0},
+            "elevationScale": {"description": "Factor on config density x elevation factor for the elevation fog.", "type": "number", "minimum": 0},
+            "applyScale": {"description": "Share of the elevation fog density applied to the fog object.", "type": "number", "minimum": 0},
+            "underwaterFactor": {"description": "Elevation factor below sea level.", "type": "number", "minimum": 0},
+            "unitScaleFactor": {"description": "Elevation scale per sqrt(terrain unit scale) for the air density lookup.", "type": "number", "minimum": 0}
+          },
+          "required": ["densityScale", "elevationScale", "applyScale", "underwaterFactor", "unitScaleFactor"],
+          "additionalProperties": false
+        },
+        "sun": {
+          "type": "object",
+          "properties": {
+            "distanceScale": {"description": "Sun distance = environment sky distance x this.", "type": "number", "exclusiveMinimum": 0}
+          },
+          "required": ["distanceScale"],
+          "additionalProperties": false
+        },
+        "moon": {
+          "type": "object",
+          "properties": {
+            "offset": {"description": "Moon position at a sun at the origin [x, y, z] (m).", "type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+            "sunFactor": {"description": "Moon position per sun position, per axis.", "type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+          },
+          "required": ["offset", "sunFactor"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "transition", "fog", "sun", "moon"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

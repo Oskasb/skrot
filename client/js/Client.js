@@ -20,6 +20,7 @@ import {PlayerCamera} from "./game/player/PlayerCamera.js";
 import {DomThumbstick} from "./application/ui/dom/ui/DomThumbstick.js";
 import {DomWorldButtonLayer} from "./application/ui/dom/DomWorldButtonLayer.js";
 import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
+import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/RenderConfig.js";
 import {DomMinimap} from "./application/ui/dom/DomMinimap.js";
 import {GroundBoundLodGrid} from "./application/grids/GroundBoundLodGrid.js";
 import {VegetationGrid} from "./game/world/plants/VegetationGrid.js";
@@ -79,8 +80,15 @@ function init3d(onReady) {
     scene = store.scene;
     renderer = store.renderer;
 
-    new ThreeBloom().call.initBloom(scene, camera, renderer)
-    new ThreeShadows(store)
+    // Post processing, shadows and the camera lens come from config_render / config_camera.
+    loadRenderConfig(function(render, cam) {
+        applyCameraLens(camera, cam.lens);
+        renderer.toneMapping = toneMappingFor(render.toneMapping);
+        new ThreeBloom().call.initBloom(scene, camera, renderer, render.bloom)
+        new ThreeShadows(store, render.shadows)
+    }, function(render, cam) {
+        applyCameraLens(camera, cam.lens);
+    })
     new DebugLines()
 
     orbitControls = new PlayerCamera(camera, renderer, player)

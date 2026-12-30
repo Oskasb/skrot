@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Clouds",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T21:20:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "clouds_default",
+    "count": 4,
+    "fieldSize": 40000,
+    "elevation": 1800,
+    "layerHeight": 300,
+    "puffSize": [1200, 1200],
+    "puffsPerMass": 40,
+    "spriteScale": 1800,
+    "texture": "cloud_img"
+  }
+}

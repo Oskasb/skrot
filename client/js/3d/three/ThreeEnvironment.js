@@ -16,6 +16,15 @@ import {getFrame} from "../../application/utils/DataUtils.js";
 import {getSetting} from "../../application/utils/StatusUtils.js";
 import {JsonAsset} from "../../application/load/JsonAsset.js";
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
+import {followConfig} from "./RenderConfig.js";
+
+// world:Sky (sky_default): transition times, fog scaling, sun and moon placement. Fallback = the doc values.
+const skyConfig = {
+    transition: { initial: 25, default: 8 },
+    fog: { densityScale: 0.005, elevationScale: 0.8, applyScale: 0.3, underwaterFactor: 20, unitScaleFactor: 0.1 },
+    sun: { distanceScale: 0.01 },
+    moon: { offset: [10, 1000, 10], sunFactor: [-0.2, 5, -0.2] },
+};
 
 let statusMap = {
     transitionProgress:0,
@@ -53,10 +62,9 @@ class ThreeEnvironment {
 
         };
         this.currentEnvId = null;
-        this.maxElevation = 10000;
         this.currentElevation = 0;
         this.elevationFactor = 0;
-        this.transitionTime = 25;
+        this.transitionTime = skyConfig.transition.initial;
         this.currentEnvConfig;
         this.currentSkyConfig;
         this.worldCenter = new Vector3(0, 0, 0);
@@ -127,7 +135,7 @@ class ThreeEnvironment {
     };
 
     applyFog = function(Obj3d, density) {
-        Obj3d.density = density * 0.3;
+        Obj3d.density = density * skyConfig.fog.applyScale;
         Obj3d.near = 1;
         Obj3d.far = 1/density;
     };
@@ -159,9 +167,10 @@ class ThreeEnvironment {
 
                 if (key === 'moon') {
 
-                    this.world[key].position.x = 10 -this.sunSphere.position.x * 0.2;
-                    this.world[key].position.y = 1000 +this.sunSphere.position.y * 5;
-                    this.world[key].position.z = 10 -this.sunSphere.position.z * 0.2;
+                    const moon = skyConfig.moon;
+                    this.world[key].position.x = moon.offset[0] + this.sunSphere.position.x * moon.sunFactor[0];
+                    this.world[key].position.y = moon.offset[1] + this.sunSphere.position.y * moon.sunFactor[1];
+                    this.world[key].position.z = moon.offset[2] + this.sunSphere.position.z * moon.sunFactor[2];
                     this.world[key].lookAt(this.worldCenter)
                 }
 
@@ -173,7 +182,7 @@ class ThreeEnvironment {
                     this.world[key].fog.color.g = this.fogColor.g // *0.5;
                     this.world[key].fog.color.b = this.fogColor.b // *0.5;
 
-                    this.world[key].fog.density = config[key].density*0.005;
+                    this.world[key].fog.density = config[key].density * skyConfig.fog.densityScale;
                 }
 
                 if (key === 'ambient') {
@@ -184,7 +193,7 @@ class ThreeEnvironment {
             }
 
             if (config[key].density) {
-                this.applyFog(this.world[key], config[key].density * this.elevationFactor * 0.8);
+                this.applyFog(this.world[key], config[key].density * this.elevationFactor * skyConfig.fog.elevationScale);
             //    renderer.setClearColor(fogColor)
             }
 
@@ -283,30 +292,6 @@ class ThreeEnvironment {
         return current;
     };
 
-    updateUnderwater = function() {
-
-        let uniforms = this.sky.uniforms;
-        uniforms.turbidity.value = 13;
-        uniforms.rayleigh.value = 2.3;
-        uniforms.luminance.value = 1.1;
-        uniforms.mieCoefficient.value = 0.1;
-        uniforms.mieDirectionalG.value = 0.822;
-
-        sunSphere.position.x = 10000 * Math.cos( phi );
-        sunSphere.position.y = 10000 * Math.sin( phi ) * Math.sin( theta );
-        sunSphere.position.z = 10000 * Math.sin( phi ) * Math.cos( theta );
-
-        sunSphere.quaternion.set(0, 1, 0, 0);
-
-        world.fog.color.set(0.1, 0.2, 0.4);
-
-        //    applyColor(world.fog, uwFogColor);
-        applyColor(world.sun, uwSunColor);
-        applyColor(world.ambient, uwAmbColor);
-        world.fog.density = 0.009;
-
-    };
-
     calcTransitionProgress = function(tpf) {
         statusMap.transitionProgress += tpf;
         if (statusMap.transitionProgress > 1) {
@@ -364,10 +349,10 @@ class ThreeEnvironment {
 
         if (this.currentElevation > 0) {
             let params = ThreeAPI.getTerrainSystem().getTerrain().call.getTerrainParameters();
-            let fogScale = 1  + 0.1*MATH.curveSqrt(params.unitScale);
+            let fogScale = 1  + skyConfig.fog.unitScaleFactor*MATH.curveSqrt(params.unitScale);
             this.elevationFactor = MATH.curveCube( MATH.airDensityAtAlt(this.currentElevation*fogScale) );
         } else {
-            this.elevationFactor = 20;
+            this.elevationFactor = skyConfig.fog.underwaterFactor;
         }
 
 
@@ -392,7 +377,7 @@ class ThreeEnvironment {
         this.sunSphere.rotateX(useSky.inclination)
         this.sunSphere.position.x = 0
         this.sunSphere.position.y = 0
-        this.sunSphere.position.z = 0.01 * useSky.distance;
+        this.sunSphere.position.z = skyConfig.sun.distanceScale * useSky.distance;
         this.sunSphere.position.applyQuaternion(this.sunSphere.quaternion)
         this.calcVec.set(0, 0, 0);
 
@@ -444,12 +429,13 @@ class ThreeEnvironment {
 
     initEnvironment(store, ready) {
         store.env = this.world;
+        followConfig('sky_default', skyConfig);
     //    console.log("Init Env")
 
         let _this = this;
 
         let setEnvConfigId = function(envConfId, time) {
-            this.transitionTime = time || 8;
+            this.transitionTime = time || skyConfig.transition.default;
             statusMap.transitionProgress = 0;
             this.currentEnvId = envConfId;
             statusMap.write = false;

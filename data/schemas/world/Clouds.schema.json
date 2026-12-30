@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clouds",
+  "description": "The cloud layer (EnvironmentClouds): clouds of sprite puffs scattered over a square field around the origin.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "count": {"description": "Clouds.", "type": "integer", "minimum": 0},
+        "fieldSize": {"description": "Half size of the square the clouds are scattered over (m).", "type": "number", "minimum": 0},
+        "elevation": {"description": "Lowest cloud centre (m).", "type": "number"},
+        "layerHeight": {"description": "Spread of the cloud centres above the elevation (m).", "type": "number", "minimum": 0},
+        "puffSize": {"description": "Cloud size scale [width, height] (m).", "type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+        "puffsPerMass": {"description": "Puffs per cubed cloud mass.", "type": "number", "minimum": 0},
+        "spriteScale": {"description": "Size of one puff sprite (m).", "type": "number", "exclusiveMinimum": 0},
+        "texture": {"description": "Puff image asset.", "type": "string"}
+      },
+      "required": ["id", "count", "fieldSize", "elevation", "layerHeight", "puffSize", "puffsPerMass", "spriteScale", "texture"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

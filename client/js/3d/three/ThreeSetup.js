@@ -15,6 +15,7 @@ import {WebGLRenderer} from "../../../../libs/three/Three.js";
 import {WebGPURenderer} from "../../../../libs/three/Three.WebGPU.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {pipelineAPI} from "../../application/utils/DataUtils.js";
+import {cameraConfig, renderConfig, toneMappingFor} from "./RenderConfig.js";
 
 class ThreeSetup {
 
@@ -132,14 +133,15 @@ class ThreeSetup {
         // Hack the context attributes to prevent canvas alpha
         let pxScale = getSetting(ENUMS.Settings.RENDER_SCALE);
 
-        const camera = new PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.25, 40000 );
+        const lens = cameraConfig.lens; // config_camera (Client applies the doc when it loads)
+        const camera = new PerspectiveCamera( lens.fov, window.innerWidth / window.innerHeight, lens.near, lens.far );
 
            let renderer = new WebGPURenderer( { antialias:antialias, alpha:false, devicePixelRatio: pxRatio, reversedDepthBuffer: true, sortObjects: true }); // trackTimestamp was removed in r188 (GPUTimer replaces it)
             // Model-view matrices are multiplied on the CPU (64-bit), so plain meshes don't jitter far from the origin.
             // Instanced / batched meshes still hold absolute 32-bit positions and are not helped by this.
             renderer.highPrecision = true;
             renderer.setSize( window.innerWidth / pxScale, window.innerHeight / pxScale);
-            renderer.toneMapping = ACESFilmicToneMapping;
+            renderer.toneMapping = toneMappingFor(renderConfig.toneMapping);
             store.scene = scene;
             store.camera = camera;
             store.renderer = renderer;

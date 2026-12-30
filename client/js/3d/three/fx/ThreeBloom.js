@@ -17,7 +17,8 @@ class ThreeBloom{
     constructor() {
 
 
-        function initBloom(scene, camera, renderer) {
+        // bloomCfg: config_render bloom { strength, radius, threshold }
+        function initBloom(scene, camera, renderer, bloomCfg) {
 
           //  return;
 
@@ -44,7 +45,7 @@ class ThreeBloom{
 
             let postBloomProcessing = new RenderPipeline( renderer );
 
-            const bloomAll = bloom( outputPass, 0.2, 1, 0.85 );
+            const bloomAll = bloom( outputPass, bloomCfg.strength, bloomCfg.radius, bloomCfg.threshold );
 
 
 

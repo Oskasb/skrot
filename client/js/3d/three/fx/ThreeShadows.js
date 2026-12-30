@@ -3,7 +3,8 @@ import {CSMShadowNode} from "../../../../../libs/jsm/csm/CSMShadowNode.js";
 import {CSMHelper} from "../../../../../libs/jsm/csm/CSMHelper.js";
 
 class ThreeShadows {
-    constructor(store) {
+    // cfg: config_render shadows
+    constructor(store, cfg) {
         let camera, scene, renderer;
         camera = store.camera;
         scene = store.scene;
@@ -14,32 +15,32 @@ class ThreeShadows {
         const params = {
             orthographic: false,
             fade: true,
-            shadows: true,
-            maxFar: 2500,
-            mode: 'practical',
+            shadows: cfg.enabled,
+            maxFar: cfg.maxFar,
+            mode: cfg.mode,
             lightX: - 1,
             lightY: - 1,
             lightZ: - 1,
             margin: 100,
-            shadowNear: 1,
-            shadowFar: 2400,
+            shadowNear: cfg.near,
+            shadowFar: cfg.far,
             autoUpdateHelper: true
         };
         renderer.shadowMap.enabled = params.shadows;
         renderer.shadowMap.type = PCFShadowMap; // soft since r182/r186 (PCFSoftShadowMap removed)
 
         sunDirLight.castShadow = true;
-        sunDirLight.shadow.mapSize.width = 1024;
-        sunDirLight.shadow.mapSize.height = 1024;
+        sunDirLight.shadow.mapSize.width = cfg.mapSize;
+        sunDirLight.shadow.mapSize.height = cfg.mapSize;
         sunDirLight.shadow.camera.near = params.shadowNear;
         sunDirLight.shadow.camera.far = params.shadowFar;
-        sunDirLight.shadow.camera.top = 1000;
-        sunDirLight.shadow.camera.bottom = - 1000;
-        sunDirLight.shadow.camera.left = - 1000;
-        sunDirLight.shadow.camera.right = 1000;
-        sunDirLight.shadow.bias = -0.0005;
+        sunDirLight.shadow.camera.top = cfg.extent;
+        sunDirLight.shadow.camera.bottom = - cfg.extent;
+        sunDirLight.shadow.camera.left = - cfg.extent;
+        sunDirLight.shadow.camera.right = cfg.extent;
+        sunDirLight.shadow.bias = cfg.bias;
 
-        let csm = new CSMShadowNode( sunDirLight, { cascades: 4, maxFar: params.maxFar, mode: params.mode } );
+        let csm = new CSMShadowNode( sunDirLight, { cascades: cfg.cascades, maxFar: params.maxFar, mode: params.mode } );
         sunDirLight.shadow.shadowNode = csm;
 
         let csmHelper = new CSMHelper( csm );
