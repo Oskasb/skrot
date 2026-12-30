@@ -40,7 +40,8 @@ class PieceHardpoint {
                 let attach = json['attachments'][i]['attach'];
                 let opts = json['attachments'][i]['options'];
                 let attachment = poolFetch(attach);
-                attachment.call.applyHardpointOptions(point, opts);
+                // The piece is passed too, for attachments that need it (missiles: their rack and launch velocity).
+                attachment.call.applyHardpointOptions(point, opts, controllablePiece);
                 point.call.addPointStateChangeCallback(attachment.call.onAttachmentStateChange);
                 attachments.push(attachment);
             }

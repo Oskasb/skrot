@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:16:03.268Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_missile__ui_missile",
+    "entry_id": "UI_MISSILE",
+    "ui": "DomControlButton",
+    "html": "ui_control_missile",
+    "class": "ui_missile",
+    "input_targets": [{"sample": "PRESS", "target": "INPUT_MISSILE", "init": 0, "keyAdd": "m"}]
+  }
+}

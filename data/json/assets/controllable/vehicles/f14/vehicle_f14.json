@@ -52,7 +52,9 @@
       "vehicle_f14__control_dynamics_dynamic_doors_nose",
       "vehicle_f14__control_dynamics_dynamic_doors_l",
       "vehicle_f14__control_dynamics_dynamic_doors_r",
-      "vehicle_f14__control_dynamics_dynamic_cannon"
+      "vehicle_f14__control_dynamics_dynamic_cannon",
+      "vehicle_f14__control_dynamics_dynamic_missile",
+      "vehicle_f14__control_dynamics_dynamic_target_select"
     ]
   }
 }

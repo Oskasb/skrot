@@ -16,7 +16,9 @@
       "controllable_f14__ui_brake",
       "controllable_f14__ui_cannon",
       "controllable_f14__ui_camera",
-      "controllable_f14__ui_status"
+      "controllable_f14__ui_status",
+      "controllable_f14__ui_missile",
+      "controllable_f14__ui_target"
     ],
     "inputs": [
       "controllable_f14__inputs_input_roll",
@@ -26,7 +28,9 @@
       "controllable_f14__inputs_input_gear",
       "controllable_f14__inputs_input_power",
       "controllable_f14__inputs_input_brake",
-      "controllable_f14__inputs_input_cannon"
+      "controllable_f14__inputs_input_cannon",
+      "controllable_f14__inputs_input_missile",
+      "controllable_f14__inputs_input_target_select"
     ],
     "controls": [
       "controllable_f14__controls_controls_flight",
@@ -46,7 +50,15 @@
       {"point": "BRAKE_TOP", "file": "surface_2x2"},
       {"point": "BRAKE_BOTTOM", "file": "surface_2x2"}
     ],
-    "hardpoints": [{"point": "HARDPOINT_CANNON", "file": "cannon_vulcan"}],
+    "hardpoints": [
+      {"point": "HARDPOINT_CANNON", "file": "cannon_vulcan"},
+      {"point": "HARDPOINT_MISSILE_1", "file": "missile_aim54"},
+      {"point": "HARDPOINT_MISSILE_2", "file": "missile_aim54"},
+      {"point": "HARDPOINT_MISSILE_3", "file": "missile_aim54"},
+      {"point": "HARDPOINT_MISSILE_4", "file": "missile_aim54"},
+      {"point": "HARDPOINT_MISSILE_5", "file": "missile_aim54"},
+      {"point": "HARDPOINT_MISSILE_6", "file": "missile_aim54"}
+    ],
     "lightTexture": "light_texture_f14"
   }
 }

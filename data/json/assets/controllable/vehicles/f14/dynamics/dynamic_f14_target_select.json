@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:16:03.268Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_f14_target_select",
+    "dynamic": "TARGET_SELECT",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 4},
+    "targets": []
+  }
+}

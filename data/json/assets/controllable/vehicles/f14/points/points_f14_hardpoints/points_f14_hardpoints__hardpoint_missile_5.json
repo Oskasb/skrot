@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:16:03.268Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_f14_hardpoints__hardpoint_missile_5",
+    "entry_id": "HARDPOINT_MISSILE_5",
+    "pos": [0.394, -0.506, -3.235],
+    "rot": [0, 0, 0]
+  }
+}

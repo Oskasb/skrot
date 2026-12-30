@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Weapon",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:16:03.268Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "missile_aim54",
+    "attachments": [
+      {
+        "attach": "WeaponMissile",
+        "options": {"piece": "controllable_aim54", "release": 0.6, "burn": 30}
+      }
+    ]
+  }
+}

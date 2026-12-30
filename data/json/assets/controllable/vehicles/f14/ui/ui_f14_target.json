@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Ui",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:16:03.268Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "ui_f14_target", "items": ["ui_f14_target__ui_target"]}
+}

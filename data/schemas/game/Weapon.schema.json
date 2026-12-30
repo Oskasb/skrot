@@ -5,54 +5,151 @@
   "$comment": "Generated from 1 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
-    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
     "data": {
       "type": "object",
       "properties": {
-        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
         "attachments": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "attach": {"type": "string"},
+              "attach": {
+                "enum": [
+                  "WeaponCannon",
+                  "WeaponMissile"
+                ],
+                "description": "Attachment class."
+              },
               "options": {
-                "type": "object",
-                "properties": {
-                  "rate": {"type": "integer"},
-                  "velocity": {"type": "integer"},
-                  "bullet": {
-                    "type": "object",
-                    "properties": {
-                      "mass": {"type": "number"},
-                      "duration": {"type": "integer"},
-                      "caliber": {"type": "number"},
-                      "spread": {"type": "integer"},
-                      "hit_fx": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "$refSchema": "urn:skrot:effects:ParticleEffect"
-                        }
-                      }
-                    },
-                    "required": ["mass", "duration", "caliber", "spread", "hit_fx"],
-                    "additionalProperties": false
-                  }
-                },
-                "required": ["rate", "velocity", "bullet"],
-                "additionalProperties": false
+                "description": "Options of the attachment class."
               }
             },
-            "required": ["attach", "options"],
-            "additionalProperties": false
+            "required": [
+              "attach",
+              "options"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "attach": {
+                      "const": "WeaponCannon"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "options": {
+                      "type": "object",
+                      "properties": {
+                        "rate": {
+                          "type": "integer"
+                        },
+                        "velocity": {
+                          "type": "integer"
+                        },
+                        "bullet": {
+                          "type": "object",
+                          "properties": {
+                            "mass": {
+                              "type": "number"
+                            },
+                            "duration": {
+                              "type": "integer"
+                            },
+                            "caliber": {
+                              "type": "number"
+                            },
+                            "spread": {
+                              "type": "integer"
+                            },
+                            "hit_fx": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "$refSchema": "urn:skrot:effects:ParticleEffect"
+                              }
+                            }
+                          },
+                          "required": [
+                            "mass",
+                            "duration",
+                            "caliber",
+                            "spread",
+                            "hit_fx"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "rate",
+                        "velocity",
+                        "bullet"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "attach": {
+                      "const": "WeaponMissile"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "options": {
+                      "type": "object",
+                      "description": "WeaponMissile: a missile piece spawned on the hardpoint and released by the trigger.",
+                      "properties": {
+                        "piece": {
+                          "type": "string",
+                          "$refSchema": "urn:skrot:game:Piece",
+                          "description": "The missile, a piece of its own."
+                        },
+                        "release": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Seconds after release before the missile collides with anything (clear of the carrier)."
+                        },
+                        "burn": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "Seconds the motor burns after release."
+                        }
+                      },
+                      "required": [
+                        "piece"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       },
-      "required": ["id", "attachments"],
+      "required": [
+        "id",
+        "attachments"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["_meta", "data"],
+  "required": [
+    "_meta",
+    "data"
+  ],
   "additionalProperties": false
 }

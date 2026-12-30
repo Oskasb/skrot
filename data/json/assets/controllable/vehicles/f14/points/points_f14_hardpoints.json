@@ -4,5 +4,16 @@
     "lineage": {"author": "oskar", "createdAt": "2025-02-09T06:27:39.000Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "points_f14_hardpoints", "items": ["points_f14_hardpoints__hardpoint_cannon"]}
+  "data": {
+    "id": "points_f14_hardpoints",
+    "items": [
+      "points_f14_hardpoints__hardpoint_cannon",
+      "points_f14_hardpoints__hardpoint_missile_1",
+      "points_f14_hardpoints__hardpoint_missile_2",
+      "points_f14_hardpoints__hardpoint_missile_3",
+      "points_f14_hardpoints__hardpoint_missile_4",
+      "points_f14_hardpoints__hardpoint_missile_5",
+      "points_f14_hardpoints__hardpoint_missile_6"
+    ]
+  }
 }

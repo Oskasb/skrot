@@ -4,5 +4,12 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-09T11:47:14.000Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "controls_f14_weapons", "items": ["controls_f14_weapons__input_cannon"]}
+  "data": {
+    "id": "controls_f14_weapons",
+    "items": [
+      "controls_f14_weapons__input_cannon",
+      "controls_f14_weapons__input_missile",
+      "controls_f14_weapons__input_target_select"
+    ]
+  }
 }

@@ -31,6 +31,7 @@ import {BatchedPlant} from "../../game/world/plants/BatchedPlant.js";
 import {DomControlButton} from "../ui/dom/ui/DomControlButton.js";
 import {DomControlButtonRow} from "../ui/dom/ui/DomControlButtonRow.js";
 import {WeaponCannon} from "../../game/pieces/weapons/WeaponCannon.js";
+import {WeaponMissile} from "../../game/pieces/weapons/WeaponMissile.js";
 import {ActiveBullet} from "../../game/pieces/weapons/ActiveBullet.js";
 import {WorldEffect} from "../../3d/three/assets/WorldEffect.js";
 import {GeometryInstance} from "../../3d/three/assets/GeometryInstance.js";
@@ -81,6 +82,7 @@ function initPools() {
     registerPool(DomControlButton);
     registerPool(DomControlButtonRow);
     registerPool(WeaponCannon)
+    registerPool(WeaponMissile)
     registerPool(ActiveBullet)
     registerPool(WorldEffect)
     registerPool(GeometryInstance)

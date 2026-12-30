@@ -27,6 +27,19 @@ class PieceInput {
             }
         }
 
+        // Toggle targets ("toggle": true) flip between 0 and 1 on each press of their sample instead of following it.
+        const toggled = {};
+        const wasPressed = {};
+        function sampleValue(inputToTarget) {
+            let value = statusMap[inputToTarget.sample];
+            if (!inputToTarget.toggle) return value;
+            const target = inputToTarget.target;
+            const pressed = value > 0.5;
+            if (pressed && !wasPressed[target]) toggled[target] = toggled[target] ? 0 : 1;
+            wasPressed[target] = pressed;
+            return toggled[target] || 0;
+        }
+
         function updateInputStatus(inputToTarget, setValue) {
             let sample = inputToTarget.sample;
             let target = inputToTarget.target;
@@ -34,7 +47,7 @@ class PieceInput {
             if (typeof (setValue) === 'number') {
                 controllablePiece.setInputTargetState(target, setValue);
             } else {
-                controllablePiece.setInputTargetState(target, statusMap[sample]);
+                controllablePiece.setInputTargetState(target, sampleValue(inputToTarget));
             }
 
             statusMap['output_'+target] = controllablePiece.getControlStateValue(target);

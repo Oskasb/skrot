@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T15:16:03.268Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_f14_weapons__input_target_select",
+    "entry_id": "INPUT_TARGET_SELECT",
+    "targets": [{"dynamic": "DYNAMIC_TARGET_SELECT", "factor": 1}]
+  }
+}

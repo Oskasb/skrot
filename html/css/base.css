@@ -339,6 +339,28 @@ iframe.ui_cannon {
     color: #ecffdc;
 }
 
+iframe.ui_missile {
+    z-index: 100000;
+    bottom: 80em;
+    left: 190em;
+    width: 140em;
+    height: 140em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
+iframe.ui_target {
+    z-index: 100000;
+    bottom: 80em;
+    left: 340em;
+    width: 140em;
+    height: 140em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 iframe.ui_cam_controls {
     z-index: 100000;
     top: 20em;

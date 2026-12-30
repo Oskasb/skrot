@@ -59,7 +59,8 @@
               "target": {"type": "string"},
               "init": {"type": "integer"},
               "keyAdd": {"type": "string"},
-              "keySub": {"type": "string"}
+              "keySub": {"type": "string"},
+              "toggle": {"type": "boolean", "description": "Each press of the sample flips the target between 0 and 1 instead of the target following the sample."}
             },
             "required": ["sample", "target", "init"],
             "additionalProperties": false
