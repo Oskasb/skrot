@@ -1,10 +1,10 @@
-import {poolFetch} from "../../../utils/PoolUtils.js";
 import {translateElement3DPercent} from "../DomUtils.js";
 import {InputDragPointer} from "../pointer/InputDragPointer.js";
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
 import {terrainAt} from "../../../../3d/three/terrain/ComputeTerrain.js";
 import {Vector3} from "../../../../../../libs/three/Three.Core.js";
+import {widgetShell} from "./WidgetShell.js";
 import "../../input/KeyboardState.js";
 
 
@@ -63,23 +63,11 @@ class DomThumbstick {
             ThreeAPI.registerPrerenderCallback(update);
         }
 
-        function initElement(sMap, url, styleClass, onReady) {
-            statusMap = sMap;
-            function elemReady(htmlEl) {
-                htmlElement = htmlEl;
-                onReady(_this)
-                setupListeners()
-            }
-
-            let element = poolFetch('HtmlElement');
-            element.initHtmlElement(url, null, statusMap, styleClass, elemReady);
-        }
-
-
-        function closeElement() {
-            htmlElement.closeHtmlElement()
-            ThreeAPI.unregisterPrerenderCallback(update);
-        }
+        const {initElement, closeElement} = widgetShell(this, {
+            bind: function(sMap, htmlEl) { statusMap = sMap; htmlElement = htmlEl; },
+            setup: setupListeners,
+            update: update
+        });
 
         this.call = {
             update:update,

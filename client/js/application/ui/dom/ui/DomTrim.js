@@ -1,6 +1,6 @@
-import {poolFetch} from "../../../utils/PoolUtils.js";
 import {getFrame} from "../../../utils/DataUtils.js";
 import {inputTiming} from "../../config/UiConfig.js";
+import {widgetShell} from "./WidgetShell.js";
 
 // Trim control (pitch trim: vertical track, yaw trim: horizontal track; the track's data-axis says which). Writes
 // statusMap['TRIM'] (-1..1), which PieceInput sends to the trim input. Directions follow the stick: dragging down trims
@@ -102,20 +102,10 @@ class DomTrim {
             set(statusMap['TRIM'] || 0);
         }
 
-        function initElement(sMap, url, styleClass, onReady) {
-            statusMap = sMap;
-            function elemReady(htmlEl) {
-                htmlElement = htmlEl;
-                onReady(_this);
-                setupListeners();
-            }
-            let element = poolFetch('HtmlElement');
-            element.initHtmlElement(url, null, statusMap, styleClass, elemReady);
-        }
-
-        function closeElement() {
-            htmlElement.closeHtmlElement();
-        }
+        const {initElement, closeElement} = widgetShell(this, {
+            bind: function(sMap, htmlEl) { statusMap = sMap; htmlElement = htmlEl; },
+            setup: setupListeners
+        });
 
         this.call = {
             update: update,

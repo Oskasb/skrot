@@ -1,10 +1,10 @@
-import {poolFetch} from "../../../utils/PoolUtils.js";
 import {
     transformElement3DPercent,
     translateElement3DPercent
 } from "../DomUtils.js";
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
+import {widgetShell} from "./WidgetShell.js";
 
 
 class DomStatusFlight {
@@ -105,22 +105,11 @@ class DomStatusFlight {
 
         }
 
-        function initElement(sMap, url, styleClass, onReady) {
-            statusMap = sMap;
-            function elemReady(htmlEl) {
-                htmlElement = htmlEl;
-                onReady(_this)
-                setupListeners()
-            }
-
-            let element = poolFetch('HtmlElement');
-            element.initHtmlElement(url, null, statusMap, styleClass, elemReady);
-        }
-
-        function closeElement() {
-            htmlElement.closeHtmlElement()
-            ThreeAPI.unregisterPrerenderCallback(update);
-        }
+        const {initElement, closeElement} = widgetShell(this, {
+            bind: function(sMap, htmlEl) { statusMap = sMap; htmlElement = htmlEl; },
+            setup: setupListeners,
+            update: update
+        });
 
         this.call = {
             update:update,

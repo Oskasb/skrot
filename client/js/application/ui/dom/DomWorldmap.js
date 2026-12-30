@@ -9,10 +9,11 @@ import {evt} from "../../event/evt.js";
 import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig, uiTiming} from "../config/UiConfig.js";
+import {MAP_REFERENCE_SIZE, metresToPercent, stepZoom} from "./MapProjection.js";
 
 // Zoom range and steps, grid spacing and colours: the Map doc (ui_map, worldmap).
 // TODO: the world extent comes from the terrain heights doc (world:TerrainHeights); the lead wires it there.
-let worldSize = 2048 * 10;
+const worldSize = MAP_REFERENCE_SIZE; // metres the map spans at zoom 1 (MapProjection)
 let tempObj = new Object3D();
 let pointerVec3 = new Vector3();
 let tempVec = new Vector3();
@@ -50,12 +51,8 @@ let indicatedAdventures = [];
 let advIndicators = [];
 
 
-function calcMapMeterToDivPercent(zoom, worldSize) {
-    return MATH.percentify(zoom, worldSize, true);
-}
-
 function axisPosToPercent(axisPos) {
-    let zoomFactor = calcMapMeterToDivPercent(1, worldSize);
+    let zoomFactor = metresToPercent(1);
     return axisPos*zoomFactor
 }
 
@@ -68,13 +65,13 @@ function positionDiv(div, posVec) {
 }
 
 function alignDivToX(div, posX, zoom) {
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
+    let zoomFactor = metresToPercent(zoom);
     let mapPctX = posX*zoomFactor
     div.style.left = mapPctX + '%';
 }
 
 function alignDivToZ(div, posZ, zoom) {
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
+    let zoomFactor = metresToPercent(zoom);
     let mapPctZ = posZ*zoomFactor
     div.style.top = 50 + mapPctZ + '%';
 }
@@ -219,13 +216,11 @@ class DomWorldmap {
         }
 
         let zoomIn = function() {
-            let zoomCfg = mapConfig().worldmap.zoom;
-            statusMap.zoom = Math.round(MATH.clamp(statusMap.zoom * zoomCfg.inFactor, zoomCfg.min, zoomCfg.max));
+            statusMap.zoom = stepZoom(mapConfig().worldmap.zoom, statusMap.zoom, 1, true);
         }
 
         let zoomOut = function() {
-            let zoomCfg = mapConfig().worldmap.zoom;
-            statusMap.zoom = Math.round(MATH.clamp(statusMap.zoom * zoomCfg.outFactor, zoomCfg.min, zoomCfg.max));
+            statusMap.zoom = stepZoom(mapConfig().worldmap.zoom, statusMap.zoom, -1, true);
         }
 
 
@@ -433,7 +428,6 @@ class DomWorldmap {
 
         let update = function() {
             let cursorPos =  ThreeAPI.getCameraCursor().getLookAroundPoint();
-        //    worldSize = params.tx_width * params.unitScale;
             statusMap.posX = 'x:'+MATH.decimalify(cursorPos.x, 100);
             statusMap.posZ = 'z:'+MATH.decimalify(cursorPos.z, 100);
 

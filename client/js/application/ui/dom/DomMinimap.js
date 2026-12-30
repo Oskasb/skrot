@@ -4,75 +4,27 @@ import {Vector2} from "../../../../../libs/three/math/Vector2.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {ENUMS} from "../../ENUMS.js";
-import {PerformanceMonitorUiSystem} from "../gui/systems/PerformanceMonitorUiSystem.js";
-import {getPlayerStatus, setPlayerStatus} from "../../utils/StatusUtils.js";
-import {DomSettings} from "./DomSettings.js";
 import {addClickFunction, createDivElement, removeDivElement, transformElement3DPercent, translateElement3DPercent} from "./DomUtils.js";
 import {getGamePlayer} from "../../../Client.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig} from "../config/UiConfig.js";
-import {getWorldMapLayers, getWorldMapVersion} from "../../../game/world/WorldMapLayers.js";
-import {getConfigs} from "../../utils/DataUtils.js";
-import {assetFileUrl} from "../../utils/LoaderUtils.js";
+import {MapImageLayers, metresToPercent, stepZoom} from "./MapProjection.js";
 
 // Zoom range and steps, indicator constants and colours: the Map doc (ui_map, minimap).
 
 let tempVec2 = new Vector2()
-// Zoom reference: at zoom z the minimap spans worldSize / z metres (the main island's side, as the zoom steps assume).
-let worldSize = 2048 * 10;
 let tenMeterIndicators = [];
 let actorIndicators = [];
-let itemIndocators = [];
-let gridTileIndicators = [];
 let pathIndicators = [];
-let preCombatZoom = 0;
 
-// The map images drawn: one background layer per terrain of the loaded world (WorldMapLayers).
-let activeMapVersion = -1;
-
-function mapImageUrl(mapId) {
-    const png = getConfigs().files['png'];
-    const cfg = png && png[mapId];
-    if (!cfg) {
-        console.warn("Minimap: no image asset", mapId);
-        return null;
-    }
-    return assetFileUrl(cfg.url);
-}
-
-/** Set the minimap background to the world map layers (when they changed since the last call). */
-function applyMapImages(minimapDiv) {
-    const version = getWorldMapVersion();
-    if (version === activeMapVersion) return false;
-    activeMapVersion = version;
-    const urls = getWorldMapLayers().map((layer) => mapImageUrl(layer.map));
-    minimapDiv.style.backgroundImage = urls.map((url) => url ? 'url("' + url + '")' : 'none').join(', ');
-    return true;
-}
-
-/** Size and place each map layer: its origin and extent at the view centre and zoom, like the indicators. */
-function placeMapImages(minimapDiv, zoom, centerPos) {
-    const s = zoom / worldSize; // share of the map per metre
-    const w = minimapDiv.clientWidth, h = minimapDiv.clientHeight;
-    const sizes = [], positions = [];
-    for (const layer of getWorldMapLayers()) {
-        sizes.push(layer.extent * s * w + 'px ' + layer.extent * s * h + 'px');
-        positions.push(w * (0.5 + (layer.origin[0] - centerPos.x) * s) + 'px ' + h * (0.5 + (layer.origin[1] - centerPos.z) * s) + 'px');
-    }
-    minimapDiv.style.backgroundSize = sizes.join(', ');
-    minimapDiv.style.backgroundPosition = positions.join(', ');
-}
-
-function calcMapMeterToDivPercent(zoom, worldSize) {
-    return MATH.percentify(zoom, worldSize, true);
-}
+const mapImages = new MapImageLayers(); // the world map images under the indicators
 
 function updateMinimapCenter(htmlElement, minimapDiv, statusMap, centerPos, inCombat) {
     statusMap.posX = 'x:'+MATH.numberToDigits(centerPos.x, 1, 4);
     statusMap.posZ = 'z:'+MATH.numberToDigits(centerPos.z, 1, 4);
 
-    placeMapImages(minimapDiv, statusMap.zoom, centerPos);
+    mapImages.place(minimapDiv, statusMap.zoom, centerPos);
 
 
     if (inCombat === true) {
@@ -95,7 +47,7 @@ function indicateTenMeterScale(tenMeterIndicators, htmlElement, minimapDiv, stat
     }
 
     let zoom = statusMap.zoom;
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize) * scaleTicks.distance;
+    let zoomFactor = metresToPercent(zoom) * scaleTicks.distance;
     let trY0 = -zoomFactor
     let trY1 = zoomFactor
 
@@ -119,7 +71,7 @@ function indicateGamePlayer(htmlElement, minimapDiv, statusMap, centerPos) {
     }
 
     let zoom = statusMap.zoom;
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
+    let zoomFactor = metresToPercent(zoom);
     let cursorPos = centerPos;
     let cfg = mapConfig().minimap;
 
@@ -169,7 +121,7 @@ function indicateCameraFrustum(htmlElement, minimapDiv, statusMap, centerPos) {
     let cam = ThreeAPI.getCamera()
     let camCfg = mapConfig().minimap.camera;
     let zoom = statusMap.zoom;
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
+    let zoomFactor = metresToPercent(zoom);
     let actorPos = cam.position;
 
     tempVec2.set(actorPos.x-centerPos.x, actorPos.z-centerPos.z);
@@ -229,7 +181,7 @@ function markTravelPath(pos, timeElapsed) {
 
 function updateTravelPath(pos, statusMap) {
     let zoom = statusMap.zoom;
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
+    let zoomFactor = metresToPercent(zoom);
     for (let i = 0; i < pathIndicators.length; i++) {
         let ind = pathIndicators[i];
         let x = ind.pos.x - statusMap.x;
@@ -275,66 +227,16 @@ class DomMinimap {
         }
 
         let zoomIn = function() {
-            let zoomCfg = mapConfig().minimap.zoom;
-            statusMap.zoom = MATH.clamp(statusMap.zoom * zoomCfg.inFactor, zoomCfg.min, zoomCfg.max);
+            statusMap.zoom = stepZoom(mapConfig().minimap.zoom, statusMap.zoom, 1);
         }
 
         let zoomOut = function() {
-            let zoomCfg = mapConfig().minimap.zoom;
-            statusMap.zoom = MATH.clamp(statusMap.zoom * zoomCfg.outFactor, zoomCfg.min, zoomCfg.max);
+            statusMap.zoom = stepZoom(mapConfig().minimap.zoom, statusMap.zoom, -1);
         }
 
         let openWorldMap = function() {
             htmlElement.hideHtmlElement()
             new DomWorldmap(closeMapCb);
-        }
-
-        let openChat = function() {
-            let open = getPlayerStatus(ENUMS.PlayerStatus.CHAT_INPUT_ACTIVE);
-            setPlayerStatus(ENUMS.PlayerStatus.CHAT_INPUT_ACTIVE, !open);
-        }
-
-        let openSettings = function() {
-            GuiAPI.setNavigationState(ENUMS.NavigationState.SETTINGS);
-            setTimeout(function() {
-                client.setClientStatus(ENUMS.ActorStatus.NAVIGATION_STATE, ENUMS.NavigationState.SETTINGS)
-                let settingsPage = new DomSettings();
-
-                function onCloseCB() {
-                    console.log("Settings Page closed")
-                }
-                settingsPage.initDomSettings(onCloseCB)
-
-            }, 200)
-        }
-
-        let editWorld = null;
-
-        let perfMonOn = false;
-        let perfMonSys = new PerformanceMonitorUiSystem();
-        let monitorPerformance = function() {
-            perfMonOn = !perfMonOn;
-
-            if (perfMonOn === true) {
-                perfMonSys.initPerformanceMonitorUiSystem()
-            } else {
-                perfMonSys.closePerformanceMonitorUiSystem();
-            }
-        }
-
-        let openLocEdit = function() {
-            if (client.page) {
-                GuiAPI.closePage(client.page)
-                client.page = null;
-            }
-            if (editWorld === null) {
-                editWorld = poolFetch('DomEditWorld');
-                editWorld.initDomEditWorld(openLocEdit)
-            } else {
-                editWorld.closeDomEditWorld();
-                poolReturn(editWorld);
-                editWorld = null;
-            }
         }
 
         let readyCb = function() {
@@ -356,7 +258,7 @@ class DomMinimap {
             htmlElement.closeHtmlElement()
             htmlElement.initHtmlElement('minimap', null, statusMap, 'minimap', readyCb);
             setTimeout(function() {
-                activeMapVersion = -1;
+                mapImages.reset();
 
                 if (cameraIndicator !== null) {
                     removeDivElement(cameraIndicator)
@@ -390,7 +292,6 @@ class DomMinimap {
             let minimapDiv = htmlElement.call.getChildElement('minimap');
 
 
-        //    worldSize = params.tx_width * params.unitScale;
 
         //    console.log("Update Minimap")
 
@@ -413,7 +314,7 @@ class DomMinimap {
                 statusMap.y = centerPos.y;
                 statusMap.z = centerPos.z;
                 
-                if (applyMapImages(minimapDiv)) {
+                if (mapImages.update(minimapDiv)) {
                     mapUpdated = true;
                 }
 

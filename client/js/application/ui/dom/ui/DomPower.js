@@ -1,7 +1,7 @@
-import {poolFetch} from "../../../utils/PoolUtils.js";
 import {placeLeverMark, translateElement3DPercent} from "../DomUtils.js";
-import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
+import {InputDragPointer, trackedDragAxes} from "../pointer/InputDragPointer.js";
 import {engineState} from "../../../../game/controls/EngineEnvelope.js";
+import {widgetShell} from "./WidgetShell.js";
 
 // Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
 // keyAdd/keySub in the UiElement doc win over the keys here.
@@ -109,26 +109,15 @@ class DomPower {
             enginesLabel = htmlElement.call.getChildElement('throttle_engines')
 
             const track = htmlElement.call.getChildElement('track')
-            let opts = dragConfig(statusMap, DRAG_DEFAULT).axes.map((axisOpts) => Object.assign({}, axisOpts, {track: track}));
+            let opts = trackedDragAxes(statusMap, DRAG_DEFAULT, track);
             inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)
         }
 
-        function initElement(sMap, url, styleClass, onReady) {
-            statusMap = sMap;
-            function elemReady(htmlEl) {
-                htmlElement = htmlEl;
-                onReady(_this)
-                setupListeners()
-            }
-
-            let element = poolFetch('HtmlElement');
-            element.initHtmlElement(url, null, statusMap, styleClass, elemReady);
-        }
-
-        function closeElement() {
-            htmlElement.closeHtmlElement()
-            ThreeAPI.unregisterPrerenderCallback(update);
-        }
+        const {initElement, closeElement} = widgetShell(this, {
+            bind: function(sMap, htmlEl) { statusMap = sMap; htmlElement = htmlEl; },
+            setup: setupListeners,
+            update: update
+        });
 
         this.call = {
             update:update,

@@ -115,12 +115,7 @@ class InputDragPointer {
 
                     let inputPos = statusMap['AXIS_'+axis];
 
-                    let inputFrac = (MATH.calcFraction(min, max, inputPos) - offsetFrac) * 100;
-
-                    let invert = options[i].invert;
-                    if (invert === true) {
-                        inputFrac = 100-inputFrac;
-                    }
+                    let inputFrac = handlePercent(options[i], inputPos, options[i].invert === true);
 
                     if (axis === 'X') {
                         posX = inputFrac
@@ -195,11 +190,10 @@ class InputDragPointer {
                         }
                         let inputPos = MATH.clamp(dragStart[axis] + (-centerPcnt + pointerPcnt)/upscale, min, max);
 
-                        let inputFrac = (MATH.calcFraction(min, max, inputPos) - offsetFrac) * 100;
+                        let inputFrac = handlePercent(options[i], inputPos, false);
 
                         let invert = options[i].invert;
                         if (invert === true) {
-                            //   inputFrac = 100-inputFrac;
                             statusMap['AXIS_'+axis] = 1-inputPos;
                         } else {
                             statusMap['AXIS_'+axis] = inputPos;
@@ -293,14 +287,9 @@ class InputDragPointer {
                         let inputPos = MATH.clamp(keyMove[axis], min, max);
 
 
-                        let inputFrac = (MATH.calcFraction(min, max, inputPos) - offsetFrac) * 100;
+                        let inputFrac = handlePercent(options[i], inputPos, options[i].invert === true);
 
-                        statusMap['AXIS_'+axis] = inputPos // * getFrame().tpf*3;
-
-                        let invert = options[i].invert;
-                        if (invert === true) {
-                            inputFrac = 100 - inputFrac;
-                        }
+                        statusMap['AXIS_'+axis] = inputPos;
 
                         if (axis === 'X') {
                             posX = inputFrac
@@ -371,6 +360,20 @@ class InputDragPointer {
 
 // The drag options of a widget: the UiElement "drag" block (statusMap['drag']: axes and travel) where the element has
 // one, else the widget's code default (the same values).
+/**
+ * Where the drag handle sits for an axis value, in percent of its travel from the axis origin (inverted: from the
+ * other end), as translateElement3DPercent takes it.
+ */
+function handlePercent(opt, value, inverted) {
+    const pct = (MATH.calcFraction(opt.min, opt.max, value) - MATH.calcFraction(opt.min, opt.max, opt.origin)) * 100;
+    return inverted ? 100 - pct : pct;
+}
+
+/** dragConfig axes with the lever's track element on each (lever widgets drag along their track). */
+function trackedDragAxes(statusMap, fallback, track) {
+    return dragConfig(statusMap, fallback).axes.map((axisOpts) => Object.assign({}, axisOpts, {track: track}));
+}
+
 function dragConfig(statusMap, fallback) {
     let drag = statusMap && statusMap['drag'];
     if (!drag || !drag.axes) {
@@ -382,4 +385,4 @@ function dragConfig(statusMap, fallback) {
     };
 }
 
-export { InputDragPointer, dragConfig }
+export { InputDragPointer, dragConfig, trackedDragAxes }

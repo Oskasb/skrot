@@ -1,8 +1,8 @@
-import {poolFetch} from "../../../utils/PoolUtils.js";
 import {
     translateElement3DPercent
 } from "../DomUtils.js";
 import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
+import {widgetShell} from "./WidgetShell.js";
 
 // Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
 // keyAdd/keySub in the UiElement doc.
@@ -55,22 +55,11 @@ class DomSweep {
             inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, dragConfig(statusMap, DRAG_DEFAULT).axes)
         }
 
-        function initElement(sMap, url, styleClass, onReady) {
-            statusMap = sMap;
-            function elemReady(htmlEl) {
-                htmlElement = htmlEl;
-                onReady(_this)
-                setupListeners()
-            }
-
-            let element = poolFetch('HtmlElement');
-            element.initHtmlElement(url, null, statusMap, styleClass, elemReady);
-        }
-
-        function closeElement() {
-            htmlElement.closeHtmlElement()
-            ThreeAPI.unregisterPrerenderCallback(update);
-        }
+        const {initElement, closeElement} = widgetShell(this, {
+            bind: function(sMap, htmlEl) { statusMap = sMap; htmlElement = htmlEl; },
+            setup: setupListeners,
+            update: update
+        });
 
         this.call = {
             update:update,
