@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Enum Master",
+  "description": "The one source of the string enum sets that data names. tools/content/cli/generate-enums.mjs (npm run gen:enums) writes one {\"enum\": [...]} schema per group to data/schemas/enums/ and the static module client/js/application/ENUMS.generated.js; npm run test:content fails while those are stale.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "groups": {
+          "type": "object",
+          "description": "Enum groups by name. The name is the ENUMS group and the enum schema urn:skrot:enums:<name>.",
+          "propertyNames": {"pattern": "^[A-Z][A-Za-z0-9]*$"},
+          "additionalProperties": {"$ref": "#/$defs/group"}
+        }
+      },
+      "required": ["id", "groups"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false,
+  "$defs": {
+    "group": {
+      "type": "object",
+      "properties": {
+        "description": {"type": "string"},
+        "source": {
+          "description": "master: ENUMS.<name> is built from ENUMS.generated.js as {NAME: 'NAME'}. ENUMS.js: ENUMS.<name> keeps its hand-written numbers (wire, buffer or texture indices, never renumbered); the values must equal its keys, in order.",
+          "enum": ["master", "ENUMS.js"]
+        },
+        "mirrors": {
+          "type": "array",
+          "description": "Code that still copies the set by hand (repo-relative path and the name there). test:content checks that each copy equals the values.",
+          "items": {"type": "string"}
+        },
+        "values": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["description", "source", "values"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -104,6 +104,24 @@ The Resolve Refs stage records, for every document, what it depends on and what 
 Each file in the report has `dependsOn` (`{ id, path, kind, resolved }`) and `usedBy` (`{ id, file, path, kind }`).
 The auditor page's **Dependency Trace** shows both as trees for any data.id.
 
+## Enums: one source
+
+The string enum sets that data names (status keys, colour-curve and event names, joint calls, ...) live in one master
+doc, `data/json/enums/enums_master.json` (`urn:skrot:config:Enums`). `npm run gen:enums` (`tools/content/enums.js`)
+writes from it:
+
+- `data/schemas/enums/<Group>.schema.json`: one `{"enum": [...]}` schema per group (`urn:skrot:enums:<Group>`, the
+  registry's Enums group). Schema properties that hold such a name `$ref` it.
+- `client/js/application/ENUMS.generated.js`: a static module with the groups whose `source` is `master`. ENUMS.js
+  spreads them into `ENUMS.<Group>` (workers and the server import ENUMS synchronously, so this is never a fetched doc).
+
+Groups with `source: "ENUMS.js"` (ColorCurve, Event) keep their numbers in ENUMS.js, because those are texture rows and
+wire/buffer indices; the master lists only the names, and must list exactly the group's keys. Never renumber int groups.
+`mirrors` names code that still copies a set by hand. `npm run test:content` fails when the generated files are stale,
+when an ENUMS.js group or a mirror differs from the master, and `npm run gen:enums -- --check` reports stale files.
+
+Edit the master doc, run `npm run gen:enums`, and commit the master and the generated files together.
+
 ## Launcher and auditor page
 
 Start the server (`npm start`) and open `http://localhost:5006/`. The launcher (root `index.html`) has a button
@@ -143,6 +161,7 @@ The page drives one server-side session through `tools/launcher/routes.js`. The 
 | `tools/content/schemaRegistry.js` | One AJV instance; indexes, classifies, adds and validates schemas step by step; cross-schema `$ref` by URN. |
 | `tools/content/audit.js` | `AuditRun` (the staged run: `step()`, `runThrough()`, `snapshot()`) and `runAudit()`. |
 | `tools/content/cli/audit.mjs` | CLI wrapper. |
+| `tools/content/enums.js`, `cli/generate-enums.mjs` | Enum generation from the master doc (`npm run gen:enums`). |
 | `tools/content/migrate/` | The one-off migrations (envelope, entry split, schema generation). |
 | `tools/content/jsonFormat.js` | Compact JSON formatting for generated files. |
 | `client/js/data_pipeline/ContentEnvelope.js` | Entry rules and `assemblePayload()`, shared by the client and the tools. |

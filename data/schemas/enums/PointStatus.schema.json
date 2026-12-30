@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PointStatus",
+  "description": "Status keys of a vehicle point (forces). Vehicle Dynamic docs sample them.",
+  "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
+  "type": "string",
+  "enum": ["FORCE_X", "FORCE_Y", "FORCE_Z"]
+}

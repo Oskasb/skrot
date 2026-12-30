@@ -1,3 +1,5 @@
+import {GENERATED_ENUMS} from "./ENUMS.generated.js";
+
 let ENUMS = {}
 
     ENUMS.Message = {
@@ -403,86 +405,11 @@ let ENUMS = {}
         ENCOUNTER_UPDATE_INDEX:'ENCOUNTER_UPDATE_INDEX'
     };
 
-    ENUMS.ControllableStatus = {
-        CONTROLLABLE_ID:'CONTROLLABLE_ID',
-        STATUS_AOA_Y:'STATUS_AOA_Y',
-        STATUS_AOA_X:'STATUS_AOA_X',
-        STATUS_PITCH:'STATUS_PITCH',
-        STATUS_ROLL:'STATUS_ROLL',
-        STATUS_YAW:'STATUS_YAW',
-        STATUS_ANGLE_PITCH:'STATUS_ANGLE_PITCH',
-        STATUS_ANGLE_ROLL:'STATUS_ANGLE_ROLL',
-        STATUS_ANGLE_YAW:'STATUS_ANGLE_YAW',
-        STATUS_ANGLE_NORTH:'STATUS_ANGLE_NORTH',
-        STATUS_ANGLE_EAST:'STATUS_ANGLE_EAST',
-        STATUS_ANGLE_SOUTH:'STATUS_ANGLE_SOUTH',
-        STATUS_ANGLE_WEST:'STATUS_ANGLE_WEST',
-        STATUS_CLIMB_RATE:'STATUS_CLIMB_RATE',
-        STATUS_TORQUE_PITCH:'STATUS_TORQUE_PITCH',
-        STATUS_TORQUE_YAW:'STATUS_TORQUE_YAW',
-        STATUS_ELEVATION:'STATUS_ELEVATION',
-        STATUS_CLIMB_0:'STATUS_CLIMB_0',
-        STATUS_CLIMB_1:'STATUS_CLIMB_1',
-        STATUS_CLIMB_2:'STATUS_CLIMB_2',
-        STATUS_CLIMB_3:'STATUS_CLIMB_3',
-        STATUS_CLIMB_4:'STATUS_CLIMB_4',
-        STATUS_FORWARD:'STATUS_FORWARD',
-        STATUS_SPEED:'STATUS_SPEED',
-        SPEED_MACH:'SPEED_MACH',
-        STATUS_FORCE_G:'STATUS_FORCE_G'
-    }
+    ENUMS.ControllableStatus = {...GENERATED_ENUMS.ControllableStatus}; // data/json/enums/enums_master.json
 
-    ENUMS.InstanceStatus = {
-        STATUS_THROTTLE:'STATUS_THROTTLE',
-        STATUS_BRAKE:'STATUS_BRAKE',
-        STATUS_MASS:'STATUS_MASS',
-        STEERING_YAW:'STEERING_YAW',
-        STATUS_PITCH_INPUT:'STATUS_PITCH_INPUT',
-        SUSP_COMP_WHEEL_0:'SUSP_COMP_WHEEL_0',
-        SUSP_COMP_WHEEL_1:'SUSP_COMP_WHEEL_1',
-        SUSP_COMP_WHEEL_2:'SUSP_COMP_WHEEL_2',
-        SUSP_COMP_WHEEL_3:'SUSP_COMP_WHEEL_3',
-        ROTATION_WHEEL_0:'ROTATION_WHEEL_0',
-        ROTATION_WHEEL_1:'ROTATION_WHEEL_1',
-        ROTATION_WHEEL_2:'ROTATION_WHEEL_2',
-        ROTATION_WHEEL_3:'ROTATION_WHEEL_3',
-        STEERING_WHEEL_0:'STEERING_WHEEL_0',
-        STEERING_WHEEL_1:'STEERING_WHEEL_1',
-        STEERING_WHEEL_2:'STEERING_WHEEL_2',
-        STEERING_WHEEL_3:'STEERING_WHEEL_3',
-        WEIGHT_ON_WHEELS:'WEIGHT_ON_WHEELS',
-        WEIGHT_ON_WATER:'WEIGHT_ON_WATER',
-        TAXI_SLOW:'TAXI_SLOW',
-        SPEED_AIR:'SPEED_AIR',
-        FLAP_ENGAGE:'FLAP_ENGAGE',
-        SLAT_ENGAGE:'SLAT_ENGAGE',
-        CANARD_ENGAGE:'CANARD_ENGAGE',
-        SWEEP_ENGAGE:'SWEEP_ENGAGE',
-        CAT_1_LAUNCH:'CAT_1_LAUNCH',
-        CAT_2_LAUNCH:'CAT_2_LAUNCH',
-        CAT_3_LAUNCH:'CAT_3_LAUNCH',
-        CAT_4_LAUNCH:'CAT_4_LAUNCH',
-        SHIELD_1:'SHIELD_1',
-        SHIELD_2:'SHIELD_2',
-        SHIELD_3:'SHIELD_3',
-        SHIELD_4:'SHIELD_4',
-        ELEVATOR_1:'ELEVATOR_1',
-        ELEVATOR_2:'ELEVATOR_2',
-        ELEVATOR_3:'ELEVATOR_3',
-        ELEVATOR_4:'ELEVATOR_4',
-        DOOR_1:'DOOR_1',
-        DOOR_2:'DOOR_2',
-        DOOR_3:'DOOR_3',
-        DOOR_4:'DOOR_4',
-        FORCE_G:'FORCE_G',
-        RADAR_SPIN:'RADAR_SPIN'
-    }
+    ENUMS.InstanceStatus = {...GENERATED_ENUMS.InstanceStatus}; // data/json/enums/enums_master.json
 
-    ENUMS.PointStatus = {
-        FORCE_X:'FORCE_X',
-        FORCE_Y:'FORCE_Y',
-        FORCE_Z:'FORCE_Z'
-    }
+    ENUMS.PointStatus = {...GENERATED_ENUMS.PointStatus}; // data/json/enums/enums_master.json
 
     ENUMS.SurfaceStatus = {
         AOA_X:'AOA_X',
@@ -1481,6 +1408,11 @@ ENUMS.Dynamic = {
         PTR_PING_OFFSET: 50000
 
     };
+
+// Groups that only the master doc defines (sets that data and code share) join ENUMS here.
+for (const key in GENERATED_ENUMS) {
+    if (!ENUMS[key]) ENUMS[key] = {...GENERATED_ENUMS[key]};
+}
 
 const mapEnums = function() {
     const map = {};
