@@ -156,10 +156,6 @@ class ThreeSetup {
         return store;
     };
 
-    activateScreenspaceReflections(renderer, scene, camera) {
-        new SsrFx(renderer, scene, camera)
-    }
-
     addPrerenderCallback(callback) {
         if (this.prerenderCallbacks.indexOf(callback) === -1) {
             this.prerenderCallbacks.push(callback);

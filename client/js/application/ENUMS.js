@@ -178,10 +178,6 @@ let ENUMS = {}
         CONTROLLABLE_ID:'CONTROLLABLE_ID'
     };
 
-    ENUMS.ControllableStatus = {
-        CONTROLLABLE_ID:'CONTROLLABLE_ID'
-    }
-
     ENUMS.AccountStatus = {
         INIT_TIME:'INIT_TIME',
         TIMESTAMP:'TIMESTAMP',
@@ -408,6 +404,7 @@ let ENUMS = {}
     };
 
     ENUMS.ControllableStatus = {
+        CONTROLLABLE_ID:'CONTROLLABLE_ID',
         STATUS_AOA_Y:'STATUS_AOA_Y',
         STATUS_AOA_X:'STATUS_AOA_X',
         STATUS_PITCH:'STATUS_PITCH',

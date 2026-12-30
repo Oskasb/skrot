@@ -66,7 +66,7 @@ class ActiveBullet {
                 return;
             }
 
-            tempVec.set(0, -9.8  , 0);
+            tempVec.set(0, MATH.G, 0);
             tempVec.add(vel);
             tempVec.multiplyScalar(stepTime);
             vel.multiplyScalar(0.999)

@@ -284,7 +284,7 @@ MATH.bufferGetValueByEnum = function(buffer, enm) {
 };
 
 MATH.mpsToKnots = function(mps) {
-	return 0.514444 * mps;
+	return mps / 0.514444;
 };
 
 MATH.mpsToKmph = function(mps) {
@@ -296,7 +296,8 @@ MATH.mpsToMachAtSeaLevel = function(mps) {
 };
 
 MATH.mpsAtAltToMach = function(mps, alt) {
-	return MATH.valueFromCurve(alt, curves.machByAlt) * MATH.mpsToMachAtSeaLevel(mps)
+	// machByAlt is the speed of sound relative to sea level.
+	return MATH.mpsToMachAtSeaLevel(mps) / MATH.valueFromCurve(alt || 0, curves.machByAlt)
 };
 
 MATH.airDensityAtAlt = function(alt) {
@@ -537,7 +538,7 @@ MATH.getTriangleAt = function(array1d, segments, x, y) {
 };
 
 MATH.valueFromCurve = function(value, curve) {
-	for (i = 0; i < curve.length; i++) {
+	for (let i = 0; i < curve.length; i++) {
 		if (!curve[i+1]) {
 			//	console.log("Curve out end value", value, curve.length-1, curve[curve.length-1][1]);
 			return curve[curve.length-1][1];
@@ -549,7 +550,7 @@ MATH.valueFromCurve = function(value, curve) {
 };
 
 MATH.blendArray = function(from, to, frac, store) {
-	for (i = 0; i < store.length; i++) {
+	for (let i = 0; i < store.length; i++) {
 		store[i] = (1-frac)*from[i] + frac*to[i];
 	}
 };

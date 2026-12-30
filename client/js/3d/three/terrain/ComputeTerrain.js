@@ -81,6 +81,11 @@ const clrRng = 255;
 const HEIGHT_DIFF = clrRng*factorR+clrRng*factorG+clrRng*factorB
 const HEIGHT_MAX = HEIGHT_DIFF+HEIGHT_MIN;
 
+// A height texel as a multiple of the B channel step (encodeTerrainHeight weights r, g, b by factorR, factorG, factorB).
+function heightSampleSum(s) {
+    return s.r.mul(factorR / factorB).add(s.g.mul(factorG / factorB)).add(s.b);
+}
+
 
 const centerSize = 60;
 const lodLayers = 4;
@@ -290,7 +295,7 @@ function customOceanUv() {
     const shoreLocal = worldToTerrainLocal(posXLoc, posZLoc);
     const globalUv = atlasUv(shoreLocal.x.div(boxMaxX).add(pxScale.mul(0.25)), shoreLocal.y.div(boxMaxY).add(pxScale.mul(0.25)), shoreLocal.z);
     const heightSample = heightTx.sample(globalUv);
-    const rgbSum = heightSample.r.mul(0.01).add(heightSample.g.mul(0.1)).add(heightSample.b)
+    const rgbSum = heightSampleSum(heightSample)
   //  const shoreline =  max(0, min(1, height.pow(4)));
     const shoreline = max(0, floor(rgbSum.mul(99).add(foam)));
 //
@@ -366,9 +371,9 @@ function customTerrainVnormal() {
     const triPoint1 = heightTx.sample(atlasUv(nmUv1.x, nmUv1.y, ds));
     const triPoint2 = heightTx.sample(atlasUv(nmUv2.x, nmUv2.y, ds));
 
-    const rgbSum0 = triPoint0.r.mul(0.1).add(triPoint0.g.mul(0.2)).add(triPoint0.b)
-    const rgbSum1 = triPoint1.r.mul(0.1).add(triPoint1.g.mul(0.2)).add(triPoint1.b)
-    const rgbSum2 = triPoint2.r.mul(0.1).add(triPoint2.g.mul(0.2)).add(triPoint2.b)
+    const rgbSum0 = heightSampleSum(triPoint0)
+    const rgbSum1 = heightSampleSum(triPoint1)
+    const rgbSum2 = heightSampleSum(triPoint2)
 
     const point0 = vec3( nmUv0.x, rgbSum0.mul(shiftScaled), nmUv0.y);
     const point1 = vec3( nmUv1.x, rgbSum1.mul(shiftScaled), nmUv1.y);
@@ -624,7 +629,7 @@ class ComputeTerrain {
                 tilesMaterial.aoNode = Fn( () => {
                     const globalUv = terrainGlobalUv();
                     const heightSample = heightTx.sample(globalUv);
-                    const rgbSum = heightSample.r.mul(0.01).add(heightSample.g.mul(0.1)).add(heightSample.b)
+                    const rgbSum = heightSampleSum(heightSample)
                     const height = rgbSum.mul(11);
                     const shoreline =  max(0, min(1, height.pow(4)));
 

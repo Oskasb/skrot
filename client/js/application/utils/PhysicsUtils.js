@@ -577,11 +577,6 @@ function applyPhysicalInfluenceRayProbe(pos, origin, probeCount, probeReach, pow
 
 }
 
-function activatePhysicalShockwave(pos, size, duration, strength, color) {
-    let shockwave = poolFetch('PhysicalShockwave');
-    shockwave.call.initPhysicalShockwave(pos, size, duration, strength, color);
-}
-
 function calcBoxSubmersion(height, size) {
 
         let depth = (height - size*0.5);
@@ -655,7 +650,6 @@ export {
     getBodyAngularVelocity,
     processRayHitKickInfluence,
     applyPhysicalInfluenceRayProbe,
-    activatePhysicalShockwave,
     calcBoxSubmersion,
     ammoTranformToObj3d,
     bodyForObj3dByParams,

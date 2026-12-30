@@ -29,8 +29,8 @@ function sampleSpatialState(controllable) {
         const ammoVel = controllable.assetInstance.getObj3d().userData.body.getLinearVelocity();
         const assetStatus = controllable.assetInstance.status;
         tempVec.set(ammoVel.x(), ammoVel.y(), ammoVel.z());
-        const mach = MATH.mpsAtAltToMach(assetStatus.getStatus(ENUMS.InstanceStatus.SPEED_AIR))
-        controllable.setStatusKey(ENUMS.ControllableStatus.SPEED_MACH, MATH.numberToDigits(mach, 2, 2), rootNode.position.y);
+        const mach = MATH.mpsAtAltToMach(assetStatus.getStatus(ENUMS.InstanceStatus.SPEED_AIR), rootNode.position.y)
+        controllable.setStatusKey(ENUMS.ControllableStatus.SPEED_MACH, MATH.numberToDigits(mach, 2, 2));
         controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_SPEED, MATH.numberToDigits(MATH.mpsToKmph(assetStatus.getStatus(ENUMS.InstanceStatus.SPEED_AIR)), 0));
         controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_CLIMB_RATE, MATH.numberToDigits(ammoVel.y(), 1, 1));
 

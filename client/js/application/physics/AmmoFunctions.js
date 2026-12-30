@@ -278,17 +278,15 @@ let bodyParamsDefault = {
     linear_factor:[1, 1, 1,]
 }
 
+// Per-body values from the physical doc (set by createRigidBody) win over the defaults.
 let applyBodyParams = function(body) {
 
     let bodyParams = bodyParamsDefault;
 
-    let restitution = bodyParams.restitution || 0.5;
-    let damping = bodyParams.damping || 0.2;
-    let dampingA = bodyParams.dampingA || damping;
-    let friction = bodyParams.friction || 2.9;
-    body.setRestitution(restitution);
+    let friction = typeof body.bodyFriction === 'number' ? body.bodyFriction : bodyParams.friction;
+    body.setRestitution(bodyParams.restitution);
     body.setFriction(friction);
-    body.setDamping(damping, dampingA);
+    body.setDamping(bodyParams.damping, bodyParams.dampingA);
 
     if (bodyParams.angular_factor) {
         let af = bodyParams.angular_factor;
@@ -334,7 +332,6 @@ let propMaterial;
 let chassisMaterial;
 let propGroundContactMaterial;
 let groundPropContactMaterial;
-let chassisGroundContactMaterial;
 
 
 // Physics letiables
@@ -345,34 +342,6 @@ let solver;
 let physicsWorld;
 
 
-let fixedTimeStep = 1.0 / 60.0; // seconds
-let maxSubSteps = 5;
-// Global settings
-let settings = {
-    stepFrequency: 60,
-    quatNormalizeSkip: 2,
-    quatNormalizeFast: true,
-    gx: 0,
-    gy: 0,
-    gz: 0,
-    iterations: 3,
-    tolerance: 0.0001,
-    k: 1e6,
-    d: 3,
-    scene: 0,
-    paused: false,
-    rendermode: "solid",
-    constraints: false,
-    contacts: false,  // Contact points
-    cm2contact: false, // center of mass to contact points
-    normals: false, // contact normals
-    axes: false, // "local" frame axes
-    particleSize: 0.1,
-    shadows: false,
-    aabbs: false,
-    profiling: false,
-    maxSubSteps:3
-};
 
 let remaining = 0;
 let MODEL = {};
@@ -525,17 +494,11 @@ let geoShapes = {};
 let geoCallbacks = {};
 
 
-let fetchGeometryBuffer = function(id, cb) {
-    if(!geoCallbacks[id]) {
-        geoCallbacks[id] = [];
-        PhysicsWorldAPI.sendWorldMessage(ENUMS.Protocol.FETCH_GEOMETRY_BUFFER, id);
-    }
-    geoCallbacks[id].push(cb);
-};
 
 
 
-function setBodyTransform(body, position, quaternion) {
+function setBodyTransform(body, position, quaternion, friction) {
+    if (typeof friction === 'number') body.bodyFriction = friction;
 
 
 
@@ -682,7 +645,7 @@ function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, 
 
 }
 
-let gravity = -9.81;
+let gravity = MATH.G;
 let allHitsRayResultCallback;
 class AmmoFunctions {
     constructor(ammo) {
@@ -1206,7 +1169,7 @@ class AmmoFunctions {
             rigidBody.dataKey = dataKey;
             //    position.y += args[2] / 2;
         //    console.log("Box", scaleVec, rigidBody)
-            setBodyTransform(rigidBody, position, quaternion);
+            setBodyTransform(rigidBody, position, quaternion, friction);
             onReady(rigidBody)
             return;
         }
@@ -1231,7 +1194,7 @@ class AmmoFunctions {
             rigidBody.forceActivationState(STATE.ACTIVE);
             rigidBody.dataKey = dataKey;
             MATH.vec3FromArray(position, pos);
-            setBodyTransform(rigidBody, position, quaternion);
+            setBodyTransform(rigidBody, position, quaternion, friction);
             onReady(rigidBody)
             return;
         }
@@ -1258,7 +1221,7 @@ class AmmoFunctions {
             }
             rigidBody.dataKey = dataKey;
             //    position.y += args[2] / 2;
-            setBodyTransform(rigidBody, position, quaternion);
+            setBodyTransform(rigidBody, position, quaternion, friction);
             onReady(rigidBody)
             return;
         }
@@ -1271,13 +1234,6 @@ class AmmoFunctions {
             actor.piece.vehicle = ammoVehicle.vehicle;
         }
 
-        if (shapeKey === "hovercraft") {
-            let ammoVehicle = new AmmoHovercraft(world, rigid_body, position, quaternion);
-
-            actor.piece.processor = ammoVehicle.processor;
-            rigidBody = ammoVehicle.body;
-            actor.piece.hovercraft = ammoVehicle;
-        }
 
 
 
@@ -1315,7 +1271,7 @@ class AmmoFunctions {
             }
             body.forceActivationState(STATE.ACTIVE);
             body.dataKey = dataKey;
-            setBodyTransform(body, position, quaternion);
+            setBodyTransform(body, position, quaternion, friction);
             onReady(body)
 
         } else {

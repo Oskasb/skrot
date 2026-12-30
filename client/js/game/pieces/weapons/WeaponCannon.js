@@ -24,8 +24,12 @@ class WeaponCannon {
             info.bullet = opts.bullet;
         }
 
+        // Fires rate rounds per second: at most one per physics step, the remainder carried to the next step.
         function update(stepTime) {
             info.dynamicPoint.updateDynamicPoint()
+            info.cooldownRemaining -= stepTime;
+            if (info.cooldownRemaining > 0) return;
+            info.cooldownRemaining = Math.max(info.cooldownRemaining + 1 / info.rate, 0);
             const vel = info.dynamicPoint.getVel()
             fireBullet(info.dynamicPoint.getObj3d(), vel, info.velocity, info.bullet)
         }
@@ -36,6 +40,7 @@ class WeaponCannon {
                 if (info.triggerActive === false) {
                  //   console.log("info.triggerActive === false", value)
                     info.triggerActive = true
+                    info.cooldownRemaining = 0;
                     AmmoAPI.registerPhysicsStepCallback(update);
                 }
             } else {

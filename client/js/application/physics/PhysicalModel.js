@@ -163,7 +163,7 @@ class PhysicalModel {
             let speed = velocity.length();
             velocity.applyQuaternion(obj3d.quaternion);
             acceleration.sub(velocity);
-            acceleration.y += 9.81;
+            acceleration.y -= MATH.G;
             lastG = acceleration.y;
             assetStatus.setStatusKey('SPEED_AIR', speed);
 

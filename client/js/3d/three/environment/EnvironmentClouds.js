@@ -37,7 +37,6 @@ class EnvironmentClouds {
         const positions = [];
 
         let size = 40000;
-        let height = 3000;
         let elevation = 1800;
         let layerHeight = 300;
         let clouds = 4;
