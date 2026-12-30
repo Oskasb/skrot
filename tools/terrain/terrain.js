@@ -40,6 +40,11 @@ const settings = {
 	groundLayer: 'vegetation',
 	groundValues: { biome: 160, vegetation: 200, paved: 0 },
 	groundValue: 200,
+	groundSize: 24, // texels
+	groundShape: 'round',
+	groundCore: 0.5,
+	groundFlow: 15, // %
+	groundNoise: 0,
 	toggles: {},
 	camera: null,
 };
@@ -248,10 +253,49 @@ function bindPointer(canvas) {
 
 const lineEvt = { from: new Vector3(), to: new Vector3(), color: 'YELLOW' };
 
+function drawGroundCursor(point, color) {
+	const texel = painter.ground.texelSize;
+	const line = (x0, z0, x1, z1, c) => {
+		lineEvt.from.set(x0, brush.heightAt(x0, z0) + 1, z0);
+		lineEvt.to.set(x1, brush.heightAt(x1, z1) + 1, z1);
+		lineEvt.color = c;
+		evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, lineEvt);
+	};
+	const outline = (half, c) => {
+		if (settings.groundShape === 'square' || settings.groundSize <= 1) {
+			// Square brushes and the single texel: outline whole texels around the brush centre.
+			const cx = settings.groundSize <= 1 ? (Math.floor(point.x / texel) + 0.5) * texel : point.x;
+			const cz = settings.groundSize <= 1 ? (Math.floor(point.z / texel) + 0.5) * texel : point.z;
+			const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+			for (let i = 0; i < 4; i++) {
+				const [ax, az] = corners[i], [bx, bz] = corners[i + 1];
+				const steps = Math.max(1, Math.ceil(half * 2 / (texel * 4)));
+				for (let k = 0; k < steps; k++) {
+					const t0 = k / steps, t1 = (k + 1) / steps;
+					line(cx + half * (ax + (bx - ax) * t0), cz + half * (az + (bz - az) * t0), cx + half * (ax + (bx - ax) * t1), cz + half * (az + (bz - az) * t1), c);
+				}
+			}
+		} else {
+			const segments = 64;
+			for (let i = 0; i < segments; i++) {
+				const a0 = (i / segments) * Math.PI * 2, a1 = ((i + 1) / segments) * Math.PI * 2;
+				line(point.x + Math.cos(a0) * half, point.z + Math.sin(a0) * half, point.x + Math.cos(a1) * half, point.z + Math.sin(a1) * half, c);
+			}
+		}
+	};
+	const half = settings.groundSize <= 1 ? texel / 2 : painter.worldRadius;
+	outline(half, color);
+	if (settings.groundSize > 2 && settings.groundCore > 0.02 && settings.groundCore < 0.98) outline(half * settings.groundCore, 'GREY');
+}
+
 function drawBrushCursor(point) {
 	const segments = 64;
 	const paintColors = { biome: 'ORANGE', vegetation: 'GREEN', paved: 'CYAN' };
 	const color = settings.mode === 'paint' ? paintColors[settings.groundLayer] : painting ? 'ORANGE' : 'YELLOW';
+	if (settings.mode === 'paint' && painter) {
+		drawGroundCursor(point, color);
+		return;
+	}
 	const rings = settings.hardness > 0.02 && settings.hardness < 0.98 ? [1, settings.hardness] : [1];
 	for (const scale of rings) {
 		const r = settings.radius * scale;
@@ -320,6 +364,24 @@ async function saveHeights() {
 
 // ---------------------------------------------------------------------------------------------- ground paint
 
+const GROUND_BRUSH_KEYS = { groundSize: 'size', groundCore: 'core', groundNoise: 'noise' };
+
+function applyGroundBrush() {
+	if (painter) {
+		Object.assign(painter, {
+			size: settings.groundSize,
+			shape: settings.groundShape,
+			core: settings.groundCore,
+			flow: settings.groundFlow / 100,
+			noise: settings.groundNoise,
+		});
+	}
+	document.querySelectorAll('#ground-shape button').forEach((b) => b.classList.toggle('active', b.dataset.shape === settings.groundShape));
+	const texel = painter ? painter.ground.texelSize : 5;
+	document.getElementById('ground-brush-info').textContent =
+		settings.groundSize <= 1 ? `Single texel (${texel} m)` : `${settings.groundSize} texels across = ${(settings.groundSize * texel).toFixed(0)} m, ${settings.groundShape}`;
+}
+
 function setGroundValue(v) {
 	settings.groundValue = Math.max(0, Math.min(255, Math.round(v)));
 	settings.groundValues[settings.groundLayer] = settings.groundValue;
@@ -350,10 +412,27 @@ function buildGroundControls() {
 		box.appendChild(b);
 	}
 	document.querySelectorAll('#ground-mode button').forEach((b) => b.addEventListener('click', () => setMode(settings.mode === 'paint' ? 'off' : 'paint')));
+	document.querySelectorAll('#ground-shape button').forEach((b) => b.addEventListener('click', () => {
+		settings.groundShape = b.dataset.shape;
+		saveSettings();
+		applyGroundBrush();
+		lastPreview = 0;
+	}));
+	document.getElementById('refresh-plants').addEventListener('click', refreshPlants);
 	document.getElementById('save-ground').addEventListener('click', saveGround);
 	document.getElementById('revert-ground').addEventListener('click', () => {
 		if (confirm('Discard the unsaved ground paint and reload?')) { if (painter) painter.dirty = false; if (brush) brush.dirty = false; location.reload(); }
 	});
+}
+
+/** Place the plants and forests near the camera again from the current ground map and heights. */
+function refreshPlants() {
+	const ws = systems();
+	let n = 0;
+	for (const key of ['vegetation', 'vegetationNear', 'groundLodGrid']) {
+		if (ws[key] && ws[key].call && ws[key].call.refresh) { ws[key].call.refresh(); n++; }
+	}
+	setGroundStatus(n ? 'Plants and forests refreshed.' : 'Plants and forests have not loaded yet.', n ? 'ok' : '');
 }
 
 // Preview: the selected layer around the cursor, one canvas pixel per ground texel.
@@ -382,7 +461,9 @@ function drawGroundPreview(point, now) {
 	ctx.putImageData(img, 0, 0);
 	ctx.strokeStyle = 'rgba(255,255,255,0.8)';
 	ctx.beginPath();
-	ctx.arc(size / 2, size / 2, settings.radius / texelSize, 0, Math.PI * 2);
+	const half = Math.max(0.5, settings.groundSize / 2);
+	if (settings.groundShape === 'square' || settings.groundSize <= 1) ctx.rect(size / 2 - half, size / 2 - half, half * 2, half * 2);
+	else ctx.arc(size / 2, size / 2, half, 0, Math.PI * 2);
 	ctx.stroke();
 	const under = painter.sample(point);
 	document.getElementById('ground-under').textContent = under === null ? '' : `Under the cursor: ${under} — ${describeValue(settings.groundLayer, under)}`;
@@ -434,8 +515,8 @@ function buildSidebar() {
 		range.addEventListener('input', () => {
 			if (key === 'groundValue') { setGroundValue(+range.value); return; }
 			settings[key] = +range.value;
-			if (brush) brush[key] = settings[key];
-			if (painter) painter[key] = settings[key];
+			if (key in GROUND_BRUSH_KEYS || key === 'groundFlow') applyGroundBrush();
+			else if (brush) brush[key] = settings[key];
 			show();
 			saveSettings();
 		});
@@ -454,6 +535,7 @@ function buildSidebar() {
 	buildToggles();
 	buildGroundControls();
 	setGroundLayer(settings.groundLayer);
+	applyGroundBrush();
 }
 
 // ---------------------------------------------------------------------------------------------- scene and loop
@@ -578,7 +660,8 @@ window.AmmoAPI = new AmmoAPI(() => {
 				Object.assign(brush, { mode: SCULPT_MODES.includes(settings.mode) ? settings.mode : 'raise', radius: settings.radius, strength: settings.strength, hardness: settings.hardness });
 				if (access.ground) {
 					painter = new GroundPainter(access.ground);
-					Object.assign(painter, { layer: settings.groundLayer, value: settings.groundValue, radius: settings.radius, strength: settings.strength, hardness: settings.hardness });
+					Object.assign(painter, { layer: settings.groundLayer, value: settings.groundValue });
+					applyGroundBrush();
 				}
 				document.getElementById('heights-info').textContent =
 					`${access.heightsDoc}: ${access.side} × ${access.side} texels, ${access.unitScale} m apart (${((access.side - 1) * access.unitScale / 1000).toFixed(1)} km square)`;

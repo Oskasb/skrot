@@ -3,13 +3,17 @@
 //
 //   R  biome         shader: value < 128 texture rows 0-2, 128..254 rows 3-5, 255 rows 6-8;
 //                    plants: plant list floor(v / 255 * 1.8), i.e. 0 below 142, 1 from 142
-//   G  vegetation    shader: ground tile floor(v / 255 * 7.92) (0..7); plants: list index floor(v / 255 * 7.9);
-//                    forests: area where v > 51 (0.2), trees and plants only where v > 127 (0.5)
+//   G  vegetation    shader: ground tile floor(v / 255 * 7.92) (0..7); plants: list index floor(v / 255 * 7.9)
+//                    (plants grow at every level where the ground is not paved or steep); forests: a forest
+//                    section where v > 51 (0.2), trees only where v > 127 (0.5)
 //   B  paved         shader: paved tile floor(v / 255 * 7.92), 0 = natural ground; any value >= 3 (0.01) keeps
 //                    plants away
 //
-// A stroke keeps the original bytes of the texels it touched, for undo; values are eased in float per texel so slow
-// strengths still move 8-bit values.
+// The brush has its own shape, in ground texels: size (1 = the single texel under the cursor), round or square,
+// a hard core (the fraction of the extent at full weight, falling off smoothly to the rim), flow (how far each
+// 1/60 s step moves toward the value; 100% sets it) and noise (breaks the weight up with a pattern that stays put
+// for the whole stroke). A stroke keeps the original bytes of the texels it touched, for undo; values are eased in
+// float per texel so low flow still moves 8-bit values.
 
 const TEXTURE_REFRESH_S = 0.4;
 
@@ -28,11 +32,19 @@ function describeValue(layer, v) {
 	}
 	if (layer === 'vegetation') {
 		const parts = [`ground tile ${Math.floor(f * 8 * 0.99)}`, `plant list ${Math.floor(f * 7.9)}`];
-		parts.push(f > 0.5 ? 'trees and plants' : f > 0.2 ? 'forest area, no trees or plants yet (> 127)' : 'no forest (> 51)');
+		parts.push(f > 0.5 ? 'forest trees' : f > 0.2 ? 'forest area, trees need > 127' : 'no forest (> 51)');
 		return parts.join(' · ');
 	}
 	const tile = Math.floor(f * 8 * 0.99);
 	return tile === 0 ? (f >= 0.01 ? 'natural ground texture, plants blocked' : 'natural ground, plants allowed') : `paved tile ${tile} · plants blocked`;
+}
+
+/** A stable pseudo-random number in [0, 1) per texel and stroke. */
+function hash01(x, z, seed) {
+	let h = (Math.imul(x, 374761393) + Math.imul(z, 668265263) + seed) >>> 0;
+	h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+	h = (h ^ (h >>> 16)) >>> 0;
+	return h / 4294967296;
 }
 
 class GroundPainter {
@@ -40,9 +52,11 @@ class GroundPainter {
 		this.ground = ground; // getTerrainEditAccess().ground
 		this.layer = 'vegetation';
 		this.value = 200;
-		this.radius = 120;
-		this.strength = 40;
-		this.hardness = 0.5;
+		this.size = 24; // texels across
+		this.shape = 'round'; // 'round' | 'square'
+		this.core = 0.5; // 0..1 of the extent at full weight
+		this.flow = 0.15; // 0..1 per 1/60 s step
+		this.noise = 0; // 0..1
 		this.stroke = null;
 		this.dirty = false;
 	}
@@ -59,8 +73,14 @@ class GroundPainter {
 		return data[(z * side + x) * 4 + LAYERS[layer].channel];
 	}
 
+	/** World-space extent of the brush (half its size), for drawing the cursor. */
+	get worldRadius() {
+		return Math.max(0.5, this.size / 2) * this.ground.texelSize;
+	}
+
 	beginStroke() {
 		this.stroke = {
+			seed: (Math.random() * 0xffffffff) >>> 0, // noise pattern for this stroke
 			original: new Map(), // byte index -> value before the stroke
 			eased: new Map(), // byte index -> float value during the stroke
 			minX: Infinity, minZ: Infinity, maxX: -Infinity, maxZ: -Infinity,
@@ -73,24 +93,39 @@ class GroundPainter {
 		if (!s) return;
 		const { data, side, texelSize } = this.ground;
 		const cx = point.x / texelSize, cz = point.z / texelSize;
-		const r = this.radius / texelSize;
-		const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(side - 1, Math.ceil(cx + r));
-		const z0 = Math.max(0, Math.floor(cz - r)), z1 = Math.min(side - 1, Math.ceil(cz + r));
+		const half = this.size / 2;
+		let x0, x1, z0, z1;
+		if (this.size <= 1) {
+			x0 = x1 = Math.floor(cx);
+			z0 = z1 = Math.floor(cz);
+		} else {
+			x0 = Math.floor(cx - half); x1 = Math.ceil(cx + half);
+			z0 = Math.floor(cz - half); z1 = Math.ceil(cz + half);
+		}
+		x0 = Math.max(0, x0); z0 = Math.max(0, z0); x1 = Math.min(side - 1, x1); z1 = Math.min(side - 1, z1);
 		if (x1 < x0 || z1 < z0) return;
-		const inner = Math.min(0.999, this.hardness);
+		const inner = Math.min(0.999, this.core);
+		const square = this.shape === 'square';
 		const channel = this.channel;
 		const target = this.value;
-		const rate = this.strength * 0.05 * dt;
+		// Flow is per 1/60 s step, so the result does not depend on the frame rate.
+		const step = this.flow >= 1 ? 1 : 1 - Math.pow(1 - this.flow, dt * 60);
 		for (let z = z0; z <= z1; z++) {
 			for (let x = x0; x <= x1; x++) {
-				const d = Math.hypot(x + 0.5 - cx, z + 0.5 - cz) / r;
-				if (d >= 1) continue;
-				const t = d <= inner ? 0 : (d - inner) / (1 - inner);
-				const w = 1 - t * t * (3 - 2 * t);
+				let w = 1;
+				if (this.size > 1) {
+					const dx = Math.abs(x + 0.5 - cx), dz = Math.abs(z + 0.5 - cz);
+					const d = (square ? Math.max(dx, dz) : Math.hypot(dx, dz)) / half;
+					if (d > 1) continue;
+					const t = d <= inner ? 0 : (d - inner) / (1 - inner);
+					w = 1 - t * t * (3 - 2 * t);
+				}
+				if (this.noise > 0) w *= 1 - this.noise * hash01(x, z, s.seed);
+				if (w <= 0) continue;
 				const i = (z * side + x) * 4 + channel;
 				if (!s.original.has(i)) s.original.set(i, data[i]);
 				let v = s.eased.has(i) ? s.eased.get(i) : data[i];
-				v += (target - v) * Math.min(1, rate * w);
+				v += (target - v) * Math.min(1, step * w);
 				s.eased.set(i, v);
 				data[i] = Math.round(v);
 			}

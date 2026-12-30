@@ -5,5 +5,5 @@
 #viewport.painting canvas { cursor: crosshair; }
 .toggle-group { margin: 6px 0 2px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 
-#ground-mode, #ground-layer { margin-bottom: 6px; }
+#ground-mode, #ground-layer, #ground-shape { margin-bottom: 6px; }
 #ground-preview { display: block; width: 100%; aspect-ratio: 1; margin-top: 6px; border: 1px solid var(--panel-border); border-radius: 4px; background: #000; image-rendering: pixelated; }

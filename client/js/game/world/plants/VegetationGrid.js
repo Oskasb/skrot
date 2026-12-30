@@ -106,6 +106,20 @@ class VegetationGrid {
 
         }
 
+        // Place every plant again (after the ground map or terrain changed): clear the active sections and make
+        // the next update re-test them.
+        function refresh() {
+            for (let i = 0; i < activeTiles.length; i++) {
+                activeTiles[i].call.clearPlants();
+            }
+            lastLookAt.set(Infinity, Infinity, Infinity);
+            lastCamPos.set(Infinity, Infinity, Infinity);
+        }
+
+        this.call = {
+            refresh: refresh
+        };
+
         function onJson(jsn) {
             json = jsn;
             settings.vegTilesSide = json["side_tiles"]

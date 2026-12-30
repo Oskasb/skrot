@@ -3,6 +3,7 @@ import {Vector2, Vector3} from "three/webgpu";
 import {GroundBoundLodBox} from "./GroundBoundLodBox.js";
 import {MATH} from "../MATH.js";
 import {gridIndexForPos} from "../utils/GridUtils.js";
+import {lodGridCalls} from "./LodGridCalls.js";
 
 let tempIndexVec2 = new Vector2();
 
@@ -125,6 +126,24 @@ class GroundBoundLodGrid {
             visibilityTestActiveBoxex()
 
         }
+
+        // Rebuild what the grid's LOD call spawns (forests) in the active boxes, from the current ground data:
+        // close and reopen it per box, then re-test the box so the new content gets its LOD level.
+        function refresh() {
+            const lodCall = lodGridCalls[settings['register_lod_call']];
+            if (!lodCall) return;
+            for (let i = 0; i < activeLodBoxes.length; i++) {
+                const lodBox = activeLodBoxes[i];
+                lodCall(lodBox, false);
+                lodCall(lodBox, true);
+                lodBox.lodLevel = 0;
+                lodBox.testLodBoxVisibility(cam.position);
+            }
+        }
+
+        this.call = {
+            refresh: refresh
+        };
 
         function gridData(json) {
             for (let key in json) {

@@ -195,12 +195,19 @@ class TerrainPlantsSection {
         }
 
         function setIndexPos(x, y) {
-            removeSector()
             plantTargetCount = 0;
+            removeSector()
             indexPos.set(x, y);
         }
 
+        // Close every plant; the next visibility test places them again (from the current ground data).
+        function clearPlants() {
+            plantTargetCount = 0;
+            removeSector()
+        }
+
         this.call = {
+            clearPlants:clearPlants,
             getIndexPos:getIndexPos,
             setIndexPos:setIndexPos,
             unregisterCallbacks:unregisterCallbacks,
