@@ -3,6 +3,7 @@ import {MATH} from "../../../application/MATH.js";
 import {jsonAsset, loadAssetMaterial, loadModelGeometry} from "../../../application/utils/AssetUtils.js";
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
 import {JsonAsset} from "../../../application/load/JsonAsset.js";
+import {anchorSkinnedMeshes} from "./AnchoredSkinning.js";
 
 class ModelAsset {
     constructor() {
@@ -51,11 +52,17 @@ class ModelAsset {
                 }
             }
 
+            const skinnedMeshes = [];
             for (let i = 0; i < obj3d.children.length; i++) {
                 let child = obj3d.children[i];
                 if (child.isSkinnedMesh === true) {
                     child.bind(skeleton, child.matrixWorld)
+                    skinnedMeshes.push(child);
                 }
+            }
+
+            if (skinnedMeshes.length !== 0) {
+                anchorSkinnedMeshes(skeleton, skinnedMeshes);
             }
 
             console.log("modelJson instantiated", obj3d.userData );

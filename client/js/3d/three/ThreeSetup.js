@@ -135,6 +135,9 @@ class ThreeSetup {
         const camera = new PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.25, 40000 );
 
            let renderer = new WebGPURenderer( { antialias:antialias, alpha:false, devicePixelRatio: pxRatio, reversedDepthBuffer: true, sortObjects: true }); // trackTimestamp was removed in r188 (GPUTimer replaces it)
+            // Model-view matrices are multiplied on the CPU (64-bit), so plain meshes don't jitter far from the origin.
+            // Instanced / batched meshes still hold absolute 32-bit positions and are not helped by this.
+            renderer.highPrecision = true;
             renderer.setSize( window.innerWidth / pxScale, window.innerHeight / pxScale);
             renderer.toneMapping = ACESFilmicToneMapping;
             store.scene = scene;
