@@ -6,10 +6,28 @@
 	<title>Skrot World</title>
 	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
 	<link rel="stylesheet" href="./world.css">
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
 	<script type="module" src="./world.js"></script>
 </head>
 <body>
 <div id="viewport"><canvas id="map"></canvas></div>
+
+<div id="view3d" aria-label="3D view of the world">
+	<div class="view3d-head">
+		<span>3D view</span>
+		<button id="view3d-fit" title="Look at the whole world">Fit</button>
+	</div>
+	<div id="view3d-canvas"></div>
+</div>
 
 <aside id="sidebar">
 	<header>

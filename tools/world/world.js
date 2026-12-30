@@ -6,8 +6,10 @@
 // Game integration is a later step; nothing here changes how the client loads the terrain.
 
 import { loadIndex, docPath, filePath, fetchDoc, listDocIds, writeContent } from '../shared/contentClient.js';
+import { WorldView3D } from './view3d.js';
 
 const THUMB = 256;          // relief image size (pixels per side)
+const GRID3D = 257;         // 3D mesh vertices per side (height grid downsampled)
 const COPY_GAP = 10240;     // clear water between a new copy and the world (m)
 const now = () => new Date().toISOString();
 
@@ -67,7 +69,18 @@ function reliefImage(heights, width, height, spacing) {
 	return c;
 }
 
-const reliefCache = {}; // heights doc id -> canvas
+const reliefCache = {}; // heights doc id -> { thumb: canvas, grid: Float32Array (GRID3D²) }
+let view3d = null;
+
+/** The height grid downsampled to size x size samples (the 3D view's mesh). */
+function downsample(heights, width, height, size) {
+	const out = new Float32Array(size * size);
+	for (let j = 0; j < size; j++) {
+		const z = Math.round((j / (size - 1)) * (height - 1));
+		for (let i = 0; i < size; i++) out[j * size + i] = heights[z * width + Math.round((i / (size - 1)) * (width - 1))];
+	}
+	return out;
+}
 
 async function loadTerrain(id) {
 	if (state.terrains[id]) return state.terrains[id];
@@ -80,9 +93,12 @@ async function loadTerrain(id) {
 		const path = filePath(h.heights);
 		if (!path) throw new Error(`no height file "${h.heights}" in the content index`);
 		const buf = await (await fetch('/' + path, { cache: 'no-store' })).arrayBuffer();
-		reliefCache[h.id] = reliefImage(new Float32Array(buf), h.width, h.height, h.spacing);
+		const heights = new Float32Array(buf);
+		reliefCache[h.id] = { thumb: reliefImage(heights, h.width, h.height, h.spacing), grid: downsample(heights, h.width, h.height, GRID3D) };
 	}
-	t.thumb = reliefCache[h.id];
+	t.thumb = reliefCache[h.id].thumb;
+	t.grid = reliefCache[h.id].grid;
+	t.gridSize = GRID3D;
 	if (doc.data.roads) {
 		t.roadsDoc = (await fetchDoc(doc.data.roads)).doc;
 		for (const s of t.roadsDoc.data.sites || []) {
@@ -169,6 +185,7 @@ function draw() {
 		ctx.font = '12px system-ui, sans-serif';
 		ctx.fillText(`${inst.label || inst.id}  (${inst.terrain})`, sx + 4, sy + 16);
 	}
+	if (view3d && state.world) view3d.sync(instances(), state.terrains, state.selected, worldBounds());
 }
 
 // ---------------------------------------------------------------------------------------------- checks
@@ -486,12 +503,14 @@ el('add-copy').addEventListener('click', addCopy);
 el('duplicate').addEventListener('click', duplicateData);
 el('remove').addEventListener('click', removeInstance);
 el('fit').addEventListener('click', fitWorld);
+el('view3d-fit').addEventListener('click', () => view3d && view3d.fit(worldBounds()));
 window.addEventListener('resize', resize);
 window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
 (async function boot() {
 	try {
 		await loadIndex();
+		try { view3d = new WorldView3D(el('view3d-canvas')); } catch (e) { el('view3d').remove(); console.warn('3D view unavailable', e); }
 		// World documents: ids world_* whose schema is world:World (legacy world_* configs are something else).
 		const worlds = [];
 		for (const id of await listDocIds((id) => id.startsWith('world_'))) {
