@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Vehicles</title>
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="../effects/effects.css">
+	<link rel="stylesheet" href="./vehicles.css">
+	<!-- Same runtime as the client; two folders deep like app.html, so the client's relative paths resolve. -->
+	<script src="../../libs/ammo/ammo.wasm.js"></script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./vehicles.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>Vehicles</h1>
+		<div id="load-state" class="muted">Starting physics…</div>
+	</header>
+
+	<section>
+		<h2>Vehicle</h2>
+		<label class="row"><span>Piece</span><select id="vehicle"></select></label>
+		<div id="vehicle-info" class="muted small"></div>
+		<label class="row"><span>View</span><select id="view"></select></label>
+		<label class="row ve-gap"><span>Time of day</span><select id="environment"></select></label>
+	</section>
+
+	<section>
+		<h2>State</h2>
+		<div class="segmented" id="state">
+			<button data-state="flight" title="In the air, above the ocean">Flight</button>
+			<button data-state="water" title="Floating on the ocean, with the game's buoyancy and waves">Water</button>
+			<button data-state="ground" title="On a flat concrete pad, resting on its wheels">Ground</button>
+		</div>
+		<div class="segmented" id="hold">
+			<button data-hold="1" title="Keep the speed, heading and (in flight) attitude set below">Hold</button>
+			<button data-hold="0" title="Let the physics run on its own from here">Free</button>
+		</div>
+		<div id="state-sliders"></div>
+		<label class="check"><input type="checkbox" id="freeze"> Freeze motion <span class="muted small">(particles and lights keep running)</span></label>
+		<button id="reset" class="wide">Reset vehicle</button>
+		<div id="state-info" class="muted small"></div>
+	</section>
+
+	<div class="ve-tabs segmented" id="tabs">
+		<button data-tab="lights">Lights</button>
+		<button data-tab="water">Splashes</button>
+		<button data-tab="effects">Effects</button>
+		<button data-tab="controls">Controls</button>
+	</div>
+
+	<section data-panel="lights"><div id="lights"><div class="muted small">Loading…</div></div></section>
+	<section data-panel="water"><div id="splashes"><div class="muted small">Loading…</div></div></section>
+	<section data-panel="effects">
+		<label class="row"><span>Effect</span><select id="effect"></select></label>
+		<div class="muted small">Particle effects this vehicle uses. The water effects are shared by every vehicle.</div>
+		<div id="effect-editor"></div>
+	</section>
+	<section data-panel="controls">
+		<div id="inputs"></div>
+		<button id="reset-inputs" class="wide">Center controls</button>
+		<label class="check"><input type="checkbox" id="show-points"> Show dynamic points</label>
+	</section>
+</aside>
+</body>
+</html>

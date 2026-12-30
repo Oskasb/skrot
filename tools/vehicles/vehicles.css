@@ -1,0 +1,34 @@
+/* Vehicle tool additions on top of the shared tool sidebar (windtunnel.css) and effect editor (effects.css). */
+
+.ve-gap { margin-top: 6px; }
+.ve-tabs { position: sticky; top: -12px; z-index: 2; background: var(--bg); margin: 8px 0 0; }
+[data-panel] { border-top: 0; }
+[data-panel][hidden] { display: none; }
+
+/* Lights */
+.le-system { border: 1px solid var(--panel-border); border-radius: 5px; margin: 8px 0; padding: 6px 8px; }
+.le-title { font-weight: 600; text-transform: capitalize; }
+.le-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 62px; gap: 6px; align-items: center; margin: 3px 0; }
+.le-row > span:first-child { color: var(--muted); }
+.le-row input[type=range] { width: 100%; accent-color: var(--accent); }
+.le-row input[type=number] { width: 100%; min-width: 0; text-align: right; }
+.le-curve { display: block; width: 100%; height: 34px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; }
+.le-lamps { font-size: 11px; table-layout: fixed; margin-top: 4px; }
+.le-lamps th { color: var(--muted); font-weight: 600; text-align: left; }
+.le-lamps td, .le-lamps th { padding: 1px 2px; }
+.le-lamps td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.le-lamps th:nth-child(n+2) { width: 58px; }
+.le-lamps input { width: 100%; min-width: 0; text-align: right; }
+.le-lamps select { width: 100%; padding: 2px; }
+.le-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fff; margin-right: 5px; opacity: 0.12; }
+.le-buttons { display: flex; gap: 6px; margin: 6px 0; }
+.le-buttons button { flex: 1; }
+
+/* Splash points */
+.sp-list { font-size: 11px; margin: 6px 0; }
+.sp-list th { color: var(--muted); font-weight: 600; text-align: right; }
+.sp-list td { text-align: right; padding: 2px 3px; cursor: pointer; }
+.sp-list th:nth-child(2), .sp-list td:nth-child(2) { text-align: left; }
+.sp-list tr.selected td { background: rgba(14, 138, 159, 0.35); }
+.sp-list tr:hover td { background: rgba(255, 255, 255, 0.06); }
+.sp-list button { padding: 0; width: 100%; background: none; border: 0; text-align: right; font-size: inherit; }

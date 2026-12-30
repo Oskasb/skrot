@@ -7,6 +7,7 @@
 //   GET  /effects                  -> redirect to the effects editor (tools/effects/)
 //   GET  /terrain                  -> redirect to the terrain tool (tools/terrain/)
 //   GET  /props                    -> redirect to the prop editor (tools/props/)
+//   GET  /vehicles                 -> redirect to the vehicle viewer and editor (tools/vehicles/)
 //   GET  /tools/html/<name>.html   -> the client's UI template skrot/html/<name>.html, for client DOM elements on tool pages
 //   GET  /api/audit                -> run the whole audit in one go, return the report
 //
@@ -138,6 +139,7 @@ export function handleToolRequest(request, response) {
 	if (pathname === '/effects' || pathname === '/effects/') return redirect(response, '/tools/effects/index.html'), true;
 	if (pathname === '/terrain' || pathname === '/terrain/') return redirect(response, '/tools/terrain/index.html'), true;
 	if (pathname === '/props' || pathname === '/props/') return redirect(response, '/tools/props/index.html'), true;
+	if (pathname === '/vehicles' || pathname === '/vehicles/') return redirect(response, '/tools/vehicles/index.html'), true;
 	// Client UI templates: DOM elements load '../html/<name>.html', which from a tools page (tools/<tool>/) is
 	// tools/html/. Served here with the static server's isolation headers: the pages run with
 	// Cross-Origin-Embedder-Policy require-corp, so a redirect or a header-less response blocks the iframe.

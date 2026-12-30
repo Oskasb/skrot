@@ -14,7 +14,7 @@
           "description": "The entry's id in its list (its \"id\" before it became a document).",
           "type": "string"
         },
-        "gain": {"type": "integer"},
+        "gain": {"type": "number", "minimum": 0},
         "offset": {"type": "number"}
       },
       "required": ["id", "entry_id", "gain", "offset"],

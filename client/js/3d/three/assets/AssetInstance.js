@@ -116,7 +116,9 @@ class AssetInstance {
                 MATH.testVec3ForNaN (obj3d.position)
                 if (settings.json['physical']) {
                     console.log("Load Physical Model", settings.json['physical']);
-                    settings.physicalModel = new PhysicalModel(obj3d, settings.json['physical'], status)
+                    settings.assetInstance.physicalId = settings.json['physical'];
+                    settings.physicalModel = new PhysicalModel(obj3d, settings.json['physical'], status);
+                    settings.assetInstance.physicalModel = settings.physicalModel;
                     MATH.testVec3ForNaN (obj3d.position)
                 }
 

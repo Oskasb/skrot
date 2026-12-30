@@ -111,6 +111,7 @@ class PhysicalModel {
                             splashEvt.velocity.y += splashEvt.velocity.length()*splashEvt.hitDot;
                             splashEvt.hitDot = (tempVec.dot(splashEvt.normal)+1)/2
                             if (splashEvt.hitDot > Math.random() * 0.5) {
+                                buoyancy[i].splashCount++;
                                 evt.dispatch(ENUMS.Event.SPLASH_OCEAN, splashEvt)
                             }
                         }
@@ -120,6 +121,26 @@ class PhysicalModel {
             assetStatus.setStatusKey(ENUMS.InstanceStatus.WEIGHT_ON_WATER, isFloating);
         }
 
+
+        // Replaces the buoyancy points (the document's list). Also called by the vehicle tool while points are edited.
+        function setBuoyancy(list) {
+            for (let i = 0; i < list.length; i++) {
+                let point = {
+                    pos:new Vector3(),
+                    size:list[i].size,
+                    splash:list[i].splash || 0,
+                    splashCount:buoyancy[i] ? buoyancy[i].splashCount : 0
+                };
+                MATH.vec3FromArray(point.pos, list[i].pos)
+                buoyancy[i] = point;
+            }
+            buoyancy.length = list.length;
+        }
+
+        this.call = {
+            setBuoyancy:setBuoyancy,
+            getBuoyancy:function() { return buoyancy; }
+        }
 
         let lastG = 0;
 
@@ -353,17 +374,7 @@ get_m_worldTransform
 
 
             if (config['buoyancy']) {
-                for (let i = 0; i < config['buoyancy'].length; i++) {
-                    let buoy = config['buoyancy'][i];
-                    let point = {
-                        pos:new Vector3(),
-                        size: buoy.size,
-                        splash:buoy.splash || 0
-                    };
-                    MATH.vec3FromArray(point.pos, buoy.pos)
-
-                    buoyancy[i] = point;
-                }
+                setBuoyancy(config['buoyancy']);
             }
 
             let mass = 0;
