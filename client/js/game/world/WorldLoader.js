@@ -1,6 +1,7 @@
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {setTerrainDatasets, setTerrainInstances} from "../../3d/three/terrain/ComputeTerrain.js";
 import {setOceanDoc} from "../../3d/three/water/Ocean.js";
+import {setWorldMapLayers} from "./WorldMapLayers.js";
 
 // Loads a world (world:World) for the terrain: each distinct terrain dataset (world:Terrain) its instances use, and
 // the instances at their origins. The terrain packs up to 4 datasets (of one size) and draws up to 8 instances.
@@ -38,15 +39,26 @@ function loadWorldTerrain(worldId, onReady) {
         }
         const used = ids.slice(0, MAX_DATASETS);
         const terrains = {};
+        const heights = {};
         used.forEach(function(id) {
             jsonAsset(id, once(function(terrain) {
-                terrains[id] = terrain;
-                if (Object.keys(terrains).length < used.length) return;
-                setTerrainDatasets(used.map((tid) => ({ heights: terrains[tid].heights, ground: terrains[tid].ground })));
-                setTerrainInstances(instances
-                    .filter((inst) => used.includes(datasetOf(inst)))
-                    .map((inst) => ({ origin: inst.origin, dataset: used.indexOf(datasetOf(inst)) })));
-                onReady(world);
+                // The heights descriptor too: its width and spacing give the side the map image covers.
+                jsonAsset(terrain.heights, once(function(desc) {
+                    terrains[id] = terrain;
+                    heights[id] = desc;
+                    if (Object.keys(terrains).length < used.length) return;
+                    setTerrainDatasets(used.map((tid) => ({ heights: terrains[tid].heights, ground: terrains[tid].ground })));
+                    setTerrainInstances(instances
+                        .filter((inst) => used.includes(datasetOf(inst)))
+                        .map((inst) => ({ origin: inst.origin, dataset: used.indexOf(datasetOf(inst)) })));
+                    setWorldMapLayers(instances
+                        .filter((inst) => used.includes(datasetOf(inst)) && terrains[datasetOf(inst)].map)
+                        .map((inst) => {
+                            const desc = heights[datasetOf(inst)];
+                            return { map: terrains[datasetOf(inst)].map, origin: inst.origin, extent: desc.width * desc.spacing };
+                        }));
+                    onReady(world);
+                }));
             }));
         });
     }));

@@ -19,6 +19,12 @@ function getLoader(fileType) {
     }
 }
 
+/** Absolute URL of an asset file (an index url such as assets/images/textures/x.png), as the loaders fetch it. */
+function assetFileUrl(indexUrl) {
+    return new URL(path + indexUrl, document.baseURI).href;
+}
+
 export {
-    getLoader
+    getLoader,
+    assetFileUrl
 }
