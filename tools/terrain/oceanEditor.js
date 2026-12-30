@@ -32,6 +32,8 @@ const FIELDS = [
 		{ key: 'steepness', label: 'Steepness', min: 0, max: 1, step: 0.01 },
 		{ key: 'groupSize', label: 'Wave group size', min: 50, max: 4000, step: 10, unit: 'm' },
 		{ key: 'groupStrength', label: 'Wave group strength', min: 0, max: 1, step: 0.01 },
+		{ key: 'irregularity', label: 'Irregularity', min: 0, max: 1, step: 0.01 },
+		{ key: 'irregularitySize', label: 'Irregularity size', min: 20, max: 3000, step: 10, unit: 'm' },
 	] },
 	{ group: 'detail', title: 'Detail', items: [
 		{ key: 'count', label: 'Detail waves', min: 1, max: 8, step: 1 },

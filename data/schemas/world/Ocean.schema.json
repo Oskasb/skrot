@@ -142,6 +142,17 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1
+            },
+            "irregularity": {
+              "description": "How far each wave's phase is shifted by drifting noise, as a share of its wavelength (0..1): breaks up the regular pattern where the waves meet.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "irregularitySize": {
+              "description": "Size (m) of the regions over which the phase shift varies.",
+              "type": "number",
+              "exclusiveMinimum": 0
             }
           },
           "required": [

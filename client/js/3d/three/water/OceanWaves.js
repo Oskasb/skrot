@@ -4,7 +4,9 @@
 // amplitude  amplitude * amplitudeFalloff^i, travels at deep-water speed (omega = sqrt(g k), times speed) and runs at
 // direction + spread * SPREAD[i], where SPREAD steps by the golden ratio and the phases by the golden angle. With a
 // non-integer falloff no two waves share a period, so the sum never lines up into a repeating tile; on top of that
-// low-frequency noise varies the amplitude over wave groups that drift slowly. Detail waves (shorter, more spread)
+// low-frequency noise varies the amplitude over wave groups that drift slowly. Irregularity shifts each wave's phase by
+// a slowly drifting noise field - a different mix of two noise fields per wave, scaled by its wavelength - so the
+// waves line up differently from place to place and their crests do not form a regular lattice. Detail waves (shorter, more spread)
 // only add to the normals, computed analytically, and fade out with distance.
 //
 // Water depth below sea level comes from the terrain height texture; it blends the shallow and deep colours and drives
@@ -36,7 +38,7 @@ const OCEAN_DEFAULTS = {
     colors: { deep: '#123a5c', shallow: '#2f8592', foam: '#e6eff2' },
     depth: { shallow: 2, deep: 40 },
     surface: { roughness: 0.3, metalness: 0.55 },
-    waves: { count: 6, amplitude: 1.2, wavelength: 180, lengthFalloff: 0.71, amplitudeFalloff: 0.68, direction: 30, spread: 70, speed: 1, steepness: 0.45, groupSize: 900, groupStrength: 0.6 },
+    waves: { count: 6, amplitude: 1.2, wavelength: 180, lengthFalloff: 0.71, amplitudeFalloff: 0.68, direction: 30, spread: 70, speed: 1, steepness: 0.45, groupSize: 900, groupStrength: 0.6, irregularity: 0.35, irregularitySize: 350 },
     detail: { count: 6, wavelength: 24, strength: 0.6, speed: 1, fadeDistance: 900 },
     foam: { shoreDepth: 1.5, shore: 0.8, crest: 0.35, crestHeight: 0.75, scale: 14 },
     textures: {
@@ -48,6 +50,10 @@ const OCEAN_DEFAULTS = {
 
 const ATLAS_TILES = 8; // tiles per side of the ground atlas
 const TILE_PAD = 0.012; // share of a tile kept clear of its edges (filtering would bleed in the neighbours)
+// Irregularity: how each wave mixes the two noise fields (an angle per wave, stepping by a golden-angle multiple).
+const WARP_MIX = Array.from({ length: MAX_WAVES }, (_, i) => i * GOLDEN_ANGLE * 1.3 + 0.4);
+const WARP_OFFSET = [31.7, -17.3, 5.1]; // the second noise field: the first one, moved away
+
 const LAYER2_SCALE = 2.618; // second texture layer: larger by the golden ratio squared ...
 const LAYER2_TURN = 0.646; // ... turned 37 degrees ...
 const LAYER2_SCROLL_TURN = 1.05; // ... and scrolling 60 degrees to the side, at 0.73 of the speed
@@ -62,6 +68,7 @@ function createOceanUniforms() {
         waveCount: uniform(6), amplitude: uniform(1), wavelength: uniform(180), lengthFalloff: uniform(0.7), amplitudeFalloff: uniform(0.7),
         direction: uniform(0), spread: uniform(1), speed: uniform(1), steepness: uniform(0.4), groupSize: uniform(900), groupStrength: uniform(0.5),
         amplitudeSum: uniform(1),
+        irregularity: uniform(0.35), irregularitySize: uniform(350),
         detailCount: uniform(6), detailWavelength: uniform(24), detailStrength: uniform(0.6), detailSpeed: uniform(1), detailFade: uniform(900),
         shoreDepth: uniform(1.5), shoreFoam: uniform(0.8), crestFoam: uniform(0.3), crestHeight: uniform(0.75), foamScale: uniform(14),
         colorTile: uniform(new Vector2(3, 7)), colorScale: uniform(60), colorStrength: uniform(0.35), colorScroll: uniform(new Vector2()), colorScroll2: uniform(new Vector2()),
@@ -99,6 +106,8 @@ function applyOceanParams(u, data) {
     u.steepness.value = w.steepness;
     u.groupSize.value = w.groupSize;
     u.groupStrength.value = w.groupStrength;
+    u.irregularity.value = w.irregularity;
+    u.irregularitySize.value = w.irregularitySize;
     let sum = 0;
     for (let i = 0; i < Math.min(MAX_WAVES, w.count); i++) sum += w.amplitude * Math.pow(w.amplitudeFalloff, i);
     u.amplitudeSum.value = Math.max(sum, 1e-3);
@@ -143,6 +152,11 @@ function oceanWaves(u, x, y) {
     // Wave groups: slow noise that varies the amplitude.
     const n = mx_noise_float(vec3(x.div(u.groupSize), y.div(u.groupSize), u.time.mul(0.015)));
     const group = float(1).sub(u.groupStrength.mul(float(0.5).sub(n.mul(0.5))));
+    // Irregularity: two drifting noise fields; each wave's phase moves by its own mix of them.
+    const wx = x.div(u.irregularitySize), wy = y.div(u.irregularitySize), wt = u.time.mul(0.02);
+    const warpA = mx_noise_float(vec3(wx, wy, wt));
+    const warpB = mx_noise_float(vec3(wx.add(WARP_OFFSET[0]), wy.add(WARP_OFFSET[1]), wt.add(WARP_OFFSET[2])));
+    const warpPhase = u.irregularity.mul(Math.PI * 2);
     for (let i = 0; i < MAX_WAVES; i++) {
         const active = clamp(u.waveCount.sub(i), 0, 1);
         const lambda = u.wavelength.mul(u.lengthFalloff.pow(i));
@@ -151,7 +165,8 @@ function oceanWaves(u, x, y) {
         const angle = u.direction.add(u.spread.mul(SPREAD[i]));
         const ddx = cos(angle), ddy = sin(angle).negate(); // world (cos, sin) -> local y = -z
         const omega = sqrt(k.mul(GRAVITY)).mul(u.speed);
-        const theta = k.mul(ddx.mul(x).add(ddy.mul(y))).sub(omega.mul(u.time)).add(i * GOLDEN_ANGLE);
+        const warp = warpA.mul(Math.cos(WARP_MIX[i])).add(warpB.mul(Math.sin(WARP_MIX[i]))).mul(warpPhase);
+        const theta = k.mul(ddx.mul(x).add(ddy.mul(y))).sub(omega.mul(u.time)).add(i * GOLDEN_ANGLE).add(warp);
         const s = sin(theta), c = cos(theta);
         h = h.add(amp.mul(s));
         const ak = amp.mul(k).mul(c);
@@ -279,6 +294,10 @@ function wavesAt(u, x, y, t) {
     const v = (k) => u[k].value;
     const n = perlinNoise3(x / v('groupSize'), y / v('groupSize'), t * 0.015);
     const group = 1 - v('groupStrength') * (0.5 - n * 0.5);
+    const wx = x / v('irregularitySize'), wy = y / v('irregularitySize'), wt = t * 0.02;
+    const warpA = perlinNoise3(wx, wy, wt);
+    const warpB = perlinNoise3(wx + WARP_OFFSET[0], wy + WARP_OFFSET[1], wt + WARP_OFFSET[2]);
+    const warpPhase = v('irregularity') * Math.PI * 2;
     let h = 0, sx = 0, sy = 0;
     for (let i = 0; i < MAX_WAVES; i++) {
         const active = Math.min(1, Math.max(0, v('waveCount') - i));
@@ -288,7 +307,8 @@ function wavesAt(u, x, y, t) {
         const angle = v('direction') + v('spread') * SPREAD[i];
         const dx = Math.cos(angle), dy = -Math.sin(angle);
         const omega = Math.sqrt(k * GRAVITY) * v('speed');
-        const theta = k * (dx * x + dy * y) - omega * t + i * GOLDEN_ANGLE;
+        const warp = (warpA * Math.cos(WARP_MIX[i]) + warpB * Math.sin(WARP_MIX[i])) * warpPhase;
+        const theta = k * (dx * x + dy * y) - omega * t + i * GOLDEN_ANGLE + warp;
         const c = Math.cos(theta);
         h += amp * Math.sin(theta);
         const q = v('steepness') / Math.max(k * v('amplitudeSum'), 1e-3);

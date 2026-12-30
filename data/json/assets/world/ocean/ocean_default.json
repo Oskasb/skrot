@@ -20,7 +20,9 @@
       "speed": 0.95,
       "steepness": 0.39,
       "groupSize": 520,
-      "groupStrength": 0.83
+      "groupStrength": 0.83,
+      "irregularity": 0.35,
+      "irregularitySize": 350
     },
     "detail": {"count": 3, "wavelength": 56, "strength": 0.35, "speed": 0.4, "fadeDistance": 1110},
     "foam": {"shoreDepth": 6.8, "shore": 0.52, "crest": 0.55, "crestHeight": 0.14, "scale": 8}
