@@ -76,7 +76,11 @@
                                 "type": "string",
                                 "$refSchema": "urn:skrot:effects:ParticleEffect"
                               }
-                            }
+                            },
+                            "drag": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.999, "description": "Velocity factor per physics step (air drag)."},
+                            "tracer_interval": {"type": "integer", "minimum": 1, "default": 3, "description": "One pooled bullet in this many draws a tracer."},
+                            "tracer_scale": {"type": "number", "exclusiveMinimum": 0, "default": 3, "description": "Tracer size relative to the bullet (caliber, step length)."},
+                            "arming_time": {"type": "number", "minimum": 0, "default": 0.02, "description": "Seconds after firing before the bullet can hit anything (clear of the gun)."}
                           },
                           "required": [
                             "mass",

@@ -21,6 +21,18 @@ const worldCfg = getPhysicsWorldConfig();
 const tempVec = new Vector3();
 const defaultHitFx = ["particles_hit_cannon"]
 
+// Bullet values a Weapon bullet block (game:Weapon) can set.
+const BULLET_DEFAULTS = {
+    drag: 0.999,         // velocity factor per physics step
+    tracer_interval: 3,  // every 3rd pooled bullet draws a tracer
+    tracer_scale: 3,     // tracer size relative to the bullet
+    arming_time: 0.02    // seconds before the bullet can hit anything
+};
+
+function bulletValue(bulletData, key) {
+    return typeof bulletData[key] === 'number' ? bulletData[key] : BULLET_DEFAULTS[key];
+}
+
 const splashEvt ={
     pos:new Vector3(),
     normal:new Vector3(),
@@ -47,6 +59,9 @@ class ActiveBullet {
             duration:1,
             hit_fx:defaultHitFx,
             geometryInstance: null,
+            drag: BULLET_DEFAULTS.drag,
+            tracerScale: BULLET_DEFAULTS.tracer_scale,
+            armingTime: BULLET_DEFAULTS.arming_time,
             bulletIndex:bulletIndex
         }
         this.info = info;
@@ -54,7 +69,7 @@ class ActiveBullet {
 
         function updateVisualBullet() {
             if (info.geometryInstance !== null) {
-                obj3d.scale.multiplyScalar(3);
+                obj3d.scale.multiplyScalar(info.tracerScale);
                 info.geometryInstance.call.applyTrxObj(obj3d);
             }
 
@@ -72,12 +87,12 @@ class ActiveBullet {
             tempVec.set(0, worldCfg.gravity, 0);
             tempVec.add(vel);
             tempVec.multiplyScalar(stepTime);
-            vel.multiplyScalar(0.999)
+            vel.multiplyScalar(info.drag)
             obj3d.scale.set(info.caliber, info.caliber, tempVec.length())
             tempVec.add(obj3d.position);
             obj3d.lookAt(tempVec);
 
-            if (info.age > 0.02) {
+            if (info.age > info.armingTime) {
 
                 const rayHit = rayTest(obj3d.position, tempVec, obj3d.position, tempVec);
 
@@ -119,8 +134,12 @@ class ActiveBullet {
             info.duration = bulletData.duration;
             info.caliber = bulletData.caliber || 0.1;
             info.hit_fx = bulletData.hit_fx || defaultHitFx;
+            info.drag = bulletValue(bulletData, 'drag');
+            info.tracerScale = bulletValue(bulletData, 'tracer_scale');
+            info.armingTime = bulletValue(bulletData, 'arming_time');
+            const tracerInterval = bulletValue(bulletData, 'tracer_interval');
 
-            if (info.bulletIndex % 3 === 1) {
+            if (info.bulletIndex % tracerInterval === 1 % tracerInterval) {
                 info.geometryInstance = createGeometryInstance("bullet_tracer", 'material_instances_8x8_add');
             } else {
                 info.geometryInstance = null;

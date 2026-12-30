@@ -19,7 +19,11 @@
             "duration": 12,
             "caliber": 0.02,
             "spread":8,
-            "hit_fx": ["particles_hit_cannon"]
+            "hit_fx": ["particles_hit_cannon"],
+            "drag": 0.999,
+            "tracer_interval": 3,
+            "tracer_scale": 3,
+            "arming_time": 0.02
           }
         }
       }
