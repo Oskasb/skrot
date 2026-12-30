@@ -22,7 +22,8 @@
       {"lamp": "yx_99", "dynamic": "DYNAMIC_DOORS_NOSE"},
       {"lamp": "brakes", "dynamic": "DYNAMIC_BRAKE_TOP"},
       {"lamp": "engine_l", "engine": "ENGINE_L", "flicker": 0.12},
-      {"lamp": "engine_r", "engine": "ENGINE_R", "flicker": 0.12}
+      {"lamp": "engine_r", "engine": "ENGINE_R", "flicker": 0.12},
+      {"lamp": "hot_trig", "dynamic": "DYNAMIC_CANNON", "flicker": 0.3}
     ],
     "lamps": [
       {"id": "formation", "rect": [44, 286, 39, 12]},
