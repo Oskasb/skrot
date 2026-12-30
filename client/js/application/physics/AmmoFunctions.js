@@ -611,8 +611,14 @@ let disable = function(body) {
 }
 
 let heightFieldShape
+// Heightfield shapes by key: { shape, data (Ammo heap pointer) }. A key's shape and its height data are made once;
+// later calls with the key rewrite its heights (as the single terrain shape always did).
+const heightFieldShapes = {};
 
-function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, margin) {
+function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, margin, shapeKey = 'default') {
+    const cached = heightFieldShapes[shapeKey];
+    ammoHeightData = cached ? cached.data : null;
+    heightFieldShape = cached ? cached.shape : null;
 
     let terrainWidthExtents = sideSize;
     let terrainDepthExtents = sideSize;
@@ -671,6 +677,7 @@ function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, 
         p2 += 4;
     }
 
+    heightFieldShapes[shapeKey] = { shape: heightFieldShape, data: ammoHeightData };
     return heightFieldShape;
 
 }
@@ -1010,7 +1017,7 @@ class AmmoFunctions {
         return MODEL;
     }
 
-    createPhysicalTerrain(world, data, totalSize, posx, posz, minHeight, maxHeight, maxProp) {
+    createPhysicalTerrain(world, data, totalSize, posx, posz, minHeight, maxHeight, maxProp, shapeKey) {
 
    //     console.log("createPhysicalTerrain", totalSize, posx, posz, minHeight, maxHeight);
 
@@ -1028,7 +1035,7 @@ class AmmoFunctions {
 
         // Margin not accounted for by raycasts... need to make two layers to work?
         let groundMass = 0;
-        let groundShape = createTerrainShape( data, totalSize, maxHeight, minHeight, margin);
+        let groundShape = createTerrainShape( data, totalSize, maxHeight, minHeight, margin, shapeKey);
         shapes.push(groundShape);
 
         let groundTransform = new Ammo.btTransform();

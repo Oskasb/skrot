@@ -81,13 +81,15 @@ let getThreeTerrainHeightAt = function(pos, normalStore, groundData) {
     }
 
     let params = getTerrainParams()
-    // The terrain instance under pos (world:World), in its local coordinates.
-    return TerrainFunctions.getHeightAt(toTerrainLocal(pos, instanceLocal), getHeightmapData(), params.unitScale, params.tx_width, params.tx_width - 1, normalStore, terrainScale, terrainOrigin, groundData);
+    // The terrain instance under pos (world:World), in its local coordinates, and its dataset's heights.
+    const dataset = toTerrainLocal(pos, instanceLocal);
+    return TerrainFunctions.getHeightAt(instanceLocal, getHeightmapData(dataset), params.unitScale, params.tx_width, params.tx_width - 1, normalStore, terrainScale, terrainOrigin, groundData);
 };
 
 let getThreeTerrainDataAt = function(pos, dataStore) {
     let params = terrainBigGeometry.getTerrainParams()
-    return TerrainFunctions.getGroundDataAt(toTerrainLocal(pos, instanceLocal), terrainBigGeometry.getGroundData(), params.unitScale, params.groundTxWidth, params.groundTxWidth - 1, dataStore);
+    toTerrainLocal(pos, instanceLocal);
+    return TerrainFunctions.getGroundDataAt(instanceLocal, terrainBigGeometry.getGroundData(), params.unitScale, params.groundTxWidth, params.groundTxWidth - 1, dataStore);
 }
 
 let shadeThreeTerrainDataAt = function(pos, size, channelIndex, operation, intensity, shadeDoneCallback) {

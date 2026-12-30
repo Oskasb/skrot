@@ -73,8 +73,9 @@ class AmmoAPI {
     };
 
 
-    buildPhysicalTerrain = function(data, size, posx, posz, min_height, max_height, maxProp) {
-        let body = ammoFunctions.createPhysicalTerrain(world, data, size, posx, posz, min_height, max_height, maxProp);
+    // shapeKey: bodies with the same key share one heightfield shape (a terrain dataset placed several times).
+    buildPhysicalTerrain = function(data, size, posx, posz, min_height, max_height, maxProp, shapeKey) {
+        let body = ammoFunctions.createPhysicalTerrain(world, data, size, posx, posz, min_height, max_height, maxProp, shapeKey);
         return body;
     };
 

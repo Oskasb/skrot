@@ -1,11 +1,11 @@
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
-import {setTerrainDataset, setTerrainInstances} from "../../3d/three/terrain/ComputeTerrain.js";
+import {setTerrainDatasets, setTerrainInstances} from "../../3d/three/terrain/ComputeTerrain.js";
 
-// Loads a world (world:World) for the terrain: the dataset of its first terrain instance (world:Terrain) is the one the
-// terrain draws, placed at the origins of every instance of that dataset. Naive first step: instances of other datasets
-// are skipped (they need their own textures and heightfields).
+// Loads a world (world:World) for the terrain: each distinct terrain dataset (world:Terrain) its instances use, and
+// the instances at their origins. The terrain packs up to 4 datasets (of one size) and draws up to 8 instances.
 
 const DEFAULT_WORLD = 'world_main';
+const MAX_DATASETS = 4;
 
 function once(fn) {
     let done = false;
@@ -26,17 +26,27 @@ function loadWorldTerrain(worldId, onReady) {
             return;
         }
         const datasetOf = (inst) => (typeof inst.terrain === 'object' ? inst.terrain.id : inst.terrain);
-        const dataset = datasetOf(instances[0]);
-        jsonAsset(dataset, once(function(terrain) {
-            const placed = instances.filter((inst) => datasetOf(inst) === dataset);
-            const skipped = instances.filter((inst) => datasetOf(inst) !== dataset);
-            if (skipped.length) {
-                console.warn(`World ${world.id}: only instances of ${dataset} are loaded for now; skipped`, skipped.map((i) => i.id));
-            }
-            setTerrainDataset(terrain.heights, terrain.ground);
-            setTerrainInstances(placed.map((inst) => inst.origin));
-            onReady(world);
-        }));
+        const ids = [];
+        for (const inst of instances) {
+            const id = datasetOf(inst);
+            if (!ids.includes(id)) ids.push(id);
+        }
+        if (ids.length > MAX_DATASETS) {
+            console.warn(`World ${world.id}: only the first ${MAX_DATASETS} terrain datasets are loaded; skipped`, ids.slice(MAX_DATASETS));
+        }
+        const used = ids.slice(0, MAX_DATASETS);
+        const terrains = {};
+        used.forEach(function(id) {
+            jsonAsset(id, once(function(terrain) {
+                terrains[id] = terrain;
+                if (Object.keys(terrains).length < used.length) return;
+                setTerrainDatasets(used.map((tid) => ({ heights: terrains[tid].heights, ground: terrains[tid].ground })));
+                setTerrainInstances(instances
+                    .filter((inst) => used.includes(datasetOf(inst)))
+                    .map((inst) => ({ origin: inst.origin, dataset: used.indexOf(datasetOf(inst)) })));
+                onReady(world);
+            }));
+        });
     }));
 }
 
