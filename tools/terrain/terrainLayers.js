@@ -3,7 +3,8 @@
 //
 // The base layers live in resources/ at the path of the runtime file they produce (resources/assets/terrain/
 // heights_w01_20.r32 for data/assets/terrain/heights_w01_20.r32, the same for the ground map). Sculpt and Paint
-// edit the base; every change recomposes the touched area: live = base, then each road on top. Saving writes the
+// edit the base; every change recomposes the touched area: live = base, then the roads, the site pads and the
+// surfaces (runways, aprons) on top. Saving writes the
 // base files and the composed runtime files. Without base files yet, the runtime files are the base.
 //
 // The live arrays are ComputeTerrain's (heightArray, the ground map bytes); the brush and painter get proxy access
@@ -11,6 +12,7 @@
 
 import { gradeHeights, paveGround, roadReach, sampleBounds, sampleRoad, unionRect } from './roads.js';
 import { gradeSurface, paveSurface, surfaceFootprint } from './surfaces.js';
+import { gradeSite, paveSite, siteFootprint } from './sites.js';
 
 const HEIGHT_UPLOAD_S = 0.25;
 const GROUND_UPLOAD_S = 0.4;
@@ -36,7 +38,8 @@ class TerrainLayers {
 		this.hasBaseHeights = false; // a base height file was loaded from resources/
 		this.hasBaseGround = false;
 		this.roads = [];
-		this.surfaces = []; // axis-aligned paved areas (runways, aprons), applied after the roads
+		this.surfaces = []; // axis-aligned paved areas (runways, aprons), applied last
+		this.sites = []; // pads beneath site buildings: [{cfg, pads}], applied after the roads
 		this.samples = new Map(); // road -> spline samples (cached per road object)
 		this.pending = null; // world rect to recompose
 		this.heightUpload = { rect: null, clock: 0 };
@@ -97,6 +100,15 @@ class TerrainLayers {
 		this.samples.clear();
 	}
 
+	setSites(sites) {
+		this.sites = sites;
+	}
+
+	/** World rect a site entry ({cfg, pads}) affects. */
+	siteFootprint(site) {
+		return siteFootprint(site.cfg, site.pads, this.spacing);
+	}
+
 	setSurfaces(surfaces) {
 		this.surfaces = surfaces;
 	}
@@ -128,6 +140,7 @@ class TerrainLayers {
 		let r = null;
 		for (const road of roads) r = unionRect(r, this.footprint(road));
 		for (const s of surfaces) r = unionRect(r, this.surfaceFootprint(s));
+		for (const s of this.sites) r = unionRect(r, this.siteFootprint(s));
 		return r;
 	}
 
@@ -149,10 +162,14 @@ class TerrainLayers {
 			if (!road.grade || !overlaps(this.footprint(road), rect)) continue;
 			gradeHeights(road, this.samplesOf(road), live, side, this.spacing, this.offset, this.maxStored, x0, z0, x1, z1);
 		}
+		for (const site of this.sites) {
+			if (!site.cfg.grade || !overlaps(this.siteFootprint(site), rect)) continue;
+			gradeSite(site.cfg, site.pads, live, side, this.spacing, this.offset, this.maxStored, x0, z0, x1, z1);
+		}
 		const texel = this.ground ? this.ground.texelSize : this.spacing / 2;
 		for (const s of this.surfaces) {
 			if (!s.grade || !overlaps(this.surfaceFootprint(s), rect)) continue;
-			gradeSurface(s, live, side, this.spacing, texel, this.offset, this.maxStored, x0, z0, x1, z1);
+			gradeSurface(s, live, base, side, this.spacing, texel, this.maxStored, x0, z0, x1, z1);
 		}
 	}
 
@@ -167,6 +184,10 @@ class TerrainLayers {
 		for (const road of this.roads) {
 			if (!overlaps(this.footprint(road), rect)) continue;
 			paveGround(road, this.samplesOf(road), live, side, texel, x0, z0, x1, z1);
+		}
+		for (const site of this.sites) {
+			if (!overlaps(this.siteFootprint(site), rect)) continue;
+			paveSite(site.cfg, site.pads, live, side, texel, x0, z0, x1, z1);
 		}
 		for (const s of this.surfaces) {
 			if (!overlaps(this.surfaceFootprint(s), rect)) continue;

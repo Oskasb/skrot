@@ -22,7 +22,6 @@
         "shoulder": 6,
         "grade": true,
         "bank": 40,
-        "heights": [148, 148],
         "x0": 1924,
         "z0": 2544,
         "x1": 1952,
@@ -44,8 +43,26 @@
         "crossings": [[318, 340]],
         "shoulder": 4,
         "grade": false,
-        "bank": 40,
-        "heights": [33.2, 31.4]
+        "bank": 40
+      },
+      {
+        "type": "runway",
+        "name": "Runway 1",
+        "x0": 78,
+        "z0": 318,
+        "x1": 1067,
+        "z1": 340,
+        "designators": ["1", "1"],
+        "thresholds": true,
+        "centerline": true,
+        "edgeLines": true,
+        "edgeLinesAtEnds": true,
+        "touchdown": true,
+        "overrun": [76, 80],
+        "padWiden": 2,
+        "shoulder": 6,
+        "grade": false,
+        "bank": 40
       }
     ]
   }

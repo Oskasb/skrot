@@ -27,13 +27,15 @@ import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
-import { fetchDoc, filePath, loadIndex, writeContent } from '../shared/contentClient.js';
+import { fetchDoc, filePath, listDocIds, loadIndex, writeContent } from '../shared/contentClient.js';
 import { TerrainBrush } from './terrainBrush.js';
 import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
 import { TerrainLayers, basePathFor } from './terrainLayers.js';
 import { RoadEditor } from './roadEditor.js';
 import { ROAD_DEFAULTS, sampleRoad } from './roads.js';
 import { SurfaceEditor } from './surfaceEditor.js';
+import { SiteEditor } from './siteEditor.js';
+import { SITE_DEFAULTS } from './sites.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
 
 const ROADS_DOC = 'terrain_roads_w01_20';
@@ -64,10 +66,14 @@ const settings = {
 	roadPaved: ROAD_DEFAULTS.paved,
 	roadBank: ROAD_DEFAULTS.bank,
 	roadGrade: ROAD_DEFAULTS.grade,
-	roadsSub: 'splines', // Roads tab: 'splines' | 'surfaces'
+	roadsSub: 'roads', // Surfaces tab: 'roads' | 'runways' | 'sites'
 	surfaceType: 'runway', // type of the next surface
 	surfShoulder: 3, // shown for the selected surface
 	surfBank: 40,
+	surfSmooth: 60,
+	surfStrength: 1,
+	siteMargin: 8, // shown for the selected site
+	siteBank: 15,
 	autoSave: false,
 	autoSaveDelay: 20, // s after the last edit
 	toggles: {},
@@ -85,6 +91,8 @@ function loadSettings() {
 	if (SCULPT_MODES.includes(settings.mode)) settings.sculptMode = settings.mode;
 	if (!SCULPT_MODES.includes(settings.sculptMode)) settings.sculptMode = 'raise';
 	if (!TABS.includes(settings.tab)) settings.tab = 'settings';
+	settings.roadsSub = { splines: 'roads', surfaces: 'runways' }[settings.roadsSub] || settings.roadsSub; // before the rename
+	if (!['roads', 'runways', 'sites'].includes(settings.roadsSub)) settings.roadsSub = 'roads';
 }
 function saveSettings() {
 	try { localStorage.setItem(STATE_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
@@ -175,6 +183,7 @@ let painter = null;
 let layers = null; // TerrainLayers: base heights / ground + roads -> the live terrain
 let roadEditor = null;
 let surfaceEditor = null;
+let siteEditor = null;
 let controls = null;
 const history = { undo: [], redo: [] }; // {tool, stroke}: sculpt and paint strokes in one history
 let store = null;
@@ -281,13 +290,14 @@ function updateUndoButtons() {
 		(settings.autoSave ? ` · auto-save ${settings.autoSaveDelay} s after the last edit` : '');
 }
 
-/** What has unsaved edits: 'heights', 'ground', 'roads'. */
+/** What has unsaved edits: 'heights', 'ground', 'roads', 'runways', 'sites'. */
 function unsaved() {
 	const out = [];
 	if (brush && brush.dirty) out.push('heights');
 	if (painter && painter.dirty) out.push('ground');
 	if (roadEditor && roadEditor.dirty) out.push('roads');
-	if (surfaceEditor && surfaceEditor.dirty) out.push('surfaces');
+	if (surfaceEditor && surfaceEditor.dirty) out.push('runways');
+	if (siteEditor && siteEditor.dirty) out.push('sites');
 	return out;
 }
 
@@ -299,7 +309,12 @@ function bindPointer(canvas) {
 	});
 	canvas.addEventListener('pointerleave', () => { pointerInside = false; });
 	canvas.addEventListener('pointerdown', (e) => {
-		if (settings.mode === 'roads' && surfaceEditor && settings.roadsSub === 'surfaces' && e.button === 0) {
+		if (settings.mode === 'roads' && siteEditor && settings.roadsSub === 'sites' && e.button === 0) {
+			const hit = pickUnderPointer();
+			if (hit) siteEditor.select(siteEditor.siteAt(hit));
+			return;
+		}
+		if (settings.mode === 'roads' && surfaceEditor && settings.roadsSub === 'runways' && e.button === 0) {
 			const hit = pickUnderPointer();
 			if (surfaceEditor.down(hit, hit ? store.camera.position.distanceTo(hit) : 0)) {
 				painting = surfaceEditor;
@@ -356,7 +371,7 @@ function bindPointer(canvas) {
 	window.addEventListener('keydown', (e) => {
 		const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox';
 		if (settings.mode === 'roads' && roadEditor && !typing && !painting) {
-			if (settings.roadsSub === 'surfaces' && surfaceEditor) {
+			if (settings.roadsSub === 'runways' && surfaceEditor) {
 				if (e.key === 'Delete' || e.key === 'Backspace') {
 					const before = surfaceEditor.snapshot();
 					if (surfaceEditor.deleteSelected()) { pushSurfaceEdit(before); layers.update(0, true); }
@@ -511,7 +526,7 @@ function drawBrushCursor(point) {
 		drawGroundCursor(point, color);
 		return;
 	}
-	if (settings.mode === 'roads' && settings.roadsSub === 'surfaces' && layers && layers.ground) {
+	if (settings.mode === 'roads' && settings.roadsSub === 'runways' && layers && layers.ground) {
 		const t = layers.ground.texelSize;
 		const x0 = Math.floor(point.x / t) * t, z0 = Math.floor(point.z / t) * t;
 		const corners = [[x0, z0], [x0 + t, z0], [x0 + t, z0 + t], [x0, z0 + t], [x0, z0]];
@@ -581,6 +596,19 @@ async function canvasPng(canvas) {
 }
 
 let saving = false;
+let roadsOnDisk = null; // the roads document's roads and surfaces as this tab loaded or last saved them (JSON)
+
+const roadsKey = (data) => JSON.stringify({ roads: (data && data.roads) || [], surfaces: (data && data.surfaces) || [], sites: (data && data.sites) || [] });
+
+/** Refuse to save over a roads document that changed on disk since this tab loaded it (another tab or tool). */
+async function checkRoadsOnDisk() {
+	if (roadsOnDisk === null) return;
+	let data = null;
+	try { data = (await fetchDoc(ROADS_DOC)).doc.data; } catch (e) { return; }
+	if (roadsKey(data) !== roadsOnDisk) {
+		throw new Error('The roads document changed on disk since this tab loaded it (another tab or tool saved it). Nothing was saved: saving now would overwrite those changes. Reload the tool to pick them up.');
+	}
+}
 
 /**
  * Save what changed. Heights or roads changed: the base height grid (resources/) and the composed one the game
@@ -590,7 +618,7 @@ let saving = false;
 async function saveAll(auto = false) {
 	const access = getTerrainEditAccess();
 	if (!access || !layers || saving) return;
-	const heightsDirty = brush.dirty, groundDirty = !!(painter && painter.dirty), roadsDirty = roadEditor.dirty || surfaceEditor.dirty;
+	const heightsDirty = brush.dirty, groundDirty = !!(painter && painter.dirty), roadsDirty = roadEditor.dirty || surfaceEditor.dirty || siteEditor.dirty;
 	const writeHeights = heightsDirty || roadsDirty;
 	const writeGround = !!layers.ground && (groundDirty || roadsDirty);
 	saving = true;
@@ -599,6 +627,7 @@ async function saveAll(auto = false) {
 	try {
 		layers.update(0, true);
 		await loadIndex();
+		await checkRoadsOnDisk(); // before anything: the composed files depend on the roads too
 		if (writeHeights) {
 			setStatus('Saving heights…');
 			const desc = await fetchDoc(access.heightsDoc);
@@ -639,11 +668,14 @@ async function saveAll(auto = false) {
 			};
 			doc.data.roads = roadEditor.roads.map((r) => ({ ...r, name: r.name || undefined }));
 			doc.data.surfaces = surfaceEditor.surfaces.map((x) => ({ ...x, name: x.name || undefined }));
+			doc.data.sites = structuredClone(siteEditor.configs);
 			await writeContent({ writes: [{ path, doc }] });
+			roadsOnDisk = roadsKey(JSON.parse(JSON.stringify(doc.data)));
 			roadEditor.dirty = false;
 			surfaceEditor.dirty = false;
-			const n = roadEditor.roads.length, m = surfaceEditor.surfaces.length;
-			done.push(`${n} road${n === 1 ? '' : 's'}, ${m} surface${m === 1 ? '' : 's'}`);
+			siteEditor.dirty = false;
+			const n = roadEditor.roads.length, m = surfaceEditor.surfaces.length, k = siteEditor.configs.length;
+			done.push(`${n} road${n === 1 ? '' : 's'}, ${m} runway / apron${m === 1 ? '' : 's'}, ${k} site${k === 1 ? '' : 's'}`);
 		}
 		updateLayersInfo();
 		const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -839,10 +871,133 @@ function updateRoadPanel() {
 	document.getElementById('node-snap').disabled = !node;
 	document.getElementById('node-delete').disabled = !node;
 	updateSurfacePanel();
+	updateSitePanel();
 	updateUndoButtons();
 }
 
-const SURF_SLIDERS = { surfShoulder: 'shoulder', surfBank: 'bank' };
+// ---------------------------------------------------------------------------------------------- sites panel
+
+const SITE_SLIDERS = { siteMargin: 'margin', siteBank: 'bank' };
+const SITE_PAVINGS = ROAD_TYPES.filter((t) => !t.centerline);
+let sitePropBefore = null;
+let siteList = null; // [{id, label, count}]
+
+async function loadSiteList() {
+	if (siteList) return;
+	siteList = [];
+	const ids = await listDocIds((id) => id.startsWith('site_'));
+	for (const id of ids) {
+		try {
+			const d = await fetchData(id);
+			if (Array.isArray(d.buildings)) siteList.push({ id, label: d.label || id, count: d.buildings.length, pos: d.pos });
+		} catch (e) { /* not a site */ }
+	}
+	siteList.sort((a, b) => a.label.localeCompare(b.label));
+	updateSitePanel();
+}
+
+function updateSitePanel() {
+	if (!siteEditor) return;
+	const box = document.getElementById('site-list');
+	if (!siteList) {
+		box.innerHTML = '<div class="muted empty">Loading sites…</div>';
+		loadSiteList();
+		return;
+	}
+	box.innerHTML = '';
+	for (const s of siteList) {
+		const row = document.createElement('div');
+		row.className = 'site-row';
+		row.classList.toggle('active', s.id === siteEditor.selected);
+		row.innerHTML = `<input type="checkbox"><span class="name"></span><span class="muted">${s.count} building${s.count === 1 ? '' : 's'}</span>`;
+		row.querySelector('.name').textContent = s.label;
+		const check = row.querySelector('input');
+		check.checked = !!siteEditor.config(s.id);
+		check.disabled = s.count === 0;
+		check.addEventListener('click', (e) => e.stopPropagation());
+		check.addEventListener('change', async () => {
+			const before = siteEditor.snapshot();
+			siteEditor.selected = s.id;
+			await siteEditor.setEnabled(s.id, check.checked);
+			pushSiteEdit(before);
+			layers.update(0, true);
+		});
+		row.addEventListener('click', () => siteEditor.select(s.id));
+		box.appendChild(row);
+	}
+	const id = siteEditor.selected;
+	const cfg = siteEditor.config();
+	const info = siteList.find((s) => s.id === id);
+	const props = document.getElementById('site-props');
+	props.querySelectorAll('input, select').forEach((el) => { el.disabled = !cfg; });
+	document.getElementById('site-goto').disabled = !info;
+	document.getElementById('site-refresh').disabled = !cfg;
+	props.querySelector('h2').textContent = info ? info.label : 'Site (select one)';
+	const pads = id ? siteEditor.padsOf(id) : null;
+	document.getElementById('site-info').textContent = !info ? '' :
+		`${id} · ${info.count} building${info.count === 1 ? '' : 's'}${pads ? `, ${pads.length} pad${pads.length === 1 ? '' : 's'}` : ''}${cfg ? '' : ' · not paved (tick it in the list)'}`;
+	const src = cfg || SITE_DEFAULTS;
+	const sel = document.getElementById('site-paved');
+	const preset = SITE_PAVINGS.find((t) => t.paved === src.paved);
+	sel.value = preset ? preset.id : 'custom';
+	document.getElementById('site-paved-hint').textContent = describeValue('paved', src.paved);
+	document.getElementById('site-grade').checked = !!src.grade;
+	if (!sitePropBefore) { setSlider('siteMargin', src.margin); setSlider('siteBank', src.bank); }
+}
+
+function pushSiteEdit(before) {
+	if (before && JSON.stringify(before.configs) !== JSON.stringify(siteEditor.configs)) pushHistory(siteEditor, before);
+	else updateUndoButtons();
+}
+
+function siteEdit(fn) {
+	if (!siteEditor || !siteEditor.config()) return;
+	const before = siteEditor.snapshot();
+	fn();
+	pushSiteEdit(before);
+	layers.update(0, true);
+}
+
+function siteSliderInput(key, value) {
+	settings[key] = value;
+	if (!siteEditor || !siteEditor.config()) return;
+	if (!sitePropBefore) sitePropBefore = siteEditor.snapshot();
+	siteEditor.setProp(SITE_SLIDERS[key], value);
+}
+
+function siteSliderCommit() {
+	if (!siteEditor) return;
+	const before = sitePropBefore;
+	sitePropBefore = null;
+	pushSiteEdit(before);
+	layers.update(0, true);
+}
+
+function buildSiteControls() {
+	const sel = document.getElementById('site-paved');
+	sel.innerHTML = SITE_PAVINGS.map((t) => `<option value="${t.id}">${t.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
+	sel.addEventListener('change', () => {
+		const preset = SITE_PAVINGS.find((t) => t.id === sel.value);
+		if (preset) siteEdit(() => siteEditor.setProp('paved', preset.paved));
+	});
+	document.getElementById('site-grade').addEventListener('change', (e) => siteEdit(() => siteEditor.setProp('grade', e.target.checked)));
+	document.getElementById('site-goto').addEventListener('click', () => {
+		const info = siteList && siteList.find((s) => s.id === siteEditor.selected);
+		if (!info) return;
+		const target = new Vector3(info.pos[0], info.pos[1], info.pos[2]);
+		const offset = store.camera.position.clone().sub(controls.target);
+		if (offset.length() > 900) offset.setLength(900);
+		controls.target.copy(target);
+		store.camera.position.copy(target).add(offset);
+	});
+	document.getElementById('site-refresh').addEventListener('click', async () => {
+		if (!siteEditor) return;
+		await siteEditor.refresh();
+		layers.update(0, true);
+	});
+}
+
+const SURF_SLIDERS = { surfShoulder: 'shoulder', surfBank: 'bank', surfSmooth: 'smooth', surfStrength: 'strength' };
 let surfPropBefore = null;
 
 function setRoadsSub(sub) {
@@ -890,14 +1045,11 @@ function updateSurfacePanel() {
 	const names = endNames(sf), auto = designatorsOf({ ...sf, designators: ['', ''] });
 	for (const e of [0, 1]) {
 		document.getElementById(`end-name-${e}`).textContent = names[e];
-		document.getElementById(`end-name-h${e}`).textContent = names[e];
 		const des = document.getElementById(`des-${e}`);
 		if (document.activeElement !== des) des.value = (sf.designators && sf.designators[e]) || '';
 		des.placeholder = auto[e];
 		const ov = document.getElementById(`overrun-${e}`);
 		if (document.activeElement !== ov) ov.value = (sf.overrun && sf.overrun[e]) || 0;
-		const h = document.getElementById(`sheight-${e}`);
-		if (document.activeElement !== h) h.value = sf.heights[e].toFixed(1);
 	}
 	const crossings = document.getElementById('surf-crossings');
 	if (document.activeElement !== crossings) crossings.value = (sf.crossings || []).map((r) => `${r[0]}-${r[1]}`).join(', ');
@@ -912,7 +1064,12 @@ function updateSurfacePanel() {
 	const widen = document.getElementById('pad-widen');
 	if (document.activeElement !== widen) widen.value = sf.padWiden ?? ((sf.shoulder || 0) > 0 ? 1 : 0);
 	document.getElementById('surf-grade').checked = !!sf.grade;
-	if (!surfPropBefore) { setSlider('surfShoulder', sf.shoulder || 0); setSlider('surfBank', sf.bank); }
+	if (!surfPropBefore) {
+		setSlider('surfShoulder', sf.shoulder || 0);
+		setSlider('surfBank', sf.bank);
+		setSlider('surfSmooth', sf.smooth ?? 60);
+		setSlider('surfStrength', sf.strength ?? 1);
+	}
 }
 
 /** A surface panel edit: one undo entry. */
@@ -970,18 +1127,12 @@ function buildSurfaceControls() {
 			const v = Math.max(0, Math.round(+ev.target.value || 0));
 			surfaceEdit(() => surfaceEditor.setEnd('overrun', e, v));
 		});
-		document.getElementById(`sheight-${e}`).addEventListener('change', (ev) => {
-			if (ev.target.value === '' || !Number.isFinite(+ev.target.value)) return;
-			surfaceEdit(() => surfaceEditor.setEnd('heights', e, Math.round(+ev.target.value * 10) / 10));
-		});
 	}
 	document.getElementById('surf-crossings').addEventListener('change', (ev) => {
 		const ranges = ev.target.value.split(/[,;]/).map((p) => p.trim().match(/^(\d+)\s*-\s*(\d+)$/)).filter(Boolean)
 			.map((m) => [Math.min(+m[1], +m[2]), Math.max(+m[1], +m[2])]);
 		surfaceEdit(() => surfaceEditor.setProp('crossings', ranges.length ? ranges : undefined));
 	});
-	document.getElementById('surf-level').addEventListener('click', () => surfaceEdit(() => surfaceEditor.level()));
-	document.getElementById('surf-ground').addEventListener('click', () => surfaceEdit(() => surfaceEditor.heightsFromGround()));
 }
 
 /** Apply a road type preset (paved value, centre line) to the selected road or the next one. */
@@ -1092,6 +1243,7 @@ function buildSidebar() {
 			if (key === 'groundValue') { setGroundValue(+range.value); return; }
 			if (key in ROAD_SLIDERS) { roadSliderInput(key, +range.value); show(); saveSettings(); return; }
 			if (key in SURF_SLIDERS) { surfSliderInput(key, +range.value); show(); saveSettings(); return; }
+			if (key in SITE_SLIDERS) { siteSliderInput(key, +range.value); show(); saveSettings(); return; }
 			settings[key] = +range.value;
 			if (key in GROUND_BRUSH_KEYS || key === 'groundFlow') applyGroundBrush();
 			else if (key === 'autoSaveDelay') updateUndoButtons();
@@ -1101,6 +1253,7 @@ function buildSidebar() {
 		});
 		if (key in ROAD_SLIDERS) range.addEventListener('change', roadSliderCommit);
 		if (key in SURF_SLIDERS) range.addEventListener('change', surfSliderCommit);
+		if (key in SITE_SLIDERS) range.addEventListener('change', siteSliderCommit);
 	});
 	document.querySelectorAll('#brush-mode button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 	document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
@@ -1128,6 +1281,7 @@ function buildSidebar() {
 	buildGroundControls();
 	buildRoadControls();
 	buildSurfaceControls();
+	buildSiteControls();
 	setRoadsSub(settings.roadsSub);
 	setGroundLayer(settings.groundLayer);
 	applyGroundBrush();
@@ -1163,7 +1317,7 @@ function initScene() {
 
 /** Auto-save once edits have been quiet for the set delay (not during a stroke, drag or slider drag). */
 function maybeAutoSave() {
-	if (!settings.autoSave || saving || autoSaveBlocked || painting || roadPropBefore || surfPropBefore || !layers) return;
+	if (!settings.autoSave || saving || autoSaveBlocked || painting || roadPropBefore || surfPropBefore || sitePropBefore || !layers) return;
 	if (!unsaved().length) return;
 	if (performance.now() - lastEdit < settings.autoSaveDelay * 1000) return;
 	saveAll(true);
@@ -1203,6 +1357,7 @@ function startLoop() {
 			if (settings.mode === 'roads') {
 				roadEditor.draw(store.camera);
 				surfaceEditor.draw(store.camera, (x, z) => brush.heightAt(x, z));
+				siteEditor.draw(store.camera, (x, z) => brush.heightAt(x, z));
 			}
 			if (hoverPoint) drawBrushCursor(hoverPoint);
 			if (settings.mode === 'paint') drawGroundPreview(hoverPoint, performance.now());
@@ -1243,6 +1398,13 @@ window.addEventListener('beforeunload', (e) => {
 	}
 });
 
+const dataCache = new Map();
+/** A document's data by id (cached): site data for the site pads. */
+function fetchData(id) {
+	if (!dataCache.has(id)) dataCache.set(id, fetchDoc(id).then((r) => r.doc.data));
+	return dataCache.get(id);
+}
+
 /** Base layers (resources/) and roads; then compose base + roads into the live terrain. */
 async function loadLayers(access) {
 	const problems = [];
@@ -1268,15 +1430,21 @@ async function loadLayers(access) {
 			layers.setBaseGround(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data);
 		}
 	} catch (e) { problems.push(`base ground map: ${e.message}`); }
-	let roads = [], surfaces = [];
+	let roads = [], surfaces = [], sites = [];
 	try {
 		const data = (await fetchDoc(ROADS_DOC)).doc.data;
 		roads = data.roads || [];
 		surfaces = data.surfaces || [];
+		sites = data.sites || [];
+		roadsOnDisk = roadsKey(data);
 	} catch (e) { /* no roads document yet */ }
 	layers.setRoads(roads);
 	layers.setSurfaces(surfaces);
-	if (layers.hasBaseHeights || layers.hasBaseGround || roads.length || surfaces.length) layers.composeAll();
+	siteEditor = new SiteEditor(layers, { fetchData, onChange: queueRoadPanel });
+	siteEditor.configs = sites;
+	await siteEditor.ensureAll();
+	siteEditor.apply();
+	if (layers.hasBaseHeights || layers.hasBaseGround || roads.length || surfaces.length || sites.length) layers.composeAll();
 	if (problems.length) setStatus(`Could not load:\n${problems.join('\n')}`, 'error');
 }
 

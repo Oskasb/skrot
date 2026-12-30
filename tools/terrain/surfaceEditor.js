@@ -6,7 +6,6 @@
 //   drag an edge or corner    resize the selected surface
 //   Delete / Backspace        delete the selected surface
 //
-// The end heights follow the base terrain whenever the surface's shape changes (typed heights hold until then).
 // Undo entries hold a copy of all surfaces (swap()).
 
 import { ENUMS } from '../../client/js/application/ENUMS.js';
@@ -56,32 +55,13 @@ class SurfaceEditor {
 		this.onChange();
 	}
 
-	/** End heights from the base terrain: the mean along each end. */
-	sampleHeights(s) {
-		const t = this.texel;
-		const axis = surfaceAxis(s);
-		const mean = (e) => {
-			let sum = 0;
-			const n = 5;
-			for (let k = 0; k < n; k++) {
-				const f = (k + 0.5) / n;
-				const x = axis === 'z' ? (s.x0 + (s.x1 - s.x0 + 1) * f) * t : ((e ? s.x1 : s.x0) + 0.5) * t;
-				const z = axis === 'z' ? ((e ? s.z1 : s.z0) + 0.5) * t : (s.z0 + (s.z1 - s.z0 + 1) * f) * t;
-				sum += this.layers.baseHeightAt(x, z);
-			}
-			return Math.round((sum / n) * 10) / 10;
-		};
-		s.heights = [mean(0), mean(1)];
-	}
-
-	/** Change the rectangle of a surface (texels, clamped to the map) and re-sample its end heights. */
+	/** Change the rectangle of a surface (texels, clamped to the map). */
 	setRect(s, x0, z0, x1, z1) {
 		const max = (this.layers.ground ? this.layers.ground.side : this.layers.side * 2) - 1;
 		const c = (v) => Math.max(0, Math.min(max, v));
 		this.edit(s, () => {
 			s.x0 = c(Math.min(x0, x1)); s.x1 = c(Math.max(x0, x1));
 			s.z0 = c(Math.min(z0, z1)); s.z1 = c(Math.max(z0, z1));
-			this.sampleHeights(s);
 		});
 	}
 
@@ -104,7 +84,7 @@ class SurfaceEditor {
 		});
 	}
 
-	/** Set one end's entry of a per-end array (designators, overrun, heights). */
+	/** Set one end's entry of a per-end array (designators, overrun). */
 	setEnd(key, end, value) {
 		const s = this.surface;
 		if (!s) return;
@@ -113,18 +93,6 @@ class SurfaceEditor {
 			arr[end] = value;
 			s[key] = arr;
 		});
-	}
-
-	level() {
-		const s = this.surface;
-		if (!s) return;
-		const h = Math.round(((s.heights[0] + s.heights[1]) / 2) * 10) / 10;
-		this.edit(s, () => { s.heights = [h, h]; });
-	}
-
-	heightsFromGround() {
-		const s = this.surface;
-		if (s) this.edit(s, () => this.sampleHeights(s));
 	}
 
 	// ------------------------------------------------------------------------------------------ pointer

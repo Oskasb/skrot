@@ -59,6 +59,13 @@
 #surface-list button.active { background: var(--accent); border-color: var(--accent-hover); }
 #surface-list button.active .muted { color: inherit; opacity: 0.85; }
 #surface-list .empty { font-size: 11px; }
+#site-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; max-height: 320px; overflow-y: auto; }
+#site-list .site-row { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+#site-list .site-row:hover { background: rgba(255, 255, 255, 0.05); }
+#site-list .site-row.active { background: var(--accent); }
+#site-list .site-row .name { flex: 1; }
+#site-list .site-row .muted { font-size: 11px; }
+#site-list .site-row.active .muted { color: inherit; opacity: 0.85; }
 .ends-grid { display: grid; grid-template-columns: 74px 1fr 1fr; gap: 4px 6px; align-items: center; margin: 6px 0; }
 .ends-grid input {
 	min-width: 0;

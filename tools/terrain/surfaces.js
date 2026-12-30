@@ -20,8 +20,12 @@
 //   crossings        ranges along the runway ([first, last] texel along its axis) left as the map has them, so a
 //                    crossing runway or taxiway keeps its markings through the intersection
 //
-// Ends: index 0 is the end at the lower coordinate (-Z or -X), index 1 the higher one (+Z or +X). Designators,
-// overrun lengths and end heights are per end. With -Z as north, the default designators are 18 / 36 (runway along
+// Ends: index 0 is the end at the lower coordinate (-Z or -X), index 1 the higher one (+Z or +X). Designators and
+// overrun lengths are per end.
+//
+// Terrain under a surface (`grade`): smoothed like a smoothing brush, not flattened. Inside the surface (and its
+// shoulders) the base terrain is blended toward a blurred copy of itself (box blur of `smooth` metres, applied
+// twice), by `strength`; over `bank` metres beyond, the blend fades out with a smoothstep. With -Z as north, the default designators are 18 / 36 (runway along
 // Z) and 09 / 27 (along X).
 
 const ASPHALT = 202;
@@ -58,7 +62,7 @@ const SURFACE_TYPES = {
 
 const SURFACE_DEFAULTS = {
 	type: 'runway', name: '', designators: ['', ''], thresholds: true, centerline: true, edgeLines: true, touchdown: true,
-	overrun: [0, 0], shoulder: 3, grade: true, bank: 40, heights: [0, 0],
+	overrun: [0, 0], shoulder: 3, grade: true, smooth: 60, strength: 1, bank: 40,
 };
 
 // 3 x 7 glyphs, top row first ('#' = white).
@@ -275,16 +279,53 @@ function surfaceFootprint(surface, texel, spacing) {
 	return surfaceRect(surface, texel, (surface.shoulder || 0) * texel + spacing + (surface.grade ? surface.bank : 0));
 }
 
-/** Level a surface into stored heights (world - offset): a plane between the end heights, banked into the terrain. */
-function gradeSurface(surface, heights, side, spacing, texel, offset, maxStored, x0, z0, x1, z1) {
+/** Blur (box of radius k texels, rows then columns) a w x h block. */
+function boxBlur(src, w, h, k) {
+	const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+	for (let z = 0; z < h; z++) {
+		let sum = 0, n = 0;
+		for (let x = -k; x < w; x++) {
+			const add = x + k, sub = x - k - 1;
+			if (add < w) { sum += src[z * w + add]; n++; }
+			if (sub >= 0) { sum -= src[z * w + sub]; n--; }
+			if (x >= 0) tmp[z * w + x] = sum / n;
+		}
+	}
+	for (let x = 0; x < w; x++) {
+		let sum = 0, n = 0;
+		for (let z = -k; z < h; z++) {
+			const add = z + k, sub = z - k - 1;
+			if (add < h) { sum += tmp[add * w + x]; n++; }
+			if (sub >= 0) { sum -= tmp[sub * w + x]; n--; }
+			if (z >= 0) out[z * w + x] = sum / n;
+		}
+	}
+	return out;
+}
+
+/**
+ * Smooth the terrain under a surface into stored heights (world - offset): blend toward the blurred base terrain
+ * (`base`, the same units), fully inside the surface and its shoulders, fading out over the bank.
+ */
+function gradeSurface(surface, heights, base, side, spacing, texel, maxStored, x0, z0, x1, z1) {
 	if (!surface.grade) return;
+	const strength = Math.max(0, Math.min(1, surface.strength ?? 1));
+	if (strength === 0) return;
 	const flat = surfaceRect(surface, texel, (surface.shoulder || 0) * texel + spacing * 0.5);
 	const bank = Math.max(1e-3, surface.bank);
-	const axis = surfaceAxis(surface);
-	const [h0, h1] = surface.heights;
-	const a0 = axis === 'z' ? flat.minZ : flat.minX, a1 = axis === 'z' ? flat.maxZ : flat.maxX;
+	const k = Math.max(1, Math.round((surface.smooth ?? 60) / spacing));
+	// Texels the blend reaches, inside the region.
 	const gx0 = Math.max(x0, Math.floor((flat.minX - bank) / spacing)), gx1 = Math.min(x1, Math.ceil((flat.maxX + bank) / spacing));
 	const gz0 = Math.max(z0, Math.floor((flat.minZ - bank) / spacing)), gz1 = Math.min(z1, Math.ceil((flat.maxZ + bank) / spacing));
+	if (gx1 < gx0 || gz1 < gz0) return;
+	// Blur the base over that area plus two blur radii (two passes), so the result does not depend on the region.
+	const pad = 2 * k;
+	const bx0 = Math.max(0, gx0 - pad), bx1 = Math.min(side - 1, gx1 + pad);
+	const bz0 = Math.max(0, gz0 - pad), bz1 = Math.min(side - 1, gz1 + pad);
+	const w = bx1 - bx0 + 1, h = bz1 - bz0 + 1;
+	const block = new Float32Array(w * h);
+	for (let z = 0; z < h; z++) block.set(base.subarray((bz0 + z) * side + bx0, (bz0 + z) * side + bx1 + 1), z * w);
+	const smooth = boxBlur(boxBlur(block, w, h, k), w, h, k);
 	for (let z = gz0; z <= gz1; z++) {
 		const wz = z * spacing;
 		for (let x = gx0; x <= gx1; x++) {
@@ -293,11 +334,10 @@ function gradeSurface(surface, heights, side, spacing, texel, offset, maxStored,
 			const d = Math.hypot(dx, dz);
 			if (d > bank) continue;
 			const t = d / bank;
-			const w = d === 0 ? 1 : 1 - t * t * (3 - 2 * t);
-			const along = Math.min(1, Math.max(0, ((axis === 'z' ? wz : wx) - a0) / Math.max(1e-3, a1 - a0)));
-			const target = Math.min(maxStored, Math.max(0, h0 + (h1 - h0) * along - offset));
+			const wgt = (d === 0 ? 1 : 1 - t * t * (3 - 2 * t)) * strength;
+			const target = Math.min(maxStored, Math.max(0, smooth[(z - bz0) * w + (x - bx0)]));
 			const i = z * side + x;
-			heights[i] += (target - heights[i]) * w;
+			heights[i] += (target - heights[i]) * wgt;
 		}
 	}
 }

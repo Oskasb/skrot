@@ -35,7 +35,7 @@
 		<div class="segmented" id="tabs">
 			<button data-tab="sculpt" title="Shape the heights">Sculpt</button>
 			<button data-tab="paint" title="Paint the ground map: biome, vegetation, paved">Paint</button>
-			<button data-tab="roads" title="Road splines: paved and graded into the terrain">Roads</button>
+			<button data-tab="roads" title="Roads, runways and site pads: paved (and graded) into the terrain">Surfaces</button>
 			<button data-tab="settings" title="World switches and view; the mouse only navigates">Settings</button>
 		</div>
 		<div class="se-actions">
@@ -107,12 +107,13 @@
 	<div class="tab-panel" data-tab="roads">
 	<section>
 		<div class="segmented" id="roads-mode">
-			<button data-sub="splines" title="Road splines">Splines</button>
-			<button data-sub="surfaces" title="Runways and aprons: rectangles on the ground map's texel grid">Surfaces</button>
+			<button data-sub="roads" title="Road splines">Roads</button>
+			<button data-sub="runways" title="Runways and aprons: rectangles on the ground map's texel grid">Runways</button>
+			<button data-sub="sites" title="Paved pads beneath the buildings of sites">Sites</button>
 		</div>
 	</section>
 
-	<div class="roads-sub" data-sub="splines">
+	<div class="roads-sub" data-sub="roads">
 	<section>
 		<h2>Roads</h2>
 		<div id="road-list"></div>
@@ -149,9 +150,9 @@
 	</section>
 	</div>
 
-	<div class="roads-sub" data-sub="surfaces">
+	<div class="roads-sub" data-sub="runways">
 	<section>
-		<h2>Surfaces</h2>
+		<h2>Runways and aprons</h2>
 		<div id="surface-list"></div>
 		<div class="row"><span>New</span>
 			<div class="segmented grow" id="surface-new-type">
@@ -160,7 +161,7 @@
 			</div>
 		</div>
 		<div class="se-actions">
-			<button id="surface-delete" disabled title="Delete or Backspace">Delete surface</button>
+			<button id="surface-delete" disabled title="Delete or Backspace">Delete</button>
 		</div>
 		<div class="muted small">Drag on the ground to lay out a new surface, snapped to the ground map's texels (5 m); a runway runs along its longer side and its markings follow the bitmap axes. Click a surface to select it, drag inside to move it, drag an edge or corner to resize it.</div>
 	</section>
@@ -186,17 +187,34 @@
 		<label class="check"><input type="checkbox" id="surf-edges"> Edge lines</label>
 		<label class="check" id="surf-edges-ends-row"><input type="checkbox" id="surf-edges-ends"> Edge lines through the runway ends</label>
 		<div class="slider" data-key="surfShoulder" data-min="0" data-max="10" data-step="1" data-unit="px" data-label="Shoulder"></div>
-		<label class="check"><input type="checkbox" id="surf-grade"> Level the terrain under it</label>
+		<label class="check"><input type="checkbox" id="surf-grade"> Smooth the terrain under it</label>
+		<div class="slider" data-key="surfSmooth" data-min="10" data-max="400" data-step="10" data-unit="m" data-label="Smoothing radius"></div>
+		<div class="slider" data-key="surfStrength" data-min="0" data-max="1" data-step="0.05" data-label="Strength"></div>
 		<div class="slider" data-key="surfBank" data-min="0" data-max="200" data-step="5" data-unit="m" data-label="Bank"></div>
-		<div class="ends-grid">
-			<span></span><span class="muted" id="end-name-h0">-Z end</span><span class="muted" id="end-name-h1">+Z end</span>
-			<span>Height m</span><input id="sheight-0" type="number" step="0.1"><input id="sheight-1" type="number" step="0.1">
-		</div>
+		<div class="muted small">Works like the smooth brush: the terrain under the surface is blended toward a blurred copy of itself (a larger radius evens out larger bumps), fading out over the bank. Overrun is in texels (5 m) inside the rectangle; designators are read landing over that end (empty: from the axis, with -Z as north).</div>
+	</section>
+	</div>
+
+	<div class="roads-sub" data-sub="sites">
+	<section>
+		<h2>Sites</h2>
+		<div id="site-list"></div>
+		<div class="muted small">Tick a site to pave the ground beneath its buildings; the pads follow the site data. Click a pad in the view, or a name, to select the site.</div>
+	</section>
+
+	<section id="site-props">
+		<h2>Site</h2>
+		<div class="muted small" id="site-info"></div>
+		<div class="row road-type"><span>Paving</span><select id="site-paved"></select></div>
+		<div class="muted small" id="site-paved-hint"></div>
+		<div class="slider" data-key="siteMargin" data-min="0" data-max="60" data-step="1" data-unit="m" data-label="Margin"></div>
+		<label class="check"><input type="checkbox" id="site-grade"> Level the ground to each building's base</label>
+		<div class="slider" data-key="siteBank" data-min="0" data-max="120" data-step="1" data-unit="m" data-label="Bank"></div>
 		<div class="se-actions">
-			<button id="surf-level" title="Both ends at their average height">Level ends</button>
-			<button id="surf-ground" title="End heights from the base terrain">From ground</button>
+			<button id="site-goto" title="Centre the view on the site">Go to site</button>
+			<button id="site-refresh" title="Recompute the pads from the site data and the base terrain">Refresh pads</button>
 		</div>
-		<div class="muted small">Overrun is in texels (5 m) inside the rectangle; designators are read landing over that end (empty: from the axis, with -Z as north). End heights follow the ground when the surface is moved or resized.</div>
+		<div class="muted small">A building on the ground stands at the base terrain height at its position; levelling brings the ground under its pad to that height. Refresh after editing the site data or sculpting under it.</div>
 	</section>
 	</div>
 	</div>

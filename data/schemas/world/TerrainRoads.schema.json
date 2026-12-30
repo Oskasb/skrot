@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Terrain Roads",
-  "description": "Road splines for a terrain: design input of the terrain tool. The tool keeps the hand-made terrain as base layers (resources/<path of the runtime file>: the base height grid and the base ground map) and rebuilds the files the game loads (the height grid of the heights descriptor and the ground map) as base + roads: each road paves its ground map texels (blue channel) and, when graded, levels the terrain under it to the road's height; then each surface (an axis-aligned rectangle of ground map texels: a runway with its markings, or an apron) paves and levels its area.",
+  "description": "Road splines for a terrain: design input of the terrain tool. The tool keeps the hand-made terrain as base layers (resources/<path of the runtime file>: the base height grid and the base ground map) and rebuilds the files the game loads (the height grid of the heights descriptor and the ground map) as base + roads: each road paves its ground map texels (blue channel) and, when graded, levels the terrain under it to the road's height; then each listed site paves (and can level) pads beneath its buildings, computed from the site data; then each surface (an axis-aligned rectangle of ground map texels: a runway with its markings, or an apron) paves and levels its area.",
   "type": "object",
   "properties": {
     "_meta": {
@@ -190,22 +190,24 @@
                 "minimum": 0
               },
               "grade": {
-                "description": "Level the terrain under the surface to a plane between the end heights.",
+                "description": "Smooth the terrain under the surface (like the smooth brush): blend it toward a blurred copy of the base terrain, fading out over the bank.",
                 "type": "boolean"
               },
+              "smooth": {
+                "description": "Smoothing radius (m): the box blur reach, applied twice; larger evens out larger bumps. Default 60.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "strength": {
+                "description": "How far the terrain moves toward the smoothed one, 0..1 (default 1).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
               "bank": {
-                "description": "Width of the slope that blends the levelled surface into the terrain (m).",
+                "description": "Width over which the smoothing fades out around the surface (m).",
                 "type": "number",
                 "minimum": 0
-              },
-              "heights": {
-                "description": "Surface height at each end (m).",
-                "type": "array",
-                "items": {
-                  "type": "number"
-                },
-                "minItems": 2,
-                "maxItems": 2
               }
             },
             "required": [
@@ -216,8 +218,49 @@
               "z1",
               "shoulder",
               "grade",
-              "bank",
-              "heights"
+              "bank"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sites": {
+          "description": "Sites that get paved pads beneath their buildings (world:Site ids). The pads are the rectangles round each building's shapes in its own frame, grown by the margin; they are recomputed from the site data, so they follow the buildings.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "description": "Id of the world:Site.",
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "paved": {
+                "description": "Ground map blue value of the pads (selects the paved tile, 1..255).",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 255
+              },
+              "margin": {
+                "description": "How far the pads reach beyond the buildings (m).",
+                "type": "number",
+                "minimum": 0
+              },
+              "grade": {
+                "description": "Level the ground under each pad to its building's base height.",
+                "type": "boolean"
+              },
+              "bank": {
+                "description": "Width over which the levelling blends back into the terrain (m).",
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "site",
+              "paved",
+              "margin",
+              "grade",
+              "bank"
             ],
             "additionalProperties": false
           }
