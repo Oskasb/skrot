@@ -38,6 +38,7 @@ class StructureShape{
             deactivating:false,
             dynamicActive:false,
             json:null,
+            visualPending:false, // the visual was asked for before the shape's data arrived
             parent:null,
             activationTime:0
         }
@@ -186,6 +187,12 @@ class StructureShape{
                 return;
             }
 
+            // The shape's data loads asynchronously (jsonAsset): show it once it arrives (setJson).
+            if (info.json === null) {
+                info.visualPending = true;
+                return;
+            }
+
             const batched = info.json['batched'];
             if (typeof (batched) === 'string') {
                 info.visual = initBatchedShape(batched, obj3d)
@@ -193,6 +200,7 @@ class StructureShape{
         }
 
         function deactivateVisualStructure() {
+            info.visualPending = false;
             if (info.visual !== null) {
                 info.visual.call.closeShape();
                 info.visual = null;
@@ -202,6 +210,10 @@ class StructureShape{
         function setJson(jsn) {
 
             info.json = jsn;
+            if (info.visualPending) {
+                info.visualPending = false;
+                activateVisualStructure();
+            }
             const physicalId = jsn['physical'];
 
             if (typeof (physicalId) === 'string') {
@@ -242,6 +254,7 @@ class StructureShape{
         this.info.deactivating = false;
         this.info.registered = false;
         this.info.parent = null;
+        this.info.json = null; // a reused shape must not show the previous shape before its own data arrives
         poolReturn(this);
     }
 
