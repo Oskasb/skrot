@@ -5,6 +5,7 @@ import {loadModelAsset} from "../utils/DataUtils.js";
 import {getGroupMesh} from "../utils/ModelUtils.js";
 import {getBodyPointer, unregisterBodyActivator} from "../utils/PhysicsUtils.js";
 import {MATH} from "../MATH.js";
+import {requestPhysicsConfig} from "./PhysicsConfigLoader.js";
 
 "use strict";
 
@@ -52,6 +53,7 @@ class AmmoAPI {
 
     initPhysics = function() {
         world = ammoFunctions.createPhysicalWorld();
+        requestPhysicsConfig(); // the physics config docs, as soon as the data index has loaded
         return world;
     };
 
@@ -219,6 +221,7 @@ class AmmoAPI {
     }
 
     updatePhysicsSimulation = function(dt) {
+        requestPhysicsConfig(); // no-op once requested; the world is made before the data index loads
         status.updateTime = ammoFunctions.updatePhysicalWorld(world, dt)
     };
 

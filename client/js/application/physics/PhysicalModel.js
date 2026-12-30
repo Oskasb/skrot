@@ -17,6 +17,9 @@ import {Object3D} from "three/webgpu";
 import {Quaternion} from "three";
 import {getSetting} from "../utils/StatusUtils.js";
 import {oceanSurfaceHeight} from "../../3d/three/water/OceanWaves.js";
+import {getPhysicsWorldConfig} from "./PhysicsConfig.js";
+
+const worldCfg = getPhysicsWorldConfig();
 
 const tempVec = new Vector3();
 
@@ -163,7 +166,7 @@ class PhysicalModel {
             let speed = velocity.length();
             velocity.applyQuaternion(obj3d.quaternion);
             acceleration.sub(velocity);
-            acceleration.y -= MATH.G;
+            acceleration.y -= worldCfg.gravity;
             lastG = acceleration.y;
             assetStatus.setStatusKey('SPEED_AIR', speed);
 

@@ -7,6 +7,10 @@ import {getObj3dScaleKey} from "../utils/ModelUtils.js";
 import {isDev} from "../utils/DebugUtils.js";
 import {MATH} from "../MATH.js";
 import {getBodyVelocity} from "../utils/PhysicsUtils.js";
+import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
+
+// physics_world doc values (code defaults until it loads): gravity, step, sleep thresholds, body and terrain defaults.
+const worldCfg = getPhysicsWorldConfig();
 
 let threeVec = new Vector3();
 let threeVec2 = new Vector3();
@@ -77,8 +81,8 @@ function createBody(geometry, mass) {
     let rbInfo = new Ammo.btRigidBodyConstructionInfo(mass, motionState, geometry, localInertia);
 
     if (mass) {
-        rbInfo.set_m_linearSleepingThreshold(1.0);
-        rbInfo.set_m_angularSleepingThreshold(0.40);
+        rbInfo.set_m_linearSleepingThreshold(worldCfg.sleep.linear);
+        rbInfo.set_m_angularSleepingThreshold(worldCfg.sleep.angular);
     }
 
     let body = new Ammo.btRigidBody(rbInfo);
@@ -269,11 +273,8 @@ let createPrimitiveShape = function(bodyParams) {
 
 };
 
+// restitution, damping, angular damping and friction come from physics_world body (worldCfg.body).
 let bodyParamsDefault = {
-    restitution:0.5,
-    damping:0.1,
-    dampingA:0.2,
-    friction:2.9,
     angular_factor:[1, 1, 1,],
     linear_factor:[1, 1, 1,]
 }
@@ -282,11 +283,12 @@ let bodyParamsDefault = {
 let applyBodyParams = function(body) {
 
     let bodyParams = bodyParamsDefault;
+    const defaults = worldCfg.body;
 
-    let friction = typeof body.bodyFriction === 'number' ? body.bodyFriction : bodyParams.friction;
-    body.setRestitution(bodyParams.restitution);
+    let friction = typeof body.bodyFriction === 'number' ? body.bodyFriction : defaults.friction;
+    body.setRestitution(defaults.restitution);
     body.setFriction(friction);
-    body.setDamping(bodyParams.damping, bodyParams.dampingA);
+    body.setDamping(defaults.damping, defaults.angularDamping);
 
     if (bodyParams.angular_factor) {
         let af = bodyParams.angular_factor;
@@ -346,8 +348,8 @@ let physicsWorld;
 let remaining = 0;
 let MODEL = {};
 
-MODEL.PhysicsStepTime = 0.01;
-MODEL.PhysicsMaxSubSteps = 1;
+MODEL.PhysicsStepTime = worldCfg.step.time;
+MODEL.PhysicsMaxSubSteps = worldCfg.step.maxSubSteps;
 MODEL.SpatialTolerance = 1;
 MODEL.AngularVelocityTolerance = 1;
 MODEL.TemporalTolerance = 1;
@@ -645,7 +647,17 @@ function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, 
 
 }
 
-let gravity = MATH.G;
+// Applies the physics_world step and gravity (on the world once it exists); called again when the doc (re)loads.
+function applyWorldConfig() {
+    MODEL.PhysicsStepTime = worldCfg.step.time;
+    MODEL.PhysicsMaxSubSteps = worldCfg.step.maxSubSteps;
+    if (physicsWorld) {
+        physicsWorld.setGravity(new Ammo.btVector3(0, worldCfg.gravity, 0));
+    }
+}
+
+onPhysicsWorldConfig(applyWorldConfig);
+
 let allHitsRayResultCallback;
 class AmmoFunctions {
     constructor(ammo) {
@@ -664,7 +676,7 @@ class AmmoFunctions {
 
 
     getYGravity() {
-        return gravity;
+        return worldCfg.gravity;
     }
 
     createPhysicalWorld() {
@@ -674,7 +686,7 @@ class AmmoFunctions {
         broadphase = new Ammo.btDbvtBroadphase();
         solver = new Ammo.btSequentialImpulseConstraintSolver();
         physicsWorld = new Ammo.btDiscreteDynamicsWorld( dispatcher, broadphase, solver, collisionConfiguration );
-        physicsWorld.setGravity( new Ammo.btVector3( 0, gravity, 0 ) );
+        applyWorldConfig();
 
 
         return physicsWorld;
@@ -778,13 +790,13 @@ class AmmoFunctions {
         const speed = Math.abs(velVec.x()) + Math.abs(velVec.y()) + Math.abs(velVec.z());
 
 
-        if (speed > 2) return;
+        if (speed > worldCfg.deactivation.maxSpeed) return;
 
         const aVel = body.getAngularVelocity();
 
         const spin = Math.abs(aVel.x()) + Math.abs(aVel.y()) + Math.abs(aVel.z());
 
-        if (spin + speed < 0.01) {
+        if (spin + speed < worldCfg.deactivation.maxMotion) {
             return true;
         } else {
             return false;
@@ -959,7 +971,7 @@ class AmmoFunctions {
 
         MODEL.TotalRenderTime += dt;
 
-        let maxCleanSteps = 5;
+        let maxCleanSteps = worldCfg.step.maxCatchUpSteps;
         let step = 0;
 
         while (MODEL.PhysicsTotalTime < MODEL.TotalRenderTime + MODEL.PhysicsStepTime) {
@@ -988,11 +1000,11 @@ class AmmoFunctions {
 
         let heightDiff = maxHeight-minHeight;
         let heightScale = heightDiff/100
-        let margin = 0.5 // * heightScale;
+        let margin = worldCfg.terrain.margin // * heightScale;
 
-        let restitution =  0.3;
-        let damping     =  0.2;
-        let friction    =  10.0;
+        let restitution =  worldCfg.terrain.restitution;
+        let damping     =  worldCfg.terrain.damping;
+        let friction    =  worldCfg.terrain.friction;
 
             console.log("Ground minY maxY: ", minHeight, maxHeight)
 

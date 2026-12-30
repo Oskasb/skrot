@@ -14,6 +14,9 @@ import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
 import {getGamePlayer} from "../../../Client.js";
+import {getPhysicsWorldConfig} from "../../../application/physics/PhysicsConfig.js";
+
+const worldCfg = getPhysicsWorldConfig();
 
 const tempVec = new Vector3();
 const defaultHitFx = ["particles_hit_cannon"]
@@ -66,7 +69,7 @@ class ActiveBullet {
                 return;
             }
 
-            tempVec.set(0, MATH.G, 0);
+            tempVec.set(0, worldCfg.gravity, 0);
             tempVec.add(vel);
             tempVec.multiplyScalar(stepTime);
             vel.multiplyScalar(0.999)

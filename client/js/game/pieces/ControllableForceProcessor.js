@@ -227,6 +227,7 @@ class ControllableForceProcessor {
                     surface.setStatusKey(ENUMS.SurfaceStatus.LIFT_X, liftX);
                     surface.setStatusKey(ENUMS.SurfaceStatus.LIFT_Y, localLift.y);
                     surface.setStatusKey(ENUMS.SurfaceStatus.DRAG_N, inducedDrag);
+                    // 60 is not 1/step (the step is 0.01 s, 1/step = 100): a fixed scale of FORCE_Y, kept as it is.
                     point.status.setStatusKey(ENUMS.PointStatus.FORCE_Y, localLift.y / (mass*60))
 
                     tempVec2.set(surface.trxLocalObj.position.x, surface.trxLocalObj.position.y, surface.trxLocalObj.position.z);

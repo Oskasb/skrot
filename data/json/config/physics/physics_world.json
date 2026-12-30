@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:physics:World",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T18:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physics_world",
+    "gravity": -9.81,
+    "step": {"time": 0.01, "maxSubSteps": 1, "maxCatchUpSteps": 5},
+    "sleep": {"linear": 1.0, "angular": 0.4},
+    "deactivation": {"maxSpeed": 2, "maxMotion": 0.01},
+    "body": {"restitution": 0.5, "damping": 0.1, "angularDamping": 0.2, "friction": 2.9},
+    "terrain": {"friction": 10.0, "restitution": 0.3, "damping": 0.2, "margin": 0.5},
+    "lodGrid": {"cellSize": 50, "activationFrames": 5}
+  }
+}

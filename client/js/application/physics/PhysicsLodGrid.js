@@ -6,8 +6,11 @@ import {ENUMS} from "../ENUMS.js";
 import {Vector3} from "three/webgpu";
 import {Box3} from "three";
 import {getFrame} from "../utils/DataUtils.js";
+import {getPhysicsWorldConfig} from "./PhysicsConfig.js";
 
-const physicsSideSize = 50
+// Cell size and activation frames: physics_world lodGrid. Read at use; a cell size changed by a doc reload only
+// applies to callbacks registered after it.
+const lodGridCfg = getPhysicsWorldConfig().lodGrid;
 const physicsActivationCBs = []
 const activeIndexPositions = [];
 const indexVec = new Vector2();
@@ -89,7 +92,7 @@ function debugDrawPhysLodGrid() {
                         const iy = j;
                         const cb = physicsActivationCBs[i][j]
                         indexVec.set(ix, iy);
-                        tempVec3.set(physicsSideSize, physicsSideSize, physicsSideSize);
+                        tempVec3.set(lodGridCfg.cellSize, lodGridCfg.cellSize, lodGridCfg.cellSize);
                         const center = positionBoxAtIndexPos(box, indexVec, tempVec3);
                         tempVec3.set(1, 1, 1);
                         box.max.add(tempVec3);
@@ -109,7 +112,7 @@ function debugDrawPhysLodGrid() {
                 if (typeof (activeIndexPositions[i][j]) === 'number') {
                     if (activeIndexPositions[i][j] !== 0) {
                         indexVec.set(i, j);
-                        tempVec3.set(physicsSideSize, physicsSideSize, physicsSideSize);
+                        tempVec3.set(lodGridCfg.cellSize, lodGridCfg.cellSize, lodGridCfg.cellSize);
                         const center = positionBoxAtIndexPos(box, indexVec, tempVec3);
                         box.max.y += 900;
                         box.color = 'YELLOW';
@@ -122,14 +125,14 @@ function debugDrawPhysLodGrid() {
 }
 
 function physIndexForPos(pos, store) {
-    gridIndexForPos(pos, store, physicsSideSize)
+    gridIndexForPos(pos, store, lodGridCfg.cellSize)
 }
 
 let updateActive = false;
 
 function activatePhysicsProbe(pos) {
-    gridIndexForPos(pos, indexVec, physicsSideSize);
-    activateAroundIndexPos(indexVec, 5);
+    gridIndexForPos(pos, indexVec, lodGridCfg.cellSize);
+    activateAroundIndexPos(indexVec, lodGridCfg.activationFrames);
 
     if (updateActive === false) {
         AmmoAPI.registerPhysicsStepCallback(updatePhysicsGrid)
