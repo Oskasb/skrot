@@ -5,6 +5,7 @@ import {
     addPressStartFunction,
     pointerEventToPercentX,
     pointerEventToPercentY,
+    placeLeverMark,
     translateElement3DPercent
 } from "../DomUtils.js";
 import {MATH} from "../../../MATH.js";
@@ -12,16 +13,16 @@ import {getFrame} from "../../../utils/DataUtils.js";
 import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
 import {engineState} from "../../../../game/controls/EngineEnvelope.js";
 
+// Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
+// keyAdd/keySub in the UiElement doc win over the keys here.
+const DRAG_DEFAULT = {axes:[
+    {axis:"Y", min:0, max:1, origin: 0, invert:true, autoZero:false, additive:true, keys:{add:'r', sub:'f'}}
+]};
+
 // Throttle lever. With an engine envelope (Propulsion "envelope") the lever track shows the engine states: the dry
 // band from idle to military (MIL), then one band per afterburner stage; the band of the commanded state lights up,
 // and the labels show the commanded state and each engine's actual state (they lag while spooling).
 
-
-// Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
-// keyAdd/keySub in the UiElement doc.
-const DRAG_DEFAULT = {axes:[
-    {axis:"Y", min:0, max:1, origin: 0, margin:0.25, invert:true, autoZero:false, additive:true}
-]};
 
 class DomPower {
     constructor() {
@@ -92,17 +93,15 @@ class DomPower {
         function update() {
             inputDragPointer.call.updateKeyState();
 
+            translateElement3DPercent(inputElement, 0, 100 - statusMap['AXIS_Y']*100, 0);
             translateElement3DPercent(stickElement, 0,100 - statusMap['INPUT_POWER']*100,  0);
 
             let outRoll = 100 - statusMap['output_INPUT_POWER']*100
 
             translateElement3DPercent(controlLineX, 0, outRoll,   0);
 
-            let dynR = 100 - statusMap['DYNAMIC_ENGINE_R']*100
-            let dynL = 100 - statusMap['DYNAMIC_ENGINE_L']*100
-
-            translateElement3DPercent(dynamicRollL, -70, dynL,0  );
-            translateElement3DPercent(dynamicRollR, 70, dynR,  0);
+            placeLeverMark(dynamicRollL, 0, 1 - statusMap['DYNAMIC_ENGINE_L']);
+            placeLeverMark(dynamicRollR, 0, 1 - statusMap['DYNAMIC_ENGINE_R']);
 
             updateEnvelope();
         }
@@ -119,7 +118,9 @@ class DomPower {
             targetLabel = htmlElement.call.getChildElement('throttle_target')
             enginesLabel = htmlElement.call.getChildElement('throttle_engines')
 
-            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, dragConfig(statusMap, DRAG_DEFAULT).axes)
+            const track = htmlElement.call.getChildElement('track')
+            let opts = dragConfig(statusMap, DRAG_DEFAULT).axes.map((axisOpts) => Object.assign({}, axisOpts, {track: track}));
+            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)
         }
 
         function initElement(sMap, url, styleClass, onReady) {

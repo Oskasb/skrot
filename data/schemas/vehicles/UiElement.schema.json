@@ -169,7 +169,7 @@
                     "type": "number"
                   },
                   "margin": {
-                    "description": "Extra drag length beyond the range, as a fraction of max - min (larger = less sensitive).",
+                    "description": "Extra drag length beyond the range, as a fraction of max - min (larger = less sensitive). Omitted: 0.",
                     "type": "number",
                     "minimum": 0
                   },
@@ -184,14 +184,17 @@
                   "additive": {
                     "description": "A new press continues from the last position instead of the origin.",
                     "type": "boolean"
+                  },
+                  "tapToggle": {
+                    "description": "A tap moves the lever to its other end instead of back to the origin.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "axis",
                   "min",
                   "max",
-                  "origin",
-                  "margin"
+                  "origin"
                 ],
                 "additionalProperties": false
               }

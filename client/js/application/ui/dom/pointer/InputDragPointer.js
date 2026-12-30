@@ -34,10 +34,30 @@ class InputDragPointer {
         let pressOrigin = {};
         const pressMoveSum= {X:null, Y:null};
         const keyMove = {X:0, Y:0};
+        const dragStart = {X:0, Y:0}; // input position the drag moves on from
+        let dragged = false;
+
+        // A lever (no autoZero) stays where it was left, so input moves on from there. A stick starts at its origin.
+        function leverValue(option) {
+            const value = statusMap['AXIS_'+option.axis];
+            if (option.autoZero === true || typeof (value) !== 'number') {
+                return null;
+            }
+            return MATH.clamp(value, option.min, option.max);
+        }
+
+        function setDragStart() {
+            dragged = false;
+            for (let i = 0; i < options.length; i++) {
+                const value = leverValue(options[i]);
+                dragStart[options[i].axis] = value === null ? 0 : options[i].invert === true ? 1 - value : value;
+            }
+        }
 
         function pressStart(e) {
             registerPressStart(e);
             pressActive = true;
+            setDragStart();
 
             let now = getFrame().systemTime;
 
@@ -53,9 +73,11 @@ class InputDragPointer {
         }
 
         function pressEnd() {
+            let now = getFrame().systemTime;
+            // The end of a press comes as several events (up, out): only the first one makes a tap.
+            const tapped = pressActive && !dragged && now - pressStartTime < inputTiming().drag.tapSeconds;
             pressActive = false;
 
-            let now = getFrame().systemTime;
             let posX = 0;
             let posY = 0;
 
@@ -68,7 +90,8 @@ class InputDragPointer {
                     continue;
                 }
 
-                if (now - pressStartTime < inputTiming().drag.tapSeconds || options[i].autoZero === true) {
+                // A tap puts a lever back to its origin, or to its other end (tapToggle). A quick drag is no tap.
+                if (tapped || options[i].autoZero === true) {
 
                     /*
                     if (options[i].additive === true) {
@@ -87,7 +110,12 @@ class InputDragPointer {
 
                      */
 
-                    statusMap['AXIS_'+axis] = options[i].origin;
+                    let restValue = options[i].origin;
+                    if (options[i].tapToggle === true) {
+                        const middle = (options[i].min + options[i].max) / 2;
+                        restValue = statusMap['AXIS_'+axis] > middle ? options[i].min : options[i].max;
+                    }
+                    statusMap['AXIS_'+axis] = restValue;
                     pressMoveSum[axis] = null;
 
 
@@ -139,7 +167,7 @@ class InputDragPointer {
                     } else {
 
                         let axisLength = max - min;
-                        let margin = options[i].margin * axisLength;
+                        let margin = (options[i].margin || 0) * axisLength;
 
                         let offsetFrac = MATH.calcFraction(min, max, origin);
                         let centerPcnt = offsetFrac*100;
@@ -165,8 +193,18 @@ class InputDragPointer {
                         let pointerPcnt = pressMoveSum[axis];
                         //    pointerPcnt = pressOrigin[axis]
 
+                        // Percent of the surface for one unit of input. With a "track" element the whole range is a drag
+                        // over the track, so the handle stays under the finger.
                         let upscale = 100/(axisLength+margin);
-                        let inputPos = MATH.clamp((-centerPcnt + pointerPcnt)/upscale, min, max);
+                        const track = options[i].track;
+                        if (track) {
+                            const size = axis === 'X' ? 'offsetWidth' : 'offsetHeight';
+                            upscale = 100 * track[size] / (surfaceElement[size] * axisLength);
+                        }
+                        if (Math.abs(pointerPcnt - centerPcnt) > 2) {
+                            dragged = true;
+                        }
+                        let inputPos = MATH.clamp(dragStart[axis] + (-centerPcnt + pointerPcnt)/upscale, min, max);
 
                         let inputFrac = (MATH.calcFraction(min, max, inputPos) - offsetFrac) * 100;
 
@@ -254,6 +292,11 @@ class InputDragPointer {
                         if (axis === 'PRESS') {
                             statusMap[axis] = keySum;
                             continue;
+                        }
+
+                        if (hadKeyState === false) {
+                            const value = leverValue(options[i]);
+                            if (value !== null) keyMove[axis] = value;
                         }
 
                         keyMove[axis] += keySum*getFrame().tpf

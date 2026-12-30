@@ -1,3 +1,4 @@
+import {attachKiosk} from "../MobileKiosk.js";
 import {MATH} from "../../MATH.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {Vector2} from "three";
@@ -118,6 +119,33 @@ let refDiv;
         return canvas;
     }
 
+    function trackTouches(iframe) {
+        function onTouch(e) {
+            iframe.touched = e.touches.length > 0;
+            if (!iframe.touched && iframe.closing) {
+                setTimeout(function() {removeElement(iframe)}, 0);
+            }
+        }
+        const doc = iframe.contentDocument;
+        const passive = {capture:true, passive:true};
+        doc.addEventListener('touchstart', onTouch, passive);
+        doc.addEventListener('touchend', onTouch, passive);
+        doc.addEventListener('touchcancel', onTouch, passive);
+    }
+
+    /** Hides the iframe at once, and removes it when no finger is on it: a browser whose touched iframe is removed (the
+     * button that starts a flight closes its own row) sends no more touches to the other iframes. */
+    function removeIframeElement(iframe) {
+        if (!iframe.touched) {
+            removeElement(iframe);
+            return;
+        }
+        iframe.closing = true;
+        iframe.style.transition = 'none';
+        iframe.style.opacity = 0;
+        iframe.style.pointerEvents = 'none';
+    }
+
     function createIframeElement(parent, id, source, styleClass, loadedCallback) {
         if (typeof (parent) === 'string') {
              parent = document.getElementById(parent);
@@ -127,6 +155,8 @@ let refDiv;
         iframe.setAttribute('src', source);
         iframe.setAttribute('name', id);
         iframe.onload = function(){
+            attachKiosk(iframe.contentDocument);
+            trackTouches(iframe);
             loadedCallback(iframe);
         };
 
@@ -394,6 +424,13 @@ let refDiv;
     }
 
 
+    /** Moves the mark of an actual state along its lever track (fractions). Hidden for a piece without that part. */
+    function placeLeverMark(element, x, y) {
+        const known = Number.isFinite(x) && Number.isFinite(y);
+        element.style.visibility = known ? '' : 'hidden';
+        if (known) translateElement3DPercent(element, x*100, y*100, 0);
+    }
+
     function buildCssTransform(x, y, z, rotY, scale, unit) {
         let trf = "translate3d("+MATH.decimalify(x, 10)+unit+", "+MATH.decimalify(y, 10)+unit+", "+z+")";
 
@@ -502,6 +539,7 @@ export {
     createDivElement,
     createCanvasElement,
     createIframeElement,
+    removeIframeElement,
     createElement,
     createTextInputElement,
     setElementHtml,
@@ -525,6 +563,7 @@ export {
     addPressStartFunction,
     addPressEndFunction,
     translateElement3DPercent,
+    placeLeverMark,
     transformElement3DPercent,
     buildCssTransform,
     pointerEventToPercentX,

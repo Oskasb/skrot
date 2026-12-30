@@ -5,7 +5,7 @@ import {uiTiming} from "../config/UiConfig.js";
 import {
     addClickFunction,
     buildCssTransform,
-    createDivElement, createIframeElement,
+    createDivElement, createIframeElement, removeIframeElement,
     getElementById, getRefDiv, removeElement,
     removeElementChildren, rootFontSize
 } from "./DomUtils.js";
@@ -451,7 +451,7 @@ class HtmlElement {
         if (this.container !== null) {
             this.container.showing = null;
             MATH.splice(activeRootElements, this.container);
-            removeElement(this.container);
+            removeIframeElement(this.container);
         }
         this.container = null;
         this.statusMap = null;

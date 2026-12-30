@@ -13,6 +13,6 @@
     "input_targets": [
       {"sample": "AXIS_Y", "target": "INPUT_BRAKE", "init": 0, "keyAdd": "b", "keySub": "v"}
     ],
-    "drag": {"axes": [{"axis": "Y", "min": 0, "max": 1, "origin": 0, "margin": 0.5}]}
+    "drag": {"axes": [{"axis": "Y", "min": 0, "max": 1, "origin": 0}]}
   }
 }

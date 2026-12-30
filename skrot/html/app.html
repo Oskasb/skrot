@@ -3,7 +3,13 @@
 <head>
     <title>SKROT</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SKROT">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="apple-touch-icon" href="../images/icons/app_icon_192.png" />
     <link rel="stylesheet" type="text/css" href="../../html/css/base.css" />
     <script src="../../libs/ammo/ammo.wasm.js"></script>
 
@@ -26,7 +32,10 @@
         import {GameScreen} from "../../client/js/application/ui/GameScreen.js";
         import {setRefDiv} from "../../client/js/application/ui/dom/DomUtils.js";
         import {AmmoAPI} from "../../client/js/application/physics/AmmoAPI.js";
+        import {initMobileKiosk} from "../../client/js/application/ui/MobileKiosk.js";
         import {setPhysicalWorld} from "../../client/js/application/utils/PhysicsUtils.js";
+
+        initMobileKiosk();
 
         let loc = window.location.href;
         console.log("location:", window.location.href)

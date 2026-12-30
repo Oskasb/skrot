@@ -69,6 +69,9 @@ let server = createServer(
             case '.json':
                 contentType = 'application/json';
                 break;
+            case '.webmanifest':
+                contentType = 'application/manifest+json';
+                break;
             case '.wasm':
                 contentType = 'application/wasm';
                 cacheControl = 'max-age=36000, public'
