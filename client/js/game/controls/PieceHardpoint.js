@@ -5,23 +5,32 @@ class PieceHardpoint {
     constructor(pointName, controllablePiece) {
         this.id = pointName;
         const attachments = [];
+        let retries = 0;
+
+        // The asset instance and its point lists load asynchronously after the piece: wait for the point to exist
+        // (getDynamicPoint gives null until then), and give up with a warning if it never shows up.
+        function retryLater(json, what) {
+            retries++;
+            if (retries > 30) {
+                console.warn(`Hardpoint ${pointName}: ${what} after ${retries - 1} s; attachment not set up`, controllablePiece);
+                return;
+            }
+            setTimeout(function() {
+                setJson(json);
+            }, 1000)
+        }
 
         function setJson(json) {
             if (!controllablePiece.assetInstance) {
-                console.log("assetInstance not found on controllable:", controllablePiece);
-                setTimeout(function() {
-                    setJson(json);
-                }, 1000)
+                retryLater(json, 'no asset instance');
                 return;
             }
             let point = controllablePiece.getDynamicPoint(pointName);
-            if (point === null) {
-                console.log("Dynamic Point not found on controllable:", controllablePiece);
-                setTimeout(function() {
-                    setJson(json);
-                }, 1000)
+            if (!point) {
+                retryLater(json, 'no dynamic point with this id');
                 return;
             }
+            retries = 0;
             while (attachments.length) {
                 let attachment = attachments.pop();
                 point.call.removePointStateChangeCallback(attachment.call.onAttachmentStateChange);

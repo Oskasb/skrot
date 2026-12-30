@@ -95,6 +95,7 @@ class ControlDynamics {
 
                     function applyPointCall() {
                         let dynPoint = assetInstance.call.getPointById(pointKey);
+                        if (!dynPoint) return; // its point list has not loaded yet
                         dynPoint.call.setPointStateValue(state.value);
                     }
                     applyCalls.push(applyPointCall);

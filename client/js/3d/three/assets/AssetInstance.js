@@ -42,6 +42,7 @@ class AssetInstance {
                     return point;
                 }
             }
+            return null; // not there (yet: point lists load asynchronously)
         }
 
         function addPoint(config, groupId) {
