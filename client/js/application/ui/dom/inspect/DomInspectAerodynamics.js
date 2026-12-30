@@ -1,7 +1,7 @@
 import {poolFetch} from "../../../utils/PoolUtils.js";
 import {getSetting} from "../../../utils/StatusUtils.js";
 import {ENUMS} from "../../../ENUMS.js";
-import {addClickFunction, createDivElement, transformElement3DPercent, translateElement3DPercent} from "../DomUtils.js";
+import {addClickFunction, createDivElement, transformElement3DPercent} from "../DomUtils.js";
 import {Object3D} from "../../../../../../libs/three/core/Object3D.js";
 import {Vector3} from "../../../../../../libs/three/math/Vector3.js";
 import {MATH} from "../../../MATH.js";

@@ -26,28 +26,6 @@ let refDiv;
         return document.body.getBoundingClientRect();
     }
 
-    function xyInsideRect(x, y, rect) {
-        if (rect.x < x && rect.x+rect.width > x) {
-            if (rect.y < y && rect.y+rect.height > y) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    function getElementCenter(element, iframeBody) {
-        let bodyRect = getWindowBoundingRect();
-        let rootRect = iframeBody.getBoundingClientRect();
-        let elemRect = element.getBoundingClientRect();
-        rect.width = elemRect.width;
-        rect.height = elemRect.height;
-        rect.y  = elemRect.top  + rootRect.top  - bodyRect.top;
-        rect.x = elemRect.left + rootRect.left - bodyRect.left;
-        rect.centerY  = elemRect.height * 0.5 + elemRect.top + rootRect.top  - bodyRect.top;
-        rect.centerX = elemRect.width * 0.5 + elemRect.left + rootRect.left - bodyRect.left;
-        return rect;
-    }
-
     function getElementById(id) {
         return document.getElementById(id);
     }
@@ -64,25 +42,6 @@ let refDiv;
             while(array.length) {
                 removeDivElement(array.pop());
             }
-    }
-
-    function setDivElementParent(id, parentId) {
-        var divId = document.getElementById(id);
-        var parentDiv = document.getElementById(parentId);
-        parentDiv.appendChild(divId)
-
-    }
-
-    function applyElementStyleParams(element, styleParams) {
-        for(let index in styleParams) {
-            element.style[index] = styleParams[index];
-        }
-    }
-
-    function removeElementStyleParams(element, styleParams) {
-        for(let index in styleParams) {
-            element.style[index] = "";
-        }
     }
 
     function  addElementClass(element, styleClass) {
@@ -103,20 +62,6 @@ let refDiv;
         if (typeof(parent) === "string") parent = document.getElementById(parent);
         let newdiv = createElement(parent, id, 'div', html, styleClass);
         return newdiv;
-    }
-
-    function createCanvasElement(parentId, id, source, styleClass, loadedCallback) {
-        let  parent = document.getElementById(parentId);
-        let  canvas = createElement(parent, id, 'canvas', "", styleClass)
-        let  image = new Image()
-        image.setAttribute('src', source);
-        canvas.setAttribute('name', id);
-        image.onload = function(){
-            canvas.image = image;
-            loadedCallback();
-        };
-
-        return canvas;
     }
 
     function trackTouches(iframe) {
@@ -178,31 +123,11 @@ let refDiv;
     }
 
 
-    function createTextInputElement(parent, id, varName, styleClass) {
-        let index = parent.getElementsByTagName("*");
-        let newdiv = document.createElement('input', [index]);
-
-        newdiv.setAttribute('id', id);
-        newdiv.setAttribute('type', "text");
-        newdiv.setAttribute('name', varName);
-
-        newdiv.className = styleClass;
-
-        parent.appendChild(newdiv);
-        return newdiv;
-    }
-
     function setElementHtml(element, text) {
         if (typeof(element) == "string") element = getElementById(element);
 
         setTimeout(function() {
             element.innerHTML = text;
-        },1)
-    }
-
-    function setElementBackgroundImg(element, url) {
-        setTimeout(function() {
-            element.style.backgroundImage = "url("+url+")";
         },1)
     }
 
@@ -214,21 +139,9 @@ let refDiv;
  //       },time)
     }
 
-    function setElementTransition(element, transition) {
-        let transitionPrefix = getTransitionPrefix();
-        element.style[transitionPrefix] = transition;
-    }
-
     function removeElement(element) {
         removeElementChildren(element);
         removeDivElement(element);
-    }
-
-    function getChildCount(element) {
-        if (element.childNodes) {
-            return element.childNodes.length
-        }
-        return 0;
     }
 
     function removeElementChildren(element) {
@@ -239,20 +152,6 @@ let refDiv;
                 element.removeChild(element.firstChild);
             }
         }
-    }
-
-
-    function addElementClickFunction(element, cFunc) {
-
-        disableElementInteraction(element);
-        element.interactionListeners = {};
-
-        let inType = "click";
-
-
-        element.interactionListeners[inType] = {clickFunc:cFunc, isEnabled:false};
-        registerInputSoundElement(element, inType, "UI_HOVER", "UI_ACTIVE", "UI_CLICK", "UI_OUT");
-        enableElementInteraction(element);
     }
 
 
@@ -292,61 +191,10 @@ let refDiv;
         }
     }
 
-    function performifyAllElements() {
-        let tags = document.getElementsByTagName("div");
-        let total = tags.length;
-        for (let i = 0; i < total; i++ ) {
-            tags[i].style["webkitTransformStyle"] = "preserve-3d";
-        }
-    }
-
-    function applyStyleToAllDivs(doc, styleName, styleValue) {
-        let tags = doc.getElementsByTagName("div");
-        let total = tags.length;
-        for (let i = 0; i < total; i++ ) {
-            tags[i].style[styleName] = styleValue;
-        }
-    }
-
-    function quickHideElement(element) {
-        element.style.display = "none"
-        element.style.visibility = "hidden"
-        return;
-        let device = "ios"
-        //    var device = ""
-    //    var device = "android"
-        let transform = "rotate3d(0, 1, 0, 89.9deg) translate3d(0px, 0px, -100px)";
-
-        switch (device) {
-            case "ios":
-                transform = "translate3d(0px, 0px, -50px) scale3d(0.6, 0.1, 1) rotate3d(0, 1, 0, 89.5deg) ";
-            break;
-            case "android":
-                transform = "scale3d(1.1, 1.1, 1) rotate3d(0, 1, 0, 89.9deg) translate3d(0px, 0px, -100px)";
-            break;
-        }
-
-        applyElementTransform(element, transform);
-    }
-
-    function quickShowElement(element) {
-        element.style.display = "";
-        //    var transform = "";
-        element.style.visibility = "visible"
-    //    applyElementTransform(element, transform);
-    }
-
     function addClickFunction(element, clickFunc) {
         element.style.pointerEvents = "auto";
         element.style.cursor = "pointer";
         element.addEventListener('click', clickFunc);
-    }
-
-    function addHoverFunction(element, cb) {
-        element.style.pointerEvents = "auto";
-        element.style.cursor = "pointer";
-        element.addEventListener('mouseover',  cb);
-        element.addEventListener('touchstart', cb);
     }
 
     function addMouseMoveFunction(element, cb) {
@@ -354,13 +202,6 @@ let refDiv;
         element.style.cursor = "pointer";
         element.addEventListener('pointermove', cb, { passive: true});
     //    element.addEventListener('touchmove', cb, { passive: true});
-    }
-
-    function addPointerExitFunction(element, cb) {
-        element.style.pointerEvents = "auto";
-        element.style.cursor = "pointer";
-        element.addEventListener('touchend', cb);
-        element.addEventListener('mouseout', cb);
     }
 
     function addPressStartFunction(element, cb) {
@@ -524,42 +365,25 @@ export {
     setRefDiv,
     getRefDiv,
     getWindowBoundingRect,
-    xyInsideRect,
-    getElementCenter,
     getElementById,
     rootFontSize,
     removeDivElement,
     clearDivArray,
-    setDivElementParent,
-    applyElementStyleParams,
-    removeElementStyleParams,
     addElementClass,
     removeElementClass,
     setElementClass,
     createDivElement,
-    createCanvasElement,
     createIframeElement,
     removeIframeElement,
     createElement,
-    createTextInputElement,
     setElementHtml,
-    setElementBackgroundImg,
     applyElementTransform,
-    setElementTransition,
     removeElement,
-    getChildCount,
     removeElementChildren,
-    addElementClickFunction,
     disableElementInteraction,
     enableElementInteraction,
-    performifyAllElements,
-    applyStyleToAllDivs,
-    quickHideElement,
-    quickShowElement,
     addClickFunction,
-    addHoverFunction,
     addMouseMoveFunction,
-    addPointerExitFunction,
     addPressStartFunction,
     addPressEndFunction,
     translateElement3DPercent,

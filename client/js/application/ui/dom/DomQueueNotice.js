@@ -1,7 +1,6 @@
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {createDivElement, removeDivElement} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
-import {getFrame} from "../../utils/DataUtils.js";
 
 let index = 0;
 

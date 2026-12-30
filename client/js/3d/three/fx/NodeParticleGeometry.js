@@ -1,12 +1,9 @@
-import {jsonAsset, loadAssetMaterial, loadAssetTexture} from "../../../application/utils/AssetUtils.js";
-import {DynamicDrawUsage, Float32BufferAttribute, PlaneGeometry, Sprite} from "three";
-import {uniform, uv, vec2} from "three/tsl";
-import {positionGeometry, positionLocal, varyingProperty} from "../../../../../libs/three/Three.TSL.js";
+import {jsonAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
+import {DynamicDrawUsage, PlaneGeometry, Sprite} from "three";
+import {uniform, vec2} from "three/tsl";
+import {positionGeometry, varyingProperty} from "../../../../../libs/three/Three.TSL.js";
 import {ParticleNodes} from "./ParticleNodes.js";
-import {Texture} from "../../../../../libs/three/textures/Texture.js";
 import {ClampToEdgeWrapping, OneFactor, OneMinusSrcAlphaFactor, SRGBColorSpace} from "../../../../../libs/three/constants.js";
-import {loadImageAsset} from "../../../application/utils/DataUtils.js";
-import {SpriteNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
 import {TiledLambertNodeMaterial8x8, TiledSpriteNodeMaterial8x8} from "../assets/ModelMaterial.js";
 import {InstancedMesh} from "../../../../../libs/three/objects/InstancedMesh.js";
 

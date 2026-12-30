@@ -1,6 +1,5 @@
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {jsonAsset, loadBatchGeometry} from "../../../application/utils/AssetUtils.js";
-import {MATH} from "../../../application/MATH.js";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {bodyTransformToObj3d} from "../../../application/utils/PhysicsUtils.js";
 import {ENUMS} from "../../../application/ENUMS.js";

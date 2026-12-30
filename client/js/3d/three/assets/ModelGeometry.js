@@ -2,8 +2,7 @@ import {loadModelAsset} from "../../../application/utils/DataUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {getGroupMesh} from "../../../application/utils/ModelUtils.js";
 import * as SkeletonUtils from "../../../../../libs/jsm/utils/SkeletonUtils.js";
-import {Object3D, Skeleton} from "../../../../../libs/three/Three.Core.js";
-import {applyMaterial, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
+import {applyMaterial} from "../../../application/utils/AssetUtils.js";
 
 
 

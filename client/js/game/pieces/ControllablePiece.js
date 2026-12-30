@@ -10,7 +10,6 @@ import {ControllableStatusProcessor} from "./ControllableStatusProcessor.js";
 import {PieceHardpoint} from "../controls/PieceHardpoint.js";
 import {PieceLightTexture} from "./PieceLightTexture.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
-import {MATH} from "../../application/MATH.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {loadConfigDoc} from "../../application/physics/PhysicsConfigLoader.js";
 

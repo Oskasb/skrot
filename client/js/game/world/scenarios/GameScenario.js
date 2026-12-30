@@ -8,11 +8,10 @@ import {ENUMS} from "../../../application/ENUMS.js";
 import {getCarrierControl} from "../../player/CarrierControl.js";
 import {DomThumbstick} from "../../../application/ui/dom/ui/DomThumbstick.js";
 import {activateSites, editSites} from "../sites/SiteSystem.js";
-import {DynamicPoint} from "../../pieces/DynamicPoint.js";
 import {WeaponCannon} from "../../pieces/weapons/WeaponCannon.js";
 import {DomControlButton} from "../../../application/ui/dom/ui/DomControlButton.js";
 import {CameraDynamicPoint} from "../../player/CameraDynamicPoint.js";
-import {getKeyStates, isPressed, keyToValue} from "../../../application/ui/input/KeyboardState.js";
+import {isPressed} from "../../../application/ui/input/KeyboardState.js";
 import {activatePhysicsProbe, debugDrawPhysLodGrid} from "../../../application/physics/PhysicsLodGrid.js";
 import {loadWorldTerrain} from "../WorldLoader.js";
 

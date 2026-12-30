@@ -1,4 +1,3 @@
-import {debugDrawDynamicPoint} from "../../../application/utils/DebugUtils.js";
 import {fireBullet} from "./ActiveBullet.js";
 
 

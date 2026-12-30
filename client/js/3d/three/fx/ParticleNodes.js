@@ -1,11 +1,4 @@
-import {
-    min,
-    uniform,
-    texture,
-    vec2,
-    vec4,
-    uniformArray, ceil, hash, uint, float, mix, cos, sin, fract
-} from "three/tsl";
+import {min, uniform, texture, vec2, vec4, uniformArray, hash, uint, float, mix, cos, sin, fract} from "three/tsl";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {
     floor,

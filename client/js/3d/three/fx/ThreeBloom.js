@@ -1,17 +1,6 @@
 import {NearestFilter, RenderPipeline} from "../../../../../libs/three/Three.WebGPU.js";
-import {
-    add,
-    blendColor,
-    emissive,
-    metalness, mix,
-    mrt,
-    output,
-    pass, renderOutput,
-    normalView
-} from "../../../../../libs/three/Three.TSL.js";
+import {emissive, metalness, mrt, output, pass, normalView} from "../../../../../libs/three/Three.TSL.js";
 import {bloom} from "../../../../../libs/jsm/tsl/display/BloomNode.js";
-import {smaa} from "../../../../../libs/jsm/tsl/display/SMAANode.js";
-import {PMREMGenerator} from "../../../../../libs/three/Three.js";
 
 class ThreeBloom{
     constructor() {

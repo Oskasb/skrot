@@ -1,10 +1,8 @@
 import {ENUMS} from "../../ENUMS.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
-import {poolReturn} from "../../utils/PoolUtils.js";
 import {isDev} from "../../utils/DebugUtils.js";
 import {MATH} from "../../MATH.js";
 import {addClickFunction, createIframeElement, removeDivElement, rootFontSize} from "./DomUtils.js";
-import {getSetting} from "../../utils/StatusUtils.js";
 
 let tempVec = new Vector3();
 let frustumFactor = 0.828;

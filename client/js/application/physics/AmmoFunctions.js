@@ -6,7 +6,6 @@ import {Quaternion} from "../../../../libs/three/math/Quaternion.js";
 import {getObj3dScaleKey} from "../utils/ModelUtils.js";
 import {isDev} from "../utils/DebugUtils.js";
 import {MATH} from "../MATH.js";
-import {getBodyVelocity} from "../utils/PhysicsUtils.js";
 import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
 import {ACTIVATION_STATE, PARK_POSITIONS} from "./AmmoConstants.js";
 
@@ -127,10 +126,6 @@ function ammoCompoundShape(children) {
     }
 
     return compoundShape
-}
-
-function addChildToCompound(compoundBody, childShape, pos, rot) {
-
 }
 
 function createConvexHullFromBuffer(buffer) {
@@ -457,17 +452,6 @@ let attachJoint = function(world, parentBody, jointConf, bodyConf) {
 
 };
 
-let reset = function(body) {
-    applyBodyParams(body)
-};
-
-
-let resetMass = function(body, conf) {
-    setTimeout(function() {
-        reset(body, conf);
-    }, 500)
-};
-
 function fetchPoolBody(dataKey) {
     if (!bodyPools[dataKey]) {
         return;
@@ -558,12 +542,6 @@ let hit = {
     normal:new Vector3(),
     ptr:null
 };
-let disable = function(body) {
-    setTimeout(function() {
-        body.forceActivationState(STATE.DISABLE_SIMULATION);
-    }, 500)
-}
-
 let heightFieldShape
 // Heightfield shapes by key: { shape, data (Ammo heap pointer) }. A key's shape and its height data are made once;
 // later calls with the key rewrite its heights (as the single terrain shape always did).

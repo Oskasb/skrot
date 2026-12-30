@@ -1,5 +1,4 @@
 
-import { CameraControls} from "./CameraControls.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {Object3D, Vector3} from "../../../../libs/three/Three.Core.js";
 import {evt} from "../../application/event/evt.js";
@@ -64,41 +63,6 @@ let debugDrawCursor = function() {
     evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, {pos:calcVec, color:'GREEN', size:0.5})
     tempVec3.add(calcVec);
     evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:calcVec, to:tempVec3, color:'YELLOW'});
-}
-
-let updateCursorFrame = function() {
-//    calcVec.copy(camPosVec);
-    //   rayTest(camLookAtVec, camPosVec, calcVec);
-
-    camParams.pos[0] = camPosVec.x // + posMod.x;
-    camParams.pos[1] = camPosVec.y // + posMod.y;
-    camParams.pos[2] = camPosVec.z // + posMod.z;
-    camParams.lookAt[0] = camLookAtVec.x // + lookAtMod.x;
-    camParams.lookAt[1] = camLookAtVec.y //+ lookAtMod.y;
-    camParams.lookAt[2] = camLookAtVec.z //+ lookAtMod.z;
-//    GameAPI.getGameCamera().updatePlayerCamera(camParams)
-}
-
-
-let updateActorTurnMovement = function() {
-    let selectedActor = GameAPI.getGamePieceSystem().getSelectedGameActor();
-    let actorPos = selectedActor.getSpatialPosition();
-
-    calcVec.set(0, 0, 1)
-    calcVec.applyQuaternion(focusObj3d.quaternion);
-    calcVec.add(focusObj3d.position);
-    calcVec.sub(actorPos);
-    lerpFactor = tpf*2.5 + Math.clamp( tpf * 2 * (5 / calcVec.length()), 0, tpf*2);
-
-    calcVec.multiplyScalar(0.8);
-    tempVec3.addVectors(actorPos, calcVec);
-    camLookAtVec.lerp(tempVec3, lerpFactor);
-
-    cursorObj3d.position.copy(camLookAtVec);
- //   calcVec.multiplyScalar(-1.1);
- //   tempVec3.addVectors(actorPos, calcVec);
- //   tempVec3.y += calcVec.length()*2;
-    camPosVec.lerp(camHomePos, lerpFactor*2)
 }
 
 let activePointers = 0;

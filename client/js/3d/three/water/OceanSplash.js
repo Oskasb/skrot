@@ -1,5 +1,4 @@
 import {poolReturn} from "../../../application/utils/PoolUtils.js";
-import {instanceIndex} from "../../../../../libs/three/Three.TSL.js";
 
 let splashes = [];
 

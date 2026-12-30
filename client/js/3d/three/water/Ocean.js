@@ -1,59 +1,10 @@
-import {
-    BufferAttribute,
-    DoubleSide, FrontSide, InstancedBufferAttribute,
-    Mesh, Object3D,
-    PlaneGeometry,
-    Raycaster, Sprite, SRGBColorSpace, Texture,
-    Vector2,
-    Vector3
-} from "../../../../../libs/three/Three.Core.js";
-import {
-    clamp,
-    length,
-    int,
-    uint,
-    time,
-    color,
-    cos,
-    float,
-    Fn,
-    instancedArray,
-    instanceIndex,
-    max,
-    min,
-    negate,
-    positionLocal,
-    transformNormalToView,
-    uniform,
-    varyingProperty,
-    positionWorld,
-    positionView,
-    vec2,
-    vec3,
-    vertexIndex,
-    mul,
-    add,
-    sin,
-    texture,
-    uvec2,
-    textureStore,
-    vec4,
-    normalLocal,
-    blendColor,
-    mix,
-    floor,
-    uv,
-    sign,
-    instancedBufferAttribute, ceil, round, dot, varying
-} from "../../../../../libs/three/Three.TSL.js";
-import {MeshPhongNodeMaterial, SpriteNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
-import {getFrame, loadImageAsset} from "../../../application/utils/DataUtils.js";
+import {FrontSide, Mesh, Object3D, PlaneGeometry, Vector3} from "../../../../../libs/three/Three.Core.js";
+import {float, Fn, max, min, positionLocal, transformNormalToView, uniform, varyingProperty, positionView, vec2, vec3, texture, vec4, floor} from "../../../../../libs/three/Three.TSL.js";
+import {getFrame} from "../../../application/utils/DataUtils.js";
 import MeshStandardNodeMaterial from "../../../../../libs/three/materials/nodes/MeshStandardNodeMaterial.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {evt} from "../../../application/event/evt.js";
-import {MATH} from "../../../application/MATH.js";
-import {poolFetch} from "../../../application/utils/PoolUtils.js";
-import {customOceanUv, customTerrainUv, getWorldBoxMax, terrainGlobalUv} from "../terrain/ComputeTerrain.js";
+import {getWorldBoxMax} from "../terrain/ComputeTerrain.js";
 import {loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {loadGroundAtlas} from "../terrain/GroundAtlas.js";
 import {activateWorldEffects} from "../assets/WorldEffect.js";
@@ -74,13 +25,12 @@ function setOceanDoc(id) {
     if (activeOcean) activeOcean.call.setDoc(oceanDocId);
 }
 
-let heightTx;
 
 const tempObj = new Object3D()
 
 class Ocean {
     constructor(store) {
-        const visuals = { water: null, splashes: null, visible: true };
+        const visuals = { water: null, visible: true };
         const oceanUniforms = createOceanUniforms();
         let oceanData = applyOceanParams(oceanUniforms, null);
         registerOcean(oceanUniforms); // buoyancy reads the same waves (oceanSurfaceHeight)
@@ -96,7 +46,6 @@ class Ocean {
             setVisible: function(visible) {
                 visuals.visible = visible;
                 if (visuals.water) visuals.water.visible = visible;
-                if (visuals.splashes) visuals.splashes.visible = visible;
             },
             isVisible: function() {
                 return visuals.visible;
@@ -126,33 +75,9 @@ class Ocean {
         const TILE_SIZE = 10;
         const WIDTH = 100;
         const BOUNDS = WIDTH*TILE_SIZE;
-        const BOUNDS_TILES = BOUNDS * TILE_SIZE;
         const camPos = new Vector3();
 
-        const foamArray = new Float32Array( BOUNDS * BOUNDS );
-        const foamStorage = instancedArray( foamArray ).setName( 'Foam' );
-
-        const splashCount = 500;
-
-        const splashPosition = uniform( new Vector3() );
-        const splashVelocity = uniform( new Vector3() );
-        const splashNormal = uniform( new Vector3() );
-        const splashIndex = uniform(0)
-
-        const positionBuffer = instancedArray( splashCount, 'vec3' );
-        const velocityBuffer = instancedArray( splashCount, 'vec3' );
-        const scaleBuffer = instancedArray( splashCount);
-        const sizeBuffer = instancedArray( splashCount);
-        const ageBuffer = instancedArray( splashCount);
-        const sunColor = uniform( envUnifs.sun );
-        const fogColor = uniform( envUnifs.fog );
-        const ambColor = uniform( envUnifs.ambient );
         const tpf = uniform(0.01);
-        const hitDot = uniform(1);
-        const ONE = uniform(1);
-        const ZERO = uniform(0);
-        const duration = uniform(3)
-
 
         function generateOcean(matSettings) {
             const waterMaterial = matSettings.material;
@@ -162,16 +87,6 @@ class Ocean {
         //    return;
         //    waterMaterial.envNode = store.scene.getEnvNode();
             let effectController;
-
-            let p = 0;
-
-            for ( let j = 0; j < BOUNDS; j ++ ) {
-                for ( let i = 0; i < BOUNDS; i ++ ) {
-                    let foam = 0;
-                    foamArray[ p ] = foam;
-                    p ++;
-                }
-            }
 
             let waterMesh, meshRay;
 
@@ -277,129 +192,12 @@ class Ocean {
         loadGroundAtlas((atlas) => loadAssetMaterial(atlas.oceanMaterial, generateOcean))
 
 
+        // Splashes are world effects (particles_splash_water), spawned where things hit the water.
         function setupSplashes() {
-
-            const texture = new Texture();
-            texture.generateMipmaps = false;
-            function tx1Loaded(image) {
-                texture.colorSpace = SRGBColorSpace;
-                texture.source.data = image;
-                texture.flipY = false;
-                texture.needsUpdate = true;
-            }
-            loadImageAsset('splash_img', tx1Loaded)
-
-            const splashMaterial = new SpriteNodeMaterial( {
-                sizeAttenuation: true, map:texture, alphaMap: texture, alphaTest: 0.01, transparent: true } );
-
-            splashMaterial.colorNode = Fn( () => {
-                const posx = positionLocal.x
-                const posy = uv().y
-                const posz = positionLocal.z
-                const mod = time.mul(0.05).add( instanceIndex.mul(4.5)).sin().add(1.0);
-                const sunShade = mix( fogColor, sunColor, min(1, max( 0, posy.pow(mod.add(4.8)))));
-                const ambShade = mix(ambColor.mul(fogColor.normalize()), sunShade.mul(2),  min(1, max( 0, posy.pow(1.8))));
-                const lowShade = mix(ambColor.mul(0.05), ambShade,  min(1, max( 0, posy.pow(0.6))));
-                const age = ageBuffer.element(instanceIndex);
-                return vec4(lowShade, mod.sin().add(1.2).mul(duration.sub(age)).mul(0.4));
-            })()
-
-            const computeUpdate = Fn( () => {
-
-                const position = positionBuffer.element( instanceIndex );
-                const velocity = velocityBuffer.element( instanceIndex );
-
-                velocity.addAssign( vec3( 0.00, ZERO.sub(tpf.mul(splashIndex.cos().add(1.5).mul(1.5))), 0.00 ) );
-                position.addAssign( velocity.mul(tpf));
-                velocity.mulAssign( ONE.sub(tpf.mul(0.6)) );
-
-                const scale = scaleBuffer.element(instanceIndex);
-                const size = sizeBuffer.element(instanceIndex);
-                const age = ageBuffer.element(instanceIndex);
-                age.assign(age.add(tpf));
-                scale.assign(max(0, size.mul(age.pow(0.2).mul(duration.sub(age.div(duration))))))
-            } );
-
-            const computeClearSplashes = Fn( () => {
-
-                const foam = foamStorage.element(instanceIndex);
-                foamStorage.element(instanceIndex).assign(foam.mul(0.99))
-
-            } )().compute( foamArray.length );
-
-            const applySplash = Fn( () => {
-
-                const splashIndexY = floor(splashPosition.x.mod(BOUNDS_TILES).div(TILE_SIZE));
-                const splashIndexX = floor(splashPosition.z.mul(-1).mod(BOUNDS_TILES).div(TILE_SIZE));
-                const splashPosIndex = splashIndexX.mul(splashIndexY);
-                const foam = foamStorage.element(splashPosIndex)
-                foamStorage.element(splashPosIndex).assign(foam.add(0.1).pow(0.5));
-
-                /*
-                const randomPick = mul(BOUNDS_TILES, BOUNDS_TILES);
-                const random = uv().dot(vec2(12.9898,78.233).mul(43758.5453123)).add(1).mul(0.5);
-                const rndSelect = floor(randomPick.mul(random));
-                foamStorage.element(rndSelect).assign(0.2);
-*/
-                const up = vec3(0, 0.05, 0);
-
-                const hitSpeed = splashVelocity.length().mul(splashIndex.sin().add(1.5).mul(0.5));
-
-                const position = positionBuffer.element( splashIndex );
-                position.assign(splashPosition);
-                const velocity = velocityBuffer.element( splashIndex );
-                velocity.assign( splashNormal.add(up.mul(hitDot.add(0.05))).mul(hitSpeed).mul(0.25).add(splashVelocity.mul(1.2)));
-                const scale = scaleBuffer.element(splashIndex);
-                const size = sizeBuffer.element(splashIndex);
-                size.assign(hitDot.mul(hitSpeed).add(hitDot).add(splashIndex.sin().add(2)).div(duration).mul(0.5))
-                scale.assign(0);
-
-                const age = ageBuffer.element(splashIndex);
-                age.assign(0);
-
-            } )().compute( 1 );
-
-            const computeSplashes = computeUpdate().compute( splashCount );
-
-            splashMaterial.color = store.env.fog.fog.color;
-            splashMaterial.depthTest = true;
-            splashMaterial.depthWrite = false;
-
-            splashMaterial.positionNode = positionBuffer.toAttribute();
-
-            splashMaterial.rotationNode = sizeBuffer.toAttribute().mul(99).add(time.sin().mul(0.1));
-            splashMaterial.scaleNode = scaleBuffer.toAttribute();
-
-            const particles = new Sprite( splashMaterial );
-            particles.frustumCulled = false;
-            particles.castShadow = false;
-            particles.receiveShadow = false;
-            particles.count = splashCount;
-            console.log("Splash Particle count", splashCount)
-            scene.add( particles );
-            visuals.splashes = particles;
-            particles.visible = visuals.visible;
-
-        //    splashPositionAttribute.addUpdateRange(0, splashCount)
-
-            let lastIndex = 0;
 
             let lingerChance = 0;
 
             function splashWater(e) {
-                /*
-                splashPosition.value.copy( e.pos );
-                splashVelocity.value.copy( e.velocity );
-                splashNormal.value.copy( e.normal )
-                splashIndex.value = lastIndex;
-                hitDot.value = e.hitDot;
-                lastIndex++;
-                if (lastIndex > splashCount) {
-                    lastIndex = 0;
-                }
-                renderer.compute( applySplash );
-*/
-
                 tempObj.up.copy(e.normal).multiplyScalar(8.6);
                 tempObj.position.set(0, 0, 0);
                 tempObj.lookAt(e.velocity);
@@ -437,10 +235,6 @@ class Ocean {
                     camPos.z = -z*TILE_SIZE;
                 }
 
-                renderer.compute( computeSplashes );
-                if (Math.random() < (tpf.value * 4)) {
-                    renderer.compute( computeClearSplashes )
-                }
             }
 
             ThreeAPI.addPostrenderCallback(update);

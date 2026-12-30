@@ -1,5 +1,5 @@
 
-import {createDivElement, notifyDomResize, removeDivElement, setRefDiv} from "./application/ui/dom/DomUtils.js";
+import {notifyDomResize, removeDivElement, setRefDiv} from "./application/ui/dom/DomUtils.js";
 import {evt} from "./application/event/evt.js";
 import {
     Timer
@@ -17,16 +17,8 @@ import {GameWorld} from "./game/world/GameWorld.js";
 import {getGameWorld, setGameWorld} from "./application/utils/GameUtils.js";
 import {GamePlayer} from "./game/player/GamePlayer.js";
 import {PlayerCamera} from "./game/player/PlayerCamera.js";
-import {DomThumbstick} from "./application/ui/dom/ui/DomThumbstick.js";
-import {DomWorldButtonLayer} from "./application/ui/dom/DomWorldButtonLayer.js";
 import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
 import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/RenderConfig.js";
-import {DomMinimap} from "./application/ui/dom/DomMinimap.js";
-import {GroundBoundLodGrid} from "./application/grids/GroundBoundLodGrid.js";
-import {VegetationGrid} from "./game/world/plants/VegetationGrid.js";
-import {getSetting} from "./application/utils/StatusUtils.js";
-import {debugDrawControllable} from "./application/utils/DebugUtils.js";
-import {Vector3} from "three/webgpu";
 import {CarrierControl} from "./game/player/CarrierControl.js";
 import {loadConfigDoc} from "./application/physics/PhysicsConfigLoader.js";
 

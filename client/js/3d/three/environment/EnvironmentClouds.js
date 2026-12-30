@@ -1,21 +1,7 @@
-import {BoxGeometry} from "../../../../../libs/three/geometries/BoxGeometry.js";
-import {SpriteNodeMaterial, VolumeNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
-import {BackSide, LinearFilter, RedFormat, SRGBColorSpace} from "../../../../../libs/three/constants.js";
-import {
-    add,
-    Break,
-    Fn,
-    If,
-    instancedBufferAttribute, instanceIndex,
-    materialReference, max, min, mix, positionLocal,
-    smoothstep, time, uniform, uv,
-    vec3, vec4
-} from "../../../../../libs/three/Three.TSL.js";
-import {
-    InstancedBufferAttribute,
-    Mesh, Object3D, Sprite, Texture,
-    Vector3
-} from "../../../../../libs/three/Three.Core.js";
+import {SpriteNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
+import {SRGBColorSpace} from "../../../../../libs/three/constants.js";
+import {Fn, instancedBufferAttribute, instanceIndex, max, min, mix, positionLocal, uniform, uv, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
+import {InstancedBufferAttribute, Object3D, Sprite, Texture, Vector3} from "../../../../../libs/three/Three.Core.js";
 import {loadImageAsset} from "../../../application/utils/DataUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";

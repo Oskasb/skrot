@@ -1,14 +1,11 @@
 import {poolFetch} from "../../../utils/PoolUtils.js";
-import {
-    transformElement3DPercent,
-    translateElement3DPercent
-} from "../DomUtils.js";
+import {translateElement3DPercent} from "../DomUtils.js";
 import {InputDragPointer} from "../pointer/InputDragPointer.js";
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
 import {terrainAt} from "../../../../3d/three/terrain/ComputeTerrain.js";
 import {Vector3} from "../../../../../../libs/three/Three.Core.js";
-import {keyToValue} from "../../input/KeyboardState.js";
+import "../../input/KeyboardState.js";
 
 
 class DomThumbstick {

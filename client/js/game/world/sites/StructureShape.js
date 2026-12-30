@@ -2,12 +2,7 @@ import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {initBatchedShape} from "./BatchedShape.js";
-import {
-    bodyForObj3dByParams, getBodyPointer,
-    registerBodyActivationCB,
-    transformBody
-} from "../../../application/utils/PhysicsUtils.js";
-import {MATH} from "../../../application/MATH.js";
+import {bodyForObj3dByParams, getBodyPointer, registerBodyActivationCB} from "../../../application/utils/PhysicsUtils.js";
 import {Box3} from "three";
 import {
     physIndexForPos,
@@ -15,9 +10,8 @@ import {
     unregisterPhysicsGridCallback
 } from "../../../application/physics/PhysicsLodGrid.js";
 import {Vector2} from "../../../../../libs/three/math/Vector2.js";
-import {ENUMS} from "../../../application/ENUMS.js";
-import {evt} from "../../../application/event/evt.js";
-import {debugDrawBuilding, debugDrawToPos} from "../../../application/utils/DebugUtils.js";
+import "../../../application/event/evt.js";
+import {debugDrawToPos} from "../../../application/utils/DebugUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 
 class StructureShape{

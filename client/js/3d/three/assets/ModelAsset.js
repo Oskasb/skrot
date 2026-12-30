@@ -1,8 +1,6 @@
-import {getJsonByFileName} from "../../../application/utils/DataUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {jsonAsset, loadAssetMaterial, loadModelGeometry} from "../../../application/utils/AssetUtils.js";
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
-import {JsonAsset} from "../../../application/load/JsonAsset.js";
 import {anchorSkinnedMeshes} from "./AnchoredSkinning.js";
 
 class ModelAsset {

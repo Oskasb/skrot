@@ -7,33 +7,16 @@ import {
     Vector3, Vector4
 } from "../../../../../libs/three/Three.Core.js";
 
-import {
-    add, cross, Discard,
-    floor,
-    Fn, If, instancedArray,
-    instanceIndex,
-    max,
-    positionGeometry,
-    positionLocal,
-    time, transformNormalToView,
-    uv,
-    varyingProperty,
-    vec3, vec4
-} from "../../../../../libs/three/Three.TSL.js";
-import {vertexIndex} from "../../../../../libs/three/nodes/core/IndexNode.js";
+import {floor, Fn, If, instancedArray, instanceIndex, max, positionGeometry, positionLocal, time, transformNormalToView, varyingProperty, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
 import {jsonAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {GROUND_TILES, loadGroundAtlas} from "./GroundAtlas.js";
 import {renderConfig} from "../RenderConfig.js";
-import {BackSide, Box3, DoubleSide, DynamicDrawUsage, FrontSide, InstancedMesh, OneMinusSrcColorFactor} from "three";
-import {abs, min, mix, normalLocal, round, select, texture, uniform, uniformArray, vec2} from "three/tsl";
-import {evt} from "../../../application/event/evt.js";
-import {ENUMS} from "../../../application/ENUMS.js";
+import {Box3, DynamicDrawUsage, FrontSide, InstancedMesh, OneMinusSrcColorFactor} from "three";
+import {min, normalLocal, select, texture, uniform, uniformArray, vec2} from "three/tsl";
+import "../../../application/event/evt.js";
 import {aaBoxTestVisibility, borrowBox} from "../../../application/utils/ModelUtils.js";
 import * as TerrainFunctions from "./TerrainFunctions.js";
-import {
-    MeshBasicNodeMaterial,
-    MeshLambertNodeMaterial, MeshPhongNodeMaterial
-} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
+import {MeshLambertNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
 import Color4 from "../../../../../libs/three/renderers/common/Color4.js";
 import {getGroundDataAt} from "./TerrainFunctions.js";
 

@@ -1,5 +1,3 @@
-import {range} from "../../../../libs/three/Three.TSL.js";
-import {MATH} from "../../application/MATH.js";
 
 class ControlState {
     constructor(controllablePiece, id, config) {

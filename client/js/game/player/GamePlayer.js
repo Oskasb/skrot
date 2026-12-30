@@ -2,13 +2,12 @@ import {Object3D} from "../../../../libs/three/Three.Core.js";
 import {getGameWorld} from "../../application/utils/GameUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {SimpleStatus} from "../../application/setup/SimpleStatus.js";
-import {debugDrawControllable, debugDrawDynamicPoints} from "../../application/utils/DebugUtils.js";
-import {evt} from "../../application/event/evt.js";
-import {MATH} from "../../application/MATH.js";
+import {debugDrawControllable} from "../../application/utils/DebugUtils.js";
+import "../../application/event/evt.js";
 import {bodyTransformToObj3d} from "../../application/utils/PhysicsUtils.js";
 import {getSetting} from "../../application/utils/StatusUtils.js";
 import {DomInspectAerodynamics} from "../../application/ui/dom/inspect/DomInspectAerodynamics.js";
-import {getGamePlayer} from "../../Client.js";
+import "../../Client.js";
 import {Vector3} from "three/webgpu";
 
 let viewAerodynamics = false;

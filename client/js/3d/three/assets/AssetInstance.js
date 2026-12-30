@@ -1,6 +1,5 @@
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
 import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.js";
-import {JsonAsset} from "../../../application/load/JsonAsset.js";
 import {SimpleStatus} from "../../../application/setup/SimpleStatus.js";
 import {ControlDynamics} from "../../../game/controls/ControlDynamics.js";
 import {MATH} from "../../../application/MATH.js";

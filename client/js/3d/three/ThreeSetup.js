@@ -1,17 +1,7 @@
 
 import {getSetting} from "../../application/utils/StatusUtils.js";
-import {
-    ACESFilmicToneMapping,
-    Frustum,
-    Matrix4,
-    Object3D,
-    PerspectiveCamera,
-    Scene,
-    Sphere,
-    Vector3
-} from "../../../../libs/three/Three.Core.js";
+import {Frustum, Matrix4, Object3D, PerspectiveCamera, Scene, Sphere, Vector3} from "../../../../libs/three/Three.Core.js";
 import {MATH} from "../../application/MATH.js";
-import {WebGLRenderer} from "../../../../libs/three/Three.js";
 import {WebGPURenderer} from "../../../../libs/three/Three.WebGPU.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {pipelineAPI} from "../../application/utils/DataUtils.js";

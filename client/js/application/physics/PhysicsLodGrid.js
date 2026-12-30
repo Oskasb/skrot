@@ -1,4 +1,4 @@
-import {centerByIndexPos, gridIndexForPos, positionBoxAtIndexPos} from "../utils/GridUtils.js";
+import {gridIndexForPos, positionBoxAtIndexPos} from "../utils/GridUtils.js";
 import {Vector2} from "../../../../libs/three/math/Vector2.js";
 import {MATH} from "../MATH.js";
 import {evt} from "../event/evt.js";

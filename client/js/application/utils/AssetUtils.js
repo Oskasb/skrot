@@ -1,19 +1,10 @@
-import {
-    getConfigs,
-    loadImageAsset,
-    loadJsonFile,
-    loadModelAsset, pipeMsgCB,
-    pipeMsgLoadInitCB,
-    pipelineAPI,
-    urlFromIndexEntry, urlFromMessageEntry
-} from "./DataUtils.js";
+import {getConfigs, loadImageAsset, loadJsonFile, loadModelAsset, pipeMsgCB, pipeMsgLoadInitCB, pipelineAPI, urlFromMessageEntry} from "./DataUtils.js";
 import {parentIdOf} from "../../data_pipeline/ContentEnvelope.js";
 
 const isEntryDocumentId = (id) => parentIdOf(id) !== null;
 import {getLoader} from "./LoaderUtils.js";
 import {poolFetch} from "./PoolUtils.js";
-import {ENUMS} from "../ENUMS.js";
-import {evt} from "../event/evt.js";
+import "../event/evt.js";
 import {Object3D} from "../../../../libs/three/Three.Core.js";
 import {JsonAsset} from "../load/JsonAsset.js";
 import {AssetBatchGeometry} from "../../3d/three/assets/AssetBatchGeometry.js";
@@ -190,18 +181,6 @@ function getAssetBoneByName(assetInstance, name) {
     return bone;
 }
 
-function debugDrawSkeleton(assetInstance) {
-    let obj3d = assetInstance.getObj3d();
-    let skeleton = obj3d.skeleton;
-    let bones = skeleton.bones;
-    for (let i = 0; i < bones.length; i++) {
-        getBoneWorldTransform(bones[i], tempObj)
-
-        evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:obj3d.position, to:tempObj.position, color:"GREEN"})
-    }
-
-}
-
 function getBoneWorldTransform(bone, obj3d) {
     if (bone) {
         bone.matrixWorld.decompose(obj3d.position, obj3d.quaternion, obj3d.scale);
@@ -221,7 +200,6 @@ export {
     loadAssetInstance,
     applyMaterial,
     getAssetBoneByName,
-    debugDrawSkeleton,
     getBoneWorldTransform,
     loadBatchGeometry
 }

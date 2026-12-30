@@ -5,13 +5,6 @@ import { MATH } from "../../application/MATH.js";
 
 let reverseMap = {};
 
-function addToReverseMap(configKey, root, folder) {
-    if (!reverseMap[configKey]) {
-        reverseMap[configKey] = [];
-    }
-    reverseMap[configKey].push({root:root, folder:folder});
-}
-
 class ConfigCache {
 
     constructor(pipeReadyCB, pipeMsgCB) {

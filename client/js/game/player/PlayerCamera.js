@@ -4,7 +4,7 @@ import {evt} from "../../application/event/evt.js";
 import {cameraFunctions} from "../../3d/camera/CameraFunctions.js";
 import {Vector3} from "three/webgpu";
 import {MATH} from "../../application/MATH.js";
-import {getGamePlayer} from "../../Client.js";
+import "../../Client.js";
 
 
 const lowFreqSpatialCallbacks = [];

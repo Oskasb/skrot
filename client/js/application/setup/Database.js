@@ -1,6 +1,4 @@
-import {getPlayerActor} from "../utils/ActorUtils.js";
 import {getUrlParam} from "../utils/DebugUtils.js";
-import {saveDataTexture} from "../utils/ConfigUtils.js";
 import {Storage} from "./Storage.js";
 
 
@@ -83,11 +81,6 @@ function getLocalAccountStatus(key) {
 }
 
 
-function getLocalAccount(accountCallback) {
-//    initLocalDB();
-    getLoadedAccount(accountCallback)
-}
-
 function getLoadedAccount(accountCallback) {
     if (typeof (db.account['PLAYER_ID']) === 'string') {
         dbs['account'].get(db.account['PLAYER_ID'], accountCallback);
@@ -120,32 +113,6 @@ function saveActorStatus(statusMap) {
     dbs['actors'].set(id, statusMap);
 }
 
-function saveItemStatus(statusMap) {
-    let id = statusMap[ENUMS.ItemStatus.ITEM_ID];
-
-    let checkString = id.split('_')[0];
-    if (checkString !== 'item') {
-        console.error("Checking item", id, statusMap);
-        return;
-    }
-
-
-    if (statusMap[ENUMS.ItemStatus.ITEM_TYPE] === ENUMS.itemTypes.RECIPE) {
-    //    console.log("Not storing Recipes, they are global", statusMap[ENUMS.ItemStatus.ITEM_ID]);
-    //    return;
-    }
-
-   // console.log("Save Item Status ", id, [db.items]);
- //   db.items[id] = statusMap;
-    if (typeof (statusMap['undefined']) !== 'undefined') {
-        console.log("Status map containes undefined", statusMap['undefined'], [statusMap]);
-        delete statusMap['undefined']
-    }
-//    localStorage.setItem('items', JSON.stringify(db.items));
-    console.log("Save item Status map", id, [statusMap]);
-    dbs['items'].set(id, statusMap);
-}
-
 function savePlayerStatus(statusMap) {
     let id = statusMap[ENUMS.PlayerStatus.PLAYER_ID];
     if (!id) {
@@ -161,87 +128,6 @@ function savePlayerStatus(statusMap) {
 //    console.log("savePlayerStatus", id, statusMap);
 //    localStorage.setItem('players', JSON.stringify(db.players));
     dbs['players'].set(id, statusMap);
-}
-
-function loadActorStatus(actorId, aStatusCB) {
-    dbs['actors'].get(actorId, aStatusCB);
-}
-
-function loadItemStatus(itemId, iStatusCB) {
-
-
-
-
-    if (!itemId || typeof (itemId) === 'undefined') {
-        console.log("Loading bad itemId", itemId);
-        return;
-    }
-
-    let checkString = itemId.split('_');
-    if (checkString[1] === 'RECIPE') {
-        console.log("load recipe item status from DB");
-        // console.error("Check item id fail", itemId);
-    //    return;
-    } else {
-
-    }
-
-    dbs['items'].get(itemId, iStatusCB);
-}
-
-
-function applyBufferImageByKey(playerId, key, bufferData) {
-    let playerComps = playerId.split('_');
-    let components = key.split('_');
-
-    let root = "terrain";
-    let folder = components[0];
- //   let worldLevel = components{1};
-    let xIndex = 2;
-    let zIndex = 3;
-
-    if (components[1] === playerComps[0]) {
-   //     worldLevel = playerId;
-        if (components[2] === playerComps[1]) {
-            xIndex++;
-            zIndex++
-        } else {
-            console.log("Not Loading some other players buffer data")
-            return;
-        }
-
-    }
-    let array = []
-
-    for (let key in bufferData) {
-        array.push(bufferData[key])
-    }
-
-    saveDataTexture(root, folder, key, new Uint8ClampedArray(array))
-}
-
-function loadStoredImages(playerId) {
-    let images = db.images;
-    for (let key in images) {
-        function onData(imgData) {
-            applyBufferImageByKey(playerId, key, imgData)
-        }
-        dbs['images'].get(key, onData)
-    }
-}
-
-function loadPlayerStatus(playerId, statusCb) {
-    dbs['players'].get(playerId, statusCb)
-}
-
-function storePlayerActorStatus() {
-    let actor = getPlayerActor();
-    if (actor === null) {
-        console.log("no player actor to store");
-        return;
-    }
-    let statusMap = actor.actorStatus.statusMap;
-    saveActorStatus(statusMap);
 }
 
 function storePlayerStatus() {
@@ -270,16 +156,9 @@ export {
     updateStoresDbVersion,
     storeLocalAccountStatus,
     getLocalAccountStatus,
-    getLocalAccount,
     getLoadedAccount,
     saveActorStatus,
-    saveItemStatus,
     savePlayerStatus,
-    loadActorStatus,
-    loadItemStatus,
-    loadPlayerStatus,
-    loadStoredImages,
-    storePlayerActorStatus,
     storePlayerStatus,
     storeBufferImage
 }

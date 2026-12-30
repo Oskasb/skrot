@@ -1,10 +1,8 @@
 import {poolFetch} from "../../utils/PoolUtils.js";
 import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, removeElementClass} from "./DomUtils.js";
-import {getPlayerActor} from "../../utils/ActorUtils.js";
 import {DomSettings} from "./DomSettings.js";
 import {isFullscreen, needsFullscreenButton, onFullscreenChange, toggleFullscreen} from "../MobileKiosk.js";
-import {remove} from "../../../../../libs/jsm/libs/tween.module.js";
 
 class DomWorldHud {
     constructor() {

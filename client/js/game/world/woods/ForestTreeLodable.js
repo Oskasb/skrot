@@ -4,7 +4,6 @@ import {jsonAsset, loadBatchGeometry} from "../../../application/utils/AssetUtil
 import {groundAt, terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
 import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
-import {registerGroundLodCallback, unregisterGroundLodCallback} from "../../../application/grids/GroundBoundLodBox.js";
 import {MATH} from "../../../application/MATH.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {poolReturn} from "../../../application/utils/PoolUtils.js";

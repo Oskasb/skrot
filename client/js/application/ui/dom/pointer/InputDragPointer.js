@@ -1,18 +1,7 @@
-import {
-    addMouseMoveFunction,
-    addPressEndFunction,
-    addPressStartFunction,
-    pointerEventToMoveX,
-    pointerEventToMoveY,
-    pointerEventToPercentX,
-    pointerEventToPercentY,
-    registerPressStart,
-    translateElement3DPercent
-} from "../DomUtils.js";
+import {addMouseMoveFunction, addPressEndFunction, addPressStartFunction, pointerEventToMoveX, pointerEventToMoveY, registerPressStart, translateElement3DPercent} from "../DomUtils.js";
 import {getFrame} from "../../../utils/DataUtils.js";
 import {MATH} from "../../../MATH.js";
 import {keyToValue} from "../../input/KeyboardState.js";
-import {Vector3} from "../../../../../../libs/three/Three.Core.js";
 import {inputTiming} from "../../config/UiConfig.js";
 
 

@@ -5,7 +5,6 @@ import {getFrame} from "../../application/utils/DataUtils.js";
 import {SimpleStatus} from "../../application/setup/SimpleStatus.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {evt} from "../../application/event/evt.js";
-import {bodyTransformToObj3d} from "../../application/utils/PhysicsUtils.js";
 import {poolFetch, poolReturn} from "../../application/utils/PoolUtils.js";
 
 let tempObj = new Object3D();

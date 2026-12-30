@@ -1,5 +1,5 @@
 import {Fn, transformNormalToView, varyingProperty, vec3} from "../../../../../libs/three/Three.TSL.js";
-import {instanceIndex, max, normalLocal, positionGeometry, positionLocal, time} from "three/tsl";
+import {max, normalLocal, positionGeometry, positionLocal, time} from "three/tsl";
 
 let NORMAL_NODE_VEGETATION = Fn( () => {
     const up = positionLocal.z;

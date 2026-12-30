@@ -2,18 +2,13 @@ import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {Object3D} from "three/webgpu";
 import {MATH} from "../../../application/MATH.js";
-import {
-    applyActiveBulletForce,
-    callBodyActivation, getBodyByPointer,
-    getBodyPointer,
-    rayTest
-} from "../../../application/utils/PhysicsUtils.js";
+import {applyActiveBulletForce, callBodyActivation, getBodyByPointer, rayTest} from "../../../application/utils/PhysicsUtils.js";
 import {activateWorldEffects} from "../../../3d/three/assets/WorldEffect.js";
 import {createGeometryInstance} from "../../../3d/three/assets/GeometryInstance.js";
 import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
-import {getGamePlayer} from "../../../Client.js";
+import "../../../Client.js";
 import {getPhysicsWorldConfig} from "../../../application/physics/PhysicsConfig.js";
 
 const worldCfg = getPhysicsWorldConfig();

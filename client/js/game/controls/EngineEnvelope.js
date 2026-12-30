@@ -12,12 +12,6 @@
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /** Throttle positions where each afterburner stage starts (detents), for UIs. */
-function afterburnerDetents(envelope) {
-	const n = envelope.afterburner.length;
-	const span = 1 - envelope.military;
-	return envelope.afterburner.map((_, i) => envelope.military + (span * i) / n + 1e-4);
-}
-
 /** Target throttle position for a stage: 0 idle, 'military', or 1..n afterburner (middle of its detent band). */
 function throttleForStage(envelope, stage) {
 	if (stage === 'military') return envelope.military;
@@ -64,4 +58,7 @@ function engineState(envelope, throttle, out = {}) {
 	return out;
 }
 
-export { engineState, afterburnerDetents, throttleForStage };
+export {
+    engineState,
+    throttleForStage
+};

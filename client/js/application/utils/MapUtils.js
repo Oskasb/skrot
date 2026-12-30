@@ -1,4 +1,3 @@
-import {ENUMS} from "../ENUMS.js";
 import {getGroundDataArray, getHeightmapData, getTerrainParams} from "../../3d/three/terrain/ComputeTerrain.js";
 
 

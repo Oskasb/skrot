@@ -1,6 +1,5 @@
 import {jointCalls} from "../../../application/utils/ControlUtils.js";
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
-import {WebGLRenderList as influences} from "../../../../../libs/three/renderers/webgl/WebGLRenderLists.js";
 
 class DynamicBone {
     constructor(assetInstance, bone) {

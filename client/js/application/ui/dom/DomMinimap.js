@@ -5,18 +5,10 @@ import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {ENUMS} from "../../ENUMS.js";
 import {PerformanceMonitorUiSystem} from "../gui/systems/PerformanceMonitorUiSystem.js";
-import {isDev} from "../../utils/DebugUtils.js";
-import {getPlayerStatus, getSetting, setPlayerStatus} from "../../utils/StatusUtils.js";
+import {getPlayerStatus, setPlayerStatus} from "../../utils/StatusUtils.js";
 import {DomSettings} from "./DomSettings.js";
-import {
-    addClickFunction,
-    addElementClass,
-    createDivElement,
-    removeDivElement,
-    removeElementClass, transformElement3DPercent,
-    translateElement3DPercent
-} from "./DomUtils.js";
-import {getCameraControls, getGamePlayer} from "../../../Client.js";
+import {addClickFunction, createDivElement, removeDivElement, transformElement3DPercent, translateElement3DPercent} from "./DomUtils.js";
+import {getGamePlayer} from "../../../Client.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig} from "../config/UiConfig.js";
@@ -76,10 +68,6 @@ function calcMapMeterToDivPercent(zoom, worldSize) {
     return MATH.percentify(zoom, worldSize, true);
 }
 
-function calcZoomForSize(size, worldSize)  {
-    return worldSize/size;
-}
-
 function updateMinimapCenter(htmlElement, minimapDiv, statusMap, centerPos, inCombat) {
     statusMap.posX = 'x:'+MATH.numberToDigits(centerPos.x, 1, 4);
     statusMap.posZ = 'z:'+MATH.numberToDigits(centerPos.z, 1, 4);
@@ -97,32 +85,6 @@ function updateMinimapCenter(htmlElement, minimapDiv, statusMap, centerPos, inCo
 
 }
 
-
-function addGridTiles(htmlElement, minimapDiv, statusMap, centerPos, encounterGrid) {
-
-    let tiles = filterForWalkableTiles(encounterGrid.gridTiles, 'walkable');
-    let zoomFactor = calcMapMeterToDivPercent(statusMap.zoom, worldSize);
-    while (tiles.length) {
-        let tile = tiles.pop();
-        let pos = tile.getPos();
-        tempVec2.set((pos.x-centerPos.x)*zoomFactor, (pos.z-centerPos.z)*zoomFactor);
-        let indicator = createDivElement(minimapDiv, 'tile'+tempVec2.x+"_"+tempVec2.y, '', 'indicator_tile')
-        indicator.style.top = 50 + tempVec2.y + '%';
-        indicator.style.left = 50 + tempVec2.x + '%';
-        indicator.style.padding = zoomFactor*0.35+'%';
-        gridTileIndicators.push(indicator);
-    }
-}
-
-function clearGridTiles() {
-    while (gridTileIndicators.length) {
-        removeDivElement(gridTileIndicators.pop())
-    }
-}
-
-function switchCombatMode(htmlElement, minimapDiv, statusMap, centerPos, inCombat) {
-
-}
 
 function indicateTenMeterScale(tenMeterIndicators, htmlElement, minimapDiv, statusMap) {
 
@@ -145,61 +107,6 @@ function indicateTenMeterScale(tenMeterIndicators, htmlElement, minimapDiv, stat
 }
 
 let adventureIndicators = []
-
-function updateActiveAdventures(activeAdventures, htmlElement, minimapDiv, statusMap, centerPos) {
-    while (activeAdventures.length < adventureIndicators.length) {
-        removeDivElement(adventureIndicators.pop())
-    }
-    while (activeAdventures.length > adventureIndicators.length) {
-        let indicator = createDivElement(minimapDiv, 'indicator_adv_'+adventureIndicators.length, '', 'heading')
-        adventureIndicators.push(indicator);
-    }
-
-    let zoom = statusMap.zoom;
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
-    let cursorPos = centerPos;
-    let cfg = mapConfig().minimap;
-
-    for (let i = 0; i < activeAdventures.length; i++) {
-        let adv = activeAdventures[i];
-        let indicator = adventureIndicators[i];
-        let pos = adv.getPos();
-
-        tempVec2.set(pos.x-cursorPos.x, pos.z-cursorPos.z);
-        let distance = tempVec2.length(); // is in units m from cursor (Center of minimap)
-
-        if (distance > cfg.adventureRange) {
-            if (indicator.style.display !== 'none') {
-                indicator.style.display = 'none';
-            }
-        } else {
-            if (indicator.style.display === 'none') {
-                indicator.style.display = 'block';
-            }
-
-            let mapPctX = tempVec2.x*zoomFactor
-            let mapPctZ = tempVec2.y*zoomFactor
-
-            let top = cfg.indicator.offsetTop + mapPctZ * cfg.indicator.scale // + '%';
-            let left = 50 + mapPctX * cfg.indicator.scale // + '%';
-            let angle = 0.74;
-
-            transformElement3DPercent(indicator, left, top, 0, angle);
-
-            let rgba2 = cfg.colors.adventureBorder;
-            let rgba = cfg.colors.adventureFill;
-
-            if (indicator.style.borderColor !== rgba2) {
-                indicator.style.borderColor = rgba2
-            }
-
-                if (indicator.style.backgroundColor !== rgba) {
-                    indicator.style.backgroundColor = rgba;
-                }
-
-        }
-    }
-}
 
 let playerIndicator = null;
 
@@ -483,7 +390,6 @@ class DomMinimap {
             let minimapDiv = htmlElement.call.getChildElement('minimap');
 
 
-            let params = ThreeAPI.getTerrainSystem().getTerrain().call.getTerrainParameters();
         //    worldSize = params.tx_width * params.unitScale;
 
         //    console.log("Update Minimap")

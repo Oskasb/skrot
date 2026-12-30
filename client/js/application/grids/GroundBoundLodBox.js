@@ -1,6 +1,6 @@
 import {Box3} from "three";
 import {Vector2, Vector3} from "three/webgpu";
-import {centerByIndexPos, gridIndexForPos, positionBoxAtIndexPos} from "../utils/GridUtils.js";
+import {centerByIndexPos, positionBoxAtIndexPos} from "../utils/GridUtils.js";
 import {ENUMS} from "../ENUMS.js";
 import {evt} from "../event/evt.js";
 import {MATH} from "../MATH.js";

@@ -1,8 +1,7 @@
 import {MeshPhysicalMaterial, MeshStandardMaterial} from "../../../../../libs/three/materials/Materials.js";
-import {getFrame, getJsonByFileName, getJsonUrlByFileName} from "../../../application/utils/DataUtils.js";
+import {getFrame} from "../../../application/utils/DataUtils.js";
 import {MATH} from "../../../application/MATH.js";
-import {jsonAsset, loadAsset, loadAssetTexture} from "../../../application/utils/AssetUtils.js";
-import {JsonAsset} from "../../../application/load/JsonAsset.js";
+import {jsonAsset, loadAssetTexture} from "../../../application/utils/AssetUtils.js";
 import * as constants from "../../../../../libs/three/constants.js";
 import {MeshLambertNodeMaterial, MeshStandardNodeMaterial, SpriteNodeMaterial} from "three/webgpu";
 import {customTerrainUv, customOceanUv} from "../terrain/ComputeTerrain.js";

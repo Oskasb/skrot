@@ -134,18 +134,9 @@ function poolReturn(entry) {
     pools[entry.constructor.name].returnToExpandingPool(entry)
 }
 
-function poolStats(dataKey, store) {
-    if (!store) store = stats;
-    let expPool = pools[dataKey]
-    store.size = expPool.poolEntryCount();
-    store.added = expPool.count.added;
-    store.active = expPool.count.active
-}
-
 export {
     initPools,
     registerPool,
     poolFetch,
-    poolReturn,
-    poolStats
+    poolReturn
 }

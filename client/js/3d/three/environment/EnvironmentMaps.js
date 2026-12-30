@@ -1,46 +1,6 @@
-import {
-    CubeTextureLoader, EquirectangularReflectionMapping,
-    ImageBitmapLoader,
-    LinearMipmapLinearFilter,
-    Matrix4, Scene, Texture, TextureLoader, Vector3
-} from "../../../../../libs/three/Three.Core.js";
-import {
-    Fn,
-    float,
-    vec3,
-    acos,
-    add,
-    mul,
-    clamp,
-    cos,
-    dot,
-    exp,
-    max,
-    modelViewProjection,
-    normalize,
-    pow,
-    smoothstep,
-    sub,
-    varying,
-    varyingProperty,
-    vec4,
-    cameraPosition,
-    hue,
-    mix,
-    normalWorld,
-    pmremTexture,
-    positionLocal,
-    positionWorld,
-    positionWorldDirection,
-    reference,
-    reflectVector,
-    saturation,
-    uniform,
-    asin, sin, min, vec2, texture
-} from "../../../../../libs/three/Three.TSL.js";
-import {AssetTexture} from "../assets/AssetTexture.js";
+import {EquirectangularReflectionMapping, Matrix4, Scene, Texture, Vector3} from "../../../../../libs/three/Three.Core.js";
+import {float, vec3, acos, add, mul, cos, dot, max, normalize, pow, sub, varying, vec4, hue, mix, pmremTexture, positionLocal, positionWorld, positionWorldDirection, reference, reflectVector, saturation, uniform, min, texture} from "../../../../../libs/three/Three.TSL.js";
 import {loadImageAsset} from "../../../application/utils/DataUtils.js";
-import {SpatialTransition} from "../../../application/utils/SpatialTransition.js";
 import {ScalarTransition} from "../../../application/utils/ScalarTransition.js";
 
 

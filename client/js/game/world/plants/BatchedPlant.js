@@ -1,10 +1,6 @@
-import {Vector2} from "three/webgpu";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {jsonAsset, loadBatchGeometry} from "../../../application/utils/AssetUtils.js";
-import {groundAt, terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
-import {evt} from "../../../application/event/evt.js";
-import {ENUMS} from "../../../application/ENUMS.js";
-import {registerGroundLodCallback, unregisterGroundLodCallback} from "../../../application/grids/GroundBoundLodBox.js";
+import "../../../application/event/evt.js";
 import {MATH} from "../../../application/MATH.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {poolReturn} from "../../../application/utils/PoolUtils.js";
@@ -22,25 +18,7 @@ const lodLevelDebugColors = [
     'BLACK'
 ]
 
-function debugDrawTree(obj3d, lodLevel) {
-    let color = lodLevelDebugColors[lodLevel];
-    let y = terrainAt(obj3d.position);
-    obj3d.position.y = y;
-
-    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:obj3d.position, to:ThreeAPI.getCameraCursor().getPos(), color:color})
-
-}
-
 const groundData = {};
-
-function positionsuitsTree(pos) {
-    groundAt(pos, groundData)
-
-    if (groundData.y > 0.5) {
-        return true;
-    }
-    return false;
-}
 
 const tempObj = new Object3D();
 

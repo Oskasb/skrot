@@ -1,15 +1,5 @@
 import {poolFetch} from "../../../utils/PoolUtils.js";
-import {
-    addMouseMoveFunction,
-    addPressEndFunction,
-    addPressStartFunction,
-    pointerEventToPercentX,
-    pointerEventToPercentY,
-    placeLeverMark,
-    translateElement3DPercent
-} from "../DomUtils.js";
-import {MATH} from "../../../MATH.js";
-import {getFrame} from "../../../utils/DataUtils.js";
+import {placeLeverMark, translateElement3DPercent} from "../DomUtils.js";
 import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
 
 // Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's

@@ -2,13 +2,7 @@ import {updateKeyState} from "../input/KeyboardState.js";
 import {getSetting} from "../../utils/StatusUtils.js";
 import {MATH} from "../../MATH.js";
 import {uiTiming} from "../config/UiConfig.js";
-import {
-    addClickFunction,
-    buildCssTransform,
-    createDivElement, createIframeElement, removeIframeElement,
-    getElementById, getRefDiv, removeElement,
-    removeElementChildren, rootFontSize
-} from "./DomUtils.js";
+import {addClickFunction, buildCssTransform, createDivElement, createIframeElement, removeIframeElement, getElementById, removeElement, removeElementChildren, rootFontSize} from "./DomUtils.js";
 
 let index = 0;
 

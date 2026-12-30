@@ -1,7 +1,5 @@
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {activateParticleEffectConfig, updateEmitterGain} from "./NodeParticles.js";
-import {getFrame} from "../../../application/utils/DataUtils.js";
-import {MATH} from "../../../application/MATH.js";
 import {Object3D, Vector3} from "three/webgpu";
 
 const tempVec = new Vector3();

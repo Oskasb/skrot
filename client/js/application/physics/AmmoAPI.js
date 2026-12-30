@@ -2,7 +2,6 @@ import {AmmoFunctions} from "./AmmoFunctions.js";
 import {evt} from "../event/evt.js";
 import {ENUMS} from "../ENUMS.js";
 import {loadModelAsset} from "../utils/DataUtils.js";
-import {getGroupMesh} from "../utils/ModelUtils.js";
 import {getBodyPointer, unregisterBodyActivator} from "../utils/PhysicsUtils.js";
 import {MATH} from "../MATH.js";
 import {requestPhysicsConfig} from "./PhysicsConfigLoader.js";
@@ -159,10 +158,6 @@ class AmmoAPI {
         ammoFunctions.enableBodySimulation(body);
     };
 
-    getBodyAABB(body, box3) {
-        ammoFunctions.fitBodyAABB(body, box3.min, box3.max)
-    }
-
     testBodyRelaxing(body) {
         return ammoFunctions.testDeactivation(body)
     }
@@ -228,18 +223,6 @@ class AmmoAPI {
     };
 
 
-    applyForceToActor = function(forceVec3, actor, randomize) {
-        ammoFunctions.applyForceToBodyWithMass(forceVec3, actor.getPhysicsBody(), actor.physicalPiece.getPhysicsPieceMass(), randomize)
-    };
-
-    relaxSimulatingBody = function(body) {
-        ammoFunctions.relaxBodySimulation(body);
-    };
-
-    changeBodyDamping = function(body, dampingV, dampingA) {
-        ammoFunctions.applyBodyDamping(body, dampingV, dampingA);
-    };
-
     setBodyPosition = function(body, posVec) {
         ammoFunctions.setBodyPosition(body, posVec);
     };
@@ -257,15 +240,6 @@ class AmmoAPI {
 
         ammoFunctions.setBodyVel(body, velVec);
 
-    };
-
-    triggerPhysicallyActive = function(body) {
-        return ammoFunctions.enableBodySimulation(body);
-        //  actor.getPhysicsBody().activate();
-    };
-
-    isPhysicallyActive = function(body) {
-        return ammoFunctions.getBodyActiveState(body);
     };
 
     raycastPhysicsWorld = function(position, direction, hitPositionStore, hitNormalStore, debugDraw, staticOnly) {
@@ -295,15 +269,6 @@ class AmmoAPI {
     getAuxVector3() {
         return ammoFunctions.getAuxVector();
     }
-
-    getAmmoStatus() {
-        return status;
-    }
-
-    applyAmmoTransformToObj3d(trx, obj3d) {
-
-    }
-
 
 }
 

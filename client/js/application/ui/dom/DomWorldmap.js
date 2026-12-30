@@ -3,7 +3,6 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {ENUMS} from "../../ENUMS.js";
-import {bodyTransformToObj3d, getBodyPointer, getPhysicalWorld} from "../../utils/PhysicsUtils.js";
 import {generateActiveWorldMap} from "../../utils/MapUtils.js";
 import {getPlayerStatus} from "../../utils/StatusUtils.js";
 import {evt} from "../../event/evt.js";
@@ -47,25 +46,12 @@ let estateDivs = [];
 let visibleAdvs = [];
 let visibleNodes = [];
 
-function posIsVisible(pos) {
-    if(pos.x > minX && pos.x < maxX) {
-        if (pos.z > minZ && pos.z < maxZ) {
-            return true;
-        }
-    }
-    return false;
-}
-
 let indicatedAdventures = [];
 let advIndicators = [];
 
 
 function calcMapMeterToDivPercent(zoom, worldSize) {
     return MATH.percentify(zoom, worldSize, true);
-}
-
-function calcZoomForSize(size, worldSize)  {
-    return worldSize/size;
 }
 
 function axisPosToPercent(axisPos) {
@@ -447,7 +433,6 @@ class DomWorldmap {
 
         let update = function() {
             let cursorPos =  ThreeAPI.getCameraCursor().getLookAroundPoint();
-            let params = ThreeAPI.getTerrainSystem().getTerrain().call.getTerrainParameters();
         //    worldSize = params.tx_width * params.unitScale;
             statusMap.posX = 'x:'+MATH.decimalify(cursorPos.x, 100);
             statusMap.posZ = 'z:'+MATH.decimalify(cursorPos.z, 100);
