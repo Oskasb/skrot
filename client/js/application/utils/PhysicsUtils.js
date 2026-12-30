@@ -591,7 +591,7 @@ function calcBoxSubmersion(height, size) {
 
 function bodyForObj3dByParams(obj3d, params, bodyCb) {
     MATH.rotObj3dToArray(obj3d, tempRot)
-    AmmoAPI.setupRigidBody(obj3d, params.shape, params.mass, params.friction, zero, tempRot, params.scale, params.assetId, params.convex, params.children, bodyCb)
+    AmmoAPI.setupRigidBody(obj3d, params.shape, params.mass, params.friction, zero, tempRot, params.scale, params.assetId, params.convex, params.children, bodyCb, params)
 }
 
 function applyActiveBulletForce(activeBullet, position, velocity, body) {

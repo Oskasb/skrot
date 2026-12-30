@@ -5,6 +5,7 @@ import {loadModelAsset} from "../utils/DataUtils.js";
 import {getGroupMesh} from "../utils/ModelUtils.js";
 import {getBodyPointer, unregisterBodyActivator} from "../utils/PhysicsUtils.js";
 import {MATH} from "../MATH.js";
+import {requestPhysicsConfig} from "./PhysicsConfigLoader.js";
 
 "use strict";
 
@@ -14,14 +15,6 @@ let world;
 let bodyIndex = [];
 
 
-
-let STATE = {
-    ACTIVE : 1,
-    ISLAND_SLEEPING : 2,
-    WANTS_DEACTIVATION : 3,
-    DISABLE_DEACTIVATION : 4,
-    DISABLE_SIMULATION : 5
-}
 
 let status = {
     bodyCount:0,
@@ -52,6 +45,7 @@ class AmmoAPI {
 
     initPhysics = function() {
         world = ammoFunctions.createPhysicalWorld();
+        requestPhysicsConfig(); // the physics config docs, as soon as the data index has loaded
         return world;
     };
 
@@ -115,7 +109,9 @@ class AmmoAPI {
         loaded();
     }
 
-    setupRigidBody = function(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, bodyReadyCB) {
+    // material (optional): restitution, damping and angular_damping of the body (a physical doc shape); unset values
+    // fall back to the physics_world body defaults.
+    setupRigidBody = function(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, bodyReadyCB, material) {
 
         let onReady = function(body, bdCfg) {
 /*
@@ -135,21 +131,21 @@ class AmmoAPI {
             let loadedBuffer = ammoFunctions.getGeometryBuffer(assetId)
 
             if (loadedBuffer) {
-                ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady);
+                ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
             } else {
 
                 function onModel(model) {
                     console.log("physics buffer model", model.scene);
                     let mesh = model.scene.children[0];
                     window.AmmoAPI.registerGeoBuffer(assetId, mesh.geometry.attributes.position.array)
-                    ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady);
+                    ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
                 }
                 loadModelAsset(assetId, onModel)
             }
 
 
         } else {
-            ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady);
+            ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
         }
 
     };
@@ -219,6 +215,7 @@ class AmmoAPI {
     }
 
     updatePhysicsSimulation = function(dt) {
+        requestPhysicsConfig(); // no-op once requested; the world is made before the data index loads
         status.updateTime = ammoFunctions.updatePhysicalWorld(world, dt)
     };
 

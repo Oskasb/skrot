@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:FlightSchedule",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T18:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "flight_schedule_f14",
+    "slats": {"pitchInputAbove": 0.1, "machBelow": 0.6},
+    "canards": {"machMin": 0.6, "machMax": 1.7, "pitchGain": 2},
+    "sweep": {"machStart": 0.5, "machFull": 0.95},
+    "flaps": {
+      "steps": [
+        {"machBelow": 0.001, "value": 1},
+        {"machBelow": 0.02, "value": 1.1},
+        {"machBelow": 0.22, "value": 1},
+        {"machBelow": 0.3, "value": 0.5}
+      ],
+      "otherwise": 0
+    }
+  }
+}

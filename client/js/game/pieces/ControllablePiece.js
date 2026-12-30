@@ -12,6 +12,7 @@ import {PieceLightTexture} from "./PieceLightTexture.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {MATH} from "../../application/MATH.js";
 import {ENUMS} from "../../application/ENUMS.js";
+import {loadConfigDoc} from "../../application/physics/PhysicsConfigLoader.js";
 
 let tempArray = [];
 
@@ -150,6 +151,14 @@ class ControllablePiece {
 
         function onData(json) {
             _this.json = json;
+
+            // The flight schedule (game:FlightSchedule) the status processor applies; pieces without one skip it.
+            _this.flightSchedule = null;
+            if (json['flightSchedule']) {
+                loadConfigDoc(json['flightSchedule'], function(schedule) {
+                    _this.flightSchedule = schedule;
+                });
+            }
             if (json.inputs) {
                 for (let i = 0; i < json.inputs.length; i++) {
                     attachInput(json.inputs[i])

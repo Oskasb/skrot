@@ -224,6 +224,10 @@ class StructureShape{
                     info.dynamicMass = cfg['mass']*volume;
                     bodyParams.mass = info.dynamicMass;
                     bodyParams.friction = cfg['friction'];
+                    // Optional material of the physical shape doc (unset: the physics_world body defaults).
+                    bodyParams.restitution = cfg['restitution'];
+                    bodyParams.damping = cfg['damping'];
+                    bodyParams.angular_damping = cfg['angular_damping'];
                     bodyParams.scale = cfg['scale'];
                     bodyParams.assetId = cfg['asset'] || null;
                     bodyParams.convex = cfg['convex'] || false;

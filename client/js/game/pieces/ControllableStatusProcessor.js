@@ -1,9 +1,67 @@
 import {ENUMS} from "../../application/ENUMS.js";
 import {MATH} from "../../application/MATH.js";
 import {Quaternion, Vector3} from "../../../../libs/three/Three.Core.js";
+import {machAtAltitude} from "../../application/physics/Atmosphere.js";
 
 let tempQuat = new Quaternion();
 let tempVec = new Vector3();
+
+// A piece's flight schedule (game:FlightSchedule, its Piece doc's flightSchedule): instance statuses set from the
+// Mach number and the stick, read by the piece's dynamics. A piece without one (or before it loads) skips it.
+function applyFlightSchedule(controllable, assetStatus, mach) {
+    const schedule = controllable.flightSchedule;
+    if (!schedule) return;
+
+    // A piece with a brake control (INPUT_BRAKE) sets STATUS_BRAKE from it; the auto-brake is for the others.
+    const autoBrake = schedule['autoBrake'];
+    if (autoBrake && !controllable.controlStates['INPUT_BRAKE']) {
+        const throttle = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_THROTTLE);
+        if (throttle < autoBrake.throttleBelow) {
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, (autoBrake.throttleBelow - throttle)*autoBrake.gain);
+        } else {
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0);
+        }
+    }
+    const pitchInput = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_PITCH_INPUT);
+
+    const slats = schedule['slats'];
+    if (slats) {
+        if (pitchInput > slats.pitchInputAbove && mach < slats.machBelow) {
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1);
+        } else {
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 0);
+        }
+    }
+
+    // Set only inside the Mach range (it holds its last value outside it), and not clamped: the game called
+    // MATH.clamp without bounds here, which returns the value unchanged.
+    const canards = schedule['canards'];
+    if (canards && MATH.valueIsBetween(mach, canards.machMin, canards.machMax)) {
+        assetStatus.setStatusKey(ENUMS.InstanceStatus.CANARD_ENGAGE, Math.abs(pitchInput)*canards.pitchGain);
+    }
+
+    const sweep = schedule['sweep'];
+    if (sweep) {
+        if (mach > sweep.machStart) {
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.SWEEP_ENGAGE, MATH.clamp(MATH.calcFraction(sweep.machStart, sweep.machFull, mach), 0, 1));
+        } else {
+            assetStatus.setStatusKey(ENUMS.InstanceStatus.SWEEP_ENGAGE, 0);
+        }
+    }
+
+    // The first step whose machBelow is above the Mach number gives the flap setting; past the last, otherwise.
+    const flaps = schedule['flaps'];
+    if (flaps) {
+        let value = flaps.otherwise;
+        for (let i = 0; i < flaps.steps.length; i++) {
+            if (mach < flaps.steps[i].machBelow) {
+                value = flaps.steps[i].value;
+                break;
+            }
+        }
+        assetStatus.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, value);
+    }
+}
 
 function sampleSpatialState(controllable) {
     let rootNode = controllable.getObj3d();
@@ -29,54 +87,12 @@ function sampleSpatialState(controllable) {
         const ammoVel = controllable.assetInstance.getObj3d().userData.body.getLinearVelocity();
         const assetStatus = controllable.assetInstance.status;
         tempVec.set(ammoVel.x(), ammoVel.y(), ammoVel.z());
-        const mach = MATH.mpsAtAltToMach(assetStatus.getStatus(ENUMS.InstanceStatus.SPEED_AIR), rootNode.position.y)
+        const mach = machAtAltitude(assetStatus.getStatus(ENUMS.InstanceStatus.SPEED_AIR), rootNode.position.y)
         controllable.setStatusKey(ENUMS.ControllableStatus.SPEED_MACH, MATH.numberToDigits(mach, 2, 2));
         controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_SPEED, MATH.numberToDigits(MATH.mpsToKmph(assetStatus.getStatus(ENUMS.InstanceStatus.SPEED_AIR)), 0));
         controllable.setStatusKey(ENUMS.ControllableStatus.STATUS_CLIMB_RATE, MATH.numberToDigits(ammoVel.y(), 1, 1));
 
-        // Pieces with a brake control (INPUT_BRAKE) set STATUS_BRAKE from it; others brake when the throttle is low.
-        if (!controllable.controlStates['INPUT_BRAKE']) {
-            const throttle = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_THROTTLE);
-            if (throttle < 0.4) {
-                assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, (0.4 - throttle)*2);
-            } else {
-                assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0);
-            }
-        }
-        const pitchInput = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_PITCH_INPUT);
-
-        if (pitchInput > 0.1) {
-            if (mach < 0.6) {
-                assetStatus.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1);
-            } else {
-                assetStatus.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 0);
-            }
-        } else {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 0);
-        }
-
-        if (MATH.valueIsBetween(mach, 0.6, 1.7)) {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.CANARD_ENGAGE, MATH.clamp(Math.abs(pitchInput)*2), 0, 1);
-        }
-
-        if (mach > 0.5) {
-            const sweep = MATH.clamp(MATH.calcFraction(0.5, 0.95, mach), 0, 1);
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.SWEEP_ENGAGE, sweep);
-        } else {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.SWEEP_ENGAGE, 0);
-        }
-
-        if (mach < 0.001) {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1);
-        } else if (mach < 0.02) {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1.1);
-        } else if (mach < 0.22) {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1.0);
-        } else if (mach < 0.3) {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 0.5);
-        } else {
-            assetStatus.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 0);
-        }
+        applyFlightSchedule(controllable, assetStatus, mach);
 
     }
 

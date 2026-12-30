@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "physical_pv_9031",
+    "buoyancy_force": 100000,
     "buoyancy": [
       {"pos": [0, 0, 4], "size": 1.4},
       {"pos": [0, 0, -4], "size": 1.4},
@@ -31,7 +32,9 @@
     ],
     "tuning": {
       "front": {"max_sus_force": 180000, "sus_length": 0.65, "radius": 0.45},
-      "main":  {"max_sus_force": 180000, "sus_length": 0.65, "radius": 0.45}
+      "main":  {"max_sus_force": 180000, "sus_length": 0.65, "radius": 0.45},
+      "friction_slip": 3, "damping_relaxation": 6, "damping_compression": 2.7, "roll_influence": 0.1,
+      "travel_cm": 32.5
     },
     "shapes": [
       {

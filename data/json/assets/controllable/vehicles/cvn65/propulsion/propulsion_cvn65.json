@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Propulsion",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T18:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "propulsion_cvn65",
+    "type": "screw",
+    "force": 9999999,
+    "forcePoint": [0, -4, 140]
+  }
+}

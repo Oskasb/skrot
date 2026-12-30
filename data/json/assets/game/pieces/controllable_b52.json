@@ -8,6 +8,7 @@
     "id": "controllable_b52",
     "label": "B52",
     "controllable": "vehicle_b52",
+    "flightSchedule": "flight_schedule_jet",
     "ui": [
       "controllable_b52__ui_flight_stick",
       "controllable_b52__ui_yaw_pedals",

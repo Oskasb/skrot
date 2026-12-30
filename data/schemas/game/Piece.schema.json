@@ -57,6 +57,8 @@
             "additionalProperties": false
           }
         },
+        "carrierPropulsion": {"type": "string", "$refSchema": "urn:skrot:vehicles:Propulsion", "description": "A carrier thrust, applied by CarrierControl at the propulsion forcePoint (not an engine on a point)."},
+        "flightSchedule": {"type": "string", "$refSchema": "urn:skrot:game:FlightSchedule", "description": "Slats, canards, wing sweep, flaps and auto-brake set by Mach number; without it the piece has none."},
         "lightTexture": {"type": "string", "$refSchema": "urn:skrot:visuals:LightTexture", "description": "Lamps and cockpit screens drawn on the vehicle's lights texture."}
       },
       "required": ["id", "label", "controllable", "ui", "inputs", "controls"],

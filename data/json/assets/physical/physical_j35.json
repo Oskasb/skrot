@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "physical_j35",
+    "buoyancy_force": 100000,
     "buoyancy": [
       {"pos": [0, 0, 4], "size": 1.4},
       {"pos": [0, 0, -4], "size": 1.4},
@@ -28,7 +29,9 @@
     ],
     "tuning": {
       "front": {"sus_stiffness": 70, "max_sus_force": 72410000,  "sus_length": 0.9, "radius": 0.4},
-      "main":  {"sus_stiffness": 110, "max_sus_force": 285950000,  "sus_length": 0.8, "radius": 0.5}
+      "main":  {"sus_stiffness": 110, "max_sus_force": 285950000,  "sus_length": 0.8, "radius": 0.5},
+      "friction_slip": 3, "damping_relaxation": 6, "damping_compression": 2.7, "roll_influence": 0.1,
+      "travel_cm": 40
     },
     "shapes": [
       {

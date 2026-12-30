@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Scenario",
-  "description": "Documents in assets/game/scenarios.",
+  "description": "Documents in assets/game/scenarios. A scenario is applied from the carrier's scenario buttons (GameScenario). scenario_start is not one of them: its first controllable is the host carrier, which Client.js spawns at its pos and rot when the game starts.",
   "$comment": "Generated from 8 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
@@ -16,6 +16,7 @@
         },
         "terrain": {"description": "Load the world: true for the default world (world_main), or the id of a world:World.", "oneOf": [{"type": "boolean"}, {"type": "string", "$refSchema": "urn:skrot:world:World"}]},
         "edit_mode": {"type": "boolean"},
+        "edit_weapon": {"type": "string", "$refSchema": "urn:skrot:game:Weapon", "description": "Edit mode: the weapon whose WeaponCannon attachment the camera fires with the trigger (without it cannon_vulcan)."},
         "keep_ui": {"type": "boolean"}
       },
       "required": ["id", "controllables"],

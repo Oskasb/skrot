@@ -3,20 +3,22 @@ import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.j
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {setBodyVelocity, transformBody} from "../../../application/utils/PhysicsUtils.js";
+import {COLLISION_FLAGS} from "../../../application/physics/AmmoConstants.js";
 
 // A missile on a hardpoint (Weapon attachment "WeaponMissile"). While loaded the missile is only its model, a child of
 // the carrier's visual at the hardpoint's place (so the scene graph moves it with the carrier, in step with it in
 // every frame): no physics body, no flight model. On release the missile piece (options.piece, e.g.
 // controllable_aim54) is spawned at the hardpoint with the hardpoint's orientation and velocity and flies on its own,
 // motor lit for options.burn seconds; it collides with nothing for options.release seconds, clear of the carrier, and
-// is removed from the world options.lifetime seconds after release. The model on the hardpoint goes once the spawned
+// is removed from the world options.lifetime seconds after release. These times are physics time (summed in a physics
+// step callback), so a paused or slowed simulation holds them too. The model on the hardpoint goes once the spawned
 // missile is there.
 //
 // The hardpoints of a piece form its missile rack: a trigger press goes to every missile hardpoint in the same frame,
 // and only the first one still loaded (in the order the trigger lists them) releases its missile. One press, one
 // missile.
 
-const CF_NO_CONTACT_RESPONSE = 4;
+const CF_NO_CONTACT_RESPONSE = COLLISION_FLAGS.CF_NO_CONTACT_RESPONSE;
 const euler = new Euler();
 const tempObj = new Object3D();
 const pointMatrix = new Matrix4();
@@ -44,7 +46,7 @@ class WeaponMissile {
             visual: null,
             loaded: false,
             triggerActive: false,
-            release: 0.5,
+            release: 0.6,
             burn: 30,
             lifetime: 60
         };
@@ -108,9 +110,28 @@ class WeaponMissile {
                 removeVisual(visual);
                 if (info.visual === visual) info.visual = null;
                 flying.setInputTargetState('INPUT_POWER', 1);
-                setTimeout(function() { setContactResponse(flying.getAmmoBody(), true); }, info.release * 1000);
-                setTimeout(function() { flying.setInputTargetState('INPUT_POWER', 0); }, info.burn * 1000);
-                setTimeout(function() { flying.closeControllablePiece(); }, info.lifetime * 1000);
+                const release = info.release;
+                const burn = info.burn;
+                const lifetime = info.lifetime;
+                let age = 0;
+                let colliding = false;
+                let burning = true;
+                function flightStep(stepTime) {
+                    age += stepTime;
+                    if (!colliding && age >= release) {
+                        colliding = true;
+                        setContactResponse(flying.getAmmoBody(), true);
+                    }
+                    if (burning && age >= burn) {
+                        burning = false;
+                        flying.setInputTargetState('INPUT_POWER', 0);
+                    }
+                    if (age >= lifetime) {
+                        AmmoAPI.unregisterPhysicsStepCallback(flightStep);
+                        flying.closeControllablePiece();
+                    }
+                }
+                AmmoAPI.registerPhysicsStepCallback(flightStep);
             }
         }
 
@@ -118,7 +139,7 @@ class WeaponMissile {
             info.point = dynPoint;
             info.carrier = carrier;
             info.piece = opts.piece;
-            info.release = opts.release ?? 0.5;
+            info.release = opts.release ?? 0.6;
             info.burn = opts.burn ?? 30;
             info.lifetime = opts.lifetime ?? 60;
             load();

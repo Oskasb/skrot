@@ -8,6 +8,7 @@
     "id": "controllable_f14",
     "label": "F14",
     "controllable": "vehicle_f14",
+    "flightSchedule": "flight_schedule_f14",
     "ui": [
       "controllable_f14__ui_flight_stick",
       "controllable_f14__ui_yaw_pedals",

@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "surface_pv9031_fuselage",
+    "root": true,
     "size": [2, 1, 2]
   }
 }

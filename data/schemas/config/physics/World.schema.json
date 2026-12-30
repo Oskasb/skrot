@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Physics World",
+  "description": "The physics world (client/js/application/physics/PhysicsConfig.js, read by AmmoFunctions and PhysicsLodGrid): gravity, the fixed step, sleeping and deactivation thresholds, the default body and terrain materials and the physics activation grid. The client has the same values as code defaults and applies the doc when it loads (and on every reload).",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "gravity": {"type": "number", "description": "Gravity along world Y, m/s² (negative is down). Also used for the G-force status and the bullet drop."},
+        "step": {
+          "type": "object",
+          "properties": {
+            "time": {"type": "number", "exclusiveMinimum": 0, "description": "Fixed physics step, seconds. Step callbacks get this as their dt."},
+            "maxSubSteps": {"type": "integer", "minimum": 1, "description": "Bullet sub steps per step (stepSimulation maxSubSteps)."},
+            "maxCatchUpSteps": {"type": "integer", "minimum": 0, "description": "Steps taken in one frame to catch up with the render clock; past this the physics clock jumps forward."}
+          },
+          "required": ["time", "maxSubSteps", "maxCatchUpSteps"],
+          "additionalProperties": false
+        },
+        "sleep": {
+          "type": "object",
+          "description": "Bullet sleeping thresholds of dynamic bodies.",
+          "properties": {
+            "linear": {"type": "number", "minimum": 0, "description": "Linear sleeping threshold, m/s."},
+            "angular": {"type": "number", "minimum": 0, "description": "Angular sleeping threshold, rad/s."}
+          },
+          "required": ["linear", "angular"],
+          "additionalProperties": false
+        },
+        "deactivation": {
+          "type": "object",
+          "description": "When a body asked to relax leaves the simulation.",
+          "properties": {
+            "maxSpeed": {"type": "number", "minimum": 0, "description": "Above this speed (sum of the absolute velocity axes) the body stays simulated."},
+            "maxMotion": {"type": "number", "minimum": 0, "description": "Below this speed plus spin (sums of absolute axes) the body is taken out of the simulation."}
+          },
+          "required": ["maxSpeed", "maxMotion"],
+          "additionalProperties": false
+        },
+        "body": {
+          "type": "object",
+          "description": "Material of rigid bodies. A shape of a physics:PhysicalBody can override these.",
+          "properties": {
+            "restitution": {"type": "number", "minimum": 0},
+            "damping": {"type": "number", "minimum": 0, "description": "Linear damping."},
+            "angularDamping": {"type": "number", "minimum": 0},
+            "friction": {"type": "number", "minimum": 0}
+          },
+          "required": ["restitution", "damping", "angularDamping", "friction"],
+          "additionalProperties": false
+        },
+        "terrain": {
+          "type": "object",
+          "description": "Material and collision margin of the terrain heightfield bodies.",
+          "properties": {
+            "friction": {"type": "number", "minimum": 0},
+            "restitution": {"type": "number", "minimum": 0},
+            "damping": {"type": "number", "minimum": 0, "description": "Linear and angular damping."},
+            "margin": {"type": "number", "minimum": 0, "description": "Collision margin, metres; the body is lowered by it."}
+          },
+          "required": ["friction", "restitution", "damping", "margin"],
+          "additionalProperties": false
+        },
+        "lodGrid": {
+          "type": "object",
+          "description": "Physics activation grid: a probe (aircraft, bullet) activates its cell and the 8 around it.",
+          "properties": {
+            "cellSize": {"type": "number", "exclusiveMinimum": 0, "description": "Cell side, metres. A change on reload applies to cells registered after it."},
+            "activationFrames": {"type": "integer", "minimum": 1, "description": "Frames a probed cell stays active."}
+          },
+          "required": ["cellSize", "activationFrames"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "gravity", "step", "sleep", "deactivation", "body", "terrain", "lodGrid"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

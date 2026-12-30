@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "physical_b52",
+    "buoyancy_force": 100000,
     "buoyancy": [
       {"pos": [0, 0, 4], "size": 1.4},
       {"pos": [0, 0, -4], "size": 1.4},
@@ -31,7 +32,9 @@
     ],
     "tuning": {
       "front": {"max_sus_force": 7950000, "sus_length": 4.2, "radius": 0.7},
-      "main":  {"max_sus_force": 7950000, "sus_length": 4.2, "radius": 0.7}
+      "main":  {"max_sus_force": 7950000, "sus_length": 4.2, "radius": 0.7},
+      "friction_slip": 3, "damping_relaxation": 6, "damping_compression": 2.7, "roll_influence": 0.1,
+      "travel_cm": 210
     },
     "shapes": [
       {

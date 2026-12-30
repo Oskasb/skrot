@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:physics:Atmosphere",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T18:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "atmosphere",
+    "speedOfSound": 340.3,
+    "machByAlt": [[0, 1], [12200, 0.867], [12200, 0.867], [20000, 0.867], [32000, 0.88]],
+    "waterDensity": 1025
+  }
+}

@@ -1,9 +1,27 @@
 import {AmmoVehicleProcessor} from "./AmmoVehicleProcessor.js";
+import {ACTIVATION_STATE} from "./AmmoConstants.js";
 
 let wheelsMat = [
     [-0.1, 0.0, 1], [0.1, 0.0, 1],
     [-1, 0.0, -1], [1, 0.0, -1]
 ];
+
+// Wheel tuning defaults; a physical doc's tuning block overrides them (front/main per wheel set, the rest for all
+// wheels). The doc values of every vehicle equal these where they are written out.
+const WHEEL_DEFAULTS = {
+    sus_length: 2.6,            // suspension rest length, m (front/main sus_length)
+    radius: 0.5,                // wheel radius, m (front/main radius)
+    mass: 200000,               // sizes the default max suspension force, used only without max_sus_force
+    sus_stiffness: 25,          // main sus_stiffness; every wheel uses main's
+    friction_slip: 3,
+    damping_relaxation: 6,
+    damping_compression: 2.7,
+    roll_influence: 0.1,
+    travel_per_length: 50,      // max suspension travel cm = main sus_length * this, unless tuning travel_cm
+    // Vehicle tuning values that every wheel overwrites (damping_relaxation/compression above): kept as they were.
+    suspension_damping: 2.7,
+    suspension_compression: 4.4
+};
 
 class AmmoVehicle {
     constructor(physicsWorld, body, wheelsCfg, tuningCfg) {
@@ -14,44 +32,42 @@ class AmmoVehicle {
         let height = 1;
         let length = 5;
         let clearance = 2;
-        let mass = 200000
+        const tuningValue = (key) => typeof tuningCfg[key] === 'number' ? tuningCfg[key] : WHEEL_DEFAULTS[key];
 
-        let wOpts = {};
-
-        let DISABLE_DEACTIVATION = 4;
+        let mass = tuningValue('mass')
 
         let wheelMatrix =  wheelsMat;
 
         let maxSusForce = (mass * 10 / wheelsCfg.length) * 10;
-        let susStiffness = 25; // wheelMatrix.length;
+        let susStiffness = WHEEL_DEFAULTS.sus_stiffness; // wheelMatrix.length;
 
-        let frictionSlip = 3;
+        let frictionSlip = tuningValue('friction_slip');
 
-        let suspensionDamping = wOpts.suspensionDamping || 2.7;
-        let dampingRelaxation = wOpts.dampingRelaxation || 6;
-        let dampingCompression = wOpts.dampingCompression || 2.7;
+        let suspensionDamping = WHEEL_DEFAULTS.suspension_damping;
+        let dampingRelaxation = tuningValue('damping_relaxation');
+        let dampingCompression = tuningValue('damping_compression');
 
-        let rollInfluence = wOpts.rollInfluence || 0.1;
-        let radius = wOpts.radius || 0.5;
+        let rollInfluence = tuningValue('roll_influence');
+        let radius = WHEEL_DEFAULTS.radius;
 
         let wheelY = -height / 2 + radius - clearance;
 
 
-        body.setActivationState(DISABLE_DEACTIVATION);
+        body.setActivationState(ACTIVATION_STATE.DISABLE_DEACTIVATION);
 
 
         let mainTuning = tuningCfg['main']
 
 
 
-        let suspensionCompression = wOpts.suspensionCompression || 4.4;
-        let suspensionRestLength = mainTuning['sus_length'] || 2.6;
+        let suspensionCompression = WHEEL_DEFAULTS.suspension_compression;
+        let suspensionRestLength = mainTuning['sus_length'] || WHEEL_DEFAULTS.sus_length;
 
 
         maxSusForce = mainTuning['max_sus_force'] || maxSusForce
-        let suspLength = mainTuning['sus_length'] || 2.6;
+        let suspLength = mainTuning['sus_length'] || WHEEL_DEFAULTS.sus_length;
         susStiffness = mainTuning['sus_stiffness'] || susStiffness
-        let suspensionTravelCm = suspLength * 50;
+        let suspensionTravelCm = typeof tuningCfg['travel_cm'] === 'number' ? tuningCfg['travel_cm'] : suspLength * WHEEL_DEFAULTS.travel_per_length;
         let wheelTuning = new Ammo.btVehicleTuning();
         wheelTuning.set_m_maxSuspensionTravelCm(suspensionTravelCm);
         wheelTuning.set_m_maxSuspensionForce(maxSusForce);
@@ -84,16 +100,16 @@ class AmmoVehicle {
 
             let isFront = wheelCfg['front'] || false;
 
-            suspensionRestLength = mainTuning['sus_length'] || 2.6;
+            suspensionRestLength = mainTuning['sus_length'] || WHEEL_DEFAULTS.sus_length;
             maxSusForce = mainTuning['max_sus_force'] || maxSusForce;
 
             if (isFront) {
                 let frontTuning = tuningCfg['front']
-                suspensionRestLength = frontTuning['sus_length'] || 2.6;
+                suspensionRestLength = frontTuning['sus_length'] || WHEEL_DEFAULTS.sus_length;
                 maxSusForce = frontTuning['max_sus_force'] || maxSusForce
-                radius = frontTuning['radius'] || 0.5;
+                radius = frontTuning['radius'] || WHEEL_DEFAULTS.radius;
             } else {
-                radius = mainTuning['radius'] || 0.5;
+                radius = mainTuning['radius'] || WHEEL_DEFAULTS.radius;
             }
 
 

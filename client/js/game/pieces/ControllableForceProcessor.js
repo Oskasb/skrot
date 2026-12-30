@@ -32,6 +32,25 @@ let localDrag = new Vector3();
 let localSlip = new Vector3();
 let localUp = new Vector3();
 
+// Aerodynamic constants of a surface (vehicles:Surface); a surface doc can set each. The torque boost is read from
+// the root surface (the one with root: true, which also gives the frame the other surfaces are measured in).
+const SURFACE_AERO_DEFAULTS = {
+    liftFactor: 1.2,    // lift = liftFactor * curveLift(aoa) * v² * area * density
+    inducedDrag: 4.5,   // induced drag = lift² / (inducedDrag * density * v² * span * 3.14)
+    baseDrag: 0.1,      // base drag = span * height * v² * density * baseDrag
+    torqueBoost: {input: 1000, speed: 200} // TORQUE_BOOST setting: mass * (input * boost + speed * |v|/√2)
+};
+
+function surfaceAero(surface, key) {
+    const value = surface.json[key];
+    return typeof value === 'number' ? value : SURFACE_AERO_DEFAULTS[key];
+}
+
+function torqueBoostOf(surface, key) {
+    const boost = surface && surface.json['torqueBoost'];
+    return boost && typeof boost[key] === 'number' ? boost[key] : SURFACE_AERO_DEFAULTS.torqueBoost[key];
+}
+
 class ControllableForceProcessor {
     constructor(controllablePiece) {
 
@@ -144,15 +163,15 @@ class ControllableForceProcessor {
             let addUpForce = mass*MATH.curveQuad(getSetting(ENUMS.Settings.ADD_SURFACE_UP_FORCE) * 0.01);
 
 
-        //    let fuselage = null;
+            let rootSurface = null;
 
             for (let key in surfaces) {
-            //    let surface = surfaces[key];
+                let surface = surfaces[key];
                 let point = controllablePiece.getDynamicPoint(key);
                 if (point) {
-                    if (key === 'FUSELAGE') {
+                    if (surface.json['root'] === true) {
+                        rootSurface = surface;
                         point.updateDynamicPoint();
-                        let surface = surfaces[key];
                         surface.updateSurfacePointStatus(point, frameTransform);
                         rootTransform.quaternion.copy(frameTransform.quaternion)
                         rootTransform.position.copy(frameTransform.position);
@@ -174,7 +193,7 @@ class ControllableForceProcessor {
                 let point = controllablePiece.getDynamicPoint(key);
                 if (point) {
 
-                    if (key !== 'FUSELAGE') {
+                    if (surface.json['root'] !== true) {
                         point.updateDynamicPoint();
                         let surface = surfaces[key];
                         surface.updateSurfacePointStatus(point, rootTransform);
@@ -200,15 +219,15 @@ class ControllableForceProcessor {
 
                         let aoaX = surface.getStatus(ENUMS.SurfaceStatus.AOA_X)
                         let surfaceArea = surface.scale.x * surface.scale.z;
-                        liftY = 1.2 * MATH.curveLift(aoaX) * speedSq * surfaceArea * airDensity + addUpForce * 5 //*  surfaceArea * 0.1 // * surfaceArea // *0.5;
+                        liftY = surfaceAero(surface, 'liftFactor') * MATH.curveLift(aoaX) * speedSq * surfaceArea * airDensity + addUpForce * 5 //*  surfaceArea * 0.1 // * surfaceArea // *0.5;
 
                         liftY = liftY*0.5 + surface.getStatus(ENUMS.SurfaceStatus.LIFT_Y)*0.5
 
                         let inducedForcesSQ = liftY*liftY;
                         if (speedSq > 0.0001) { // 0/0 at standstill would turn every force into NaN
-                            inducedDrag += inducedForcesSQ / (4.5 * airDensity * speedSq * surface.scale.x * 3.14)
+                            inducedDrag += inducedForcesSQ / (surfaceAero(surface, 'inducedDrag') * airDensity * speedSq * surface.scale.x * 3.14)
                         }
-                        baseDrag += surface.scale.x*surface.scale.y * speedSq * airDensity * 0.1;
+                        baseDrag += surface.scale.x*surface.scale.y * speedSq * airDensity * surfaceAero(surface, 'baseDrag');
                     }
 
                     if (surface.scale.y > 0) {
@@ -227,6 +246,7 @@ class ControllableForceProcessor {
                     surface.setStatusKey(ENUMS.SurfaceStatus.LIFT_X, liftX);
                     surface.setStatusKey(ENUMS.SurfaceStatus.LIFT_Y, localLift.y);
                     surface.setStatusKey(ENUMS.SurfaceStatus.DRAG_N, inducedDrag);
+                    // 60 is not 1/step (the step is 0.01 s, 1/step = 100): a fixed scale of FORCE_Y, kept as it is.
                     point.status.setStatusKey(ENUMS.PointStatus.FORCE_Y, localLift.y / (mass*60))
 
                     tempVec2.set(surface.trxLocalObj.position.x, surface.trxLocalObj.position.y, surface.trxLocalObj.position.z);
@@ -284,8 +304,8 @@ class ControllableForceProcessor {
             if (torqueBoost !== 0) {
                 boostTorque.set(inputPitch, -inputYaw, -inputRoll)
                 const inputAmount = boostTorque.lengthSq();
-                let cheatTorque = mass * 1000 * torqueBoost * stepTime;
-                let speedTorque = mass * 200 * MATH.curveSqrt(speedSq*0.5) * stepTime
+                let cheatTorque = mass * torqueBoostOf(rootSurface, 'input') * torqueBoost * stepTime;
+                let speedTorque = mass * torqueBoostOf(rootSurface, 'speed') * MATH.curveSqrt(speedSq*0.5) * stepTime
                 boostTorque.multiplyScalar(cheatTorque + speedTorque)
                 boostTorque.applyQuaternion(frameTransform.quaternion)
                 if (cheatTorque !== 0 && inputAmount > 0.01) {

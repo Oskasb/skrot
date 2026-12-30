@@ -7,6 +7,11 @@ import {getObj3dScaleKey} from "../utils/ModelUtils.js";
 import {isDev} from "../utils/DebugUtils.js";
 import {MATH} from "../MATH.js";
 import {getBodyVelocity} from "../utils/PhysicsUtils.js";
+import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
+import {ACTIVATION_STATE, PARK_POSITIONS} from "./AmmoConstants.js";
+
+// physics_world doc values (code defaults until it loads): gravity, step, sleep thresholds, body and terrain defaults.
+const worldCfg = getPhysicsWorldConfig();
 
 let threeVec = new Vector3();
 let threeVec2 = new Vector3();
@@ -34,22 +39,7 @@ let ammoHeightData;
 
 let physicsStepCallbacks = [];
 
-let STATE = {
-    ACTIVE : 1,
-    ISLAND_SLEEPING : 2,
-    WANTS_DEACTIVATION : 3,
-    DISABLE_DEACTIVATION : 4,
-    DISABLE_SIMULATION : 5
-};
-
-let COLLISION_FLAGS = {
-    CF_STATIC_OBJECT:1,
-    CF_KINEMATIC_OBJECT:2,
-    CF_NO_CONTACT_RESPONSE:4,
-    CF_CUSTOM_MATERIAL_CALLBACK:8,
-    CF_CHARACTER_OBJECT:16,
-    CF_DISABLE_VISUALIZE_OBJECT:32,
-    CF_DISABLE_SPU_COLLISION_PROCESSING:64};
+const STATE = ACTIVATION_STATE;
 
 let shapes = [];
 let bodyPools = {};
@@ -77,8 +67,8 @@ function createBody(geometry, mass) {
     let rbInfo = new Ammo.btRigidBodyConstructionInfo(mass, motionState, geometry, localInertia);
 
     if (mass) {
-        rbInfo.set_m_linearSleepingThreshold(1.0);
-        rbInfo.set_m_angularSleepingThreshold(0.40);
+        rbInfo.set_m_linearSleepingThreshold(worldCfg.sleep.linear);
+        rbInfo.set_m_angularSleepingThreshold(worldCfg.sleep.angular);
     }
 
     let body = new Ammo.btRigidBody(rbInfo);
@@ -269,11 +259,8 @@ let createPrimitiveShape = function(bodyParams) {
 
 };
 
+// restitution, damping, angular damping and friction come from physics_world body (worldCfg.body).
 let bodyParamsDefault = {
-    restitution:0.5,
-    damping:0.1,
-    dampingA:0.2,
-    friction:2.9,
     angular_factor:[1, 1, 1,],
     linear_factor:[1, 1, 1,]
 }
@@ -282,11 +269,12 @@ let bodyParamsDefault = {
 let applyBodyParams = function(body) {
 
     let bodyParams = bodyParamsDefault;
+    const defaults = worldCfg.body;
 
-    let friction = typeof body.bodyFriction === 'number' ? body.bodyFriction : bodyParams.friction;
-    body.setRestitution(bodyParams.restitution);
-    body.setFriction(friction);
-    body.setDamping(bodyParams.damping, bodyParams.dampingA);
+    const valueOr = (value, fallback) => typeof value === 'number' ? value : fallback;
+    body.setRestitution(valueOr(body.bodyRestitution, defaults.restitution));
+    body.setFriction(valueOr(body.bodyFriction, defaults.friction));
+    body.setDamping(valueOr(body.bodyDamping, defaults.damping), valueOr(body.bodyAngularDamping, defaults.angularDamping));
 
     if (bodyParams.angular_factor) {
         let af = bodyParams.angular_factor;
@@ -320,7 +308,6 @@ let applyBodyParams = function(body) {
 
 let lastTime;
 
-let DISABLE_DEACTIVATION = 4;
 let ZERO_QUATERNION = new Quaternion(0, 0, 0, 1);
 
 let materialDynamic, materialStatic, materialInteractive;
@@ -346,8 +333,8 @@ let physicsWorld;
 let remaining = 0;
 let MODEL = {};
 
-MODEL.PhysicsStepTime = 0.01;
-MODEL.PhysicsMaxSubSteps = 1;
+MODEL.PhysicsStepTime = worldCfg.step.time;
+MODEL.PhysicsMaxSubSteps = worldCfg.step.maxSubSteps;
 MODEL.SpatialTolerance = 1;
 MODEL.AngularVelocityTolerance = 1;
 MODEL.TemporalTolerance = 1;
@@ -497,8 +484,12 @@ let geoCallbacks = {};
 
 
 
-function setBodyTransform(body, position, quaternion, friction) {
+function setBodyTransform(body, position, quaternion, friction, material) {
     if (typeof friction === 'number') body.bodyFriction = friction;
+    // Per-shape material of the physical doc (unset: the physics_world body defaults, see applyBodyParams).
+    body.bodyRestitution = material ? material.restitution : undefined;
+    body.bodyDamping = material ? material.damping : undefined;
+    body.bodyAngularDamping = material ? material.angular_damping : undefined;
 
 
 
@@ -549,7 +540,7 @@ function clearBodyVelocity(body) {
 }
 
 function clearBodyState(body) {
-    tempVec.set(1000, 0, 1000);
+    MATH.vec3FromArray(tempVec, PARK_POSITIONS.BODY);
     TRANSFORM_AUX.setIdentity();
     TRANSFORM_AUX.getOrigin().setX(tempVec.x);
     TRANSFORM_AUX.getOrigin().setY(tempVec.y);
@@ -645,7 +636,17 @@ function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, 
 
 }
 
-let gravity = MATH.G;
+// Applies the physics_world step and gravity (on the world once it exists); called again when the doc (re)loads.
+function applyWorldConfig() {
+    MODEL.PhysicsStepTime = worldCfg.step.time;
+    MODEL.PhysicsMaxSubSteps = worldCfg.step.maxSubSteps;
+    if (physicsWorld) {
+        physicsWorld.setGravity(new Ammo.btVector3(0, worldCfg.gravity, 0));
+    }
+}
+
+onPhysicsWorldConfig(applyWorldConfig);
+
 let allHitsRayResultCallback;
 class AmmoFunctions {
     constructor(ammo) {
@@ -664,7 +665,7 @@ class AmmoFunctions {
 
 
     getYGravity() {
-        return gravity;
+        return worldCfg.gravity;
     }
 
     createPhysicalWorld() {
@@ -674,7 +675,7 @@ class AmmoFunctions {
         broadphase = new Ammo.btDbvtBroadphase();
         solver = new Ammo.btSequentialImpulseConstraintSolver();
         physicsWorld = new Ammo.btDiscreteDynamicsWorld( dispatcher, broadphase, solver, collisionConfiguration );
-        physicsWorld.setGravity( new Ammo.btVector3( 0, gravity, 0 ) );
+        applyWorldConfig();
 
 
         return physicsWorld;
@@ -778,13 +779,13 @@ class AmmoFunctions {
         const speed = Math.abs(velVec.x()) + Math.abs(velVec.y()) + Math.abs(velVec.z());
 
 
-        if (speed > 2) return;
+        if (speed > worldCfg.deactivation.maxSpeed) return;
 
         const aVel = body.getAngularVelocity();
 
         const spin = Math.abs(aVel.x()) + Math.abs(aVel.y()) + Math.abs(aVel.z());
 
-        if (spin + speed < 0.01) {
+        if (spin + speed < worldCfg.deactivation.maxMotion) {
             return true;
         } else {
             return false;
@@ -959,7 +960,7 @@ class AmmoFunctions {
 
         MODEL.TotalRenderTime += dt;
 
-        let maxCleanSteps = 5;
+        let maxCleanSteps = worldCfg.step.maxCatchUpSteps;
         let step = 0;
 
         while (MODEL.PhysicsTotalTime < MODEL.TotalRenderTime + MODEL.PhysicsStepTime) {
@@ -988,11 +989,11 @@ class AmmoFunctions {
 
         let heightDiff = maxHeight-minHeight;
         let heightScale = heightDiff/100
-        let margin = 0.5 // * heightScale;
+        let margin = worldCfg.terrain.margin // * heightScale;
 
-        let restitution =  0.3;
-        let damping     =  0.2;
-        let friction    =  10.0;
+        let restitution =  worldCfg.terrain.restitution;
+        let damping     =  worldCfg.terrain.damping;
+        let friction    =  worldCfg.terrain.friction;
 
             console.log("Ground minY maxY: ", minHeight, maxHeight)
 
@@ -1112,7 +1113,7 @@ class AmmoFunctions {
     };
 
 
-    createRigidBody(obj3d, shapeKey, mass, friction, pos, rot, scale, assetId, convex, children, onReady) {
+    createRigidBody(obj3d, shapeKey, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material) {
 
 
         let dataKey = assetId || shapeKey
@@ -1169,7 +1170,7 @@ class AmmoFunctions {
             rigidBody.dataKey = dataKey;
             //    position.y += args[2] / 2;
         //    console.log("Box", scaleVec, rigidBody)
-            setBodyTransform(rigidBody, position, quaternion, friction);
+            setBodyTransform(rigidBody, position, quaternion, friction, material);
             onReady(rigidBody)
             return;
         }
@@ -1194,7 +1195,7 @@ class AmmoFunctions {
             rigidBody.forceActivationState(STATE.ACTIVE);
             rigidBody.dataKey = dataKey;
             MATH.vec3FromArray(position, pos);
-            setBodyTransform(rigidBody, position, quaternion, friction);
+            setBodyTransform(rigidBody, position, quaternion, friction, material);
             onReady(rigidBody)
             return;
         }
@@ -1221,7 +1222,7 @@ class AmmoFunctions {
             }
             rigidBody.dataKey = dataKey;
             //    position.y += args[2] / 2;
-            setBodyTransform(rigidBody, position, quaternion, friction);
+            setBodyTransform(rigidBody, position, quaternion, friction, material);
             onReady(rigidBody)
             return;
         }
@@ -1271,7 +1272,7 @@ class AmmoFunctions {
             }
             body.forceActivationState(STATE.ACTIVE);
             body.dataKey = dataKey;
-            setBodyTransform(body, position, quaternion, friction);
+            setBodyTransform(body, position, quaternion, friction, material);
             onReady(body)
 
         } else {

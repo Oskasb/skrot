@@ -8,6 +8,7 @@
     "id": "controllable_j35",
     "label": "J35",
     "controllable": "vehicle_j35",
+    "flightSchedule": "flight_schedule_jet",
     "ui": [
       "controllable_j35__ui_flight_stick",
       "controllable_j35__ui_yaw_pedals",
