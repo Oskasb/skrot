@@ -175,12 +175,16 @@
 				<span></span><span class="muted" id="end-name-0">-Z end</span><span class="muted" id="end-name-1">+Z end</span>
 				<span>Designator</span><input id="des-0" type="text" maxlength="3" spellcheck="false"><input id="des-1" type="text" maxlength="3" spellcheck="false">
 				<span>Overrun</span><input id="overrun-0" type="number" min="0" step="1"><input id="overrun-1" type="number" min="0" step="1">
+				<span>Pad widen</span><input id="pad-widen" type="number" min="0" max="6" step="1" title="How far the pads reach into the shoulders (texels each side)"><span></span>
 			</div>
 			<label class="check"><input type="checkbox" id="surf-thresholds"> Threshold bars</label>
 			<label class="check"><input type="checkbox" id="surf-touchdown"> Touchdown bars</label>
 			<label class="check"><input type="checkbox" id="surf-centerline"> Centre line</label>
+			<div class="row road-name"><span>Crossings</span><input id="surf-crossings" type="text" spellcheck="false" placeholder="e.g. 318-340, 512-530"></div>
+			<div class="muted small" id="surf-crossings-hint">Texel ranges along the runway left as the map has them (a crossing runway or taxiway).</div>
 		</div>
 		<label class="check"><input type="checkbox" id="surf-edges"> Edge lines</label>
+		<label class="check" id="surf-edges-ends-row"><input type="checkbox" id="surf-edges-ends"> Edge lines through the runway ends</label>
 		<div class="slider" data-key="surfShoulder" data-min="0" data-max="10" data-step="1" data-unit="px" data-label="Shoulder"></div>
 		<label class="check"><input type="checkbox" id="surf-grade"> Level the terrain under it</label>
 		<div class="slider" data-key="surfBank" data-min="0" data-max="200" data-step="5" data-unit="m" data-label="Bank"></div>

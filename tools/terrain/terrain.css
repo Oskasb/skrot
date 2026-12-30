@@ -51,6 +51,7 @@
 .roads-sub.active { display: block; }
 .road-type { margin-bottom: 6px; }
 .road-type span, .road-name span { width: 42px; }
+#runway-props .road-name span { width: 64px; }
 .segmented.grow { flex: 1; margin-bottom: 0; }
 #surface-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
 #surface-list button { text-align: left; display: flex; justify-content: space-between; gap: 8px; }

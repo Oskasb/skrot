@@ -8,6 +8,45 @@
     "id": "terrain_roads_w01_20",
     "heights": "terrain_heights_w01_20",
     "ground": "terrainmap_w01_20",
-    "roads": []
+    "roads": [],
+    "surfaces": [
+      {
+        "type": "runway",
+        "name": "Runway 1",
+        "designators": ["", ""],
+        "thresholds": true,
+        "centerline": true,
+        "edgeLines": true,
+        "touchdown": true,
+        "overrun": [80, 80],
+        "shoulder": 6,
+        "grade": true,
+        "bank": 40,
+        "heights": [148, 148],
+        "x0": 1924,
+        "z0": 2544,
+        "x1": 1952,
+        "z1": 3225
+      },
+      {
+        "type": "runway",
+        "name": "Runway 2",
+        "x0": 235,
+        "z0": 118,
+        "x1": 251,
+        "z1": 764,
+        "designators": ["2", "2"],
+        "thresholds": true,
+        "centerline": true,
+        "edgeLines": true,
+        "touchdown": true,
+        "overrun": [60, 60],
+        "crossings": [[318, 340]],
+        "shoulder": 4,
+        "grade": false,
+        "bank": 40,
+        "heights": [33.2, 31.4]
+      }
+    ]
   }
 }

@@ -899,10 +899,18 @@ function updateSurfacePanel() {
 		const h = document.getElementById(`sheight-${e}`);
 		if (document.activeElement !== h) h.value = sf.heights[e].toFixed(1);
 	}
+	const crossings = document.getElementById('surf-crossings');
+	if (document.activeElement !== crossings) crossings.value = (sf.crossings || []).map((r) => `${r[0]}-${r[1]}`).join(', ');
+	document.getElementById('surf-crossings-hint').textContent =
+		`Ranges of ${axis.toUpperCase()} texels (${axis === 'z' ? sf.z0 : sf.x0}..${axis === 'z' ? sf.z1 : sf.x1} on this runway) left as the map has them, e.g. where another runway or a taxiway crosses.`;
 	document.getElementById('surf-thresholds').checked = sf.thresholds !== false;
 	document.getElementById('surf-touchdown').checked = sf.touchdown !== false;
 	document.getElementById('surf-centerline').checked = sf.centerline !== false;
 	document.getElementById('surf-edges').checked = !!sf.edgeLines;
+	document.getElementById('surf-edges-ends').checked = !!sf.edgeLinesAtEnds;
+	document.getElementById('surf-edges-ends-row').style.display = sf.type === 'runway' ? '' : 'none';
+	const widen = document.getElementById('pad-widen');
+	if (document.activeElement !== widen) widen.value = sf.padWiden ?? ((sf.shoulder || 0) > 0 ? 1 : 0);
 	document.getElementById('surf-grade').checked = !!sf.grade;
 	if (!surfPropBefore) { setSlider('surfShoulder', sf.shoulder || 0); setSlider('surfBank', sf.bank); }
 }
@@ -946,6 +954,11 @@ function buildSurfaceControls() {
 	check('surf-touchdown', 'touchdown');
 	check('surf-centerline', 'centerline');
 	check('surf-edges', 'edgeLines');
+	check('surf-edges-ends', 'edgeLinesAtEnds');
+	document.getElementById('pad-widen').addEventListener('change', (ev) => {
+		const v = Math.max(0, Math.min(6, Math.round(+ev.target.value || 0)));
+		surfaceEdit(() => surfaceEditor.setProp('padWiden', v));
+	});
 	check('surf-grade', 'grade');
 	for (const e of [0, 1]) {
 		document.getElementById(`des-${e}`).addEventListener('change', (ev) => {
@@ -962,6 +975,11 @@ function buildSurfaceControls() {
 			surfaceEdit(() => surfaceEditor.setEnd('heights', e, Math.round(+ev.target.value * 10) / 10));
 		});
 	}
+	document.getElementById('surf-crossings').addEventListener('change', (ev) => {
+		const ranges = ev.target.value.split(/[,;]/).map((p) => p.trim().match(/^(\d+)\s*-\s*(\d+)$/)).filter(Boolean)
+			.map((m) => [Math.min(+m[1], +m[2]), Math.max(+m[1], +m[2])]);
+		surfaceEdit(() => surfaceEditor.setProp('crossings', ranges.length ? ranges : undefined));
+	});
 	document.getElementById('surf-level').addEventListener('click', () => surfaceEdit(() => surfaceEditor.level()));
 	document.getElementById('surf-ground').addEventListener('click', () => surfaceEdit(() => surfaceEditor.heightsFromGround()));
 }

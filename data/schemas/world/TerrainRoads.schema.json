@@ -148,6 +148,10 @@
                 "description": "Edge lines (runway: one texel inside each long side; apron: round the edge).",
                 "type": "boolean"
               },
+              "edgeLinesAtEnds": {
+                "description": "Runway edge lines also run through the end markings (from the 5th threshold row).",
+                "type": "boolean"
+              },
               "touchdown": {
                 "description": "Touchdown zone bars after each designator.",
                 "type": "boolean"
@@ -161,6 +165,24 @@
                 },
                 "minItems": 2,
                 "maxItems": 2
+              },
+              "padWiden": {
+                "description": "How far the overrun pads reach into the shoulders on each side (texels); default 1 when the runway has shoulders.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "crossings": {
+                "description": "Runway ranges [first, last] (texels along its axis: z for a runway along Z, x along X) left as the map has them, so a crossing runway or taxiway keeps its markings through the intersection.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
               },
               "shoulder": {
                 "description": "Dark asphalt shoulder outside the rectangle (texels): along the long sides of a runway, all round an apron.",

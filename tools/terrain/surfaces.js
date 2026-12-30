@@ -6,11 +6,19 @@
 // floor(v / 255 * 7.92) and samples the map with linear filtering, so the exact values shape how thick a white line
 // renders):
 //
-//   shoulders        SHOULDER on both long sides (outside the rectangle)
-//   overrun pads     chevrons pointing at the threshold, inside the rectangle at each end (`overrun` texels)
+//   shoulders        SHOULDER along both long sides of the runway proper (outside the rectangle, not beside pads);
+//                    higher paved values already there (a joining taxiway) are kept
+//   overrun pads     chevrons pointing at the threshold, inside the rectangle at each end (`overrun` texels, the
+//                    first row next to the threshold blank); one texel wider than the runway on each side when it
+//                    has shoulders (`padWiden` sets how far)
 //   each end         a blank row, threshold bars (13 rows), 2 blank rows, the designator (3 x 7 glyphs, read by a
-//                    pilot landing over that end), then touchdown bars
-//   body             edge lines one texel inside each long side, a dashed centre line
+//                    pilot landing over that end); with threshold bars on, 8 blank rows, a 4-row bar block and 2
+//                    blank rows; then touchdown markings 14, 34 and 74 rows into the body (blocks, two
+//                    stripes, one stripe; 4 rows each)
+//   body             edge lines one texel inside each long side (with `edgeLinesAtEnds`, also through the end
+//                    markings from the 5th threshold row), a centre line dashed 6 on / 4 off
+//   crossings        ranges along the runway ([first, last] texel along its axis) left as the map has them, so a
+//                    crossing runway or taxiway keeps its markings through the intersection
 //
 // Ends: index 0 is the end at the lower coordinate (-Z or -X), index 1 the higher one (+Z or +X). Designators,
 // overrun lengths and end heights are per end. With -Z as north, the default designators are 18 / 36 (runway along
@@ -22,11 +30,17 @@ const LINE = 232;
 const EDGE = 233;
 const DIGIT = 243;
 const CHEVRON = 247;
-const CHEVRON_FLANK = 193;
+const CHEVRON_EDGE = 222; // beside a chevron texel (the linear filtering then renders a solid stroke)
+const CHEVRON_FLANK = 193; // two texels out
 const SHOULDER_PAVED = 10; // natural look, plants kept away
 
 const THRESHOLD_ROWS = 13;
-const DASH = 5; // centre line dash and gap (texels)
+const DASH_ON = 6, DASH_OFF = 4; // centre line (texels)
+// Touchdown markings (4 rows each, mirrored on both sides of the centre line): rows into the body and the columns
+// from the edge, as on the hand-made runway: 3-wide blocks, then two stripes, then one.
+const TOUCHDOWN = [{ at: 14, cols: [3, 4, 5] }, { at: 34, cols: [3, 5] }, { at: 74, cols: [4] }];
+const BAR_BLOCK_ROWS = 4;
+const CHEVRON_PERIOD = 12; // rows from one chevron to the next (both hand-made runways)
 
 const ROAD_TYPES = [
 	{ id: 'asphalt', label: 'Asphalt road', paved: ASPHALT, centerline: false },
@@ -81,48 +95,71 @@ function endNames(s) {
 }
 
 /**
- * The surface's pattern in a local frame: W across x L along, `get(a, s)` with s = 0 at end 1 (+Z / +X) and a from
- * the left of a pilot landing over end 1. Returns {W, L, data: Uint8Array(W * L)} (0 = leave the map as it is).
+ * The surface's pattern in a local frame: across a = -1..W (the runway is 0..W-1; -1 and W are the widened pads) and
+ * along s = 0..L-1 from end 1 (+Z / +X), a counted from the left of a pilot landing over end 1.
+ * Returns {W, L, P: [pad rows at end 0, at end 1], get(a, s)} (0 = leave the map as it is).
  */
 function surfacePattern(surface) {
 	const axis = surfaceAxis(surface);
 	const W = axis === 'z' ? surface.x1 - surface.x0 + 1 : surface.z1 - surface.z0 + 1;
 	const L = axis === 'z' ? surface.z1 - surface.z0 + 1 : surface.x1 - surface.x0 + 1;
-	const data = new Uint8Array(W * L).fill(ASPHALT);
-	const set = (a, s, v) => { if (a >= 0 && a < W && s >= 0 && s < L) data[s * W + a] = v; };
+	const S = W + 2; // row stride: a = -1..W
+	const data = new Uint8Array(S * L);
+	for (let r = 0; r < L; r++) data.fill(ASPHALT, r * S + 1, r * S + 1 + W);
+	const set = (a, s, v) => { if (a >= -1 && a <= W && s >= 0 && s < L) data[s * S + a + 1] = v; };
+	const get = (a, s) => data[s * S + a + 1];
+	const P = [0, 0];
 	if (surface.type !== 'runway') {
 		if (surface.edgeLines && W > 2 && L > 2) {
 			for (let a = 0; a < W; a++) { set(a, 0, EDGE); set(a, L - 1, EDGE); }
 			for (let s = 0; s < L; s++) { set(0, s, EDGE); set(W - 1, s, EDGE); }
 		}
-		return { W, L, data };
+		return { W, L, P, get };
 	}
 	const c = (W - 1) / 2;
-	const overrun = [surface.overrun?.[0] || 0, surface.overrun?.[1] || 0];
 	const names = designatorsOf(surface);
-	// Write as seen from end e: (a, s) from that end's frame; end 0 is end 1's frame turned half a turn.
+	// Write as seen from end e: (a, s) in that end's frame; end 0's frame is end 1's turned half a turn.
 	const put = (e, a, s, v) => (e === 1 ? set(a, s, v) : set(W - 1 - a, L - 1 - s, v));
-	const bodyStart = [0, 0]; // first body row from each end (after pad, threshold, designator)
+	// Pads reach into the shoulders: padWiden texels each side (default 1 when the runway has shoulders).
+	const wide = Math.max(0, Math.round(surface.padWiden ?? ((surface.shoulder || 0) > 0 ? 1 : 0)));
+	const bodyStart = [0, 0];
 	for (const e of [1, 0]) {
-		const P = Math.max(0, Math.min(L, overrun[e]));
+		const pad = Math.max(0, Math.min(L, (surface.overrun && surface.overrun[e]) || 0));
+		P[e] = pad;
 		// Overrun pad: chevrons, apex toward the runway.
-		const half = Math.floor(W / 2);
-		const period = half + 3;
-		for (let s = 0; s < P; s++) {
-			const d = P - 1 - s; // 0 next to the threshold
+		const half = Math.floor((W + 2 * wide) / 2);
+		const period = CHEVRON_PERIOD;
+		for (let s = 0; s < pad; s++) {
+			const d = pad - 1 - s; // 0 next to the threshold: blank
+			for (let a = -wide; a < W + wide; a++) put(e, a, s, ASPHALT);
 			if (d === 0) continue;
 			const k = (d - 1) % period;
-			for (let a = 0; a < W; a++) {
+			for (let a = -wide; a < W + wide; a++) {
 				const dc = Math.round(Math.abs(a - c));
-				if (k <= half && dc === k) put(e, a, s, CHEVRON);
-				else if (dc === k + 2 || dc === k - 2) put(e, a, s, CHEVRON_FLANK);
+				// This chevron (k), the tip of the next one (k - period) and, on wide pads, the tail of the one before.
+				let v = 0;
+				for (const kk of [k - period, k, k + period]) {
+					const off = Math.abs(dc - kk);
+					if (off === 0 && kk >= 0 && kk <= half) v = Math.max(v, 3);
+					else if (off === 1) v = Math.max(v, 2);
+					else if (off === 2 && kk >= 0) v = Math.max(v, 1); // no flank on the next tip
+				}
+				if (v) put(e, a, s, [0, CHEVRON_FLANK, CHEVRON_EDGE, CHEVRON][v]);
 			}
 		}
-		let s0 = P + 1; // a blank row at the runway end
-		if (surface.thresholds && W >= 7) {
-			for (let s = s0; s < s0 + THRESHOLD_ROWS; s++) {
-				for (let a = 2; a <= W - 3; a += 2) if (Math.abs(a - c) > 1.5) put(e, a, s, LINE);
-			}
+		let s0 = pad + 1; // a blank row at the runway end
+		const endStart = s0;
+		// Bar columns: in pairs out from the centre line (c +- 2, 4, ...) on an odd width; from the edge on an even one.
+		const barCols = [];
+		for (let a = 2; a <= W - 3; a++) {
+			if (W % 2 ? Math.abs(a - c) >= 2 && (a - c) % 2 === 0 : a % 2 === 0 && Math.abs(a - c) > 1.5) barCols.push(a);
+		}
+		const bars = (from, rows) => {
+			for (let s = from; s < from + rows; s++) for (const a of barCols) put(e, a, s, LINE);
+		};
+		const thresholds = surface.thresholds && W >= 7;
+		if (thresholds) {
+			bars(s0, THRESHOLD_ROWS);
 			s0 += THRESHOLD_ROWS + 2;
 		}
 		const text = names[e].toUpperCase().split('').filter((ch) => GLYPHS[ch]);
@@ -134,14 +171,27 @@ function surfacePattern(surface) {
 					for (let gx = 0; gx < 3; gx++) if (row[gx] === '#') put(e, a0 + i * 4 + gx, s0 + 6 - gy, DIGIT);
 				});
 			});
-			s0 += 7 + 3;
+			s0 += 7;
+		}
+		if (thresholds) {
+			s0 += 8;
+			bars(s0, BAR_BLOCK_ROWS);
+			s0 += BAR_BLOCK_ROWS + 2;
+		} else {
+			s0 += 3;
 		}
 		bodyStart[e] = s0;
+		// Edge lines through the end markings (from the 5th threshold row), as on the X runway in the map.
+		if (surface.edgeLines && surface.edgeLinesAtEnds && W >= 5) {
+			for (let s = endStart + (thresholds ? 4 : 0); s < s0; s++) { put(e, 1, s, EDGE); put(e, W - 2, s, EDGE); }
+		}
 		if (surface.touchdown && W >= 13) {
-			for (let i = 0; i < 3; i++) {
-				const s = s0 + 4 + i * 10;
-				if (s >= L / 2) break;
-				for (let a = 3; a <= 5; a++) { put(e, a, s, LINE); put(e, W - 1 - a, s, LINE); }
+			for (const mark of TOUCHDOWN) {
+				const from = s0 + mark.at;
+				if (from + BAR_BLOCK_ROWS > L / 2) break;
+				for (let s = from; s < from + BAR_BLOCK_ROWS; s++) {
+					for (const a of mark.cols) { put(e, a, s, LINE); put(e, W - 1 - a, s, LINE); }
+				}
 			}
 		}
 	}
@@ -149,12 +199,14 @@ function surfacePattern(surface) {
 	const from = bodyStart[1], to = L - 1 - bodyStart[0];
 	for (let s = from; s <= to; s++) {
 		if (surface.edgeLines && W >= 5) { set(1, s, EDGE); set(W - 2, s, EDGE); }
-		if (surface.centerline && Math.floor((s - from) / DASH) % 2 === 0) {
+		// Dashes counted from the nearer end, as on the hand-made runway.
+		const k = s < L / 2 ? s - from - 3 : to - s - 3;
+		if (surface.centerline && k >= 0 && k % (DASH_ON + DASH_OFF) < DASH_ON) {
 			set(Math.floor(c), s, LINE);
 			if (W % 2 === 0) set(Math.ceil(c), s, LINE);
 		}
 	}
-	return { W, L, data };
+	return { W, L, P, get };
 }
 
 /** Ground texel of local pattern coordinates (a across, s along from end 1). */
@@ -167,27 +219,45 @@ function texelOf(surface, axis, a, s) {
 /** Pave a surface into ground map bytes (blue channel) inside the texel region. */
 function paveSurface(surface, data, side, x0, z0, x1, z1) {
 	const axis = surfaceAxis(surface);
-	const { W, L, data: pat } = surfacePattern(surface);
-	const inRegion = (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && x >= 0 && z >= 0 && x < side && z < side;
+	const { W, L, P, get } = surfacePattern(surface);
+	// Crossings: texels whose coordinate along the runway falls in one of them are left alone.
+	const crossings = surface.type === 'runway' && Array.isArray(surface.crossings) ? surface.crossings : [];
+	const crossed = (x, z) => {
+		const along = axis === 'z' ? z : x;
+		return crossings.some((r) => along >= Math.min(r[0], r[1]) && along <= Math.max(r[0], r[1]));
+	};
+	const write = (x, z, v, keepHigher = false) => {
+		if (crossings.length && crossed(x, z)) return;
+		if (keepHigher && x >= 0 && z >= 0 && x < side && z < side && data[(z * side + x) * 4 + 2] > v) return;
+		if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && x >= 0 && z >= 0 && x < side && z < side) data[(z * side + x) * 4 + 2] = v;
+	};
 	for (let s = 0; s < L; s++) {
-		for (let a = 0; a < W; a++) {
+		for (let a = -1; a <= W; a++) {
+			const v = get(a, s);
+			if (!v) continue;
 			const [x, z] = texelOf(surface, axis, a, s);
-			if (inRegion(x, z)) data[(z * side + x) * 4 + 2] = pat[s * W + a];
+			write(x, z, v);
 		}
 	}
-	// Shoulders: dark asphalt along the long sides of a runway, all round an apron.
 	const sh = Math.max(0, Math.round(surface.shoulder || 0));
 	if (!sh) return;
-	const runway = surface.type === 'runway';
+	if (surface.type === 'runway') {
+		// Along the runway proper; the pads have none (their first column reaches into the shoulder).
+		for (let s = P[1]; s < L - P[0]; s++) {
+			for (let k = 1; k <= sh; k++) {
+				for (const a of [-k, W - 1 + k]) {
+					if (get(a, s)) continue;
+					const [x, z] = texelOf(surface, axis, a, s);
+					write(x, z, SHOULDER, true); // keep paving that joins (taxiways)
+				}
+			}
+		}
+		return;
+	}
 	for (let z = surface.z0 - sh; z <= surface.z1 + sh; z++) {
 		for (let x = surface.x0 - sh; x <= surface.x1 + sh; x++) {
-			const inside = x >= surface.x0 && x <= surface.x1 && z >= surface.z0 && z <= surface.z1;
-			if (inside || !inRegion(x, z)) continue;
-			if (runway) {
-				const alongOutside = axis === 'z' ? z < surface.z0 || z > surface.z1 : x < surface.x0 || x > surface.x1;
-				if (alongOutside) continue;
-			}
-			data[(z * side + x) * 4 + 2] = SHOULDER;
+			if (x >= surface.x0 && x <= surface.x1 && z >= surface.z0 && z <= surface.z1) continue;
+			write(x, z, SHOULDER, true);
 		}
 	}
 }
