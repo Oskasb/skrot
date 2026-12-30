@@ -1,1 +1,3 @@
-*.r32 filter=lfs diff=lfs merge=lfs -text
+# Editor-side height grids (resources/) are large and only used by the tools: keep them in Git LFS.
+# Runtime files under data/ must stay plain git: GitHub Pages serves LFS files as pointer text, not their data.
+resources/**/*.r32 filter=lfs diff=lfs merge=lfs -text
