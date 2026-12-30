@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atmosphere",
+  "description": "Air and water constants (client/js/application/physics/PhysicsConfig.js, read by Atmosphere.js): the speed of sound and its fall-off with altitude, used for the Mach number (which drives the flight schedules), and the density of water. The air density curve used by the lift and the fog is still MATH.curves.densityByAlt.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "speedOfSound": {"type": "number", "exclusiveMinimum": 0, "description": "Speed of sound at sea level, m/s."},
+        "machByAlt": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Speed of sound relative to sea level by altitude: [altitude m, factor] points in rising altitude, interpolated (MATH.valueFromCurve). Mach = speed / speedOfSound / factor.",
+          "items": {
+            "type": "array",
+            "items": {"type": "number"},
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "waterDensity": {"type": "number", "exclusiveMinimum": 0, "description": "Density of (sea) water, kg/m³. Reference value: the buoyancy does not read it yet; each physics:PhysicalBody has its own buoyancy_force gain."}
+      },
+      "required": ["id", "speedOfSound", "machByAlt", "waterDensity"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

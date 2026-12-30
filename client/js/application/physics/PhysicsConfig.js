@@ -6,6 +6,7 @@
 // docs are loaded by PhysicsConfigLoader.js.
 
 const PHYSICS_WORLD_DOC = 'physics_world';
+const ATMOSPHERE_DOC = 'atmosphere';
 
 // config:physics:World
 const PHYSICS_WORLD = {
@@ -41,8 +42,17 @@ const PHYSICS_WORLD = {
     }
 };
 
+// config:physics:Atmosphere
+const ATMOSPHERE = {
+    speedOfSound: 340.3,    // m/s at sea level
+    // Speed of sound relative to sea level by altitude (m), [[altitude, factor], ...].
+    machByAlt: [[0, 1], [12200, 0.867], [12200, 0.867], [20000, 0.867], [32000, 0.88]],
+    waterDensity: 1025      // kg/m3; reference only, the buoyancy does not read it (PhysicalBody buoyancy_force)
+};
+
 const configs = {};
 configs[PHYSICS_WORLD_DOC] = {target: PHYSICS_WORLD, listeners: []};
+configs[ATMOSPHERE_DOC] = {target: ATMOSPHERE, listeners: []};
 
 function assignDeep(target, source) {
     for (const key in source) {
@@ -80,9 +90,14 @@ function getPhysicsWorldConfig() {
     return PHYSICS_WORLD;
 }
 
+function getAtmosphere() {
+    return ATMOSPHERE;
+}
+
 export {
     physicsConfigDocIds,
     applyPhysicsConfigDoc,
     onPhysicsWorldConfig,
-    getPhysicsWorldConfig
+    getPhysicsWorldConfig,
+    getAtmosphere
 }
