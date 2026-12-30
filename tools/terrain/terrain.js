@@ -62,6 +62,8 @@ const settings = {
 	roadPaved: ROAD_DEFAULTS.paved,
 	roadBank: ROAD_DEFAULTS.bank,
 	roadGrade: ROAD_DEFAULTS.grade,
+	autoSave: false,
+	autoSaveDelay: 20, // s after the last edit
 	toggles: {},
 	camera: null,
 };
@@ -205,8 +207,17 @@ function activeTool() {
 }
 
 /** Push an undo entry (null strokes are ignored). */
+let lastEdit = 0; // performance.now() of the last edit (auto-save waits for a quiet period after it)
+let autoSaveBlocked = false; // a failed auto-save waits for the next edit
+
+function noteEdit() {
+	lastEdit = performance.now();
+	autoSaveBlocked = false;
+}
+
 function pushHistory(tool, stroke) {
 	if (!stroke) return;
+	noteEdit();
 	history.undo.push({ tool, stroke });
 	if (history.undo.length > 60) history.undo.shift();
 	history.redo.length = 0;
@@ -224,6 +235,7 @@ function undo() {
 	if (!entry) return;
 	entry.tool.swap(entry.stroke);
 	if (layers) layers.update(0, true);
+	noteEdit();
 	history.redo.push(entry);
 	updateUndoButtons();
 }
@@ -233,6 +245,7 @@ function redo() {
 	if (!entry) return;
 	entry.tool.swap(entry.stroke);
 	if (layers) layers.update(0, true);
+	noteEdit();
 	history.undo.push(entry);
 	updateUndoButtons();
 }
@@ -251,7 +264,8 @@ function updateUndoButtons() {
 	save.disabled = pending.length === 0 || saving;
 	document.getElementById('revert').disabled = pending.length === 0 || saving;
 	save.textContent = pending.length ? 'Save *' : 'Save';
-	save.title = pending.length ? `Unsaved: ${pending.join(', ')}` : 'Nothing to save';
+	save.title = (pending.length ? `Unsaved: ${pending.join(', ')}` : 'Nothing to save') +
+		(settings.autoSave ? ` · auto-save ${settings.autoSaveDelay} s after the last edit` : '');
 }
 
 /** What has unsaved edits: 'heights', 'ground', 'roads'. */
@@ -530,7 +544,7 @@ let saving = false;
  * loads (data/, plus the descriptor's range). Ground or roads changed: the base and composed ground maps. Roads
  * changed: the roads document.
  */
-async function saveAll() {
+async function saveAll(auto = false) {
 	const access = getTerrainEditAccess();
 	if (!access || !layers || saving) return;
 	const heightsDirty = brush.dirty, groundDirty = !!(painter && painter.dirty), roadsDirty = roadEditor.dirty;
@@ -586,9 +600,11 @@ async function saveAll() {
 			done.push(`${roadEditor.roads.length} road${roadEditor.roads.length === 1 ? '' : 's'}`);
 		}
 		updateLayersInfo();
-		setStatus(`Saved ${done.join(', ')}.`, 'ok');
+		const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+		setStatus(`${auto ? 'Auto-saved' : 'Saved'} ${done.join(', ')} at ${time}.`, 'ok');
 	} catch (e) {
-		setStatus(`Save failed${done.length ? ` after ${done.join(', ')}` : ''}:\n${e.message}`, 'error');
+		if (auto) autoSaveBlocked = true;
+		setStatus(`${auto ? 'Auto-save' : 'Save'} failed${done.length ? ` after ${done.join(', ')}` : ''}:\n${e.message}`, 'error');
 	} finally {
 		saving = false;
 		updateUndoButtons();
@@ -855,6 +871,7 @@ function buildSidebar() {
 			if (key in ROAD_SLIDERS) { roadSliderInput(key, +range.value); show(); saveSettings(); return; }
 			settings[key] = +range.value;
 			if (key in GROUND_BRUSH_KEYS || key === 'groundFlow') applyGroundBrush();
+			else if (key === 'autoSaveDelay') updateUndoButtons();
 			else if (brush) brush[key] = settings[key];
 			show();
 			saveSettings();
@@ -865,7 +882,15 @@ function buildSidebar() {
 	document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 	document.getElementById('undo').addEventListener('click', undo);
 	document.getElementById('redo').addEventListener('click', redo);
-	document.getElementById('save').addEventListener('click', saveAll);
+	document.getElementById('save').addEventListener('click', () => saveAll());
+	const autoSave = document.getElementById('auto-save');
+	autoSave.checked = !!settings.autoSave;
+	autoSave.addEventListener('change', () => {
+		settings.autoSave = autoSave.checked;
+		noteEdit(); // start the quiet period now
+		saveSettings();
+		updateUndoButtons();
+	});
 	document.getElementById('revert').addEventListener('click', () => {
 		if (!confirm(`Discard the unsaved edits (${unsaved().join(', ')}) and reload?`)) return;
 		for (const t of [brush, painter, roadEditor]) if (t) t.dirty = false;
@@ -908,6 +933,14 @@ function initScene() {
 		camera.updateProjectionMatrix();
 		renderer.setSize(window.innerWidth, window.innerHeight);
 	});
+}
+
+/** Auto-save once edits have been quiet for the set delay (not during a stroke, drag or slider drag). */
+function maybeAutoSave() {
+	if (!settings.autoSave || saving || autoSaveBlocked || painting || roadPropBefore || !layers) return;
+	if (!unsaved().length) return;
+	if (performance.now() - lastEdit < settings.autoSaveDelay * 1000) return;
+	saveAll(true);
 }
 
 function startLoop() {
@@ -954,6 +987,7 @@ function startLoop() {
 		infoClock += frame.tpf;
 		if (infoClock > 0.25) {
 			infoClock = 0;
+			maybeAutoSave();
 			const p = hoverPoint;
 			document.getElementById('cursor-info').textContent = p ? `Cursor ${p.x.toFixed(0)}, ${p.z.toFixed(0)} · height ${p.y.toFixed(1)} m` : '';
 			const c = store.camera.position;
