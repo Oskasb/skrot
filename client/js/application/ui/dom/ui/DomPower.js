@@ -5,6 +5,7 @@ import {
     addPressStartFunction,
     pointerEventToPercentX,
     pointerEventToPercentY,
+    placeLeverMark,
     translateElement3DPercent
 } from "../DomUtils.js";
 import {MATH} from "../../../MATH.js";
@@ -86,17 +87,15 @@ class DomPower {
         function update() {
             inputDragPointer.call.updateKeyState();
 
+            translateElement3DPercent(inputElement, 0, 100 - statusMap['AXIS_Y']*100, 0);
             translateElement3DPercent(stickElement, 0,100 - statusMap['INPUT_POWER']*100,  0);
 
             let outRoll = 100 - statusMap['output_INPUT_POWER']*100
 
             translateElement3DPercent(controlLineX, 0, outRoll,   0);
 
-            let dynR = 100 - statusMap['DYNAMIC_ENGINE_L']*100
-            let dynL = 100 - statusMap['DYNAMIC_ENGINE_R']*100
-
-            translateElement3DPercent(dynamicRollL, -70, dynL,0  );
-            translateElement3DPercent(dynamicRollR, 70, dynR,  0);
+            placeLeverMark(dynamicRollL, 0, 1 - statusMap['DYNAMIC_ENGINE_L']);
+            placeLeverMark(dynamicRollR, 0, 1 - statusMap['DYNAMIC_ENGINE_R']);
 
             updateEnvelope();
         }
@@ -113,8 +112,9 @@ class DomPower {
             targetLabel = htmlElement.call.getChildElement('throttle_target')
             enginesLabel = htmlElement.call.getChildElement('throttle_engines')
 
+            const track = htmlElement.call.getChildElement('track')
             let opts = [
-                {axis:"Y", min:0, max:1, origin: 0, margin:0.25, invert:true, autoZero:false, additive:true, keys:{add:'r', sub:'f'}}
+                {axis:"Y", min:0, max:1, origin: 0, track:track, invert:true, autoZero:false, additive:true, keys:{add:'r', sub:'f'}}
             ]
 
             inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)

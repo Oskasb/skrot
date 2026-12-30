@@ -15,7 +15,7 @@ class DomFlightstick {
         let inputElement;
         let stickElement;
 
-        let moveRange = 40;
+        let moveRange = 50; // % of div.stick_travel: its edges are full deflection
 
         function update() {
             inputDragPointer.call.updateKeyState();

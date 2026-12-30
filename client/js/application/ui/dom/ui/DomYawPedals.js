@@ -5,6 +5,7 @@ import {
     addPressStartFunction,
     pointerEventToPercentX,
     pointerEventToPercentY,
+    placeLeverMark,
     translateElement3DPercent
 } from "../DomUtils.js";
 import {MATH} from "../../../MATH.js";
@@ -40,11 +41,8 @@ class DomYawPedals {
             translateElement3DPercent(controlLineX, outRoll, 0,  0);
         //    translateElement3DPercent(controlLineY, 0,outPitch,  0);
 
-            let dynRollR = statusMap['DYNAMIC_RUDDER_R']*50+50
-            let dynRollL = statusMap['DYNAMIC_RUDDER_L']*50+50
-
-            translateElement3DPercent(dynamicRollL, dynRollL,0,  0);
-            translateElement3DPercent(dynamicRollR, dynRollR,50,  0);
+            placeLeverMark(dynamicRollL, statusMap['DYNAMIC_RUDDER_L']*0.5+0.5, 0);
+            placeLeverMark(dynamicRollR, statusMap['DYNAMIC_RUDDER_R']*0.5+0.5, 0);
         }
 
 
@@ -57,8 +55,9 @@ class DomYawPedals {
             dynamicRollL = htmlElement.call.getChildElement('dynamic_yaw_l');
             dynamicRollR = htmlElement.call.getChildElement('dynamic_yaw_r');
 
+            const track = htmlElement.call.getChildElement('track')
             let opts = [
-                {axis:"X", min:-1, max:1, origin: 0, margin:0.25, autoZero:true, additive:true, keys:{add:'e', sub:'q'}}
+                {axis:"X", min:-1, max:1, origin: 0, track:track, autoZero:true, additive:true, keys:{add:'e', sub:'q'}}
             ]
 
             inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)

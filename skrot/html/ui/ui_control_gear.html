@@ -3,19 +3,19 @@
 <link rel="stylesheet" type="text/css" href="../../../html/css/gui.css" />
 <link rel="stylesheet" type="text/css" href="../../../html/css/controls.css" />
 
-<body id="container" class="overlay_page surface_hint">
+<body id="container" class="overlay_page surface_hint lever_panel">
 <h2>Gear</h2>
-<div id ="actuator" class="control_line"></div>
-<div id ="dynamic_l" class="dynamic_line line_r"></div>
-<div id ="dynamic_mid" class="dynamic_line line_center"></div>
-<div id ="dynamic_r" class="dynamic_line"></div>
-<div id="input" class="input_y">
-    <div id="stick_input_feedback" class="input_y_feedback"></div>
+<div id="track" class="lever_track">
+    <div id="dynamic_l" class="lever_mark gear_left"></div>
+    <div id="dynamic_mid" class="lever_mark gear_nose"></div>
+    <div id="dynamic_r" class="lever_mark gear_right"></div>
+    <div id="actuator" class="lever_line"></div>
+    <div id="input" class="lever_input"></div>
+    <div id="input_state" class="lever_handle"></div>
 </div>
-<div id="input_state" class="input_state_y">
-    <div id="stick_state_feedback" class="input_state_y_feedback"></div>
+<div class="lever_labels">
+    <div id="gear_label" class="lever_value"></div>
 </div>
-
 <div id="sampler_surface" class="stick_sampler"></div>
 </body>
 

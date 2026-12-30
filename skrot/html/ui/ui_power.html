@@ -3,21 +3,20 @@
 <link rel="stylesheet" type="text/css" href="../../../html/css/gui.css" />
 <link rel="stylesheet" type="text/css" href="../../../html/css/controls.css" />
 
-<body id="container" class="overlay_page surface_hint">
+<body id="container" class="overlay_page surface_hint lever_panel throttle_panel">
 <h2>Throttle</h2>
-<div id="segments" class="throttle_segments"></div>
-<div id="throttle_target" class="lever_label throttle_target"></div>
-<div id="throttle_engines" class="lever_label throttle_engines"></div>
-<div id ="actuator" class="control_line"></div>
-<div id ="dynamic_l" class="dynamic_line line_r"></div>
-<div id ="dynamic_r" class="dynamic_line"></div>
-<div id="input" class="input_y">
-    <div id="stick_input_feedback" class="input_y_feedback"></div>
+<div id="track" class="lever_track">
+    <div id="segments" class="throttle_segments"></div>
+    <div id="dynamic_l" class="lever_mark engine_left"></div>
+    <div id="dynamic_r" class="lever_mark engine_right"></div>
+    <div id="actuator" class="lever_line"></div>
+    <div id="input" class="lever_input"></div>
+    <div id="input_state" class="lever_handle"></div>
 </div>
-<div id="input_state" class="input_state_y">
-    <div id="stick_state_feedback" class="input_state_y_feedback"></div>
+<div class="lever_labels">
+    <div id="throttle_target" class="lever_value"></div>
+    <div id="throttle_engines" class="throttle_engines"></div>
 </div>
-
 <div id="sampler_surface" class="stick_sampler"></div>
 </body>
 

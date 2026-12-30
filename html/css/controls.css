@@ -196,55 +196,6 @@ div.stick_state_feedback {
     transform-origin: 50% 50%;
 }
 
-div.pedals_input {
-    position: absolute;
-    left: 14.3em;
-    top:1em;
-    right: 13.8em;
-    bottom: 1em;
-    width: auto;
-    height: auto;
-    transform-origin: 50% 50%;
-    border-radius: 50%;
-    box-shadow: 0 0 1em rgba(123, 248, 255, 0.9);
-}
-
-div.pedals_state {
-    position: absolute;
-    left: 14.2em;
-    top:1em;
-    right: 13.7em;
-    bottom: 1em;
-    transform-origin: 50% 50%;
-    border-radius: 50%;
-    box-shadow: 0 0 1em rgba(103, 239, 255, 0.9);
-}
-
-div.pedals_input_feedback {
-    position: absolute;
-    left: 2em;
-    top:2em;
-    right: 2em;
-    bottom: 2em;
-    border-radius: 50%;
-    border: 0.2em solid white;
-    background-color: rgba(180, 255, 230, 0.4);
-    transform-origin: 50% 50%;
-}
-
-
-div.pedals_state_feedback {
-    position: absolute;
-    left: 1em;
-    top:1em;
-    right: 1em;
-    bottom: 1em;
-    border-radius: 50%;
-    border: 0.5em solid rgba(255, 255, 255, 0.5);
-    background-color: rgba(0, 110, 129, 0.2);
-    transform-origin: 50% 50%;
-}
-
 div.input_y {
     position: absolute;
     left: 1em;
@@ -296,12 +247,98 @@ div.input_state_y_feedback {
     transform-origin: 50% 50%;
 }
 
-/* Throttle engine states (DomPower): dry band to MIL, then afterburner stages; the commanded one lit. */
-div.throttle_segments {
+/* Levers (throttle, brake, gear) and the rudder: title, track, labels. All that moves is a child of the track and starts
+   with its centre on the track's top edge (the rudder's handle: in its middle), so a shift in % of the track is the
+   input. The handle reaches half its size past the track's ends: the space around the track leaves room for it. */
+body.lever_panel h2 {
+    position: absolute;
+    top: 0.3em;
+    left: 0;
+    right: 0;
+    margin: 0;
+    font-size: 1.4em;
+    line-height: 1em;
+    text-align: center;
+}
+
+div.lever_track {
     pointer-events: none;
     position: absolute;
-    left: 46%;
-    right: 4%;
+    left: 0.8em;
+    right: 0.8em;
+    top: 2.9em;
+    bottom: 3.1em;
+    border-radius: 0.3em;
+    background-color: rgba(0, 43, 79, 0.35);
+    box-shadow: 0 0 0 0.15em rgba(129, 255, 235, 0.35);
+}
+
+/* The piece's actual state (engines, airbrake, gear legs). */
+div.lever_mark {
+    position: absolute;
+    top: -0.25em;
+    height: 0.5em;
+    border-radius: 0.2em;
+    background-color: rgba(255, 183, 101, 0.85);
+}
+
+div.lever_line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.1em;
+    height: 0.2em;
+    background-color: rgba(147, 255, 255, 0.6);
+}
+
+div.lever_input,
+div.lever_handle {
+    position: absolute;
+    left: -0.3em;
+    right: -0.3em;
+    top: -0.8em;
+    height: 1.6em;
+    box-sizing: border-box;
+    border-radius: 0.5em;
+}
+
+div.lever_input {
+    border: 0.1em solid rgba(180, 255, 230, 0.5);
+}
+
+div.lever_handle {
+    border: 0.2em solid rgba(255, 255, 255, 0.75);
+    background-color: rgba(0, 110, 129, 0.2);
+    box-shadow: 0 0 0.6em rgba(103, 239, 255, 0.9);
+}
+
+div.lever_labels {
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.3em;
+    text-align: center;
+    white-space: nowrap;
+}
+
+div.lever_value {
+    font-size: 1.6em;
+    line-height: 1.1em;
+    height: 1.1em;
+    color: rgb(236, 255, 220);
+}
+
+/* Throttle (DomPower): engine states beside the engines' marks; the dry band to MIL, then afterburner stages, the
+   commanded one lit. A second line of labels for the engines. */
+body.throttle_panel div.lever_track {
+    bottom: 4.4em;
+}
+
+div.throttle_segments {
+    position: absolute;
+    left: 38%;
+    right: 0;
     top: 0;
     bottom: 0;
 }
@@ -310,16 +347,20 @@ div.throttle_band {
     position: absolute;
     left: 0;
     right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     box-sizing: border-box;
-    border-top: 0.15em solid rgba(255, 255, 255, 0.35);
-    font-size: 1.1em;
-    line-height: 1.2em;
-    text-align: center;
+    border-top: 0.1em solid rgba(255, 255, 255, 0.35);
+    font-size: 0.95em;
+    line-height: 1em;
     color: rgba(255, 255, 255, 0.55);
     overflow: hidden;
 }
 
 div.throttle_dry {
+    align-items: flex-start;
+    padding-top: 0.2em;
     background: linear-gradient(to top, rgba(40, 110, 150, 0.08), rgba(90, 200, 255, 0.25));
     border-top-color: rgba(160, 240, 255, 0.8);
 }
@@ -329,27 +370,117 @@ div.throttle_band.active {
     box-shadow: inset 0 0 0.8em rgba(255, 255, 210, 0.7);
 }
 
-div.lever_label {
-    pointer-events: none;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.3em;
-    text-align: center;
-    font-size: 1.5em;
-    color: rgb(236, 255, 220);
-}
-
-div.throttle_target {
-    bottom: 1.8em;
-    font-size: 1.7em;
-}
+div.engine_left { left: 3%; width: 15%; }
+div.engine_right { left: 20%; width: 15%; }
 
 div.throttle_engines {
-    font-size: 1.1em;
+    font-size: 1em;
+    line-height: 1.2em;
+    height: 1.2em;
     color: rgba(255, 210, 150, 0.9);
 }
 
+div.brake_mark { left: 30%; width: 40%; }
+
+div.gear_left { left: 6%; width: 24%; }
+div.gear_nose { left: 38%; width: 24%; }
+div.gear_right { left: 70%; width: 24%; }
+
+/* Rudder (DomYawPedals): the same on its side. Line and marks start on the track's left edge, the handle in the middle. */
+body.rudder_panel div.lever_track {
+    left: 1.6em;
+    right: 1.6em;
+    top: 2.7em;
+    bottom: 1em;
+}
+
+div.rudder_center {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 0.2em;
+    margin-left: -0.1em;
+    background-color: rgba(129, 255, 235, 0.35);
+}
+
+body.rudder_panel div.lever_line {
+    left: -0.1em;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 0.2em;
+    height: auto;
+}
+
+body.rudder_panel div.lever_mark {
+    left: -0.25em;
+    width: 0.5em;
+    height: 38%;
+}
+
+div.rudder_left { top: 8%; }
+body.rudder_panel div.rudder_right { top: 54%; }
+
+body.rudder_panel div.lever_input,
+body.rudder_panel div.lever_handle {
+    left: calc(50% - 0.8em);
+    right: auto;
+    top: -0.3em;
+    bottom: -0.3em;
+    width: 1.6em;
+    height: auto;
+}
+
+/* Flight stick (DomFlightstick): a frame that leaves the right and bottom edges to the trims. The travel box is the area
+   the ring's centre moves in: at full deflection the ring touches the frame. */
+div.stick_frame {
+    pointer-events: none;
+    position: absolute;
+    left: 0.6em;
+    top: 0.6em;
+    right: 7.9em;
+    bottom: 7.9em;
+    border-radius: 1em;
+    background-color: rgba(0, 43, 79, 0.22);
+    background-image:
+        linear-gradient(rgba(129, 255, 235, 0.25), rgba(129, 255, 235, 0.25)),
+        linear-gradient(rgba(129, 255, 235, 0.25), rgba(129, 255, 235, 0.25));
+    background-size: 0.15em 100%, 100% 0.15em;
+    background-position: center;
+    background-repeat: no-repeat;
+    box-shadow: 0 0 0 0.15em rgba(129, 255, 235, 0.35);
+}
+
+div.stick_travel {
+    position: absolute;
+    left: 20%;
+    top: 20%;
+    right: 20%;
+    bottom: 20%;
+}
+
+/* 40% of the frame across: two thirds of the travel box. */
+div.stick_ring,
+div.stick_target {
+    position: absolute;
+    left: 16.67%;
+    top: 16.67%;
+    right: 16.67%;
+    bottom: 16.67%;
+    box-sizing: border-box;
+    border-radius: 50%;
+}
+
+div.stick_target {
+    border: 0.15em solid rgba(180, 255, 230, 0.5);
+}
+
+div.stick_ring {
+    border: 0.4em solid rgba(255, 255, 255, 0.75);
+    background: linear-gradient(rgba(12, 15, 82, 0.35) 0, rgba(62, 95, 255, 0.35) 49%, rgba(42, 54, 20, 0.35) 51%, rgba(71, 234, 60, 0.35) 99%);
+    box-shadow: 0 0 1em rgba(103, 239, 255, 0.9);
+}
 
 /* Trim controls (DomTrim): a track with a centre line and the trim marker; pitch vertical, yaw horizontal. */
 div.trim_track {
