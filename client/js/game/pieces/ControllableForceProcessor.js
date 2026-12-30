@@ -40,7 +40,9 @@ class ControllableForceProcessor {
 
         function applyEngineForce(point, prop, stateValue, body) {
 
-            let force = stateValue * prop.force * stepTime
+            // Thrust from the engine state (envelope: dry power and afterburner stages); its exhaust follows the state.
+            let force = prop.updateState(stateValue).thrust * stepTime
+            prop.applyExhaust(point);
             tempVec1.set(0, 0, -force);
 
             point.updateDynamicPoint();

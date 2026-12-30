@@ -44,6 +44,12 @@ const DEG = Math.PI / 180;
 // (pRotation, degrees) and spin (pSpin, degrees per second), brightness (pBrightness) and an atlas tile offset
 // (pSpriteVar: tiles to pick from, right and down of pSprite). pGravity[0] is an acceleration (m/s², negative pulls
 // down), on top of the pool's shared constant gravity drift.
+//
+// Per emitter. The params are shared by every emitter of the pool; an emitter can scale its own particles through
+// its Object3D's userData: emitBrightness (brightness), emitLength (lifetime and size growth: a longer plume) and
+// emitRate (emit rate), all 1 when unset. An engine sets them from its state (PiecePropulsion: dry power,
+// afterburner stages). pEmitterResponse [brightness weight, length weight] sets how much a spawner follows them
+// (smoke less than flame).
 
 class ParticleNodes {
     constructor(material, maxInstanceCount, mesh, sharedUniforms) {
@@ -91,6 +97,7 @@ class ParticleNodes {
         const pBrightness = uniform(new Vector2(1, 1))
         const pSpriteVar = uniform(new Vector2(1, 1))
         const pGravity = uniform(new Vector2())
+        const pEmitterResponse = uniform(new Vector2(1, 1))
         const pSpriteX = uniform(0, 'uint')
         const pSpriteY = uniform(0, 'uint')
 
@@ -233,6 +240,9 @@ class ParticleNodes {
 
                 const emitCountOffset = uint(emittParamsV4.x);
                 const emitCount = int(emittParamsV4.y)
+                // This emitter's own brightness and length, weighted by the spawner's response.
+                const emitBrightness = mix(ONE, emittParamsV4.z, pEmitterResponse.x);
+                const emitLength = mix(ONE, emittParamsV4.w, pEmitterResponse.y);
 
                 Loop ( emitCount, ( { i } ) => {
                     const particleIndex = pIndex.add(emitCountOffset).add(uint(i)).mod(uint(maxInstanceCount));
@@ -260,13 +270,13 @@ class ParticleNodes {
                     velocityBuffer.element(particleIndex).assign(emitterVel.mul(inheritVelocity).add(emitterVel.mul(velRandom)))
                     customTimeBuffer.element(particleIndex).assign(vec3(
                         time.sub(subFrameAge),
-                        mix(pLifeTime.x, pLifeTime.y, rand(particleIndex, 10)),
-                        mix(pSizeMod.x, pSizeMod.y, rand(particleIndex, 11))
+                        mix(pLifeTime.x, pLifeTime.y, rand(particleIndex, 10)).mul(emitLength),
+                        mix(pSizeMod.x, pSizeMod.y, rand(particleIndex, 11)).mul(emitLength)
                     ))
                     customParamBuffer.element(particleIndex).assign(vec4(
                         mix(pRotation.x, pRotation.y, rand(particleIndex, 12)),
                         mix(pSpin.x, pSpin.y, rand(particleIndex, 13)),
-                        mix(pBrightness.x, pBrightness.y, rand(particleIndex, 14)),
+                        mix(pBrightness.x, pBrightness.y, rand(particleIndex, 14)).mul(emitBrightness),
                         rand(particleIndex, 15)
                     ))
 
@@ -292,7 +302,7 @@ class ParticleNodes {
             }
             let count = 0;
             if (emission.rate > 0) {
-                const due = st.accumulator + emission.rate * dt;
+                const due = st.accumulator + emission.rate * (obj.userData.emitRate ?? 1) * dt;
                 const whole = Math.floor(due);
                 st.accumulator = due - whole;
                 count = whole;
@@ -346,7 +356,7 @@ class ParticleNodes {
                     tempVec.applyQuaternion(obj.quaternion);
                     emitterDirections.array[i].set(tempVec.x, tempVec.y, tempVec.z);
                     emitterVelocities.array[i].set(obj.up.x, obj.up.y, obj.up.z, emitCount);
-                    emitterParams.array[i].set(applyCount, emitCount, 0, 0)
+                    emitterParams.array[i].set(applyCount, emitCount, data.emitBrightness ?? 1, data.emitLength ?? 1)
                     applyCount += emitCount
 
                     st.prevPos.copy(obj.position);
@@ -456,6 +466,8 @@ class ParticleNodes {
             const brightness = pair('pBrightness', [1, 1]);
             const spriteVar = pair('pSpriteVar', [1, 1]);
             const fall = pair('pGravity', [0, 0]);
+            const response = pair('pEmitterResponse', [1, 1]);
+            pEmitterResponse.value.set(response[0], response[1]);
             pRotation.value.set(rotation[0] * DEG, rotation[1] * DEG);
             pSpin.value.set(spin[0] * DEG, spin[1] * DEG);
             pBrightness.value.set(brightness[0], brightness[1]);

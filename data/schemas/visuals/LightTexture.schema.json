@@ -19,6 +19,24 @@
           "description": "Light-system modules (applyState lightMasterSystem) that drive lamps: each lamp of a system follows the system's curve over its cycle time, shifted by the lamp's offset, times the lamp's gain and the system's master level.",
           "items": {"type": "string", "$refSchema": "urn:skrot:config:modules:CockpitF14"}
         },
+        "drivers": {
+          "type": "array",
+          "description": "Lamps that follow the vehicle's state: the current value of a control dynamic (gear, doors, brakes; 0..1 as animated) or an engine's lamp level from its envelope (dry power, afterburner stages), times gain plus bias, clamped to 0..1. A lamp driven by several sources (systems, drivers) shows the brightest.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lamp": {"type": "string", "description": "Lamp id."},
+              "dynamic": {"type": "string", "pattern": "^DYNAMIC_", "description": "Control dynamic of the vehicle, e.g. DYNAMIC_GEAR_R."},
+              "engine": {"type": "string", "description": "Propulsion point of the vehicle, e.g. ENGINE_L: the lamp follows the engine state's light level."},
+              "gain": {"type": "number", "default": 1},
+              "bias": {"type": "number", "default": 0},
+              "flicker": {"type": "number", "minimum": 0, "maximum": 1, "default": 0, "description": "Random dimming each frame, as a share of the brightness (flames)."}
+            },
+            "required": ["lamp"],
+            "oneOf": [{"required": ["dynamic"]}, {"required": ["engine"]}],
+            "additionalProperties": false
+          }
+        },
         "lamps": {
           "type": "array",
           "items": {

@@ -53,7 +53,8 @@
             "pSpin": {"description": "Rotation speed, random between min and max (degrees per second).", "$ref": "#/$defs/pair"},
             "pBrightness": {"description": "Brightness multiplier, random between min and max. Default [1, 1].", "$ref": "#/$defs/pair"},
             "pSpriteVar": {"description": "Atlas tiles to pick from at random: [columns, rows] starting at pSprite. Default [1, 1].", "$ref": "#/$defs/pair"},
-            "pGravity": {"description": "[acceleration (m/s², negative pulls down), unused].", "$ref": "#/$defs/pair"}
+            "pGravity": {"description": "[acceleration (m/s², negative pulls down), unused].", "$ref": "#/$defs/pair"},
+            "pEmitterResponse": {"description": "[brightness weight, length weight]: how much the emitter's own brightness and length (an engine's afterburner stage) change these particles; 0 = not at all, 1 = fully. Default [1, 1].", "$ref": "#/$defs/pair"}
           },
           "required": [
             "pSprite",

@@ -31,7 +31,8 @@
       "pEmitRate": [0, 8],
       "pRotation": [0, 360],
       "pSpin": [-25, 25],
-      "pBrightness": [0.8, 1.1]
+      "pBrightness": [0.8, 1.1],
+      "pEmitterResponse": [0.15, 0.35]
     }
   }
 }

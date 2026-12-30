@@ -3,7 +3,9 @@
 //   - lamps of the light systems (lightMasterSystem modules) follow the system's curve over its cycle time, shifted
 //     by the lamp's offset, times the lamp's gain and the system's master level; a system's feedback lamp shows its
 //     master level
-//   - lamp overrides (a lamp test, a tool toggling a lamp) win over the systems
+//   - drivers: lamps following the vehicle's state, the current value of a control dynamic (gear, doors, brakes)
+//     or an engine's lamp level from its envelope (dry power, afterburner stages), times gain plus bias, with optional flicker; a lamp lit by several sources shows the brightest
+//   - lamp overrides (a lamp test, a tool toggling a lamp) win over the systems and drivers
 //   - flight values for the screens come from the piece's body: pitch, roll, heading, altitude, speed, climb, aoa
 //
 // Vehicles face +Z with the left wing at +X and up at +Y.
@@ -128,6 +130,19 @@ class PieceLightTexture {
 		this.overrides.clear();
 	}
 
+	/** Lamp level of an engine of the piece (its envelope state), or null while it is missing. */
+	readEngine(point) {
+		const engine = this.piece.propulsion && this.piece.propulsion[point];
+		return engine && engine.state ? engine.state.light : null;
+	}
+
+	/** Current value of a control dynamic of the piece, or null while it is missing. */
+	readDynamic(id) {
+		const instance = this.piece.assetInstance;
+		const dynamic = instance && instance.getControlDynamic && instance.getControlDynamic(id);
+		return dynamic ? dynamic.getControlValue() : null;
+	}
+
 	readFlightValues() {
 		const obj3d = this.piece.getObj3d();
 		const q = obj3d.quaternion;
@@ -164,6 +179,13 @@ class PieceLightTexture {
 				target.set(lamp.id, Math.max(target.get(lamp.id) || 0, MATH.clamp(MATH.valueFromCurve(phase, curve) * lamp.gain * system.master, 0, 1)));
 			}
 			if (system.feedback) target.set(system.feedback.id, MATH.clamp(system.master * (system.feedback.gain ?? 1), 0, 1));
+		}
+		for (const driver of this.config.drivers || []) {
+			const value = driver.engine ? this.readEngine(driver.engine) : this.readDynamic(driver.dynamic);
+			if (value === null) continue;
+			let lit = MATH.clamp(value * (driver.gain ?? 1) + (driver.bias ?? 0), 0, 1);
+			if (driver.flicker) lit *= 1 - driver.flicker * Math.random();
+			target.set(driver.lamp, Math.max(target.get(driver.lamp) || 0, lit));
 		}
 		for (const [id, value] of this.overrides) target.set(id, value);
 		for (const [id, value] of target) lt.setLamp(id, value);

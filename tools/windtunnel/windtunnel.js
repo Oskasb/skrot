@@ -30,6 +30,7 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
 import { SurfaceEditor } from './surfaceEditor.js';
 import { PieceLightTexture } from '../../client/js/game/pieces/PieceLightTexture.js';
+import { engineState, throttleForStage } from '../../client/js/game/controls/EngineEnvelope.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.windtunnel.state';
@@ -326,8 +327,9 @@ function drawDebug(rows, dt) {
 			const point = piece.getDynamicPoint(id);
 			const ctrl = piece.getControlByName(id);
 			if (!point || !ctrl) continue;
-			const force = piece.propulsion[id].force !== undefined ? piece.propulsion[id].force : 0;
-			tmp2.set(0, 0, -(ctrl.state.value || 0) * force).applyQuaternion(point.getObj3d().quaternion);
+			// Thrust of the engine state (dry power / afterburner stage, see EngineEnvelope).
+			const thrust = piece.propulsion[id].state ? piece.propulsion[id].state.thrust : 0;
+			tmp2.set(0, 0, -thrust).applyQuaternion(point.getObj3d().quaternion);
 			drawVector(point.getObj3d().position, tmp2, metresPerN, 'ORANGE');
 		}
 	}
@@ -651,6 +653,7 @@ function buildInputs() {
 		value.textContent = (+st.value).toFixed(2);
 		sliders.push({ id, set, center: st.min < 0 ? 0 : st.value });
 		box.appendChild(el);
+		if (id === 'INPUT_POWER') addThrottleStages(box, set);
 	}
 	document.getElementById('reset-inputs').addEventListener('click', () => sliders.forEach((s) => s.set(s.center)));
 }
@@ -680,6 +683,8 @@ function updateLightValues(now) {
 	const v = lights.values, d = (r) => (r * 180 / Math.PI).toFixed(1);
 	el.textContent = `Screens: pitch ${d(v.pitch)}° · roll ${d(v.roll)}° · heading ${d(v.heading)}° · aoa ${d(v.aoa)}° · ` +
 		`${v.altitude.toFixed(0)} m · ${v.speed.toFixed(0)} m/s · climb ${v.climb.toFixed(1)} m/s`;
+	const drivers = lights.config.drivers || [];
+	if (drivers.length) el.textContent += ' · Lamps: ' + drivers.map((dr) => `${dr.lamp} ${lights.lightTexture.getLamp(dr.lamp).toFixed(2)}`).join(' · ');
 }
 
 function updateLightPreview() {
@@ -769,6 +774,63 @@ function buildLights(lt) {
 	box.appendChild(preview);
 }
 
+// ---------------------------------------------------------------------------------------------- engines
+
+function firstEnvelope() {
+	for (const id in piece.propulsion) if (piece.propulsion[id].envelope) return piece.propulsion[id].envelope;
+	return null;
+}
+
+/** Stage buttons under the throttle (Idle, MIL, afterburner stages), when the engines have an envelope. */
+function addThrottleStages(box, set) {
+	const row = document.createElement('div');
+	row.className = 'segmented';
+	row.id = 'throttle-stages';
+	box.appendChild(row);
+	const info = document.createElement('div');
+	info.className = 'muted small';
+	info.id = 'engine-info';
+	box.appendChild(info);
+	const build = (tries) => {
+		const envelope = firstEnvelope();
+		if (!envelope) {
+			if (tries < 50) setTimeout(() => build(tries + 1), 100);
+			else row.remove();
+			return;
+		}
+		const stages = [['Idle', 0], ['MIL', 'military'], ...envelope.afterburner.map((st, i) => [String(i + 1), i + 1])];
+		for (const [label, stage] of stages) {
+			const b = document.createElement('button');
+			b.textContent = label;
+			b.title = stage === 0 ? 'Idle' : stage === 'military' ? 'Military power' : (envelope.afterburner[stage - 1].label || 'Afterburner ' + stage);
+			b.dataset.stage = String(stage);
+			b.addEventListener('click', () => set(throttleForStage(envelope, stage)));
+			row.appendChild(b);
+		}
+	};
+	build(0);
+}
+
+let engineInfoAt = 0;
+const commanded = {};
+/** Commanded and actual engine states, a few times a second. */
+function updateEngineInfo(now) {
+	const el = document.getElementById('engine-info');
+	if (!el || now - engineInfoAt < 250) return;
+	engineInfoAt = now;
+	const envelope = firstEnvelope();
+	if (!envelope) return;
+	engineState(envelope, piece.getInputState('INPUT_POWER'), commanded);
+	const target = commanded.stage === 0 ? (commanded.dry >= 0.999 ? 'military' : (commanded.throttle < 0.001 ? '0' : null)) : String(commanded.stage);
+	document.querySelectorAll('#throttle-stages button').forEach((b) => b.classList.toggle('active', b.dataset.stage === target));
+	const parts = [];
+	for (const id in piece.propulsion) {
+		const st = piece.propulsion[id].state;
+		parts.push(`${id.replace('ENGINE_', '')} ${st.label} ${(st.thrust / 1000).toFixed(1)} kN`);
+	}
+	el.textContent = `Commanded ${commanded.label} · ${parts.join(' · ')}`;
+}
+
 function setLoadState(text) {
 	document.getElementById('load-state').textContent = text;
 }
@@ -851,6 +913,7 @@ function startLoop(grid) {
 			updateLightPreview();
 			updateLightValues(performance.now());
 		}
+		if (piece && body) updateEngineInfo(performance.now());
 
 		window.ThreeAPI.updateCamera();
 		window.ThreeAPI.requestFrameRender(frame);

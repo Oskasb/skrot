@@ -1,15 +1,46 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Propulsion",
-    "lineage": {
-      "author": "oskar",
-      "createdAt": "2025-01-02T08:44:45.000Z"
-    },
+    "lineage": {"author": "oskar", "createdAt": "2025-01-02T08:44:45.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "propulsion_f14_engine",
     "type": "jet",
-    "force": 93000
+    "force": 93000,
+    "envelope": {
+      "military": 0.7,
+      "idleThrust": 0.06,
+      "militaryThrust": 54700,
+      "idle": {"light": 0.04, "brightness": 0.12, "length": 0.45, "rate": 0.5},
+      "dry": {"light": 0.3, "brightness": 0.55, "length": 0.8, "rate": 1},
+      "afterburner": [
+        {
+          "label": "AB 1",
+          "thrust": 62300,
+          "feedback": {"light": 0.55, "brightness": 1.1, "length": 1.15, "rate": 1.15}
+        },
+        {
+          "label": "AB 2",
+          "thrust": 69900,
+          "feedback": {"light": 0.65, "brightness": 1.4, "length": 1.35, "rate": 1.25}
+        },
+        {
+          "label": "AB 3",
+          "thrust": 77600,
+          "feedback": {"light": 0.75, "brightness": 1.7, "length": 1.55, "rate": 1.35}
+        },
+        {
+          "label": "AB 4",
+          "thrust": 85300,
+          "feedback": {"light": 0.87, "brightness": 2, "length": 1.75, "rate": 1.45}
+        },
+        {
+          "label": "AB 5",
+          "thrust": 92900,
+          "feedback": {"light": 1, "brightness": 2.4, "length": 2, "rate": 1.6}
+        }
+      ]
+    }
   }
 }
