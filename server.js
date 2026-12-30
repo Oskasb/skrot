@@ -73,6 +73,9 @@ let server = createServer(
                 contentType = 'application/wasm';
                 cacheControl = 'max-age=36000, public'
                 break;
+            case '.r32':
+                contentType = 'application/octet-stream';
+                break;
             case '.png':
                 contentType = 'image/png';
                 if (publishedServer) {

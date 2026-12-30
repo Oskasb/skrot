@@ -90,7 +90,15 @@ function registerLowFrequencySpatialCallback(cb) {
     }
 }
 
+/** Run the low-frequency spatial callbacks for a world position (what PlayerCamera does as the camera moves). */
+function notifyLowFrequencySpatial(pos) {
+    const lowRes = [0, 0, 0];
+    MATH.posToLowResPoint(pos, lowRes);
+    MATH.callAll(lowFreqSpatialCallbacks, lowRes);
+}
+
 export {
     PlayerCamera,
-    registerLowFrequencySpatialCallback
+    registerLowFrequencySpatialCallback,
+    notifyLowFrequencySpatial
 };

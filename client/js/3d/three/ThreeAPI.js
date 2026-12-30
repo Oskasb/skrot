@@ -70,6 +70,9 @@ class ThreeAPI {
         this.assetLoader = assetLoader;
     };
 
+    // World systems created by initEnvironment / initComputeTerrain, for tools that toggle them.
+    worldSystems = {};
+
     initEnvironment(store, onReady) {
         envStore = store;
 
@@ -81,14 +84,15 @@ class ThreeAPI {
         };
 
         function trnLoaded() {
-            new Ocean(store)
+            _this.worldSystems.ocean = new Ocean(store)
             setTimeout(onReady, 100)
         }
 
         let onLoaded = function() {
             _this.threeEnvironment.initEnvironment(store, envReady);
             let env = new EnvironmentMaps(store);
-            new EnvironmentClouds(store);
+            _this.worldSystems.environmentMaps = env;
+            _this.worldSystems.clouds = new EnvironmentClouds(store);
             env.call.activateEnvMaps()
             trnLoaded();
 
@@ -105,13 +109,15 @@ class ThreeAPI {
             return;
         }
 
+        let systems = this.worldSystems;
         function trnLoaded() {
-            new VegetationGrid('vegetation_w20');
-            new VegetationGrid('vegetation_w20_near');
-            new GroundBoundLodGrid('ground_lod_grid')
+            systems.vegetation = new VegetationGrid('vegetation_w20');
+            systems.vegetationNear = new VegetationGrid('vegetation_w20_near');
+            systems.groundLodGrid = new GroundBoundLodGrid('ground_lod_grid')
             setTimeout(onReady, 100)
         }
         loadedTerrain = new ComputeTerrain(envStore, trnLoaded);
+        systems.terrain = loadedTerrain;
     }
 
     initThreeScene(containerElement, pxRatio, antialias) {

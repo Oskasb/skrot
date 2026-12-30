@@ -63,6 +63,17 @@ const tempObj = new Object3D()
 
 class Ocean {
     constructor(store) {
+        const visuals = { water: null, splashes: null, visible: true };
+        this.call = {
+            setVisible: function(visible) {
+                visuals.visible = visible;
+                if (visuals.water) visuals.water.visible = visible;
+                if (visuals.splashes) visuals.splashes.visible = visible;
+            },
+            isVisible: function() {
+                return visuals.visible;
+            }
+        };
 
 
         const WORLD_BOX_MAX = getWorldBoxMax();
@@ -281,6 +292,8 @@ class Ocean {
                 waterMesh.receiveShadow = true;
                 waterMesh.updateMatrix();
                 scene.add( waterMesh );
+                visuals.water = waterMesh;
+                waterMesh.visible = visuals.visible;
 
         }
 
@@ -387,6 +400,8 @@ class Ocean {
             particles.count = splashCount;
             console.log("Splash Particle count", splashCount)
             scene.add( particles );
+            visuals.splashes = particles;
+            particles.visible = visuals.visible;
 
         //    splashPositionAttribute.addUpdateRange(0, splashCount)
 

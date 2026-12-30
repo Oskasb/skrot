@@ -138,6 +138,7 @@ class AssetBatchGeometry {
         }
 
         this.call = {
+            getBatchedMesh: function() { return batchedMesh; }, // recreated on hot reload: read it each time
             subscribe:subscribe,
             activateBatchInstance:activateBatchInstance,
             deactivateBatchInstance:deactivateBatchInstance

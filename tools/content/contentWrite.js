@@ -88,3 +88,35 @@ export function writeContent(batch) {
 	for (const d of removals) fs.unlinkSync(d.abs);
 	return { written: planned.map((w) => w.relPath), deleted: removals.map((d) => d.relPath) };
 }
+
+const ASSET_ROOT = path.join(REPO_ROOT, 'data', 'assets');
+const ASSET_TYPES = {
+	'.r32': (buf) => (buf.length % 4 === 0 ? null : 'not a whole number of Float32 samples'),
+	'.png': (buf) => (buf.length > 8 && buf.readUInt32BE(0) === 0x89504e47 ? null : 'not a PNG'),
+};
+
+/**
+ * Write a binary asset (raw height grids, images) under data/assets.
+ * @param {{path: string, base64: string}} body  repository-relative path and the file content, base64-encoded
+ * @returns {{written: string, bytes: number}}
+ */
+export function writeAsset(body) {
+	const relPath = body?.path;
+	if (typeof relPath !== 'string') throw new Error('path missing');
+	const abs = path.resolve(REPO_ROOT, relPath);
+	const rel = path.relative(ASSET_ROOT, abs);
+	if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error(`outside data/assets: ${relPath}`);
+	const check = ASSET_TYPES[path.extname(abs).toLowerCase()];
+	if (!check) throw new Error(`unsupported asset type: ${relPath} (${Object.keys(ASSET_TYPES).join(', ')})`);
+	if (typeof body.base64 !== 'string' || !body.base64.length) throw new Error('content missing');
+	const buf = Buffer.from(body.base64, 'base64');
+	const problem = check(buf);
+	if (problem) {
+		const error = new Error(`asset rejected: ${relPath}: ${problem}`);
+		error.problems = [`${relPath}: ${problem}`];
+		throw error;
+	}
+	fs.mkdirSync(path.dirname(abs), { recursive: true });
+	fs.writeFileSync(abs, buf);
+	return { written: relPath, bytes: buf.length };
+}

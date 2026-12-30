@@ -21,7 +21,7 @@ import {
     vec3, vec4
 } from "../../../../../libs/three/Three.TSL.js";
 import {vertexIndex} from "../../../../../libs/three/nodes/core/IndexNode.js";
-import {loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
+import {jsonAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {BackSide, Box3, DoubleSide, DynamicDrawUsage, FrontSide, InstancedMesh, OneMinusSrcColorFactor} from "three";
 import {abs, min, mix, normalLocal, round, texture, uniform, vec2} from "three/tsl";
 import {evt} from "../../../application/event/evt.js";
@@ -49,6 +49,9 @@ terrainParams.minHeight = 0;
 terrainParams.maxHeight = 1;
 
 let heightArray = null;
+let sourceHeights = null; // stored heights (world - HEIGHT_MIN) from the terrain height grid
+let loadedWorldHeights = null; // the grid as loaded, so saving writes untouched texels back bit for bit
+const HEIGHTS_DOC = 'terrain_heights_w01_20'; // world:TerrainHeights
 let groundDataArray = null;
 let width;
 let height;
@@ -102,6 +105,9 @@ const WORLD_BOX_MAX = uniform(worldBox.max).setName('WORLD_BOX_MAX');
 const GROUND_TILES = uniform(8);
 
 let heightTx = texture(new Texture());
+// Edit access (tools/terrain): the GPU height buffer and the height texture, kept at module level.
+let terrainHeightBuffer = null;
+let terrainHeightTexture = null;
 let terrainTx;
 
 function getWorldBoxMax() {
@@ -512,7 +518,7 @@ class ComputeTerrain {
                 let maxh = HEIGHT_MIN;
 
                 for (let i = 0; i < heightArray.length; i++) {
-                    let sourceHeight = heightData[i*4]*factorR + heightData[i*4 + 1] * factorG + heightData[i*4 + 2]*factorB;
+                    let sourceHeight = sourceHeights[i];
                     ammoData[i] = sourceHeight // + factorB+factorR+factorB;
                     if (sourceHeight < minh) {
                         minh = sourceHeight;
@@ -531,6 +537,7 @@ class ComputeTerrain {
 
 
                 const heightBuffer = instancedArray( heightArray ).setName( 'Height' );
+                terrainHeightBuffer = heightBuffer;
 
 
                 function setupShadowTerrain(shadowGeo) {
@@ -604,20 +611,39 @@ class ComputeTerrain {
         let terrainCracksTx;
 
 
-        function tx1Loaded(img) {
-            let tx = new CanvasTexture(img);
-            heightCanvasTx = tx;
-            tx.generateMipmaps = false;
-            tx.flipY = false;
-
-            let imgData = tx.source.data
-            width = imgData.width;
-            height = imgData.height;
+        // Heights: world:TerrainHeights -> raw little-endian Float32 world heights (m). The GPU height texture
+        // (normals, ambient occlusion, ocean shoreline) keeps the RGB encoding its shaders decode; it is built here.
+        function heightsLoaded(desc, buffer) {
+            const world = new Float32Array(buffer);
+            loadedWorldHeights = world;
+            width = desc.width;
+            height = desc.height;
+            if (world.length !== width * height) {
+                console.error("Terrain heights: expected", width * height, "values, got", world.length, desc);
+            }
+            sourceHeights = new Float32Array(width * height);
             heightCanvas.width = width;
             heightCanvas.height = height;
             heightmapContext = heightCanvas.getContext('2d', { willReadFrequently: true } )
-            heightmapContext.drawImage(imgData, 0, 0, width, height);
-            heightData = heightmapContext.getImageData(0, 0, width, height).data;
+            const image = heightmapContext.createImageData(width, height);
+            const rgb = [0, 0, 0];
+            for (let i = 0; i < sourceHeights.length; i++) {
+                const stored = (world[i] || 0) - HEIGHT_MIN;
+                sourceHeights[i] = stored;
+                encodeTerrainHeight(stored, rgb);
+                image.data[i * 4] = rgb[0];
+                image.data[i * 4 + 1] = rgb[1];
+                image.data[i * 4 + 2] = rgb[2];
+                image.data[i * 4 + 3] = 255;
+            }
+            heightmapContext.putImageData(image, 0, 0);
+            heightData = image.data;
+
+            let tx = new CanvasTexture(heightCanvas);
+            heightCanvasTx = tx;
+            terrainHeightTexture = tx;
+            tx.generateMipmaps = false;
+            tx.flipY = false;
 
             function tx2Loaded(img) {
                 let tx = new CanvasTexture(img);
@@ -645,7 +671,11 @@ class ComputeTerrain {
         function cracksLoaded(img) {
             terrainCracksTx = new CanvasTexture(img);
         //    terrainCracksTx.generateMipmaps = false;
-            loadImageAsset('heightmap_w01_20', tx1Loaded)
+            jsonAsset(HEIGHTS_DOC, function(desc) {
+                loadAsset(desc.heights, 'r32', function(buffer) {
+                    heightsLoaded(desc, buffer);
+                });
+            });
         }
 
         function detailLoaded(img) {
@@ -668,6 +698,119 @@ function getHeightmapData() {
 
 function getGroundDataArray() {
     return groundDataArray;
+}
+
+// ---------------------------------------------------------------------------------------------- editing
+//
+// The heightmap image stores a height per texel as R * factorR + G * factorG + B * factorB (0 .. 2805.5); the world
+// height is that plus HEIGHT_MIN. A texel at column x, row z sits at world (x, z) * TILE_SIZE, index z * side + x.
+// heightArray (CPU, terrainAt), the GPU height buffer (vertex positions) and the height texture (normals, ambient
+// occlusion, ocean shoreline) all hold it; an edit changes heightArray and commits a region to the other two.
+
+/** RGB bytes for a stored height (0.1 precision), as the heightmap image encodes it. */
+function encodeTerrainHeight(height, out) {
+    let h = Math.min(HEIGHT_DIFF, Math.max(0, height));
+    let b = Math.min(255, Math.floor(h / factorB));
+    h -= b * factorB;
+    let g = Math.min(255, Math.floor(h / factorG));
+    h -= g * factorG;
+    let r = Math.min(255, Math.round(h / factorR));
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    return out;
+}
+
+const encoded = [0, 0, 0];
+
+/**
+ * Commit heightArray changes in the texel rectangle [x0..x1] x [z0..z1] to the GPU height buffer and the height
+ * texture. The texture upload is the whole image (about 16 MB for 2048 x 2048), so a caller painting every frame
+ * can pass uploadTexture = false and upload with a later call. Returns false if the terrain has not loaded.
+ */
+function commitTerrainHeights(x0, z0, x1, z1, uploadTexture = true) {
+    if (heightArray === null || terrainHeightBuffer === null) {
+        return false;
+    }
+    const side = terrainParams.tx_width;
+    x0 = Math.max(0, Math.floor(x0)); z0 = Math.max(0, Math.floor(z0));
+    x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(side - 1, Math.ceil(z1));
+    if (x1 < x0 || z1 < z0) {
+        return true;
+    }
+
+    // GPU buffer: the rows touched (one contiguous range).
+    const attribute = terrainHeightBuffer.value;
+    if (typeof attribute.addUpdateRange === 'function') {
+        attribute.addUpdateRange(z0 * side, (z1 - z0 + 1) * side);
+    }
+    attribute.needsUpdate = true;
+
+    // Height texture: re-encode the rectangle into the image pixels.
+    const w = x1 - x0 + 1;
+    const h = z1 - z0 + 1;
+    const region = heightmapContext.createImageData(w, h);
+    for (let z = z0; z <= z1; z++) {
+        for (let x = x0; x <= x1; x++) {
+            const i = z * side + x;
+            encodeTerrainHeight(heightArray[i], encoded);
+            const o = ((z - z0) * w + (x - x0)) * 4;
+            region.data[o] = encoded[0];
+            region.data[o + 1] = encoded[1];
+            region.data[o + 2] = encoded[2];
+            region.data[o + 3] = 255;
+            heightData[i * 4] = encoded[0];
+            heightData[i * 4 + 1] = encoded[1];
+            heightData[i * 4 + 2] = encoded[2];
+        }
+    }
+    heightmapContext.putImageData(region, x0, z0);
+    if (terrainHeightTexture.image !== heightCanvas) {
+        terrainHeightTexture.image = heightCanvas;
+    }
+    if (uploadTexture) {
+        terrainHeightTexture.needsUpdate = true;
+    }
+    return true;
+}
+
+/**
+ * World heights (m) as a new Float32Array, for saving the height grid (world:TerrainHeights). A texel whose stored
+ * height still matches the loaded value is written as loaded: converting world -> stored -> world in Float32 can
+ * move a value by one ulp, which would otherwise touch every texel on each save.
+ */
+function exportTerrainHeights() {
+    if (heightArray === null) {
+        return null;
+    }
+    const out = new Float32Array(heightArray.length);
+    for (let i = 0; i < heightArray.length; i++) {
+        const loaded = loadedWorldHeights ? loadedWorldHeights[i] : undefined;
+        if (loaded !== undefined && heightArray[i] === Math.fround(loaded - HEIGHT_MIN)) {
+            out[i] = loaded;
+        } else {
+            out[i] = heightArray[i] + HEIGHT_MIN;
+        }
+    }
+    return out;
+}
+
+/** What a terrain editor needs, or null before the terrain has loaded. */
+function getTerrainEditAccess() {
+    if (heightArray === null || terrainHeightBuffer === null) {
+        return null;
+    }
+    return {
+        heights: heightArray,
+        side: terrainParams.tx_width,
+        unitScale: terrainParams.unitScale,
+        heightOffset: HEIGHT_MIN,       // world height = stored height + heightOffset
+        maxStoredHeight: HEIGHT_DIFF,
+        commit: commitTerrainHeights,
+        heightsDoc: HEIGHTS_DOC,        // world:TerrainHeights descriptor of the height grid
+        exportHeights: exportTerrainHeights,
+        meshes: { terrain: tile32mesh, shadow: shadowMesh }
+    };
 }
 
 function getTerrainParams() {
@@ -695,6 +838,10 @@ function groundAt(pos, dataStore) {
 
 export {
     ComputeTerrain,
+    getTerrainEditAccess,
+    commitTerrainHeights,
+    exportTerrainHeights,
+    encodeTerrainHeight,
     getWorldBoxMax,
     customTerrainUv,
     customOceanUv,

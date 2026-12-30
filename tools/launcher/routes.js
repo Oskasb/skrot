@@ -4,6 +4,7 @@
 //   GET  /auditor                  -> redirect to the content auditor page (tools/auditor/)
 //   GET  /windtunnel               -> redirect to the windtunnel (tools/windtunnel/)
 //   GET  /effects                  -> redirect to the effects editor (tools/effects/)
+//   GET  /terrain                  -> redirect to the terrain tool (tools/terrain/)
 //   GET  /tools/html/<name>.html   -> the client's UI template skrot/html/<name>.html, for client DOM elements on tool pages
 //   GET  /api/audit                -> run the whole audit in one go, return the report
 //
@@ -16,11 +17,13 @@
 // Content writes (the windtunnel surface editor):
 //   POST /api/content/write        -> body {writes: [{path, doc}], deletes: [path]}: validate every document
 //                                     against its schema, then write / delete (tools/content/contentWrite.js)
+//   POST /api/content/asset        -> body {path, base64}: write a binary asset under data/assets (.r32 height
+//                                     grids, .png), for the terrain tool
 //
 // The API only answers loopback requests.
 
 import { runAudit, AuditRun } from '../content/audit.js';
-import { writeContent } from '../content/contentWrite.js';
+import { writeContent, writeAsset } from '../content/contentWrite.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 const CLIENT_HTML = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../skrot/html');
 
 const MAX_BODY = 4 * 1024 * 1024;
+const MAX_ASSET_BODY = 64 * 1024 * 1024; // a 2048 x 2048 Float32 height grid is 16 MB, ~22 MB as base64
 
 let session = null;
 const getSession = () => (session ||= new AuditRun());
@@ -66,6 +70,7 @@ const routes = {
 		session = new AuditRun();
 		return session.snapshot();
 	},
+	'POST /api/content/asset': (url, body) => writeAsset(body),
 	'POST /api/content/write': (url, body) => {
 		const result = writeContent(body);
 		session = null; // the stepped audit session describes the old content
@@ -89,13 +94,13 @@ function serveClientTemplate(name, response) {
 	fs.createReadStream(file).pipe(response);
 }
 
-function readJsonBody(request) {
+function readJsonBody(request, limit = MAX_BODY) {
 	return new Promise((resolve, reject) => {
 		let size = 0;
 		const chunks = [];
 		request.on('data', (chunk) => {
 			size += chunk.length;
-			if (size > MAX_BODY) {
+			if (size > limit) {
 				reject(new Error('request body too large'));
 				request.destroy();
 			} else chunks.push(chunk);
@@ -122,6 +127,7 @@ export function handleToolRequest(request, response) {
 	if (pathname === '/auditor' || pathname === '/auditor/') return redirect(response, '/tools/auditor/index.html'), true;
 	if (pathname === '/windtunnel' || pathname === '/windtunnel/') return redirect(response, '/tools/windtunnel/index.html'), true;
 	if (pathname === '/effects' || pathname === '/effects/') return redirect(response, '/tools/effects/index.html'), true;
+	if (pathname === '/terrain' || pathname === '/terrain/') return redirect(response, '/tools/terrain/index.html'), true;
 	// Client UI templates: DOM elements load '../html/<name>.html', which from a tools page (tools/<tool>/) is
 	// tools/html/. Served here with the static server's isolation headers: the pages run with
 	// Cross-Origin-Embedder-Policy require-corp, so a redirect or a header-less response blocks the iframe.
@@ -146,7 +152,8 @@ export function handleToolRequest(request, response) {
 		}
 	};
 	if (request.method === 'POST' && pathname.startsWith('/api/content/')) {
-		readJsonBody(request).then(respond, (e) => sendJson(response, 400, { error: e.message }));
+		const limit = pathname === '/api/content/asset' ? MAX_ASSET_BODY : MAX_BODY;
+		readJsonBody(request, limit).then(respond, (e) => sendJson(response, 400, { error: e.message }));
 	} else {
 		respond(null);
 	}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Terrain Heights",
+  "description": "A terrain height grid: the descriptor of a raw height file (data/assets/terrain/<heights>.r32). The file holds width x height little-endian Float32 world heights in metres, row-major; texel (x, z) sits at world (x, z) * spacing.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "heights": {"description": "Basename of the raw height file (.r32).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "format": {"description": "Sample format of the height file.", "enum": ["float32le"]},
+        "units": {"description": "Height unit.", "enum": ["m"]},
+        "width": {"description": "Texels per row.", "type": "integer", "minimum": 2},
+        "height": {"description": "Rows.", "type": "integer", "minimum": 2},
+        "spacing": {"description": "World distance between texels (m).", "type": "number", "exclusiveMinimum": 0},
+        "range": {"description": "Lowest and highest height in the file (m), informational.", "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+      },
+      "required": ["id", "heights", "format", "units", "width", "height", "spacing"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

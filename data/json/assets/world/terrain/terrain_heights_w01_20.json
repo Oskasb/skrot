@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:TerrainHeights",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T08:09:32.865Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "terrain_heights_w01_20",
+    "heights": "heights_w01_20",
+    "format": "float32le",
+    "units": "m",
+    "width": 2048,
+    "height": 2048,
+    "spacing": 10,
+    "range": [-200, 2630.5]
+  }
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Terrain</title>
+	<!-- Shares the tool sidebar styles with the windtunnel. -->
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./terrain.css">
+	<!-- Same runtime as the client (skrot/html/app.html); two folders deep like app.html, so the client's relative
+	     paths (data worker, glTF and image loaders) resolve the same way. -->
+	<script src="../../libs/ammo/ammo.wasm.js"></script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./terrain.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>Terrain</h1>
+		<div id="load-state" class="muted">Starting…</div>
+	</header>
+
+	<section>
+		<h2>Brush</h2>
+		<div class="segmented" id="brush-mode">
+			<button data-mode="off" title="Navigate: left drag orbits, right drag pans, wheel zooms.">Off</button>
+			<button data-mode="raise" title="Raise the ground under the brush.">Raise</button>
+			<button data-mode="lower" title="Lower the ground under the brush.">Lower</button>
+			<button data-mode="flatten" title="Pull the ground toward the height where the stroke started.">Flatten</button>
+		</div>
+		<div class="slider" data-key="radius" data-min="10" data-max="1500" data-step="10" data-unit="m" data-label="Radius"></div>
+		<div class="slider" data-key="strength" data-min="1" data-max="300" data-step="1" data-unit="m/s" data-label="Strength"></div>
+		<div class="slider" data-key="hardness" data-min="0" data-max="1" data-step="0.05" data-label="Hardness"></div>
+		<div class="muted small" id="brush-help">With a brush on: left drag paints, right drag orbits, middle drag pans, wheel zooms. Double-click centres the view.</div>
+		<div class="se-actions">
+			<button id="undo" disabled title="Ctrl+Z">Undo</button>
+			<button id="redo" disabled title="Ctrl+Y">Redo</button>
+		</div>
+		<div class="muted small" id="cursor-info"></div>
+	</section>
+
+	<section>
+		<h2>Heights</h2>
+		<div class="muted small" id="heights-info"></div>
+		<div class="se-actions">
+			<button id="save-heights" class="se-save" disabled>Save heights</button>
+			<button id="revert-heights" disabled title="Reload the heights from disk">Revert</button>
+		</div>
+		<div class="se-status muted small" id="heights-status"></div>
+		<div class="muted small">Saved as Float32 world heights (m). Physics, plants and building placement pick up the new shape on reload.</div>
+	</section>
+
+	<section>
+		<h2>World</h2>
+		<div id="world-toggles"></div>
+	</section>
+
+	<section>
+		<h2>View</h2>
+		<button id="goto-start" class="wide">Go to the game's start position</button>
+		<div class="muted small" id="camera-info"></div>
+	</section>
+</aside>
+</body>
+</html>

@@ -125,6 +125,7 @@ class EnvironmentClouds {
         particles.count = count;
         console.log("Cloud Particle count", count)
         scene.add( particles );
+        this.mesh = particles;
 
     }
 
