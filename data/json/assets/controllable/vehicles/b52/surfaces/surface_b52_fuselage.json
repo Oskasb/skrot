@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "surface_b52_fuselage",
+    "root": true,
     "size": [4, 4, 40]
   }
 }

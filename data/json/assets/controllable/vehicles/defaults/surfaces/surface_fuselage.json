@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "surface_fuselage",
+    "root": true,
     "size": [1.5, 1.5, 8]
   }
 }
