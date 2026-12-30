@@ -895,11 +895,15 @@ function startLoop(grid) {
 		if (piece && body) {
 			bodyTransformToObj3d(body, bodyObj);
 			updateFlow();
-			// Follow the vehicle (altitude changes, Free flight) without fighting the orbit.
-			tmp.copy(bodyObj.position).sub(lastTarget);
+			// Follow the vehicle (altitude changes, Free flight) without fighting the orbit. Follows the vehicle's visual,
+			// as the game camera does: the visual is aligned to the body in a postrender callback, so in this frame it
+			// is where the render shows it. Following the body (bodyObj, read right after this frame's physics steps)
+			// put the camera a varying number of physics steps ahead of the rendered vehicle: jitter.
+			const followed = piece.getObj3d().position;
+			tmp.copy(followed).sub(lastTarget);
 			controls.target.add(tmp);
 			store.camera.position.add(tmp);
-			lastTarget.copy(bodyObj.position);
+			lastTarget.copy(followed);
 			grid.position.set(Math.round(bodyObj.position.x / 5) * 5, mountPos.y - 8, Math.round(bodyObj.position.z / 5) * 5);
 
 			const rows = readSurfaceForces();
