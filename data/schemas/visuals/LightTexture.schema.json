@@ -37,6 +37,61 @@
             "additionalProperties": false
           }
         },
+        "groups": {
+          "type": "array",
+          "description": "Lamps lit together without a light-system module: each follows the curve over the cycle time, at the group's level.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type": "string"},
+              "label": {"type": "string"},
+              "level": {"type": "number", "minimum": 0, "maximum": 1, "default": 1, "description": "Brightness of the group; 0 is off."},
+              "curve": {"type": "string", "description": "Curve of MATH.curves over one cycle."},
+              "cycle": {"type": "number", "exclusiveMinimum": 0, "description": "Cycle time in seconds."},
+              "base": {"type": "number", "minimum": 0, "maximum": 1, "default": 0, "description": "Brightness that is always there, below the curve."},
+              "chase": {
+                "type": "object",
+                "description": "Runs the curve along the vehicle: a pulse passes the lamps in the direction of heading. Lamps need positions (at).",
+                "properties": {
+                  "heading": {"type": "number", "description": "Direction in degrees in the vehicle's axes: 0 = forward, 90 = to the left."},
+                  "spacing": {"type": "number", "exclusiveMinimum": 0, "description": "Metres between pulses. A pulse moves spacing / cycle metres per second."}
+                },
+                "required": ["heading", "spacing"],
+                "additionalProperties": false
+              },
+              "hold": {
+                "type": "object",
+                "description": "Lamps farther away than distance (metres) keep the size on the screen they have there, up to max times their real size.",
+                "properties": {
+                  "distance": {"type": "number", "exclusiveMinimum": 0},
+                  "max": {"type": "number", "minimum": 1},
+                  "together": {"type": "string", "description": "Lamps of all groups with this name grow around their common middle, so the pattern stays readable."}
+                },
+                "required": ["distance", "max"],
+                "additionalProperties": false
+              },
+              "lamps": {"type": "array", "items": {"type": "string"}, "description": "Lamp ids."}
+            },
+            "required": ["id", "curve", "cycle", "lamps"],
+            "additionalProperties": false
+          }
+        },
+        "landingAid": {
+          "type": "object",
+          "description": "Optical landing aid of a carrier: the ball of light stands level with the datums when seen on the glideslope (LandingAid.js).",
+          "properties": {
+            "ball": {"type": "string", "description": "Group of the ball's cells, top cell first."},
+            "datums": {"type": "string", "description": "Group of the datum lights; the cell at their height is the middle."},
+            "waveoff": {"type": "string", "description": "Group that flashes during a wave-off."},
+            "waveoffLevel": {"type": "number", "minimum": 0, "maximum": 1, "default": 1, "description": "Level of the wave-off group while it flashes."},
+            "centreline": {"type": "string", "description": "Group along the runway's centreline, first lamp at the landing end."},
+            "glideslope": {"type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "Angle of the approach in degrees."},
+            "cellAngle": {"type": "number", "exclusiveMinimum": 0, "maximum": 5, "description": "Height in degrees that one cell covers."},
+            "azimuth": {"type": "number", "exclusiveMinimum": 0, "maximum": 90, "description": "Degrees to each side of the landing direction where the ball can be seen."}
+          },
+          "required": ["ball", "datums", "waveoff", "centreline", "glideslope", "cellAngle", "azimuth"],
+          "additionalProperties": false
+        },
         "lamps": {
           "type": "array",
           "items": {
@@ -44,6 +99,7 @@
             "properties": {
               "id": {"type": "string", "description": "Lamp id, as named by the light systems and other drivers."},
               "rect": {"$ref": "#/$defs/rect"},
+              "at": {"$ref": "urn:skrot:shared:Vec3", "description": "Position on the vehicle, in its axes (metres)."},
               "label": {"type": "string"}
             },
             "required": ["id", "rect"],

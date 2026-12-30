@@ -6,6 +6,7 @@ import {debugDrawControllable} from "../../application/utils/DebugUtils.js";
 import {MATH} from "../../application/MATH.js";
 import {evt} from "../../application/event/evt.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
+import {PieceLightTexture} from "../pieces/PieceLightTexture.js";
 
 const carrierControls = [];
 
@@ -45,7 +46,43 @@ class CarrierControl {
 
         }
 
+        // Deck, landing and signal lights (LightTexture document of the piece), renewed for every rendered frame.
+        const lightsId = cvn.json && cvn.json['lightTexture'];
+        const lights = lightsId ? new PieceLightTexture(cvn, lightsId) : null;
+
+        function updateLights() {
+            lights.update(ThreeAPI.getRenderer(), getFrame().systemTime);
+        }
+
+        if (lights) {
+            ThreeAPI.addPrerenderCallback(updateLights);
+        }
+
+        // The lights: groups by id (setGroupLevel), and the optical landing aid (null until the lights have loaded).
+        function getLights() {
+            return lights;
+        }
+
+        function getLandingAid() {
+            return lights && lights.landingAid || null;
+        }
+
+        // How an approach to this carrier stands for a world position, see LandingAid.solve.
+        function solveApproach(position, state) {
+            const aid = getLandingAid();
+            return aid ? aid.solve(cvn.getObj3d(), position, state) : null;
+        }
+
+        function setWaveOff(bool) {
+            const aid = getLandingAid();
+            if (aid) aid.setWaveOff(bool);
+        }
+
         this.call = {
+            getLights:getLights,
+            getLandingAid:getLandingAid,
+            solveApproach:solveApproach,
+            setWaveOff:setWaveOff,
             playerControl:playerControl,
             setInstanceStatus:setInstanceStatus,
             activateCatapultPoint:activateCatapultPoint

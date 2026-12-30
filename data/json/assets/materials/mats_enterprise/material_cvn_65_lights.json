@@ -11,8 +11,8 @@
     "id": "material_cvn_65_lights",
     "material": "MeshLambertMaterial",
     "textures": [
-      { "slot":"map",           "tx": "texture_cvn_65_lights_diffuse"},
-      { "slot":"emissiveMap",     "tx": "texture_cvn_65_lights_emit"}
+      { "slot":"map",           "tx": "texture_cvn_65_light_tiles"},
+      { "slot":"emissiveMap",     "tx": "texture_cvn_65_light_tiles"}
     ],
     "settings": {
       "emissive": {"r": 1, "g": 1,"b": 1},

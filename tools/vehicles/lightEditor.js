@@ -2,7 +2,7 @@
 //
 //   light system module   target.curve, target.cycle_time      (config:modules:CockpitF14)
 //   lamp entry            gain, offset                          (config:modules:CockpitF14Light)
-//   light texture         displays[].intensity                  (visuals:LightTexture)
+//   light texture         displays[].intensity, groups[], landingAid   (visuals:LightTexture)
 //
 // Master levels and the Auto / On / Off lamp switches are for testing only and are never saved.
 
@@ -16,8 +16,14 @@ const CURVES = ['constantOne', 'nearOne', 'centerBlipp', 'doubleBlipp', 'centerP
 const nice = (id) => id.replace(/_/g, ' ');
 
 class LightEditor {
-	constructor(root, lights) {
+	/**
+	 * @param {HTMLElement} root
+	 * @param {PieceLightTexture} lights
+	 * @param {{approach: function(number, number)}} camera  places the camera before a landing aid (metres, degrees)
+	 */
+	constructor(root, lights, camera) {
 		this.root = root;
+		this.camera = camera;
 		this.lights = lights;
 		this.masters = lights.systems.map(() => 1);
 		this.modes = new Map(); // lamp id -> 'on' | 'off'
@@ -41,6 +47,12 @@ class LightEditor {
 			run.cycleTime = target.cycle_time;
 			s.lamps.forEach((lamp, k) => { run.lamps[k].gain = lamp.doc.data.gain; run.lamps[k].offset = lamp.doc.data.offset; });
 		});
+		(texture.doc.data.groups || []).forEach((g) => {
+			const run = lt.getGroup(g.id);
+			for (const key of ['level', 'curve', 'cycle', 'base']) run[key] = g[key];
+			run.chase = g.chase ? { ...g.chase } : null;
+		});
+		if (lt.landingAid) Object.assign(lt.landingAid.config, texture.doc.data.landingAid);
 		this.render();
 	}
 
@@ -82,6 +94,12 @@ class LightEditor {
 			for (const lamp of lt.systems[i].lamps) inSystem.add(lamp.id);
 			this.root.appendChild(this.systemPanel(s, i));
 		});
+
+		if (lt.landingAid) this.root.appendChild(this.landingPanel());
+		for (const g of this.texture.doc.data.groups || []) {
+			g.lamps.forEach((id) => inSystem.add(id));
+			this.root.appendChild(this.groupPanel(g));
+		}
 
 		const displays = this.texture.doc.data.displays || [];
 		if (displays.length) {
@@ -189,6 +207,105 @@ class LightEditor {
 		return box;
 	}
 
+	curveSelect(current, onSet) {
+		const select = document.createElement('select');
+		select.setAttribute('aria-label', 'Curve');
+		for (const c of CURVES.includes(current) ? CURVES : [current, ...CURVES]) select.add(new Option(c, c));
+		select.value = current;
+		select.addEventListener('change', () => onSet(select.value));
+		return select;
+	}
+
+	/** A lamp group of the light texture: everything here is saved, the level too. */
+	groupPanel(g) {
+		const run = this.lights.getGroup(g.id);
+		const box = document.createElement('details');
+		box.className = 'le-system';
+		box.innerHTML = '<summary class="le-title"></summary>';
+		box.firstChild.textContent = `${g.label || nice(g.id)} (${g.lamps.length})`;
+		const mark = () => this.bar.mark(this.texture);
+		const level = (label, key, max, step, least = 0) => box.appendChild(this.levelRow(label, g[key] ?? (key === 'level' ? 1 : 0), max, step, (v) => { g[key] = run[key] = Math.max(least, v); mark(); }));
+		level('Level', 'level', 1, 0.01);
+		level('Base', 'base', 1, 0.01);
+
+		const row = document.createElement('div');
+		row.className = 'le-row';
+		row.innerHTML = '<span>Curve</span>';
+		row.appendChild(this.curveSelect(g.curve, (c) => { g.curve = run.curve = c; mark(); }));
+		const cycle = this.numberInput(g.cycle, 0.02, 60, 0.05, (v) => { g.cycle = run.cycle = v; mark(); });
+		cycle.title = 'Cycle time (s)';
+		cycle.setAttribute('aria-label', 'Cycle time in seconds');
+		row.appendChild(cycle);
+		box.appendChild(row);
+
+		if (g.chase) {
+			const chase = document.createElement('div');
+			chase.className = 'le-row';
+			chase.innerHTML = '<span>Chase</span><span class="muted small">metres between pulses</span>';
+			chase.appendChild(this.numberInput(g.chase.spacing, 5, 2000, 5, (v) => { g.chase.spacing = run.chase.spacing = v; mark(); }));
+			box.appendChild(chase);
+			const turn = document.createElement('button');
+			turn.className = 'wide';
+			turn.textContent = 'Reverse direction';
+			turn.addEventListener('click', () => {
+				const heading = ((g.chase.heading + 360) % 360) - 180;
+				g.chase.heading = run.chase.heading = Math.round(heading * 100) / 100;
+				mark();
+			});
+			box.appendChild(turn);
+		}
+		const table = this.lampTable(false);
+		for (const id of g.lamps) table.appendChild(this.lampRow(id));
+		box.appendChild(table);
+		return box;
+	}
+
+	/** The optical landing aid: its angles (saved), and for testing a view from the approach and the wave-off. */
+	landingPanel() {
+		const aid = this.lights.landingAid, config = this.texture.doc.data.landingAid;
+		const box = this.panel('Landing aid (meatball)');
+		for (const [label, key, max, step, least] of [['Slope (°)', 'glideslope', 10, 0.1, 0.5], ['Cell (°)', 'cellAngle', 2, 0.01, 0.05], ['Side (°)', 'azimuth', 60, 1, 2]]) {
+			box.appendChild(this.levelRow(label, config[key], max, step, (v) => { config[key] = aid.config[key] = Math.max(least, v); this.bar.mark(this.texture); }));
+		}
+		const test = document.createElement('label');
+		test.className = 'check';
+		test.innerHTML = '<input type="checkbox"> Wave-off (test)';
+		test.firstChild.checked = aid.waveOff;
+		test.firstChild.addEventListener('change', (e) => aid.setWaveOff(e.target.checked));
+		box.appendChild(test);
+
+		const at = this.approach || (this.approach = { distance: 600, error: 0 });
+		const place = () => this.camera.approach(at.distance, at.error);
+		const row = (label, key, lo, hi, step) => {
+			const el = document.createElement('label');
+			el.className = 'le-row';
+			el.innerHTML = `<span>${label}</span><input type="range" min="${lo}" max="${hi}" step="${step}"><output></output>`;
+			const [range, out] = [el.children[1], el.children[2]];
+			range.value = at[key];
+			out.textContent = at[key];
+			range.addEventListener('input', () => { at[key] = +range.value; out.textContent = range.value; place(); });
+			box.appendChild(el);
+		};
+		const go = document.createElement('button');
+		go.className = 'wide';
+		go.textContent = 'View from the approach';
+		go.addEventListener('click', place);
+		box.appendChild(go);
+		row('Away (m)', 'distance', 60, 2500, 10);
+		row('Off (°)', 'error', -3, 3, 0.05);
+		this.aidInfo = document.createElement('div');
+		this.aidInfo.className = 'muted small';
+		box.appendChild(this.aidInfo);
+		return box;
+	}
+
+	showLandingState() {
+		const s = this.lights.landingAid.state;
+		const signed = (v, unit) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}${unit}`;
+		this.aidInfo.textContent = s.distance <= 0 ? 'Camera: past the landing aid'
+			: `Camera: ${s.distance.toFixed(0)} m, ${signed(s.error, '°')} off the slope, ball ${s.visible ? signed(s.ball, ' cells') : 'not visible'}, ${Math.abs(s.lineup).toFixed(0)} m ${s.lineup >= 0 ? 'right' : 'left'} of the centreline`;
+	}
+
 	lampTable(withValues) {
 		const table = document.createElement('table');
 		table.className = 'le-lamps';
@@ -227,6 +344,7 @@ class LightEditor {
 	/** Per frame while the panel is shown: lamp dots and curve plots. */
 	draw(time) {
 		if (!this.dots) return;
+		if (this.lights.landingAid) this.showLandingState();
 		for (const d of this.dots) d.el.style.opacity = 0.12 + 0.88 * Math.min(1, this.lights.lightTexture.getLamp(d.id));
 		for (const { canvas, run } of this.curves) {
 			const ctx = canvas.getContext('2d');

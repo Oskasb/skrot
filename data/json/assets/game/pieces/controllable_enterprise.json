@@ -17,6 +17,7 @@
       "controllable_enterprise__inputs_input_yaw",
       "controllable_enterprise__inputs_input_power"
     ],
-    "controls": []
+    "controls": [],
+    "lightTexture": "light_texture_cvn65"
   }
 }

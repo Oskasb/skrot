@@ -455,12 +455,12 @@ async function startEffects() {
 function startLights() {
 	const id = piece.json && piece.json.lightTexture;
 	if (!id) {
-		el('lights').innerHTML = '<div class="muted small">This vehicle has no lights texture, so there are no lamps to edit. The F-14 has one.</div>';
+		el('lights').innerHTML = '<div class="muted small">This vehicle has no lights texture, so there are no lamps to edit. The F-14 and the Enterprise have one.</div>';
 		return;
 	}
 	new PieceLightTexture(piece, id, (lt) => {
 		lights = lt;
-		const editor = new LightEditor(el('lights'), lt);
+		const editor = new LightEditor(el('lights'), lt, { approach: viewApproach });
 		editor.load().then(() => { lightEditor = editor; }, (e) => { el('lights').textContent = `Could not load the lights: ${e.message}`; });
 	});
 }
@@ -547,6 +547,16 @@ function setView(id) {
 	camera.updateProjectionMatrix();
 	controls.enabled = !view;
 	if (!view) frameVehicle(bounds.getSize(new Vector3()).length());
+}
+
+/** Orbit view from the approach to a carrier: metres before the landing aid, degrees off its glideslope. */
+function viewApproach(distance, error) {
+	el('view').value = '';
+	setView('');
+	const aid = lights.landingAid, ship = piece.getObj3d();
+	controls.target.copy(aid.lens).applyQuaternion(ship.quaternion).add(ship.position);
+	aid.approachPoint(ship, distance, error, 0, store.camera.position);
+	controls.update();
 }
 
 /** On a view point: drag looks around, the wheel zooms. */
