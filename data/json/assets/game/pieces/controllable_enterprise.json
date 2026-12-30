@@ -8,6 +8,7 @@
     "id": "controllable_enterprise",
     "label": "CVN65",
     "controllable": "vehicle_enterprise",
+    "carrierPropulsion": "propulsion_cvn65",
     "ui": [
       "controllable_enterprise__ui_camera",
       "controllable_enterprise__ui_env_select",

@@ -11,7 +11,8 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "type": {"type": "string"},
         "force": {"type": "integer", "description": "Thrust in newtons at full throttle; with an envelope, the envelope's thrusts are used instead."},
-        "envelope": {"$ref": "#/$defs/envelope"}
+        "envelope": {"$ref": "#/$defs/envelope"},
+        "forcePoint": {"$ref": "urn:skrot:shared:Vec3", "description": "Where the force acts, in the body frame. Used by a carrier propulsion (game:Piece carrierPropulsion), which CarrierControl applies at full force as the impulse of every physics step (N·s per step); engines on piece points do not read it."}
       },
       "required": ["id", "type", "force"],
       "additionalProperties": false

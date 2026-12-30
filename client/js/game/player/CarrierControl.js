@@ -6,6 +6,11 @@ import {debugDrawControllable} from "../../application/utils/DebugUtils.js";
 import {MATH} from "../../application/MATH.js";
 import {evt} from "../../application/event/evt.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
+import {jsonAsset} from "../../application/utils/AssetUtils.js";
+
+// The carrier's thrust: its piece's carrierPropulsion doc (vehicles:Propulsion) applies force as the impulse of every
+// physics step at forcePoint (body frame, at the bow below the waterline). These defaults equal propulsion_cvn65.
+const CARRIER_THRUST_DEFAULT = {force: 9999999, forcePoint: [0, -4, 140]};
 
 const carrierControls = [];
 
@@ -24,6 +29,17 @@ class CarrierControl {
     constructor(cvn) {
         carrierControls.push(this);
         this.cvnId = cvn.getStatus(ENUMS.ControllableStatus.CONTROLLABLE_ID);
+
+        const thrust = {force: CARRIER_THRUST_DEFAULT.force, forcePoint: CARRIER_THRUST_DEFAULT.forcePoint};
+        const propulsionId = cvn.json && cvn.json['carrierPropulsion'];
+        if (propulsionId) {
+            jsonAsset(propulsionId, function(propulsion) {
+                thrust.force = propulsion.force;
+                thrust.forcePoint = propulsion.forcePoint || CARRIER_THRUST_DEFAULT.forcePoint;
+            });
+        } else {
+            console.warn('Carrier piece has no carrierPropulsion: using the default thrust');
+        }
 
         function playerControl(bool) {
             if (bool === true) {
@@ -80,9 +96,9 @@ class CarrierControl {
             let obj3d = cvn.getObj3d();
             let body = obj3d.userData.body;
             // The carrier faces +Z like every vehicle: it is pushed forward, at the bow below the waterline.
-            ThreeAPI.tempVec3.set(0, 0, 9999999);
+            ThreeAPI.tempVec3.set(0, 0, thrust.force);
             ThreeAPI.tempVec3.applyQuaternion(obj3d.quaternion);
-            ThreeAPI.tempVec3b.set(0, -4, 140);
+            ThreeAPI.tempVec3b.set(thrust.forcePoint[0], thrust.forcePoint[1], thrust.forcePoint[2]);
             ThreeAPI.tempVec3b.applyQuaternion(obj3d.quaternion);
             //    ThreeAPI.tempVec3b.add(obj3d.position)
             AmmoAPI.applyForceAtPointToBody(ThreeAPI.tempVec3, ThreeAPI.tempVec3b, body)
