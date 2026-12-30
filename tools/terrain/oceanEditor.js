@@ -64,6 +64,8 @@ const FIELDS = [
 		{ key: 'crest', label: 'Crest foam', min: 0, max: 1, step: 0.01 },
 		{ key: 'crestHeight', label: 'Crests from', min: 0, max: 1, step: 0.01 },
 		{ key: 'scale', label: 'Foam patch size', min: 1, max: 100, step: 0.5, unit: 'm' },
+		{ key: 'shoreSurge', label: 'Shore surge', min: 0, max: 1, step: 0.01 },
+		{ key: 'motion', label: 'Foam motion', min: 0, max: 3, step: 0.05 },
 	] },
 ];
 

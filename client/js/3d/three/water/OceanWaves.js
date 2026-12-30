@@ -42,7 +42,7 @@ const OCEAN_DEFAULTS = {
     surface: { roughness: 0.3, metalness: 0.55 },
     waves: { count: 6, amplitude: 1.2, wavelength: 180, lengthFalloff: 0.71, amplitudeFalloff: 0.68, direction: 30, spread: 70, speed: 1, steepness: 0.45, groupSize: 900, groupStrength: 0.6, irregularity: 0.35, irregularitySize: 350 },
     detail: { count: 6, wavelength: 24, strength: 0.6, speed: 1, fadeDistance: 900 },
-    foam: { shoreDepth: 1.5, shore: 0.8, crest: 0.35, crestHeight: 0.75, scale: 14 },
+    foam: { shoreDepth: 1.5, shore: 0.8, crest: 0.35, crestHeight: 0.75, scale: 14, shoreSurge: 0.6, motion: 1 },
     textures: {
         colorTile: [3, 7], colorScale: 60, colorStrength: 0.35, colorScrollSpeed: 0.4, colorScrollDirection: 20,
         normalTile: [3, 7], normalScale: 30, normalStrength: 0.8, normalScrollSpeed: 0.6, normalScrollDirection: 40,
@@ -74,6 +74,7 @@ function createOceanUniforms() {
         irregularity: uniform(0.35), irregularitySize: uniform(350),
         detailCount: uniform(6), detailWavelength: uniform(24), detailStrength: uniform(0.6), detailSpeed: uniform(1), detailFade: uniform(900),
         shoreDepth: uniform(1.5), shoreFoam: uniform(0.8), crestFoam: uniform(0.3), crestHeight: uniform(0.75), foamScale: uniform(14),
+        shoreSurge: uniform(0.6), foamMotion: uniform(1),
         colorTile: uniform(new Vector2(3, 7)), colorScale: uniform(60), colorStrength: uniform(0.35), colorScroll: uniform(new Vector2()), colorScroll2: uniform(new Vector2()),
         normalTile: uniform(new Vector2(3, 7)), normalScale: uniform(30), normalStrength: uniform(0.8), normalScroll: uniform(new Vector2()), normalScroll2: uniform(new Vector2()),
         textureFade: uniform(1500),
@@ -127,6 +128,8 @@ function applyOceanParams(u, data) {
     u.crestFoam.value = f.crest;
     u.crestHeight.value = f.crestHeight;
     u.foamScale.value = f.scale;
+    u.shoreSurge.value = f.shoreSurge;
+    u.foamMotion.value = f.motion;
     const t = p.textures;
     // Scroll velocities in plane coordinates (local y = -world z); the second layer's is turned and slower.
     const scroll = (speed, deg, turn, factor) => {
@@ -214,9 +217,18 @@ function oceanDetail(u, x, y, distance) {
 function oceanColor(u, depth, waveHeight, x, y, tint = null) {
     let water = mix(u.shallow, u.deep, smoothstep(u.depthShallow, u.depthDeep, depth));
     if (tint) water = mix(water, tint.rgb, tint.amount);
-    const patches = mx_noise_float(vec3(x.div(u.foamScale), y.div(u.foamScale), u.time.mul(0.25))).mul(0.5).add(0.5);
-    const shore = float(1).sub(smoothstep(0, u.shoreDepth, depth)).mul(u.shoreFoam).mul(patches.mul(0.7).add(0.3));
+    // Foam patches: two noise layers at different sizes, drifting different ways at different speeds, so the pattern
+    // keeps shifting gently (foam motion 0 holds it still).
+    const t = u.time.mul(u.foamMotion);
+    const s1 = u.foamScale, s2 = u.foamScale.mul(0.47);
+    const p1 = mx_noise_float(vec3(x.div(s1).add(t.mul(0.05)), y.div(s1).sub(t.mul(0.02)), t.mul(0.25)));
+    const p2 = mx_noise_float(vec3(x.div(s2).sub(t.mul(0.07)), y.div(s2).add(t.mul(0.04)), t.mul(0.41).add(7.3)));
+    const patches = clamp(p1.mul(0.65).add(p2.mul(0.35)).mul(0.6).add(0.5), 0, 1);
+    // Shore foam surges with the waves: strongest as a crest arrives, weaker in the troughs (shoreSurge sets how much).
     const crestLevel = waveHeight.div(u.amplitudeSum);
+    const phase = clamp(crestLevel.mul(0.5).add(0.5), 0, 1);
+    const surge = mix(float(1), smoothstep(0.15, 0.85, phase).mul(1.4), u.shoreSurge);
+    const shore = float(1).sub(smoothstep(0, u.shoreDepth, depth)).mul(u.shoreFoam).mul(surge).mul(patches.mul(0.7).add(0.3));
     const crest = smoothstep(u.crestHeight, 1, crestLevel).mul(u.crestFoam).mul(patches);
     const foam = clamp(shore.add(crest), 0, 1);
     return { color: mix(water, u.foam, foam), foam };

@@ -25,7 +25,15 @@
       "irregularitySize": 270
     },
     "detail": {"count": 3, "wavelength": 56, "strength": 0.35, "speed": 0.4, "fadeDistance": 1110},
-    "foam": {"shoreDepth": 6.8, "shore": 0.52, "crest": 0.55, "crestHeight": 0.14, "scale": 8},
+    "foam": {
+      "shoreDepth": 6.8,
+      "shore": 0.52,
+      "crest": 0.55,
+      "crestHeight": 0.14,
+      "scale": 8,
+      "shoreSurge": 0.6,
+      "motion": 1
+    },
     "textures": {
       "colorTile": [3, 7],
       "colorScale": 60,

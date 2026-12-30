@@ -240,6 +240,17 @@
               "description": "Size of the foam patches (m).",
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "shoreSurge": {
+              "description": "How much the shore foam surges with the waves: strongest as a crest arrives, weaker in the troughs (0 = steady).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "motion": {
+              "description": "Speed at which the foam pattern drifts and reshapes (0 = still, 1 = default).",
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [
