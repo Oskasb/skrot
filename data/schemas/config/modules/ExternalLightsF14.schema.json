@@ -41,7 +41,7 @@
                 "factor": {"type": "number"},
                 "scale": {"type": "integer"},
                 "effects": {"type": "array", "items": {"type": "string"}},
-                "color": {"type": "string"}
+                "color": {"$ref": "urn:skrot:enums:ColorCurve"}
               },
               "required": ["id", "threshold", "factor", "scale", "effects", "color"],
               "additionalProperties": false

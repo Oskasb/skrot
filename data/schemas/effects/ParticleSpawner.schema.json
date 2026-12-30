@@ -24,10 +24,10 @@
         "curves": {
           "type": "object",
           "properties": {
-            "color": {"type": "string"},
-            "alpha": {"type": "string"},
-            "spread": {"type": "string"},
-            "drag": {"type": "string"}
+            "color": {"$ref": "urn:skrot:enums:ColorCurve"},
+            "alpha": {"$ref": "urn:skrot:enums:ColorCurve"},
+            "spread": {"$ref": "urn:skrot:enums:ColorCurve"},
+            "drag": {"$ref": "urn:skrot:enums:ColorCurve"}
           },
           "required": ["color", "alpha", "spread", "drag"],
           "additionalProperties": false

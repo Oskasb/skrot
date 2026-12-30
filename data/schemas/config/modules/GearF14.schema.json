@@ -50,7 +50,7 @@
                     "threshold": {"type": "number"},
                     "scale": {"type": "number"},
                     "effects": {"type": "array", "items": {"type": "string"}},
-                    "color": {"type": "string"}
+                    "color": {"$ref": "urn:skrot:enums:ColorCurve"}
                   },
                   "required": ["id", "factor"],
                   "additionalProperties": false
