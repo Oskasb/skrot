@@ -30,10 +30,13 @@ import { TerrainBrush } from './terrainBrush.js';
 import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
 
 const STATE_KEY = 'skrot.terrain.state';
+const SCULPT_MODES = ['raise', 'lower', 'flatten', 'smooth'];
 const START = { target: new Vector3(1402, 41, 3565), camera: new Vector3(900, 700, 2700) }; // the game's start area
 
 const settings = {
-	mode: 'off',
+	tab: 'settings', // 'sculpt' | 'paint' | 'settings'
+	sculptMode: 'raise', // the sculpt brush the Sculpt tab uses
+	mode: 'off', // derived from the tab: a sculpt mode, 'paint' or 'off'
 	radius: 150,
 	strength: 40,
 	hardness: 0.5,
@@ -50,7 +53,16 @@ const settings = {
 };
 
 function loadSettings() {
-	try { Object.assign(settings, JSON.parse(localStorage.getItem(STATE_KEY) || '{}')); } catch (e) { /* defaults */ }
+	let saved = {};
+	try { saved = JSON.parse(localStorage.getItem(STATE_KEY) || '{}') || {}; } catch (e) { /* defaults */ }
+	Object.assign(settings, saved);
+	if (!saved.tab) {
+		// Saved before the tabs: take the tab from the mode.
+		settings.tab = settings.mode === 'paint' ? 'paint' : SCULPT_MODES.includes(settings.mode) ? 'sculpt' : 'settings';
+	}
+	if (SCULPT_MODES.includes(settings.mode)) settings.sculptMode = settings.mode;
+	if (!SCULPT_MODES.includes(settings.sculptMode)) settings.sculptMode = 'raise';
+	if (!['sculpt', 'paint', 'settings'].includes(settings.tab)) settings.tab = 'settings';
 }
 function saveSettings() {
 	try { localStorage.setItem(STATE_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
@@ -140,7 +152,6 @@ let brush = null;
 let painter = null;
 let controls = null;
 const history = { undo: [], redo: [] }; // {tool, stroke}: sculpt and paint strokes in one history
-const SCULPT_MODES = ['raise', 'lower', 'flatten', 'smooth'];
 let store = null;
 const pointer = new Vector2();
 let pointerInside = false;
@@ -148,10 +159,19 @@ let painting = false;
 let hoverPoint = null;
 const raycaster = new Raycaster();
 
+/** Switch the sidebar tab; the tab decides what the mouse does. */
+function setTab(tab) {
+	settings.tab = tab;
+	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+	document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.tab === tab));
+	setMode(tab === 'sculpt' ? settings.sculptMode : tab === 'paint' ? 'paint' : 'off');
+}
+
 function setMode(mode) {
 	settings.mode = mode;
+	if (SCULPT_MODES.includes(mode)) settings.sculptMode = mode;
 	saveSettings();
-	document.querySelectorAll('#brush-mode button, #ground-mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+	document.querySelectorAll('#brush-mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === settings.sculptMode));
 	document.getElementById('viewport').classList.toggle('painting', mode !== 'off');
 	if (controls) {
 		controls.mouseButtons = mode === 'off'
@@ -411,7 +431,6 @@ function buildGroundControls() {
 		b.addEventListener('click', () => setGroundLayer(key));
 		box.appendChild(b);
 	}
-	document.querySelectorAll('#ground-mode button').forEach((b) => b.addEventListener('click', () => setMode(settings.mode === 'paint' ? 'off' : 'paint')));
 	document.querySelectorAll('#ground-shape button').forEach((b) => b.addEventListener('click', () => {
 		settings.groundShape = b.dataset.shape;
 		saveSettings();
@@ -522,6 +541,7 @@ function buildSidebar() {
 		});
 	});
 	document.querySelectorAll('#brush-mode button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+	document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 	document.getElementById('undo').addEventListener('click', undo);
 	document.getElementById('redo').addEventListener('click', redo);
 	document.getElementById('save-heights').addEventListener('click', saveHeights);
@@ -555,7 +575,7 @@ function initScene() {
 	controls.enableDamping = true;
 	controls.zoomToCursor = true;
 	controls.update();
-	setMode(settings.mode);
+	setTab(settings.tab);
 	bindPointer(renderer.domElement);
 	window.addEventListener('resize', () => {
 		camera.aspect = window.innerWidth / window.innerHeight;

@@ -5,5 +5,24 @@
 #viewport.painting canvas { cursor: crosshair; }
 .toggle-group { margin: 6px 0 2px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 
-#ground-mode, #ground-layer, #ground-shape { margin-bottom: 6px; }
+#ground-layer, #ground-shape { margin-bottom: 6px; }
+
+/* Tool tabs: stay at the top while the panel scrolls. */
+#tool-tabs {
+	position: sticky;
+	top: -12px;
+	z-index: 1;
+	margin: 0 -14px;
+	padding: 12px 14px 8px;
+	background: var(--panel);
+	border-top: 1px solid var(--panel-border);
+	border-bottom: 1px solid var(--panel-border);
+}
+#tabs { margin-bottom: 8px; }
+#tabs button { padding-top: 7px; padding-bottom: 7px; font-weight: 600; }
+#tool-tabs .se-actions { margin-top: 0; }
+#tool-tabs #cursor-info { min-height: 1.3em; margin-top: 4px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-panel > section:first-child { border-top: none; }
 #ground-preview { display: block; width: 100%; aspect-ratio: 1; margin-top: 6px; border: 1px solid var(--panel-border); border-radius: 4px; background: #000; image-rendering: pixelated; }
