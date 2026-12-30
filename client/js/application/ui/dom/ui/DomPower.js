@@ -9,13 +9,19 @@ import {
 } from "../DomUtils.js";
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
-import {InputDragPointer} from "../pointer/InputDragPointer.js";
+import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
 import {engineState} from "../../../../game/controls/EngineEnvelope.js";
 
 // Throttle lever. With an engine envelope (Propulsion "envelope") the lever track shows the engine states: the dry
 // band from idle to military (MIL), then one band per afterburner stage; the band of the commanded state lights up,
 // and the labels show the commanded state and each engine's actual state (they lag while spooling).
 
+
+// Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
+// keyAdd/keySub in the UiElement doc.
+const DRAG_DEFAULT = {axes:[
+    {axis:"Y", min:0, max:1, origin: 0, margin:0.25, invert:true, autoZero:false, additive:true}
+]};
 
 class DomPower {
     constructor() {
@@ -113,11 +119,7 @@ class DomPower {
             targetLabel = htmlElement.call.getChildElement('throttle_target')
             enginesLabel = htmlElement.call.getChildElement('throttle_engines')
 
-            let opts = [
-                {axis:"Y", min:0, max:1, origin: 0, margin:0.25, invert:true, autoZero:false, additive:true, keys:{add:'r', sub:'f'}}
-            ]
-
-            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)
+            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, dragConfig(statusMap, DRAG_DEFAULT).axes)
         }
 
         function initElement(sMap, url, styleClass, onReady) {

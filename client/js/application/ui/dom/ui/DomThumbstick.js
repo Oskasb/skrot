@@ -55,6 +55,8 @@ class DomThumbstick {
             inputElement = htmlElement.call.getChildElement('stick_input')
             stickElement = htmlElement.call.getChildElement('stick_state')
 
+            // The edit-mode thumbstick is made by GameScenario, not from a UiElement doc, so its drag options and
+            // keys stay here (the same as the flight stick's ui_stick doc).
             let opts = [
                 {axis:"X", min:-1, max:1, origin: 0, margin:1.5, autoZero:true, additive:true,  keys:{add:'d', sub:'a'}},
                 {axis:"Y", min:-1, max:1, origin: 0, margin:1.5, autoZero:true, additive:true,  keys:{add:'s', sub:'w'}}

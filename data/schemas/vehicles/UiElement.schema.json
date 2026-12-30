@@ -110,10 +110,12 @@
                 "type": "integer"
               },
               "keyAdd": {
-                "type": "string"
+                "type": "string",
+                "description": "Keyboard key that moves the sample up (KeyboardState key name, e.g. \"d\"; \" \" is space). A press widget fires on it."
               },
               "keySub": {
-                "type": "string"
+                "type": "string",
+                "description": "Keyboard key that moves the sample down."
               },
               "toggle": {
                 "type": "boolean",
@@ -142,6 +144,68 @@
             ],
             "additionalProperties": false
           }
+        },
+        "drag": {
+          "type": "object",
+          "description": "Drag surface of a lever or stick widget (InputDragPointer): one entry per axis, plus the travel shown. The widget keeps a code copy of these values (DRAG_DEFAULT) and uses it when the element has no drag block.",
+          "properties": {
+            "axes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "axis": {
+                    "description": "X or Y writes the sample AXIS_X / AXIS_Y; PRESS writes PRESS (0 or 1).",
+                    "enum": ["X", "Y", "PRESS"]
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "origin": {
+                    "description": "Rest value; a tap or a release with autoZero returns here.",
+                    "type": "number"
+                  },
+                  "margin": {
+                    "description": "Extra drag length beyond the range, as a fraction of max - min (larger = less sensitive).",
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "invert": {
+                    "description": "Dragging up raises the value (the sample is 1 - position).",
+                    "type": "boolean"
+                  },
+                  "autoZero": {
+                    "description": "Returns to origin on release and when its keys are let go.",
+                    "type": "boolean"
+                  },
+                  "additive": {
+                    "description": "A new press continues from the last position instead of the origin.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "axis",
+                  "min",
+                  "max",
+                  "origin",
+                  "margin"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "travel": {
+              "description": "Travel of the shown stick or pedal marker, in % per unit of input.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "axes"
+          ],
+          "additionalProperties": false
         },
         "auto_trim": {
           "type": "object",

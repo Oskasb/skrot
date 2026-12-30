@@ -9,8 +9,15 @@ import {
 } from "../DomUtils.js";
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
-import {InputDragPointer} from "../pointer/InputDragPointer.js";
+import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
 
+
+// Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
+// keyAdd/keySub in the UiElement doc.
+// travel: pedal travel shown, in % of the half track per unit of input.
+const DRAG_DEFAULT = {axes:[
+    {axis:"X", min:-1, max:1, origin: 0, margin:0.25, autoZero:true, additive:true}
+], travel:50};
 
 class DomYawPedals {
     constructor() {
@@ -29,10 +36,11 @@ class DomYawPedals {
         let dynamicRollR;
         let dynamicPitchL;
         let dynamicPitchR;
+        let travel = DRAG_DEFAULT.travel;
 
         function update() {
             inputDragPointer.call.updateKeyState();
-            translateElement3DPercent(stickElement, statusMap['INPUT_YAW']*50, 0, 0);
+            translateElement3DPercent(stickElement, statusMap['INPUT_YAW']*travel, 0, 0);
 
             let outRoll = statusMap['output_INPUT_YAW']*50+50
             let outPitch = statusMap['INPUT_YAW']*50+50
@@ -57,11 +65,9 @@ class DomYawPedals {
             dynamicRollL = htmlElement.call.getChildElement('dynamic_yaw_l');
             dynamicRollR = htmlElement.call.getChildElement('dynamic_yaw_r');
 
-            let opts = [
-                {axis:"X", min:-1, max:1, origin: 0, margin:0.25, autoZero:true, additive:true, keys:{add:'e', sub:'q'}}
-            ]
-
-            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)
+            let drag = dragConfig(statusMap, DRAG_DEFAULT);
+            travel = drag.travel;
+            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, drag.axes)
         }
 
         function initElement(sMap, url, styleClass, onReady) {

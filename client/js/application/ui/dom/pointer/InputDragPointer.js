@@ -222,12 +222,16 @@ class InputDragPointer {
 
 
 
-                if (typeof (statusMap[axis+'_add']) === 'string') {
-                    keyAdd = statusMap[axis+'_add']
+                // Keys from the UiElement input target (keyAdd/keySub), which PieceInput stores under the target's
+                // sample: 'PRESS_add' for a press axis, 'AXIS_X_add' / 'AXIS_Y_add' for a drag axis.
+                let sample = axis === 'PRESS' ? axis : 'AXIS_'+axis;
+
+                if (typeof (statusMap[sample+'_add']) === 'string') {
+                    keyAdd = statusMap[sample+'_add']
                 }
 
-                if (typeof (statusMap[axis+'_sub']) === 'string') {
-                    keySub = statusMap[axis+'_sub']
+                if (typeof (statusMap[sample+'_sub']) === 'string') {
+                    keySub = statusMap[sample+'_sub']
                 }
 
                 let min =  options[i].min;
@@ -332,4 +336,17 @@ class InputDragPointer {
     }
 }
 
-export { InputDragPointer }
+// The drag options of a widget: the UiElement "drag" block (statusMap['drag']: axes and travel) where the element has
+// one, else the widget's code default (the same values).
+function dragConfig(statusMap, fallback) {
+    let drag = statusMap && statusMap['drag'];
+    if (!drag || !drag.axes) {
+        return fallback;
+    }
+    return {
+        axes:drag.axes,
+        travel:typeof (drag.travel) === 'number' ? drag.travel : fallback.travel
+    };
+}
+
+export { InputDragPointer, dragConfig }

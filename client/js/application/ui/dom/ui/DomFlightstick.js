@@ -2,7 +2,15 @@ import {poolFetch} from "../../../utils/PoolUtils.js";
 import {
     translateElement3DPercent
 } from "../DomUtils.js";
-import {InputDragPointer} from "../pointer/InputDragPointer.js";
+import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
+
+// Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
+// keyAdd/keySub in the UiElement doc.
+// travel: stick travel shown, in % of the stick area per unit of input.
+const DRAG_DEFAULT = {axes:[
+    {axis:"X", min:-1, max:1, origin: 0, margin:1.5, autoZero:true, additive:true},
+    {axis:"Y", min:-1, max:1, origin: 0, margin:1.5, autoZero:true, additive:true}
+], travel:40};
 
 class DomFlightstick {
     constructor() {
@@ -15,7 +23,7 @@ class DomFlightstick {
         let inputElement;
         let stickElement;
 
-        let moveRange = 40;
+        let moveRange = DRAG_DEFAULT.travel;
 
         function update() {
             inputDragPointer.call.updateKeyState();
@@ -28,12 +36,9 @@ class DomFlightstick {
             inputElement = htmlElement.call.getChildElement('stick_input')
             stickElement = htmlElement.call.getChildElement('stick_state')
 
-            let opts = [
-                {axis:"X", min:-1, max:1, origin: 0, margin:1.5, autoZero:true, additive:true, keys:{add:'d', sub:'a'}},
-                {axis:"Y", min:-1, max:1, origin: 0, margin:1.5, autoZero:true, additive:true, keys:{add:'s', sub:'w'}}
-            ]
-
-            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)
+            let drag = dragConfig(statusMap, DRAG_DEFAULT);
+            moveRange = drag.travel;
+            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, drag.axes)
 
         }
 
