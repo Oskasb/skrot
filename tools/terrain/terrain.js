@@ -26,8 +26,8 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
-import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
-import { fetchDoc, filePath, listDocIds, loadIndex, writeContent } from '../shared/contentClient.js';
+import { getTerrainEditAccess, setTerrainDataset } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
+import { docPath, fetchDoc, filePath, listDocIds, loadIndex, writeContent } from '../shared/contentClient.js';
 import { TerrainBrush } from './terrainBrush.js';
 import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
 import { TerrainLayers, basePathFor } from './terrainLayers.js';
@@ -39,8 +39,58 @@ import { SITE_DEFAULTS } from './sites.js';
 import { OceanEditor } from './oceanEditor.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
 
-const ROADS_DOC = 'terrain_roads_w01_20';
-const ROADS_DOC_PATH = 'data/json/assets/world/terrain/terrain_roads_w01_20.json'; // when the index does not list it yet
+// The terrain edited: the world:Terrain dataset of a world instance (resolveTerrain, from #world=&instance=; a hash,
+// since the static server serves paths without query strings). Its roads
+// document holds the roads, runway surfaces and sites; the tool works in the dataset's local frame.
+let ROADS_DOC = 'terrain_roads_w01_20';
+let ROADS_DOC_PATH = 'data/json/assets/world/terrain/terrain_roads_w01_20.json'; // when the index does not list it yet
+const DEFAULT_WORLD = 'world_main';
+const selection = { world: null, instance: null, terrain: null };
+
+/** The world instance to edit (URL #world=&instance=, default the world's first) and its dataset's documents. */
+async function resolveTerrain() {
+	const params = new URLSearchParams(location.hash.slice(1));
+	const worldId = params.get('world') || DEFAULT_WORLD;
+	let world = null;
+	try { world = (await fetchDoc(worldId)).doc.data; } catch (e) { /* no world: the default terrain */ }
+	const list = world ? world.terrains : [];
+	const inst = list.find((t) => t.id === params.get('instance')) || list[0] || null;
+	const terrainId = inst ? inst.terrain : 'terrain_w01_20';
+	let terrain = null;
+	try { terrain = (await fetchDoc(terrainId)).doc.data; } catch (e) { /* default */ }
+	Object.assign(selection, { world, worldId, instance: inst, terrain, terrainId });
+	if (terrain) {
+		setTerrainDataset(terrain.heights, terrain.ground);
+		if (terrain.roads) {
+			ROADS_DOC = terrain.roads;
+			ROADS_DOC_PATH = docPath(terrain.roads) || `data/json/assets/world/terrain/${terrain.roads}.json`;
+		}
+	}
+	buildTerrainSelect();
+}
+
+/** The world's terrain instances; picking one reloads the tool on it (the terrain is loaded once per page). */
+function buildTerrainSelect() {
+	const select = document.getElementById('terrain-select');
+	const info = document.getElementById('terrain-select-info');
+	const { world, worldId, instance, terrainId } = selection;
+	const list = world ? world.terrains : [];
+	select.innerHTML = list.map((t) => `<option value="${t.id}" ${instance && t.id === instance.id ? 'selected' : ''}>${t.label || t.id} · ${t.terrain}</option>`).join('')
+		|| `<option>${terrainId}</option>`;
+	select.disabled = list.length < 2;
+	select.onchange = () => {
+		const params = new URLSearchParams({ world: worldId, instance: select.value });
+		location.hash = params.toString();
+		location.reload(); // the unsaved-changes prompt (beforeunload) still applies
+	};
+	if (instance) {
+		const shared = list.filter((t) => t.terrain === instance.terrain).length;
+		info.textContent = `${worldId}: origin ${instance.origin[0] / 1000} km, ${instance.origin[1] / 1000} km. Edits the dataset ${terrainId}` +
+			(shared > 1 ? `, shared with ${shared - 1} other instance${shared > 2 ? 's' : ''}.` : '.') + ' Coordinates here are the terrain\'s own (local).';
+	} else {
+		info.textContent = `No world ${worldId}: editing ${terrainId}.`;
+	}
+}
 const TABS = ['sculpt', 'paint', 'roads', 'ocean', 'settings'];
 
 const STATE_KEY = 'skrot.terrain.state';
@@ -1538,7 +1588,7 @@ window.AmmoAPI = new AmmoAPI(() => {
 				document.getElementById('ocean-info').textContent = `Ocean document: ${oceanEditor.docId}`;
 				updateUndoButtons();
 			}, (e) => { document.getElementById('ocean-controls').innerHTML = `<div class="muted small">Could not load the ocean: ${e.message}</div>`; });
-			window.ThreeAPI.initComputeTerrain(async () => {
+			resolveTerrain().then(() => window.ThreeAPI.initComputeTerrain(async () => {
 				activateSites();
 				const access = getTerrainEditAccess();
 				setLoadState('Loading terrain layers…');
@@ -1562,7 +1612,7 @@ window.AmmoAPI = new AmmoAPI(() => {
 				updateUndoButtons();
 				applyToggles();
 				setLoadState('Running');
-			});
+			}));
 		});
 		new ThreeShadows(store);
 	}));

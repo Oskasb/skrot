@@ -51,7 +51,9 @@ terrainParams.maxHeight = 1;
 let heightArray = null;
 let sourceHeights = null; // stored heights (world - HEIGHT_MIN) from the terrain height grid
 let loadedWorldHeights = null; // the grid as loaded, so saving writes untouched texels back bit for bit
-const HEIGHTS_DOC = 'terrain_heights_w01_20'; // world:TerrainHeights
+// The terrain data loaded: a world:TerrainHeights descriptor and a ground map. The game loads these defaults; the
+// terrain tool sets the dataset it edits (setTerrainDataset, before initComputeTerrain).
+let HEIGHTS_DOC = 'terrain_heights_w01_20'; // world:TerrainHeights
 let groundDataArray = null;
 let width;
 let height;
@@ -109,7 +111,13 @@ let heightTx = texture(new Texture());
 let terrainHeightBuffer = null;
 let terrainHeightTexture = null;
 // Ground map (biome R, vegetation G, paved B; 2 texels per height texel): image data, context and texture.
-const GROUND_MAP = 'terrainmap_w01_20';
+let GROUND_MAP = 'terrainmap_w01_20';
+
+/** Which terrain data to load: a world:TerrainHeights descriptor id and a ground map basename. Call before loading. */
+function setTerrainDataset(heightsDoc, groundMap) {
+    HEIGHTS_DOC = heightsDoc;
+    GROUND_MAP = groundMap;
+}
 let groundImageData = null;
 let groundContext = null;
 let terrainGroundTexture = null;
@@ -905,6 +913,7 @@ const groundLookupPos = new Vector3();
 export {
     ComputeTerrain,
     getTerrainEditAccess,
+    setTerrainDataset,
     commitTerrainHeights,
     exportTerrainHeights,
     encodeTerrainHeight,

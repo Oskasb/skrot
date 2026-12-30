@@ -232,7 +232,11 @@ async function renderSelected() {
 		<div class="field"><span>Origin</span><div class="xz"><input id="f-x" type="number" step="${t ? t.spacing : 10}" value="${inst.origin[0]}"><input id="f-z" type="number" step="${t ? t.spacing : 10}" value="${inst.origin[1]}"></div></div>
 		<div class="muted small">${t ? `Extent ${(t.extent / 1000).toFixed(2)} km square · heights ${t.heightsDoc.data.id} (${t.heightsDoc.data.width}², ${t.spacing} m) · ground ${t.doc.data.ground} · ${t.sites.length} sites` : ''}</div>
 		<div class="muted small">${shared > 1 ? `Shares its dataset with ${shared - 1} other instance${shared > 2 ? 's' : ''}: edits to the dataset show on all of them. Duplicate data to edit this one on its own.` : 'Only instance of its dataset.'}</div>
-		${overlap ? '<div class="small warning">Overlaps another terrain.</div>' : ''}`;
+		${overlap ? '<div class="small warning">Overlaps another terrain.</div>' : ''}
+		<button id="open-terrain" class="wide" ${dirty() ? 'disabled title="Save the world first: the terrain tool reads the world from disk."' : ''}>Open in the terrain editor</button>`;
+	el('open-terrain').addEventListener('click', () => {
+		window.open(`/tools/terrain/index.html#${new URLSearchParams({ world: state.worldId, instance: inst.id })}`, '_blank', 'noopener');
+	});
 	const snap = (v) => Math.round(v / (t ? t.spacing : 10)) * (t ? t.spacing : 10);
 	el('f-id').addEventListener('change', (e) => {
 		const id = e.target.value.trim();
@@ -407,9 +411,12 @@ async function loadWorld(id) {
 function fitWorld() {
 	const b = worldBounds();
 	const r = canvas.getBoundingClientRect();
-	state.view.cx = (b.x0 + b.x1) / 2;
+	// Fit the part of the map not covered by the sidebar.
+	const left = Math.max(0, el('sidebar').getBoundingClientRect().right - r.left);
+	const width = Math.max(100, r.width - left);
+	state.view.mpp = Math.max((b.x1 - b.x0) / (width * 0.85), (b.z1 - b.z0) / (r.height * 0.85), 1);
+	state.view.cx = (b.x0 + b.x1) / 2 - (left + width / 2 - r.width / 2) * state.view.mpp;
 	state.view.cz = (b.z0 + b.z1) / 2;
-	state.view.mpp = Math.max((b.x1 - b.x0) / (r.width * 0.85), (b.z1 - b.z0) / (r.height * 0.85), 1);
 	draw();
 }
 
