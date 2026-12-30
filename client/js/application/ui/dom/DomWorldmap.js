@@ -15,6 +15,10 @@ import {
     createDivElement, removeDivElement
 } from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
+import {mapConfig, uiTiming} from "../config/UiConfig.js";
+
+// Zoom range and steps, grid spacing and colours: the Map doc (ui_map, worldmap).
+// TODO: the world extent comes from the terrain heights doc (world:TerrainHeights); the lead wires it there.
 let worldSize = 2048 * 10;
 let tempObj = new Object3D();
 let pointerVec3 = new Vector3();
@@ -31,6 +35,7 @@ let maxZ;
 let gridLinesX = [];
 let gridLinesZ = [];
 let actorIndicators = [];
+// TODO: the map level comes from the world doc (world:World); the lead wires it there.
 let defaultWorldLevel = "20";
 let activeWorldLevel = null;
 
@@ -196,7 +201,7 @@ class DomWorldmap {
         let posDiv = null;
         let cameraDiv = null;
         let teleportDiv = null;
-        let lineSpacing = 1000;
+        let lineSpacing = mapConfig().worldmap.gridSpacing;
 
         let offsetXDiv = null;
         let offsetZDiv = null;
@@ -208,7 +213,7 @@ class DomWorldmap {
             offsetY:0,
             posX : 0,
             posZ : 0,
-            zoom : 4,
+            zoom : mapConfig().worldmap.zoom.init,
             layerX:"",
             layerY:"",
             pcntX:"",
@@ -230,15 +235,17 @@ class DomWorldmap {
             console.log("Close worldmap...")
             ThreeAPI.unregisterPrerenderCallback(update);
             closeCb()
-            setTimeout(remove, 1500);
+            setTimeout(remove, uiTiming().closeAfterHideSeconds*1000);
         }
 
         let zoomIn = function() {
-            statusMap.zoom = Math.round(MATH.clamp(statusMap.zoom * 2,  1, 128));
+            let zoomCfg = mapConfig().worldmap.zoom;
+            statusMap.zoom = Math.round(MATH.clamp(statusMap.zoom * zoomCfg.inFactor, zoomCfg.min, zoomCfg.max));
         }
 
         let zoomOut = function() {
-            statusMap.zoom = Math.round(MATH.clamp(statusMap.zoom * 0.5, 1, 128));
+            let zoomCfg = mapConfig().worldmap.zoom;
+            statusMap.zoom = Math.round(MATH.clamp(statusMap.zoom * zoomCfg.outFactor, zoomCfg.min, zoomCfg.max));
         }
 
 
@@ -459,7 +466,7 @@ class DomWorldmap {
             maxZ = minZ+size;
 
             if (mapDiv) {
-                let worldLevel = "20";
+                let worldLevel = "20"; // TODO: map level from world:World (see defaultWorldLevel)
 
                 let cam = ThreeAPI.getCamera()
             //    console.log(minimapDiv);
@@ -507,7 +514,7 @@ class DomWorldmap {
 */
 
                 if (worldLevel !== activeWorldLevel) {
-                    mapDiv.style.backgroundColor = "rgb(66, 71, 98)";
+                    mapDiv.style.backgroundColor = mapConfig().worldmap.background;
                 }
 
             //    positionDiv(posDiv, cursorPos, zoom);

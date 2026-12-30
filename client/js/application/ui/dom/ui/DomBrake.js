@@ -1,9 +1,15 @@
 import {poolFetch} from "../../../utils/PoolUtils.js";
 import {translateElement3DPercent} from "../DomUtils.js";
-import {InputDragPointer} from "../pointer/InputDragPointer.js";
+import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
 
+// Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's
+// keyAdd/keySub in the UiElement doc.
 // Airbrake lever (INPUT_BRAKE, 0 = in at the top, 1 = out at the bottom). The control writes STATUS_BRAKE, which the
 // airbrake surfaces and the wheel brakes follow; the orange line shows that commanded brake.
+const DRAG_DEFAULT = {axes:[
+    {axis:"Y", min:0, max:1, origin: 0, margin:0.5}
+]};
+
 class DomBrake {
     constructor() {
         let inputDragPointer = new InputDragPointer()
@@ -34,10 +40,7 @@ class DomBrake {
             inputElement = htmlElement.call.getChildElement('input')
             stickElement = htmlElement.call.getChildElement('input_state')
             label = htmlElement.call.getChildElement('brake_label')
-            let opts = [
-                {axis:"Y", min:0, max:1, origin: 0, margin:0.5, keys:{add:'b', sub:'v'}},
-            ]
-            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)
+            inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, dragConfig(statusMap, DRAG_DEFAULT).axes)
         }
 
         function initElement(sMap, url, styleClass, onReady) {

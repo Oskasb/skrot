@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "The player settings table: every setting key (ENUMS.Settings) with its default, the slider range shown in the settings menu, the url-parameter presets (?low, ?hi, ?wild, ?dev) applied on top of the defaults, and the pages of the settings menu. getSetting (client/js/application/utils/StatusUtils.js) falls back on these defaults when the player has stored no value; DomSettings builds the menu from the pages. Code fallback: client/js/application/ui/config/SettingsTable.js.",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "settings": {
+          "description": "One entry per setting key.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "description": "The setting key (a name in ENUMS.Settings).",
+                "type": "string",
+                "pattern": "^[A-Z0-9_]+$"
+              },
+              "label": {
+                "description": "Label of the control in the settings menu.",
+                "type": "string"
+              },
+              "type": {
+                "description": "Control type in the settings menu.",
+                "enum": ["range", "select"]
+              },
+              "min": {
+                "description": "Lowest value of the menu slider.",
+                "type": "number"
+              },
+              "max": {
+                "description": "Highest value of the menu slider.",
+                "type": "number"
+              },
+              "default": {
+                "description": "Value getSetting returns when the player has stored none (before presets).",
+                "type": "number"
+              }
+            },
+            "required": [
+              "key",
+              "default"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "presets": {
+          "description": "Applied in order to the defaults when their url parameter is set (?low=true). Each first floors key*scale for its scaleKeys, then sets its values.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "urlParam": {
+                "description": "The url parameter that turns the preset on.",
+                "type": "string"
+              },
+              "scale": {
+                "description": "Factor for the scaleKeys (the result is floored).",
+                "type": "number"
+              },
+              "scaleKeys": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]+$"
+                }
+              },
+              "values": {
+                "description": "Setting key -> value, set after scaling.",
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[A-Z0-9_]+$"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "urlParam"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pages": {
+          "description": "Pages of the settings menu, in menu order.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "icon": {
+                "description": "CSS class of the page button.",
+                "type": "string"
+              },
+              "hidden": {
+                "description": "Defined but not shown in the menu.",
+                "type": "boolean"
+              },
+              "keys": {
+                "description": "Setting keys shown on the page, in order.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]+$"
+                }
+              }
+            },
+            "required": [
+              "label",
+              "keys"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "settings"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "_meta",
+    "data"
+  ],
+  "additionalProperties": false
+}

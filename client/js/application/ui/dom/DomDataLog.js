@@ -12,20 +12,8 @@ define([
         DomElement
     ) {
 
-        var logChannels = {
-            client_state:"#fea",
-            pipeline_message:"#cfc",
-            connection_status:"#9fd",
-            button_update:"#ff0",
-            pipeline_error:"#f66",
-            ping_tracker:"#af6",
-            receive_error:"#f33",
-            connection_error:"#fa2",
-            undefined:"#aaf",
-            system_status:"#f8F",
-            own_player_name:"#fbf",
-            server_message:"#4f9"
-        };
+        // Legacy AMD module (not loaded by the ES client). The log channel colours it used are in the LogChannels doc
+        // (data/json/ui/config/ui_log_channels.json), read through logChannels() in ui/config/UiConfig.js.
 
 
         var DomDataLog = function(domElem, logData) {
@@ -66,7 +54,7 @@ define([
             
             var callback = function(e) {
                 if (logData.channels.indexOf(evt.args(e).channel) != -1) {
-        //            logMessage(evt.args(e)[logData.argument], logChannels[evt.args(e).channel]);
+        //            logMessage(evt.args(e)[logData.argument], logChannels().channels[evt.args(e).channel]);
                 } else {
         //            console.log("Not logging", evt.args(e).channel, evt.args(e)[logData.argument])
                 }

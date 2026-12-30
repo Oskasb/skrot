@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Log Channels",
+  "description": "Text colour per log channel for the load screen message log (DomLoadScreen). Code copy: client/js/application/ui/config/UiConfig.js.",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "channels": {
+          "description": "Channel name -> CSS colour. The channel \"undefined\" colours messages sent without a channel.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+          }
+        },
+        "fallback": {
+          "description": "Colour for channels not listed.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      },
+      "required": ["id", "channels", "fallback"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

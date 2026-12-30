@@ -1,4 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {getPlayerActor} from "../../utils/ActorUtils.js";
 
 class DomInteract {
@@ -152,7 +153,7 @@ class DomInteract {
             selectedActor.setStatusKey(ENUMS.ActorStatus.SELECTED_TARGET, "");
             selectedActor.setStatusKey(ENUMS.ActorStatus.SELECTED_ENCOUNTER, "");
             htmlElement.hideHtmlElement()
-            closeTimeout = setTimeout(clearIframe,1500)
+            closeTimeout = setTimeout(clearIframe, uiTiming().closeAfterHideSeconds*1000)
         //    htmlElement.closeHtmlElement()
         }
 

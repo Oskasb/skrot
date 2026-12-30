@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:LogChannels",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_log_channels",
+    "channels": {
+      "client_state": "#fea",
+      "pipeline_message": "#cfc",
+      "connection_status": "#9fd",
+      "button_update": "#ff0",
+      "pipeline_error": "#f66",
+      "ping_tracker": "#af6",
+      "receive_error": "#f33",
+      "connection_error": "#fa2",
+      "undefined": "#aaf",
+      "system_status": "#f8F",
+      "own_player_name": "#fbf",
+      "server_message": "#4f9"
+    },
+    "fallback": "#f04"
+  }
+}

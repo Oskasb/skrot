@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:Units",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_units",
+    "speed": {"unit": "km/h", "decimals": 0},
+    "altitude": {"unit": "m", "decimals": 0},
+    "climb": {"unit": "m/s", "decimals": 1},
+    "distance": {"unit": "m", "decimals": 1}
+  }
+}

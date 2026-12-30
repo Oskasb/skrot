@@ -1,87 +1,27 @@
 import {getUrlParam, isDev} from "./DebugUtils.js";
 import {ENUMS} from "../ENUMS.js";
 import {getLocalAccountStatus, storeLocalAccountStatus} from "../setup/Database.js";
+import {SETTINGS_FALLBACK, settingsDefaults} from "../ui/config/SettingsTable.js";
+import {loadUiConfig} from "../ui/config/UiConfigDocs.js";
 
-let defaultSettings = {}
+// Setting defaults come from the settings table (ui/config/SettingsTable.js, live copy in the doc ui_settings), with
+// the ?low, ?hi, ?wild and ?dev presets applied. The doc is requested on the first getSetting call.
+let settingsTable = SETTINGS_FALLBACK;
+let defaultSettings = settingsDefaults(settingsTable, getUrlParam);
+let settingsDocRequested = false;
 
-for (let key in ENUMS.Settings) {
-    defaultSettings[key] = 0;
+function applySettingsTable(table) {
+    settingsTable = table;
+    defaultSettings = settingsDefaults(table, getUrlParam);
 }
 
-
-defaultSettings[ENUMS.Settings.RIG_STIFFNESS] = 45;
-defaultSettings[ENUMS.Settings.RENDER_SCALE] = 1;
-defaultSettings[ENUMS.Settings.TERRAIN_RANGE] = 2;
-defaultSettings[ENUMS.Settings.PHYSICAL_DEBRIS] = 50;
-defaultSettings[ENUMS.Settings.VIEW_DISTANCE] = 2;
-defaultSettings[ENUMS.Settings.LOD_BIAS] = 40;
-defaultSettings[ENUMS.Settings.VEGETATION_DENSITY] = 7;
-defaultSettings[ENUMS.Settings.VEGETATION_RANGE] = 5;
-defaultSettings[ENUMS.Settings.ACTOR_INFLUENCE_PROBES] = 3;
-defaultSettings[ENUMS.Settings.PHYSICS_VFX_INTENSITY] = 3;
-defaultSettings[ENUMS.Settings.TORQUE_BOOST] = 0;
-
-if (getUrlParam('low')) {
-    for (let key in defaultSettings) {
-        let val = defaultSettings[key];
-        defaultSettings[key] = Math.floor(val*0.5);
-    }
-    defaultSettings[ENUMS.Settings.RENDER_SCALE] = 2;
+function requestSettingsDoc() {
+    settingsDocRequested = true;
+    loadUiConfig(SETTINGS_FALLBACK.id, applySettingsTable);
 }
 
-defaultSettings[ENUMS.Settings.INSTANCE_MULTIPLIER] = 1;
-
-if (getUrlParam('hi')) {
-    for (let key in defaultSettings) {
-        let val = defaultSettings[key];
-        defaultSettings[key] = Math.floor(val*2);
-    }
-    defaultSettings[ENUMS.Settings.RENDER_SCALE] = 1;
-}
-
-
-defaultSettings[ENUMS.Settings.DRAW_TILE_BOXES] = 1;
-defaultSettings[ENUMS.Settings.ACTOR_INFLUENCE_REACH] = 3;
-defaultSettings[ENUMS.Settings.ACTOR_INFLUENCE_POWER] = 10;
-defaultSettings[ENUMS.Settings.DEBRIS_SCALE_MIN] = 3;
-defaultSettings[ENUMS.Settings.DEBRIS_SCALE_MAX] = 10;
-defaultSettings[ENUMS.Settings.ZOOM_MAX] = 60;
-defaultSettings[ENUMS.Settings.ZOOM_MIN] = 10;
-defaultSettings[ENUMS.Settings.ZOOM_STRENGTH] = 25;
-defaultSettings[ENUMS.Settings.CAMERA_VERTICAL] = 5;
-defaultSettings[ENUMS.Settings.CAMERA_HORIZONTAL] = 15;
-defaultSettings[ENUMS.Settings.DEBRIS_RANGE] = 20;
-defaultSettings[ENUMS.Settings.LOOK_ABOVE] = 50;
-defaultSettings[ENUMS.Settings.LOOK_AHEAD] = 20;
-defaultSettings[ENUMS.Settings.ABOVE_HEIGHT] = 40;
-defaultSettings[ENUMS.Settings.RIG_STIFFNESS] = 45;
-defaultSettings[ENUMS.Settings.CAMERA_TERRAIN_MIN] = 20;
-defaultSettings[ENUMS.Settings.ROTATION_COMPENSATION] = 7;
-defaultSettings[ENUMS.Settings.CHARACTER_STIFFNESS] = 3;
-defaultSettings[ENUMS.Settings.OBSTRUCTION_REACTIVITY] = 100;
-defaultSettings[ENUMS.Settings.OBSTRUCTION_PENETRATION] = 50;
-defaultSettings[ENUMS.Settings.ADVENTURE_AUTO_SELECT_DISTANCE] = 2;
-
-defaultSettings[ENUMS.Settings.SCALE_RBAR] = -30;
-defaultSettings[ENUMS.Settings.OFFSET_RBAR_X] = 2;
-defaultSettings[ENUMS.Settings.OFFSET_RBAR_Y] = 2;
-
-if (getUrlParam('wild')) {
-    defaultSettings[ENUMS.Settings.TERRAIN_RANGE] = 4;
-    defaultSettings[ENUMS.Settings.PHYSICAL_DEBRIS] = 200;
-    defaultSettings[ENUMS.Settings.VIEW_DISTANCE] = 4;
-    defaultSettings[ENUMS.Settings.VEGETATION_DENSITY] = 7;
-    defaultSettings[ENUMS.Settings.VEGETATION_RANGE] = 2;
-    defaultSettings[ENUMS.Settings.ACTOR_INFLUENCE_PROBES] = 3;
-    defaultSettings[ENUMS.Settings.PHYSICS_VFX_INTENSITY] = 6;
-    defaultSettings[ENUMS.Settings.DEBRIS_RANGE] = 5;
-    defaultSettings[ENUMS.Settings.ACTOR_INFLUENCE_REACH] = 6;
-    defaultSettings[ENUMS.Settings.ACTOR_INFLUENCE_POWER] = 40;
-}
-
-if (getUrlParam('dev')) {
-    defaultSettings[ENUMS.Settings.DEBUG_VIEW_ACTIVE] = 1;
-    defaultSettings[ENUMS.Settings.PHYSICAL_DEBRIS] = 0;
+function getSettingsTable() {
+    return settingsTable;
 }
 
 function getActorBySelectedTarget(actor) {
@@ -218,6 +158,9 @@ function setStatusValues(statusValues) {
 }
 
 function getSetting(key) {
+    if (!settingsDocRequested) {
+        requestSettingsDoc();
+    }
     let settings = getLocalAccountStatus(ENUMS.AccountStatus.ACCOUNT_SETTINGS) || {};
     if (settings[key] !== undefined) {
         return settings[key];
@@ -246,5 +189,6 @@ export {
     testStatusConditions,
     setStatusValues,
     getSetting,
-    setSetting
+    setSetting,
+    getSettingsTable
 }

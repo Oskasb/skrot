@@ -1,5 +1,6 @@
 import {poolFetch} from "../../../utils/PoolUtils.js";
 import {getFrame} from "../../../utils/DataUtils.js";
+import {inputTiming} from "../../config/UiConfig.js";
 
 // Trim control (pitch trim: vertical track, yaw trim: horizontal track; the track's data-axis says which). Writes
 // statusMap['TRIM'] (-1..1), which PieceInput sends to the trim input. Directions follow the stick: dragging down trims
@@ -11,9 +12,8 @@ import {getFrame} from "../../../utils/DataUtils.js";
 //   tap with auto on          auto off, the trim stays where it is
 //   tap with auto off         back to neutral; at neutral already: auto on
 //   drag                      auto off; the trim moves from where it is and stays there on release
+// What counts as a tap (time, movement) is in the InputTiming doc (ui_input_timing, trim).
 
-const TAP_PIXELS = 6;
-const TAP_SECONDS = 0.35;
 const NEUTRAL = 0.02;
 const PAUSE_INPUT = 0.05;
 
@@ -54,7 +54,7 @@ class DomTrim {
             if (!press || e.pointerId !== press.id) return;
             const dx = e.clientX - press.x, dy = e.clientY - press.y;
             press.moved = Math.max(press.moved, Math.hypot(dx, dy));
-            if (press.moved < TAP_PIXELS) return;
+            if (press.moved < inputTiming().trim.tapPixels) return;
             auto = false;
             const size = axis === 'Y' ? track.clientHeight : track.clientWidth;
             // The full track is the full range (-1..1).
@@ -63,7 +63,8 @@ class DomTrim {
 
         function onUp(e) {
             if (!press || e.pointerId !== press.id) return;
-            const tap = press.moved < TAP_PIXELS && (performance.now() - press.time) / 1000 < TAP_SECONDS;
+            const tapCfg = inputTiming().trim;
+            const tap = press.moved < tapCfg.tapPixels && (performance.now() - press.time) / 1000 < tapCfg.tapSeconds;
             press = null;
             if (!tap) return;
             if (auto) {

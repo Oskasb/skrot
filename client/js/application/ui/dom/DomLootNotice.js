@@ -1,4 +1,5 @@
 import {HtmlElement} from "./HtmlElement.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {poolReturn} from "../../utils/PoolUtils.js";
 import {styleIconDivByTemplateId} from "../../utils/ItemUtils.js";
 
@@ -38,7 +39,7 @@ class DomLootNotice {
 
             setTimeout(function() {
                 close();
-            }, 1500)
+            }, uiTiming().closeAfterHideSeconds*1000)
         }
 
         let rootElement;
@@ -57,7 +58,7 @@ class DomLootNotice {
             //    header.innerHTML = hostActor.getStatus(ENUMS.ActorStatus.NAME)
                 DomUtils.addClickFunction(header, rebuild)
                 DomUtils.addClickFunction(container, hide)
-                setTimeout(hide, 3200)
+                setTimeout(hide, uiTiming().lootNoticeSeconds*1000)
                 ThreeAPI.registerPrerenderCallback(update);
             }
 
@@ -77,7 +78,7 @@ class DomLootNotice {
                     statusMap.template = item.getStatus(ENUMS.ItemStatus.TEMPLATE);
                     setTimeout(function() {
                         htmlElement.showHtmlElement();
-                    }, noticeQueue.length * 200)
+                    }, noticeQueue.length * uiTiming().lootNoticeStaggerSeconds*1000)
 
                 } else {
                     console.log("Someone elses loot")
@@ -112,7 +113,7 @@ class DomLootNotice {
         let close = function () {
             ThreeAPI.unregisterPrerenderCallback(update);
             htmlElement.hideHtmlElement()
-            closeTimeout = setTimeout(clearIframe,1500)
+            closeTimeout = setTimeout(clearIframe, uiTiming().closeAfterHideSeconds*1000)
             poolReturn(this);
         }.bind(this);
 

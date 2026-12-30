@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ui Timing",
+  "description": "Show and hide durations of the HTML panels (HtmlElement) and the waits its callers use around them. Code copy: client/js/application/ui/config/UiConfig.js.",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "showSeconds": {
+          "description": "Default show transition (s) of a panel.",
+          "type": "number",
+          "minimum": 0
+        },
+        "hideSeconds": {
+          "description": "Default hide transition (s) of a panel.",
+          "type": "number",
+          "minimum": 0
+        },
+        "closeAfterHideSeconds": {
+          "description": "Wait (s) after a panel starts hiding before it is removed; keep it at least hideSeconds.",
+          "type": "number",
+          "minimum": 0
+        },
+        "reopenSeconds": {
+          "description": "Wait (s) between closing and reopening the character, inventory and vendor panels.",
+          "type": "number",
+          "minimum": 0
+        },
+        "stashReopenSeconds": {
+          "description": "The same for the stash panel.",
+          "type": "number",
+          "minimum": 0
+        },
+        "lootNoticeSeconds": {
+          "description": "A loot notice hides after this (s).",
+          "type": "number",
+          "minimum": 0
+        },
+        "lootNoticeStaggerSeconds": {
+          "description": "Queued loot notices show this far apart (s).",
+          "type": "number",
+          "minimum": 0
+        },
+        "loadStallSeconds": {
+          "description": "Without load progress for this long (s) the load screen says loading is stuck.",
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": ["id", "showSeconds", "hideSeconds", "closeAfterHideSeconds", "reopenSeconds", "stashReopenSeconds", "lootNoticeSeconds", "lootNoticeStaggerSeconds", "loadStallSeconds"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

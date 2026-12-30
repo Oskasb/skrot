@@ -10,6 +10,22 @@
     "ui": "DomPower",
     "html": "ui_power",
     "class": "ui_power",
-    "input_targets": [{"sample": "AXIS_Y", "target": "INPUT_POWER", "init": 1}]
+    "input_targets": [
+      {"sample": "AXIS_Y", "target": "INPUT_POWER", "init": 1, "keyAdd": "r", "keySub": "f"}
+    ],
+    "drag": {
+      "axes": [
+        {
+          "axis": "Y",
+          "min": 0,
+          "max": 1,
+          "origin": 0,
+          "margin": 0.25,
+          "invert": true,
+          "autoZero": false,
+          "additive": true
+        }
+      ]
+    }
   }
 }

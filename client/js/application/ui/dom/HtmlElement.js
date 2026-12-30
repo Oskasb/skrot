@@ -1,6 +1,7 @@
 import {updateKeyState} from "../input/KeyboardState.js";
 import {getSetting} from "../../utils/StatusUtils.js";
 import {MATH} from "../../MATH.js";
+import {uiTiming} from "../config/UiConfig.js";
 import {
     addClickFunction,
     buildCssTransform,
@@ -395,7 +396,7 @@ class HtmlElement {
             return;
         }
         container.showing = true
-        let time = t || 0.2
+        let time = t || uiTiming().showSeconds
         let baseTransform = this.call.getBaseTRansform()
         container.style.transition = "all "+time+"s cubic-bezier(0.1, 0.4, 0.1, 1.2)"
         container.style.transform = baseTransform;
@@ -410,7 +411,7 @@ class HtmlElement {
 
     hideHtmlElement(t) {
         if (this.container !== null) {
-            let time = t || 1.0
+            let time = t || uiTiming().hideSeconds
             let container = this.container
 
             if (container.showing === false) {

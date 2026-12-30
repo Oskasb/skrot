@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Input Timing",
+  "description": "Tap and long-press timing of pointer input in the UI. Read by InputDragPointer (lever and stick widgets), InputState / ElementListeners (long press) and DomTrim. Code copy: client/js/application/ui/config/UiConfig.js.",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "drag": {
+          "type": "object",
+          "properties": {
+            "tapSeconds": {
+              "description": "Drag widgets: a release within this time of the press is a tap (the axis returns to its origin); a press within this time of the previous press is a double tap.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["tapSeconds"],
+          "additionalProperties": false
+        },
+        "longPress": {
+          "type": "object",
+          "properties": {
+            "seconds": {
+              "description": "Press time (s) for a long press.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "cancelPixels": {
+              "description": "A drag this far (|dx| + |dy|, px) cancels the long press.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["seconds", "cancelPixels"],
+          "additionalProperties": false
+        },
+        "trim": {
+          "type": "object",
+          "properties": {
+            "tapSeconds": {
+              "description": "Trim widget: a press shorter than this (s) ...",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tapPixels": {
+              "description": "... that moved less than this (px) is a tap; a longer move is a drag.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["tapSeconds", "tapPixels"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "drag", "longPress", "trim"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}
