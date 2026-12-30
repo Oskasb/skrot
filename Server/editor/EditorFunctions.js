@@ -18,9 +18,11 @@ function setEditorServerConnection(srvrCon) {
     serverConnection = srvrCon;
 }
 
-function addIndexEntry(path, root, folder, id, format, deleted, init) {
+// timestamp: the file's modification time when indexing from disk (so a rebuilt index only changes where files
+// changed); the current time for live updates.
+function addIndexEntry(path, root, folder, id, format, deleted, init, timestamp) {
     // console.log("addIndexEntry :", path, root, folder, id, format, deleted, init)
-    let entry = {path:path, root:root, folder:folder, format:format, deleted:deleted, timestamp:new Date().getTime()};
+    let entry = {path:path, root:root, folder:folder, format:format, deleted:deleted, timestamp:timestamp || new Date().getTime()};
  //   console.log("WriteIndex:", dir, root, folder)
     if (init !== true) {
         if (!editIndex[id]) {

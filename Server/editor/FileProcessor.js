@@ -60,6 +60,8 @@ function getAllEditFiles(dir, done) {
                     entry.push(iPath);
                     entry.push(splits[splits.length-2]);
                     entry.push(splits[splits.length-1]);
+                    entry.mtime = Math.round(stat.mtimeMs);
+                    entry.file = file;
 
                     function notifyFileChanged(curr, prev) {
                         registerEntryUpdate(file, entry);
@@ -80,11 +82,40 @@ function getAllEditFiles(dir, done) {
 
 function traverseAndIndexEdits(dir, indexCb) {
 
+    // The index is keyed by file name, so files sharing a name (model.FBX next to model.glb) compete for one
+    // entry. Resolve that the same way on every scan: a format the client loads wins over other runtime formats,
+    // which win over source formats; then the alphabetically first format, then file path. (The scan itself
+    // finishes in no fixed order.) The index file itself is left out: its own modification time would change the
+    // index on every write.
+    const CLIENT_FORMATS = ['json', 'glb', 'png', 'r32']; // what the client loads by name
+    const SOURCE_FORMATS = ['fbx', 'blend', 'max', 'ma', 'mb', 'psd', 'xcf', 'kra'];
+    function rank(res) {
+        const format = String(res[1]).toLowerCase();
+        if (CLIENT_FORMATS.indexOf(format) !== -1) return 0;
+        return SOURCE_FORMATS.indexOf(format) === -1 ? 1 : 2;
+    }
+
+    const where = (res) => String(res.file);
+    function better(res, prev) {
+        if (rank(res) !== rank(prev)) return rank(res) < rank(prev);
+        if (String(res[1]) !== String(prev[1])) return String(res[1]) < String(prev[1]);
+        return where(res) < where(prev);
+    }
+
     function traverseCB(err, results) {
 
+        const chosen = {};
         for (let i = 0; i < results.length; i++) {
             let res = results[i];
-            addIndexEntry(res[2], res[3], res[4], res[0], res[1], false, true);
+            if (res[0] === 'index' && res[1] === 'json' && res[3] === 'data' && res[4] === 'json') continue;
+            let prev = chosen[res[0]];
+            if (!prev || better(res, prev)) {
+                chosen[res[0]] = res;
+            }
+        }
+        for (let key of Object.keys(chosen).sort()) {
+            let res = chosen[key];
+            addIndexEntry(res[2], res[3], res[4], res[0], res[1], false, true, res.mtime);
         }
         indexCb(getEditIndex());
     }

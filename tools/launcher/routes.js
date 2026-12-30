@@ -1,6 +1,7 @@
 // Dev tool routes mounted on the main server (server.js). Local authoring tools, not part of the deployed site.
 //
 //   GET  /launcher                 -> redirect to the launcher (root index.html)
+//   GET  /.well-known/appspecific/com.chrome.devtools.json -> 404 without a log line (Chrome DevTools probe)
 //   GET  /auditor                  -> redirect to the content auditor page (tools/auditor/)
 //   GET  /windtunnel               -> redirect to the windtunnel (tools/windtunnel/)
 //   GET  /effects                  -> redirect to the effects editor (tools/effects/)
@@ -123,6 +124,13 @@ export function handleToolRequest(request, response) {
 	const url = new URL(request.url.replace(/^\/+/, '/'), 'http://localhost');
 	const { pathname } = url;
 
+	// Chrome DevTools asks every local page for this (automatic workspace folders); answer quietly instead of
+	// letting the static server log a missing-file error each time.
+	if (pathname === '/.well-known/appspecific/com.chrome.devtools.json') {
+		response.writeHead(404);
+		response.end();
+		return true;
+	}
 	if (pathname === '/launcher' || pathname === '/launcher/') return redirect(response, '/'), true;
 	if (pathname === '/auditor' || pathname === '/auditor/') return redirect(response, '/tools/auditor/index.html'), true;
 	if (pathname === '/windtunnel' || pathname === '/windtunnel/') return redirect(response, '/tools/windtunnel/index.html'), true;
