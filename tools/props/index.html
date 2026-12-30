@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Props</title>
+	<!-- Shares the tool sidebar styles with the windtunnel. -->
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./props.css">
+	<!-- Same runtime as the client (skrot/html/app.html); two folders deep like app.html, so the client's relative
+	     paths (data worker, glTF and image loaders) resolve the same way. -->
+	<script src="../../libs/ammo/ammo.wasm.js"></script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./props.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>Props</h1>
+		<div id="load-state" class="muted">Starting physics…</div>
+	</header>
+
+	<div id="tool-tabs">
+		<div class="se-actions">
+			<button id="undo" disabled title="Ctrl+Z">Undo</button>
+			<button id="redo" disabled title="Ctrl+Y">Redo</button>
+			<button id="save" class="se-save" disabled>Save</button>
+			<button id="revert" disabled title="Discard unsaved changes and reload the prop">Revert</button>
+		</div>
+		<div class="muted small" id="pending-info"></div>
+		<div class="se-status muted small" id="save-status"></div>
+	</div>
+
+	<section>
+		<h2>Prop</h2>
+		<div class="segmented" id="kind">
+			<button data-kind="building">Buildings</button>
+			<button data-kind="structure">Structures</button>
+			<button data-kind="tree">Trees</button>
+			<button data-kind="plant">Plants</button>
+		</div>
+		<input id="prop-filter" type="search" placeholder="Filter" spellcheck="false">
+		<select id="prop" size="8"></select>
+		<div class="muted small" id="prop-info"></div>
+	</section>
+
+	<section id="components-section">
+		<h2 id="components-title">Components</h2>
+		<div id="component-list"></div>
+		<div class="row add-row"><select id="child-select"></select><button id="add-entry" title="Add the chosen component at the origin">Add</button></div>
+		<div class="se-actions">
+			<button id="dup-entry" disabled title="Copy the selected component, offset a little">Duplicate</button>
+			<button id="remove-entry" disabled title="Delete or Backspace">Remove</button>
+			<button id="open-entry" disabled title="Edit the selected structure itself">Open</button>
+		</div>
+		<div class="muted small">Click a shape in the view to select its component. Drag the gizmo, or type values below.</div>
+	</section>
+
+	<section id="transform-section">
+		<h2>Placement</h2>
+		<div class="segmented" id="gizmo-mode">
+			<button data-mode="translate" title="W">Move</button>
+			<button data-mode="rotate" title="E">Rotate</button>
+			<button data-mode="scale" title="R">Scale</button>
+		</div>
+		<div class="xyz-grid">
+			<span></span><span class="muted">x</span><span class="muted">y</span><span class="muted">z</span>
+			<span>Position</span><input data-t="pos" data-i="0" type="number" step="0.5"><input data-t="pos" data-i="1" type="number" step="0.5"><input data-t="pos" data-i="2" type="number" step="0.5">
+			<span>Rotation °</span><input data-t="rot" data-i="0" type="number" step="5"><input data-t="rot" data-i="1" type="number" step="5"><input data-t="rot" data-i="2" type="number" step="5">
+			<span>Scale</span><input data-t="scale" data-i="0" type="number" step="0.1"><input data-t="scale" data-i="1" type="number" step="0.1"><input data-t="scale" data-i="2" type="number" step="0.1">
+		</div>
+		<div class="muted small" id="component-info"></div>
+	</section>
+
+	<section id="plant-section">
+		<h2>Size</h2>
+		<div class="xyz-grid two">
+			<span></span><span class="muted">min</span><span class="muted">max</span>
+			<span>Size m</span><input id="size-min" type="number" step="0.5"><input id="size-max" type="number" step="0.5">
+		</div>
+		<div class="slider" data-key="previewSize" data-min="0" data-max="1" data-step="0.01" data-label="Preview size"></div>
+		<div id="tree-parts">
+			<div class="row"><span>Trunk</span><select id="tree-trunk"></select></div>
+			<div class="row"><span>Branches</span><select id="tree-branch"></select></div>
+		</div>
+		<div class="muted small">The game picks a size between min and max (and, for trees, a random trunk and branch) for each one it places. Trees and plants have no physical shape in the game.</div>
+	</section>
+
+	<section>
+		<h2>View</h2>
+		<label class="check"><input type="checkbox" id="show-visual"> Visual geometry</label>
+		<label class="check"><input type="checkbox" id="show-physical"> Physical shapes</label>
+		<div class="muted small">Physical shapes: green dynamic, cyan static, grey without a physical shape, yellow the selected component.</div>
+		<button id="frame" class="wide">Frame the prop</button>
+	</section>
+
+	<section id="physics-section">
+		<h2>Physics</h2>
+		<div class="se-actions">
+			<button id="simulate" title="Space">Simulate</button>
+			<button id="reset-physics" title="Back to the placed layout">Reset</button>
+		</div>
+		<div class="muted small" id="physics-info"></div>
+		<h2 class="sub">Impulse</h2>
+		<div class="slider" data-key="impulseLog" data-min="1" data-max="7" data-step="0.05" data-label="Strength" data-format="impulse"></div>
+		<div class="segmented" id="impulse-dir">
+			<button data-dir="view" title="Along the camera's view direction">View</button>
+			<button data-dir="up">Up</button>
+			<button data-dir="custom">Custom</button>
+		</div>
+		<div class="xyz-grid" id="impulse-custom">
+			<span>Direction</span><input id="imp-x" type="number" step="0.1"><input id="imp-y" type="number" step="0.1"><input id="imp-z" type="number" step="0.1">
+		</div>
+		<button id="apply-impulse" class="wide" title="Split by mass over the selected component's dynamic shapes (all of them with none selected)">Push selected</button>
+		<div class="muted small">Shift+click a shape to hit it at that point, along the impulse direction. Pushing starts the simulation.</div>
+	</section>
+</aside>
+</body>
+</html>

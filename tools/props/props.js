@@ -1,0 +1,601 @@
+// Props: view and edit the props the world is built from - buildings, structures, trees and plants.
+//
+// Buildings and structures: place their components (a building's structures, a structure's shapes) with the gizmo or
+// numbers, add / duplicate / remove them, open a structure from a building. Each shape shows its batched visual and
+// its physical shape (wireframe); Simulate runs the physics on a ground plane and the impulse controls push the
+// selected component (or, with Shift+click, a shape at the clicked point). Trees and plants: view them, set their size
+// range, preview a size and (trees) a trunk / branch combination. Save writes the changed documents through the
+// content API.
+
+import { Color, DirectionalLight, GridHelper, HemisphereLight, MOUSE, Object3D, Raycaster, Timer, Vector2, Vector3, Euler, MathUtils } from 'three';
+import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
+import { TransformControls } from '../../libs/jsm/controls/TransformControls.js';
+
+import { ENUMS } from '../../client/js/application/ENUMS.js';
+import { evt } from '../../client/js/application/event/evt.js';
+import { MATH } from '../../client/js/application/MATH.js';
+import { initPools } from '../../client/js/application/utils/PoolUtils.js';
+import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
+import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
+import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
+import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
+import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
+import { setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
+import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
+import { writeContent } from '../shared/contentClient.js';
+import { KINDS, PropModel, listProps, listChildren } from './propModel.js';
+import { PropView } from './propView.js';
+
+const STATE_KEY = 'skrot.props.state';
+
+const settings = {
+	kind: 'building',
+	props: {}, // last prop per kind
+	showVisual: true,
+	showPhysical: true,
+	gizmo: 'translate',
+	impulseLog: 3.5, // log10 of the impulse in N s
+	impulseDir: 'view',
+	impulseCustom: [0, 1, 0],
+	previewSize: 0.5,
+	camera: null,
+};
+
+function loadSettings() {
+	try { Object.assign(settings, JSON.parse(localStorage.getItem(STATE_KEY) || '{}') || {}); } catch (e) { /* defaults */ }
+	if (!KINDS[settings.kind]) settings.kind = 'building';
+}
+function saveSettings() {
+	try { localStorage.setItem(STATE_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+}
+
+let store = null;
+let controls = null;
+let gizmo = null;
+const proxy = new Object3D(); // the gizmo's target: the selected entry's transform
+const view = new PropView();
+let model = null;
+let selected = -1; // component (entry) index
+let propIds = [];
+let childIds = [];
+const history = { undo: [], redo: [] };
+const raycaster = new Raycaster();
+const pointer = new Vector2();
+let saving = false;
+let dragBefore = null;
+let treeChoice = { trunk: null, branch: null };
+
+const $ = (id) => document.getElementById(id);
+
+function setStatus(text, kind) {
+	const el = $('save-status');
+	el.textContent = text;
+	el.dataset.kind = kind || '';
+}
+
+function setLoadState(text) {
+	$('load-state').textContent = text;
+}
+
+// ---------------------------------------------------------------------------------------------- history
+
+function pushUndo(before) {
+	if (!before || JSON.stringify(before.state) === JSON.stringify(model.snapshot())) return;
+	history.undo.push(before);
+	if (history.undo.length > 100) history.undo.shift();
+	history.redo.length = 0;
+	updateButtons();
+}
+
+function snapshot() {
+	return { state: model.snapshot(), selected };
+}
+
+async function applySnapshot(s) {
+	model.restore(s.state);
+	selected = s.selected;
+	await rebuild();
+}
+
+async function undo() {
+	const s = history.undo.pop();
+	if (!s) return;
+	history.redo.push(snapshot());
+	await applySnapshot(s);
+}
+
+async function redo() {
+	const s = history.redo.pop();
+	if (!s) return;
+	history.undo.push(snapshot());
+	await applySnapshot(s);
+}
+
+// ---------------------------------------------------------------------------------------------- props
+
+function setKind(kind) {
+	settings.kind = kind;
+	saveSettings();
+	document.querySelectorAll('#kind button').forEach((b) => b.classList.toggle('active', b.dataset.kind === kind));
+	loadPropList();
+}
+
+async function loadPropList() {
+	const kind = settings.kind;
+	propIds = await listProps(kind);
+	childIds = await listChildren(kind);
+	if (kind !== settings.kind) return;
+	fillPropSelect();
+	$('child-select').innerHTML = childIds.map((id) => `<option value="${id}">${id}</option>`).join('');
+	const want = settings.props[kind];
+	const id = propIds.includes(want) ? want : propIds[0];
+	if (id) openProp(kind, id);
+}
+
+function fillPropSelect() {
+	const filter = $('prop-filter').value.trim().toLowerCase();
+	const sel = $('prop');
+	const current = model && model.kind === settings.kind ? model.id : settings.props[settings.kind];
+	sel.innerHTML = propIds.filter((id) => !filter || id.toLowerCase().includes(filter))
+		.map((id) => `<option value="${id}"${id === current ? ' selected' : ''}>${id}</option>`).join('');
+}
+
+async function openProp(kind, id) {
+	if (model && model.changes().writes.length + model.changes().deletes.length > 0 && model.id !== id) {
+		if (!confirm(`Discard the unsaved changes to ${model.id}?`)) { fillPropSelect(); return; }
+	}
+	setLoadState(`Loading ${id}…`);
+	const m = new PropModel(kind, id);
+	try {
+		await m.load();
+	} catch (e) {
+		setLoadState(`Could not load ${id}: ${e.message}`);
+		return;
+	}
+	model = m;
+	settings.kind = kind;
+	settings.props[kind] = id;
+	saveSettings();
+	selected = -1;
+	history.undo.length = 0;
+	history.redo.length = 0;
+	if (kind === 'tree') treeChoice = { trunk: m.data.trunks[0], branch: m.data.branches[0] };
+	document.querySelectorAll('#kind button').forEach((b) => b.classList.toggle('active', b.dataset.kind === kind));
+	fillPropSelect();
+	await rebuild(true);
+	setLoadState('Running');
+}
+
+/** Rebuild the scene from the model (after structural edits, undo, loading). */
+async function rebuild(frame = false) {
+	setRunning(false);
+	const d = model.data;
+	const size = d.size ? d.size[0] + (d.size[1] - d.size[0]) * settings.previewSize : undefined;
+	await view.build(model, { size, trunk: treeChoice.trunk, branch: treeChoice.branch });
+	const preview = document.querySelector('.slider[data-key="previewSize"]');
+	if (preview && preview.refresh) preview.refresh();
+	if (frame) frameProp();
+	if (selected >= model.entries.length) selected = -1;
+	select(selected);
+	updatePanel();
+}
+
+function frameProp() {
+	const b = view.bounds();
+	const centre = b.getCenter(new Vector3());
+	// Plant models are clusters several times their size value across: frame them from further out.
+	const r = Math.max(model && model.kind === 'plant' ? 14 : 4, b.getSize(new Vector3()).length() * 0.75);
+	controls.target.copy(centre);
+	store.camera.position.copy(centre).add(new Vector3(0.8, 0.55, 1).normalize().multiplyScalar(r * 1.6));
+	// The canvas spans the window behind the sidebar: shift the view so the prop sits in the middle of what is visible.
+	const sidebar = document.getElementById('sidebar').getBoundingClientRect().width;
+	const dist = store.camera.position.distanceTo(centre);
+	const perPx = (2 * dist * Math.tan(MathUtils.degToRad(store.camera.fov) / 2)) / window.innerHeight;
+	const right = new Vector3().subVectors(centre, store.camera.position).cross(store.camera.up).normalize();
+	const shift = right.multiplyScalar(-(sidebar / 2) * perPx);
+	controls.target.add(shift);
+	store.camera.position.add(shift);
+	controls.update();
+}
+
+// ---------------------------------------------------------------------------------------------- selection and placement
+
+function select(i) {
+	selected = model && model.entries[i] ? i : -1;
+	if (selected >= 0) {
+		const d = model.entries[selected].doc.data;
+		MATH.obj3dFromConfig(proxy, d);
+		gizmo.attach(proxy);
+	} else {
+		gizmo.detach();
+	}
+	updatePanel();
+}
+
+/** The proxy's transform into the selected entry (degrees of freedom the game uses: pos, rot XYZ, scale). */
+function proxyToEntry() {
+	if (selected < 0) return;
+	const e = new Euler().setFromQuaternion(proxy.quaternion, 'XYZ');
+	model.setTransform(selected, 'pos', proxy.position.toArray());
+	model.setTransform(selected, 'rot', [e.x, e.y, e.z]);
+	model.setTransform(selected, 'scale', proxy.scale.toArray());
+}
+
+function editTransform(key, index, value) {
+	if (selected < 0 || !Number.isFinite(value)) return;
+	const before = snapshot();
+	const d = model.entries[selected].doc.data;
+	const arr = [...d[key]];
+	arr[index] = key === 'rot' ? MathUtils.degToRad(value) : value;
+	model.setTransform(selected, key, arr);
+	MATH.obj3dFromConfig(proxy, model.entries[selected].doc.data);
+	view.relayout(model);
+	view.reset();
+	pushUndo(before);
+	updatePanel();
+}
+
+async function structural(fn) {
+	const before = snapshot();
+	const r = fn();
+	pushUndo(before);
+	if (typeof r === 'number' && r >= 0) selected = r;
+	await rebuild();
+}
+
+// ---------------------------------------------------------------------------------------------- physics
+
+function setRunning(on) {
+	view.setRunning(on);
+	$('simulate').textContent = on ? 'Pause' : 'Simulate';
+	$('simulate').classList.toggle('se-save', on);
+}
+
+function impulseVector() {
+	const strength = Math.pow(10, settings.impulseLog);
+	let dir;
+	if (settings.impulseDir === 'up') dir = new Vector3(0, 1, 0);
+	else if (settings.impulseDir === 'custom') dir = new Vector3().fromArray(settings.impulseCustom);
+	else store.camera.getWorldDirection((dir = new Vector3()));
+	if (dir.lengthSq() < 1e-9) dir.set(0, 1, 0);
+	return dir.normalize().multiplyScalar(strength);
+}
+
+function push(parts, point = null) {
+	if (!view.running) setRunning(true);
+	const n = view.impulse(parts, impulseVector(), point);
+	setStatus(n ? `Pushed ${n} dynamic shape${n === 1 ? '' : 's'} with ${formatImpulse(Math.pow(10, settings.impulseLog))}.` : 'Nothing dynamic to push (static shapes and shapes without a physical shape do not move).', n ? 'ok' : '');
+}
+
+function formatImpulse(v) {
+	return v >= 1e6 ? `${(v / 1e6).toFixed(2)} MN s` : v >= 1e3 ? `${(v / 1e3).toFixed(1)} kN s` : `${v.toFixed(0)} N s`;
+}
+
+// ---------------------------------------------------------------------------------------------- panel
+
+function updatePanel() {
+	if (!model) return;
+	const meta = model.meta;
+	const hasEntries = !!meta.list;
+	$('components-section').style.display = hasEntries ? '' : 'none';
+	$('transform-section').style.display = hasEntries ? '' : 'none';
+	$('physics-section').style.display = hasEntries ? '' : 'none';
+	$('plant-section').style.display = hasEntries ? 'none' : '';
+	$('tree-parts').style.display = model.kind === 'tree' ? '' : 'none';
+	const st = view.stats();
+	$('prop-info').textContent = hasEntries
+		? `${model.entries.length} ${meta.child}${model.entries.length === 1 ? '' : 's'} · ${st.shapes} shapes (${st.physical} physical, ${st.dynamic} dynamic)`
+		: `${model.data.batch} · ${model.kind === 'tree' ? `${model.data.trunks.length} trunks, ${model.data.branches.length} branches` : model.data.model}`;
+
+	if (hasEntries) {
+		$('components-title').textContent = model.kind === 'building' ? 'Structures' : 'Shapes';
+		const list = $('component-list');
+		list.innerHTML = '';
+		model.entries.forEach((e, i) => {
+			const d = e.doc.data;
+			const b = document.createElement('button');
+			b.innerHTML = '<span></span><span class="muted"></span>';
+			b.firstChild.textContent = d.entry_id;
+			b.lastChild.textContent = d.pos.map((v) => +v.toFixed(1)).join(', ');
+			b.classList.toggle('active', i === selected);
+			b.addEventListener('click', () => select(i));
+			list.appendChild(b);
+		});
+		if (!model.entries.length) list.innerHTML = `<div class="muted empty">No ${meta.child}s yet: add one below.</div>`;
+		$('dup-entry').disabled = selected < 0;
+		$('remove-entry').disabled = selected < 0;
+		$('open-entry').disabled = selected < 0 || model.kind !== 'building';
+		const d = selected >= 0 ? model.entries[selected].doc.data : null;
+		document.querySelectorAll('.xyz-grid input[data-t]').forEach((inp) => {
+			inp.disabled = !d;
+			if (!d || document.activeElement === inp) return;
+			const v = d[inp.dataset.t][+inp.dataset.i];
+			inp.value = inp.dataset.t === 'rot' ? +MathUtils.radToDeg(v).toFixed(2) : +v.toFixed(3);
+		});
+		const parts = view.parts.filter((p) => p.entry === selected);
+		const mass = parts.reduce((s, p) => s + (p.physical ? p.mass : 0), 0);
+		$('component-info').textContent = !d ? 'Select a component.' : model.kind === 'structure' && parts[0]
+			? `${d.entry_id}: model ${parts[0].model || '—'} · physical ${parts[0].physical ? `${parts[0].physical.shape}, ${parts[0].mass ? `${Math.round(parts[0].mass)} kg` : 'static'}` : 'none'}`
+			: `${d.entry_id}: ${parts.length} shapes, ${Math.round(mass)} kg dynamic`;
+		$('physics-info').textContent = `${st.dynamic} dynamic shape${st.dynamic === 1 ? '' : 's'}, ${Math.round(st.mass).toLocaleString()} kg in all.`;
+	} else {
+		const d = model.data;
+		if (document.activeElement !== $('size-min')) $('size-min').value = d.size[0];
+		if (document.activeElement !== $('size-max')) $('size-max').value = d.size[1];
+		if (model.kind === 'tree') {
+			$('tree-trunk').innerHTML = d.trunks.map((t) => `<option${t === treeChoice.trunk ? ' selected' : ''}>${t}</option>`).join('');
+			$('tree-branch').innerHTML = d.branches.map((t) => `<option${t === treeChoice.branch ? ' selected' : ''}>${t}</option>`).join('');
+		}
+	}
+	updateButtons();
+}
+
+function pendingFiles() {
+	if (!model) return [];
+	const { writes, deletes } = model.changes();
+	return [...writes.map((w) => w.path.split('/').pop()), ...deletes.map((p) => `delete ${p.split('/').pop()}`)];
+}
+
+function updateButtons() {
+	$('undo').disabled = history.undo.length === 0;
+	$('redo').disabled = history.redo.length === 0;
+	const pending = pendingFiles();
+	$('save').disabled = !pending.length || saving;
+	$('revert').disabled = !pending.length || saving;
+	$('save').textContent = pending.length ? 'Save *' : 'Save';
+	$('pending-info').textContent = pending.length ? `Unsaved: ${pending.join(', ')}` : '';
+}
+
+async function save() {
+	if (!model || saving) return;
+	const { writes, deletes } = model.changes();
+	if (!writes.length && !deletes.length) return;
+	saving = true;
+	updateButtons();
+	try {
+		await writeContent({ writes, deletes });
+		model.markSaved();
+		setStatus(`Saved ${[...writes.map((w) => w.path.split('/').pop()), ...deletes.map((p) => `deleted ${p.split('/').pop()}`)].join(', ')}.`, 'ok');
+	} catch (e) {
+		setStatus(`Save failed:\n${e.message}`, 'error');
+	} finally {
+		saving = false;
+		updateButtons();
+	}
+}
+
+// ---------------------------------------------------------------------------------------------- sidebar
+
+function buildSidebar() {
+	document.querySelectorAll('#sidebar .slider').forEach((el) => {
+		const key = el.dataset.key;
+		el.innerHTML = `<div class="head"><span>${el.dataset.label}</span><span class="value muted"></span></div>` +
+			`<input type="range" min="${el.dataset.min}" max="${el.dataset.max}" step="${el.dataset.step}" aria-label="${el.dataset.label}">`;
+		const range = el.querySelector('input');
+		const value = el.querySelector('.value');
+		const show = () => {
+			value.textContent = el.dataset.format === 'impulse' ? formatImpulse(Math.pow(10, settings[key])) : key === 'previewSize' && model && model.data.size
+				? `${(model.data.size[0] + (model.data.size[1] - model.data.size[0]) * settings[key]).toFixed(1)} m` : String(settings[key]);
+		};
+		range.value = settings[key];
+		show();
+		range.addEventListener('input', () => { settings[key] = +range.value; show(); saveSettings(); });
+		if (key === 'previewSize') range.addEventListener('change', () => model && rebuild());
+		el.refresh = show;
+	});
+	document.querySelectorAll('#kind button').forEach((b) => b.addEventListener('click', () => setKind(b.dataset.kind)));
+	$('prop-filter').addEventListener('input', fillPropSelect);
+	$('prop').addEventListener('change', () => openProp(settings.kind, $('prop').value));
+	$('add-entry').addEventListener('click', () => model && structural(() => model.addEntry($('child-select').value)));
+	$('dup-entry').addEventListener('click', () => model && selected >= 0 && structural(() => model.duplicateEntry(selected)));
+	$('remove-entry').addEventListener('click', () => model && selected >= 0 && structural(() => { model.removeEntry(selected); return -1; }));
+	$('open-entry').addEventListener('click', () => {
+		if (!model || selected < 0 || model.kind !== 'building') return;
+		openProp('structure', model.entries[selected].doc.data.entry_id);
+	});
+	document.querySelectorAll('.xyz-grid input[data-t]').forEach((inp) => inp.addEventListener('change', () => editTransform(inp.dataset.t, +inp.dataset.i, parseFloat(inp.value))));
+	document.querySelectorAll('#gizmo-mode button').forEach((b) => b.addEventListener('click', () => setGizmoMode(b.dataset.mode)));
+	$('show-visual').checked = settings.showVisual;
+	$('show-physical').checked = settings.showPhysical;
+	$('show-visual').addEventListener('change', (e) => { settings.showVisual = e.target.checked; view.setVisual(e.target.checked); saveSettings(); });
+	$('show-physical').addEventListener('change', (e) => { settings.showPhysical = e.target.checked; view.showPhysical = e.target.checked; saveSettings(); });
+	$('frame').addEventListener('click', frameProp);
+	$('simulate').addEventListener('click', () => setRunning(!view.running));
+	$('reset-physics').addEventListener('click', () => { setRunning(false); view.reset(); });
+	document.querySelectorAll('#impulse-dir button').forEach((b) => b.addEventListener('click', () => setImpulseDir(b.dataset.dir)));
+	['imp-x', 'imp-y', 'imp-z'].forEach((id, i) => {
+		$(id).value = settings.impulseCustom[i];
+		$(id).addEventListener('change', () => { settings.impulseCustom[i] = parseFloat($(id).value) || 0; saveSettings(); });
+	});
+	$('apply-impulse').addEventListener('click', () => push(selected >= 0 ? view.parts.filter((p) => p.entry === selected) : view.parts));
+	$('size-min').addEventListener('change', () => editSize(0, parseFloat($('size-min').value)));
+	$('size-max').addEventListener('change', () => editSize(1, parseFloat($('size-max').value)));
+	$('tree-trunk').addEventListener('change', (e) => { treeChoice.trunk = e.target.value; rebuild(); });
+	$('tree-branch').addEventListener('change', (e) => { treeChoice.branch = e.target.value; rebuild(); });
+	$('undo').addEventListener('click', undo);
+	$('redo').addEventListener('click', redo);
+	$('save').addEventListener('click', save);
+	$('revert').addEventListener('click', () => {
+		if (model && confirm(`Discard the unsaved changes to ${model.id}?`)) { const m = model; model = null; openProp(m.kind, m.id); }
+	});
+	setImpulseDir(settings.impulseDir);
+}
+
+function setGizmoMode(mode) {
+	settings.gizmo = mode;
+	saveSettings();
+	if (gizmo) gizmo.setMode(mode);
+	document.querySelectorAll('#gizmo-mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+}
+
+function setImpulseDir(dir) {
+	settings.impulseDir = dir;
+	saveSettings();
+	document.querySelectorAll('#impulse-dir button').forEach((b) => b.classList.toggle('active', b.dataset.dir === dir));
+	$('impulse-custom').style.display = dir === 'custom' ? '' : 'none';
+}
+
+function editSize(i, v) {
+	if (!model || !model.data.size || !Number.isFinite(v)) return;
+	const before = snapshot();
+	const size = [...model.data.size];
+	size[i] = v;
+	if (size[0] > size[1]) size[1 - i] = v;
+	model.data.size = size;
+	pushUndo(before);
+	document.querySelector('.slider[data-key="previewSize"]').refresh();
+	rebuild();
+}
+
+// ---------------------------------------------------------------------------------------------- scene
+
+function initScene() {
+	store = window.ThreeAPI.initThreeScene($('viewport'), 1, true);
+	const { scene, camera, renderer } = store;
+	scene.background = new Color(0x1b2433);
+	const hemi = new HemisphereLight(0xdde6ff, 0x30343c, 2.2);
+	const sun = new DirectionalLight(0xffffff, 2.5);
+	sun.position.set(-60, 120, 40);
+	window.ThreeAPI.addToScene(hemi);
+	window.ThreeAPI.addToScene(sun);
+	window.ThreeAPI.addToScene(new GridHelper(400, 80, 0x5b6b85, 0x2c3647));
+	new DebugLines();
+
+	const cam = settings.camera;
+	camera.position.copy(cam ? new Vector3().fromArray(cam.position) : new Vector3(60, 40, 60));
+	controls = new OrbitControls(camera, renderer.domElement);
+	controls.target.copy(cam ? new Vector3().fromArray(cam.target) : new Vector3(0, 5, 0));
+	controls.enableDamping = true;
+	controls.zoomToCursor = true;
+	controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN };
+	controls.update();
+
+	gizmo = new TransformControls(camera, renderer.domElement);
+	gizmo.setMode(settings.gizmo);
+	gizmo.setSize(0.9);
+	window.ThreeAPI.addToScene(gizmo.getHelper());
+	window.ThreeAPI.addToScene(proxy);
+	gizmo.addEventListener('dragging-changed', (e) => {
+		controls.enabled = !e.value;
+		if (e.value) {
+			dragBefore = snapshot();
+			setRunning(false);
+		} else {
+			proxyToEntry();
+			view.reset(); // bodies at the new placement
+			pushUndo(dragBefore);
+			dragBefore = null;
+			updatePanel();
+		}
+	});
+	gizmo.addEventListener('objectChange', () => {
+		proxyToEntry();
+		view.relayout(model);
+	});
+
+	const canvas = renderer.domElement;
+	let downAt = null;
+	canvas.addEventListener('pointerdown', (e) => {
+		downAt = e.button === 0 && !gizmo.dragging && gizmo.axis === null ? { x: e.clientX, y: e.clientY, shift: e.shiftKey } : null;
+	});
+	canvas.addEventListener('pointerup', (e) => {
+		if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4 || !model) return; // a drag orbits
+		const r = canvas.getBoundingClientRect();
+		pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+		raycaster.setFromCamera(pointer, camera);
+		const hit = view.pick(raycaster.ray);
+		if (downAt.shift) {
+			if (hit) push([hit.part], hit.point);
+			return;
+		}
+		select(hit ? hit.part.entry : -1);
+	});
+	window.addEventListener('keydown', (e) => {
+		if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+		if (e.ctrlKey || e.metaKey) {
+			if (e.key === 'z' && !e.shiftKey) { undo(); e.preventDefault(); }
+			else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) { redo(); e.preventDefault(); }
+			else if (e.key === 's') { save(); e.preventDefault(); }
+			return;
+		}
+		if (e.key === 'w') setGizmoMode('translate');
+		else if (e.key === 'e') setGizmoMode('rotate');
+		else if (e.key === 'r') setGizmoMode('scale');
+		else if (e.key === ' ') { setRunning(!view.running); e.preventDefault(); }
+		else if ((e.key === 'Delete' || e.key === 'Backspace') && model && selected >= 0 && model.meta.list) structural(() => { model.removeEntry(selected); return -1; });
+		else if (e.key === 'Escape') select(-1);
+	});
+	window.addEventListener('resize', () => {
+		camera.aspect = window.innerWidth / window.innerHeight;
+		camera.updateProjectionMatrix();
+		renderer.setSize(window.innerWidth, window.innerHeight);
+	});
+}
+
+function startLoop() {
+	const timer = new Timer();
+	const frame = getFrame();
+	let infoClock = 0;
+	function tick() {
+		requestAnimationFrame(tick);
+		timer.update();
+		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.1);
+		frame.elapsedTime = timer.getElapsed();
+		frame.frame++;
+		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.gameTime = frame.systemTime;
+		frame.systemTime += frame.tpf;
+
+		if (view.running) window.AmmoAPI.updatePhysicsSimulation(frame.tpf);
+		view.syncVisuals();
+		view.draw(selected);
+		controls.update();
+
+		infoClock += frame.tpf;
+		if (infoClock > 0.5) {
+			infoClock = 0;
+			settings.camera = { position: store.camera.position.toArray(), target: controls.target.toArray() };
+			saveSettings();
+		}
+
+		window.ThreeAPI.updateCamera();
+		window.ThreeAPI.requestFrameRender(frame);
+		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
+		window.ThreeAPI.applyDynamicGlobalUniforms();
+		window.ThreeAPI.updateAnimationMixers(frame.tpf);
+		window.ThreeAPI.updateSceneMatrixWorld();
+		window.ThreeAPI.applyPostrenderUpdates();
+	}
+	tick();
+}
+
+window.addEventListener('beforeunload', (e) => {
+	if (pendingFiles().length) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ---------------------------------------------------------------------------------------------- boot
+
+loadSettings();
+buildSidebar();
+
+evt.setEventKeys(ENUMS.Event);
+initPools();
+window.GameScreen = new GameScreen();
+window.GameScreen.registerAppContainer(document.body);
+window.ThreeAPI = new ThreeAPI();
+setRefDiv(document.body);
+
+window.AMMO = new Ammo();
+window.AmmoAPI = new AmmoAPI(() => {
+	setPhysicalWorld(window.AmmoAPI.initPhysics());
+	setLoadState('Loading content index…');
+	initPipelineAPI(() => loadEditIndex('data/json/index.json', () => {
+		initScene();
+		startLoop();
+		view.createGround();
+		setGizmoMode(settings.gizmo);
+		view.setVisual(settings.showVisual);
+		view.showPhysical = settings.showPhysical;
+		setKind(settings.kind);
+	}));
+});

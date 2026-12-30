@@ -1,0 +1,46 @@
+/* Props tool additions on top of ../windtunnel/windtunnel.css (shared tool sidebar). */
+
+.slider .head .value { font-variant-numeric: tabular-nums; }
+
+#tool-tabs {
+	position: sticky;
+	top: -12px;
+	z-index: 1;
+	margin: 0 -14px;
+	padding: 12px 14px 6px;
+	background: var(--panel);
+	border-top: 1px solid var(--panel-border);
+	border-bottom: 1px solid var(--panel-border);
+}
+#tool-tabs .se-actions { margin-top: 0; }
+#tool-tabs .se-actions button { padding-left: 4px; padding-right: 4px; }
+
+#prop-filter, #prop, .add-row select, #plant-section select, .xyz-grid input {
+	background: var(--field);
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	padding: 3px 5px;
+	font: inherit;
+	min-width: 0;
+}
+#prop-filter { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
+#prop { width: 100%; box-sizing: border-box; }
+#prop option { padding: 1px 2px; }
+
+#component-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; max-height: 260px; overflow-y: auto; }
+#component-list button { text-align: left; display: flex; justify-content: space-between; gap: 8px; }
+#component-list button .muted { font-size: 11px; }
+#component-list button.active { background: var(--accent); border-color: var(--accent-hover); }
+#component-list button.active .muted { color: inherit; opacity: 0.85; }
+#component-list .empty { font-size: 11px; }
+.add-row select { flex: 1; }
+
+.xyz-grid { display: grid; grid-template-columns: 74px 1fr 1fr 1fr; gap: 4px 6px; align-items: center; margin: 6px 0; }
+.xyz-grid.two { grid-template-columns: 74px 1fr 1fr; }
+#gizmo-mode, #kind, #impulse-dir { margin-bottom: 6px; }
+#plant-section .row span { width: 64px; }
+#plant-section .row { margin: 4px 0; }
+#plant-section select { flex: 1; }
+h2.sub { margin-top: 10px; }
+#viewport canvas { cursor: default; }
