@@ -46,8 +46,37 @@ const LOG_CHANNELS = {
     fallback:"#f04"                  // channels not listed
 };
 
+// ui_map (urn:skrot:config:ui:Map): minimap and world map zoom, indicators and colours (DomMinimap, DomWorldmap).
+const MAP = {
+    minimap:{
+        zoom:{init:4, min:4, max:200, inFactor:1.3, outFactor:0.7},
+        scaleTicks:{count:4, distance:600},         // scale marks at +-distance (m) on both axes
+        indicator:{scale:19, offsetTop:-25},        // player / adventure markers: % per map %, and top offset (%)
+        adventureRange:150,                         // adventures further than this (m) from the map centre are hidden
+        colors:{
+            player:"rgba(255, 255, 255, 1)",
+            adventureBorder:"rgba(255, 255, 0, 1)",
+            adventureFill:"rgba(155, 155, 0, 0.3)"
+        },
+        camera:{                                    // camera view cone
+            aspectFactor:0.4,                       // half angle = sqrt-curve(aspect * aspectFactor) * angleDegrees
+            angleDegrees:45,
+            scaleZoom:30,                           // cone scale = zoom / scaleZoom
+            edgeColor:"rgba(127, 255, 255, 0.8)",
+            centerColor:"rgba(127, 255, 255, 0.15)"
+        },
+        path:{markers:16, markSeconds:0.05}         // travel trail: marker count, seconds of travel between markers
+    },
+    worldmap:{
+        zoom:{init:4, min:1, max:128, inFactor:2, outFactor:0.5},
+        gridSpacing:1000,                           // grid line spacing (m) at zoom 1, /10 per decade of zoom above 10
+        background:"rgb(66, 71, 98)"
+    }
+};
+
 const inputTiming = lazyUiConfig('ui_input_timing', INPUT_TIMING);
 const uiTiming = lazyUiConfig('ui_timing', UI_TIMING);
 const logChannels = lazyUiConfig('ui_log_channels', LOG_CHANNELS);
+const mapConfig = lazyUiConfig('ui_map', MAP);
 
-export {inputTiming, uiTiming, logChannels}
+export {inputTiming, uiTiming, logChannels, mapConfig}

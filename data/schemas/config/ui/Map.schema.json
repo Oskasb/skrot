@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Map",
+  "description": "Minimap (DomMinimap) and world map (DomWorldmap) settings: zoom range and steps, indicator constants and colours. The world extent and the map level are not here; they belong to world:TerrainHeights and world:World. Code copy: client/js/application/ui/config/UiConfig.js.",
+  "type": "object",
+  "$defs": {
+    "zoom": {
+      "type": "object",
+      "properties": {
+        "init": {
+          "description": "Zoom when the map opens.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inFactor": {
+          "description": "Zoom is multiplied by this on zoom in.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "outFactor": {
+          "description": "Zoom is multiplied by this on zoom out.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["init", "min", "max", "inFactor", "outFactor"],
+      "additionalProperties": false
+    },
+    "color": {
+      "description": "CSS colour.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "properties": {
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
+        "minimap": {
+          "type": "object",
+          "properties": {
+            "zoom": {
+              "$ref": "#/$defs/zoom"
+            },
+            "scaleTicks": {
+              "description": "Scale marks on the minimap.",
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distance": {
+                  "description": "Distance (m) of the marks from the centre.",
+                  "type": "number"
+                }
+              },
+              "required": ["count", "distance"],
+              "additionalProperties": false
+            },
+            "indicator": {
+              "description": "Player and adventure markers.",
+              "type": "object",
+              "properties": {
+                "scale": {
+                  "description": "Marker offset (%) per map percent of distance.",
+                  "type": "number"
+                },
+                "offsetTop": {
+                  "description": "Top offset (%) of the markers.",
+                  "type": "number"
+                }
+              },
+              "required": ["scale", "offsetTop"],
+              "additionalProperties": false
+            },
+            "adventureRange": {
+              "description": "Adventures further than this (m) from the map centre are hidden.",
+              "type": "number",
+              "minimum": 0
+            },
+            "colors": {
+              "type": "object",
+              "properties": {
+                "player": {"$ref": "#/$defs/color"},
+                "adventureBorder": {"$ref": "#/$defs/color"},
+                "adventureFill": {"$ref": "#/$defs/color"}
+              },
+              "required": ["player", "adventureBorder", "adventureFill"],
+              "additionalProperties": false
+            },
+            "camera": {
+              "description": "Camera view cone.",
+              "type": "object",
+              "properties": {
+                "aspectFactor": {
+                  "description": "Half angle = sqrt curve of (screen aspect * aspectFactor) * angleDegrees.",
+                  "type": "number"
+                },
+                "angleDegrees": {
+                  "type": "number"
+                },
+                "scaleZoom": {
+                  "description": "Cone scale = zoom / scaleZoom.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "edgeColor": {"$ref": "#/$defs/color"},
+                "centerColor": {"$ref": "#/$defs/color"}
+              },
+              "required": ["aspectFactor", "angleDegrees", "scaleZoom", "edgeColor", "centerColor"],
+              "additionalProperties": false
+            },
+            "path": {
+              "description": "Travel trail.",
+              "type": "object",
+              "properties": {
+                "markers": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "markSeconds": {
+                  "description": "Seconds of travel between markers.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": ["markers", "markSeconds"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["zoom", "scaleTicks", "indicator", "adventureRange", "colors", "camera", "path"],
+          "additionalProperties": false
+        },
+        "worldmap": {
+          "type": "object",
+          "properties": {
+            "zoom": {
+              "$ref": "#/$defs/zoom"
+            },
+            "gridSpacing": {
+              "description": "Grid line spacing (m) at zoom 1; divided by 10 per decade of zoom above 10.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "background": {"$ref": "#/$defs/color"}
+          },
+          "required": ["zoom", "gridSpacing", "background"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "minimap", "worldmap"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

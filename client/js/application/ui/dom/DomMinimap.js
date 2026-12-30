@@ -19,8 +19,12 @@ import {
 import {getCameraControls, getGamePlayer} from "../../../Client.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {MATH} from "../../MATH.js";
+import {mapConfig} from "../config/UiConfig.js";
+
+// Zoom range and steps, indicator constants and colours: the Map doc (ui_map, minimap).
 
 let tempVec2 = new Vector2()
+// TODO: the world extent comes from the terrain heights doc (world:TerrainHeights); the lead wires it there.
 let worldSize = 2048 * 10;
 let tenMeterIndicators = [];
 let actorIndicators = [];
@@ -29,6 +33,7 @@ let gridTileIndicators = [];
 let pathIndicators = [];
 let preCombatZoom = 0;
 
+// TODO: the map level comes from the world doc (world:World); the lead wires it there.
 let defaultWorldLevel = "20";
 let activeWorldLevel = null;
 
@@ -110,13 +115,14 @@ function switchCombatMode(htmlElement, minimapDiv, statusMap, centerPos, inComba
 
 function indicateTenMeterScale(tenMeterIndicators, htmlElement, minimapDiv, statusMap) {
 
-    while (tenMeterIndicators.length < 4) {
+    let scaleTicks = mapConfig().minimap.scaleTicks;
+    while (tenMeterIndicators.length < scaleTicks.count) {
         let indicator = createDivElement(minimapDiv, 'indicator_10m_'+tenMeterIndicators.length, '', 'indicator_10m')
         tenMeterIndicators.push(indicator);
     }
 
     let zoom = statusMap.zoom;
-    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize) * 600;
+    let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize) * scaleTicks.distance;
     let trY0 = -zoomFactor
     let trY1 = zoomFactor
 
@@ -141,6 +147,7 @@ function updateActiveAdventures(activeAdventures, htmlElement, minimapDiv, statu
     let zoom = statusMap.zoom;
     let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
     let cursorPos = centerPos;
+    let cfg = mapConfig().minimap;
 
     for (let i = 0; i < activeAdventures.length; i++) {
         let adv = activeAdventures[i];
@@ -150,7 +157,7 @@ function updateActiveAdventures(activeAdventures, htmlElement, minimapDiv, statu
         tempVec2.set(pos.x-cursorPos.x, pos.z-cursorPos.z);
         let distance = tempVec2.length(); // is in units m from cursor (Center of minimap)
 
-        if (distance > 150) {
+        if (distance > cfg.adventureRange) {
             if (indicator.style.display !== 'none') {
                 indicator.style.display = 'none';
             }
@@ -162,14 +169,14 @@ function updateActiveAdventures(activeAdventures, htmlElement, minimapDiv, statu
             let mapPctX = tempVec2.x*zoomFactor
             let mapPctZ = tempVec2.y*zoomFactor
 
-            let top = -25 + mapPctZ * 19 // + '%';
-            let left = 50 + mapPctX * 19 // + '%';
+            let top = cfg.indicator.offsetTop + mapPctZ * cfg.indicator.scale // + '%';
+            let left = 50 + mapPctX * cfg.indicator.scale // + '%';
             let angle = 0.74;
 
             transformElement3DPercent(indicator, left, top, 0, angle);
 
-            let rgba2 = "rgba(255, 255, 0, 1)";
-            let rgba = "rgba(155, 155, 0, 0.3)";
+            let rgba2 = cfg.colors.adventureBorder;
+            let rgba = cfg.colors.adventureFill;
 
             if (indicator.style.borderColor !== rgba2) {
                 indicator.style.borderColor = rgba2
@@ -196,19 +203,20 @@ function indicateGamePlayer(htmlElement, minimapDiv, statusMap, centerPos) {
     let zoom = statusMap.zoom;
     let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
     let cursorPos = centerPos;
+    let cfg = mapConfig().minimap;
 
         let actorPos = player.getPos();
         tempVec2.set(actorPos.x-cursorPos.x, actorPos.z-cursorPos.z);
             let mapPctX = tempVec2.x*zoomFactor
             let mapPctZ = tempVec2.y*zoomFactor
 
-            let top = -25 + mapPctZ * 19 // + '%';
-            let left = 50 + mapPctX * 19 // + '%';
+            let top = cfg.indicator.offsetTop + mapPctZ * cfg.indicator.scale // + '%';
+            let left = 50 + mapPctX * cfg.indicator.scale // + '%';
             let angle = -MATH.eulerFromQuaternion(player.getQuat()).y + MATH.HALF_PI * 0.5 // Math.PI //;
 
             transformElement3DPercent(playerIndicator, left, top, 0, angle);
 
-            let rgba = "rgba(255, 255, 255, 1)"
+            let rgba = cfg.colors.player
 
             if (playerIndicator.style.borderColor !== rgba) {
                 playerIndicator.style.borderColor = rgba
@@ -241,6 +249,7 @@ function indicateCameraFrustum(htmlElement, minimapDiv, statusMap, centerPos) {
     }
 
     let cam = ThreeAPI.getCamera()
+    let camCfg = mapConfig().minimap.camera;
     let zoom = statusMap.zoom;
     let zoomFactor = calcMapMeterToDivPercent(zoom, worldSize);
     let actorPos = cam.position;
@@ -257,10 +266,10 @@ function indicateCameraFrustum(htmlElement, minimapDiv, statusMap, centerPos) {
 
     if (lastAspect !== GameScreen.getAspect()) {
         lastAspect = GameScreen.getAspect();
-        cameraIndicator.style.backgroundImage = makeGradientString(MATH.curveSqrt( lastAspect*0.4)*45, "rgba(127, 255, 255, 0.8)", "rgba(127, 255, 255, 0.15)")
+        cameraIndicator.style.backgroundImage = makeGradientString(MATH.curveSqrt( lastAspect*camCfg.aspectFactor)*camCfg.angleDegrees, camCfg.edgeColor, camCfg.centerColor)
     }
 
-    let scale = zoom / 30
+    let scale = zoom / camCfg.scaleZoom
 
     if (lastScale !== scale) {
         lastScale = scale;
@@ -277,7 +286,7 @@ function populateTravelPath(minimapDiv) {
         poolReturn(ind.pos);
     }
 
-    while (pathIndicators.length < 16) {
+    while (pathIndicators.length < mapConfig().minimap.path.markers) {
         
         let ind = {
             div: createDivElement(minimapDiv, 'path_'+pathIndicators.length, '', 'indicator_path'),
@@ -339,7 +348,7 @@ class DomMinimap {
             z :0,
             posX : 0,
             posZ : 0,
-            zoom : 4
+            zoom : mapConfig().minimap.zoom.init
         }
 
         let closeMapCb = function() {
@@ -348,11 +357,13 @@ class DomMinimap {
         }
 
         let zoomIn = function() {
-            statusMap.zoom = MATH.clamp(statusMap.zoom * 1.3, 4, 200);
+            let zoomCfg = mapConfig().minimap.zoom;
+            statusMap.zoom = MATH.clamp(statusMap.zoom * zoomCfg.inFactor, zoomCfg.min, zoomCfg.max);
         }
 
         let zoomOut = function() {
-            statusMap.zoom = MATH.clamp(statusMap.zoom * 0.7, 4, 200);
+            let zoomCfg = mapConfig().minimap.zoom;
+            statusMap.zoom = MATH.clamp(statusMap.zoom * zoomCfg.outFactor, zoomCfg.min, zoomCfg.max);
         }
 
         let openWorldMap = function() {
@@ -453,7 +464,7 @@ class DomMinimap {
         let travelTime = 0;
         let lastFramePos = new Vector3();
         let lastZoom = statusMap.zoom;
-        let markTime = 0.05;
+        let markTime = mapConfig().minimap.path.markSeconds;
         let timeElapsed = 0;
         let mapUpdated = true;
         let update = function() {
@@ -472,7 +483,7 @@ class DomMinimap {
 
                 frameTravelDistance = MATH.distanceBetween(lastFramePos, centerPos);
 
-                let worldLevel = "20";
+                let worldLevel = "20"; // TODO: map level from world:World (see defaultWorldLevel)
 
                 if (frameTravelDistance !== 0 || lastZoom !== statusMap.zoom) {
                     mapUpdated = true;

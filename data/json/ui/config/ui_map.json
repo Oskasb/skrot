@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:config:ui:Map",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-30T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_map",
+    "minimap": {
+      "zoom": {"init": 4, "min": 4, "max": 200, "inFactor": 1.3, "outFactor": 0.7},
+      "scaleTicks": {"count": 4, "distance": 600},
+      "indicator": {"scale": 19, "offsetTop": -25},
+      "adventureRange": 150,
+      "colors": {
+        "player": "rgba(255, 255, 255, 1)",
+        "adventureBorder": "rgba(255, 255, 0, 1)",
+        "adventureFill": "rgba(155, 155, 0, 0.3)"
+      },
+      "camera": {
+        "aspectFactor": 0.4,
+        "angleDegrees": 45,
+        "scaleZoom": 30,
+        "edgeColor": "rgba(127, 255, 255, 0.8)",
+        "centerColor": "rgba(127, 255, 255, 0.15)"
+      },
+      "path": {"markers": 16, "markSeconds": 0.05}
+    },
+    "worldmap": {
+      "zoom": {"init": 4, "min": 1, "max": 128, "inFactor": 2, "outFactor": 0.5},
+      "gridSpacing": 1000,
+      "background": "rgb(66, 71, 98)"
+    }
+  }
+}
