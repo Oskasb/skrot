@@ -6,9 +6,12 @@ import {widgetShell} from "./WidgetShell.js";
 // statusMap['TRIM'] (-1..1), which PieceInput sends to the trim input. Directions follow the stick: dragging down trims
 // pitch up, dragging right trims yaw right.
 //
-// Auto (UiElement "auto_trim"): on by default. The trim then follows its axis torque (statusMap[status]: nose up / nose
-// right positive) at "gain" per N·m per second until the torque is zero; it pauses while the stick axis
-// ("pause_input") is deflected, so it does not trim out what the pilot holds.
+// Auto (UiElement "auto_trim"): on by default. The trim then changes by "gain" * statusMap[status] per second; it pauses
+// while the stick axis ("pause_input") is deflected, so it does not trim out what the pilot holds. Two uses:
+//   axis torque (STATUS_TORQUE_PITCH / _YAW, nose up / right positive), gain > 0: trims until the torque is zero
+//   pitch rate (STATUS_PITCH_RATE, nose up positive), gain < 0: trims against the nose moving, so it stays where the
+//   stick left it. For engines below the centre of mass, whose nose up torque the airflow has to balance: seeking
+//   zero airflow torque would trim such an aircraft into a dive.
 //   tap with auto on          auto off, the trim stays where it is
 //   tap with auto off         back to neutral; at neutral already: auto on
 //   drag                      auto off; the trim moves from where it is and stays there on release
@@ -82,9 +85,9 @@ class DomTrim {
             const cfg = statusMap['auto_trim'];
             if (!auto || !cfg || press) return;
             if (cfg.pause_input && Math.abs(statusMap['auto_trim_pause'] || 0) > PAUSE_INPUT) return;
-            const torque = statusMap[cfg.status] || 0;
+            const state = statusMap[cfg.status] || 0;
             const dt = Math.min(getFrame().tpf || 0, 0.1);
-            if (torque !== 0 && dt > 0) set(value + cfg.gain * torque * dt);
+            if (state !== 0 && dt > 0) set(value + cfg.gain * state * dt);
         }
 
         function setupListeners() {

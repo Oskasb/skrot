@@ -11,7 +11,9 @@
       "points_j29_surfaces__rudder",
       "points_j29_surfaces__stabiliser",
       "points_j29_surfaces__wing_l",
-      "points_j29_surfaces__fuselage"
+      "points_j29_surfaces__fuselage",
+      "points_j29_surfaces__brake_l",
+      "points_j29_surfaces__brake_r"
     ]
   }
 }

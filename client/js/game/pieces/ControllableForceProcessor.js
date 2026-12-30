@@ -334,6 +334,12 @@ class ControllableForceProcessor {
             controllablePiece.setStatusKey(ENUMS.ControllableStatus.STATUS_TORQUE_PITCH, -torqueSum.x);
             controllablePiece.setStatusKey(ENUMS.ControllableStatus.STATUS_TORQUE_YAW, -torqueSum.y);
 
+            // Pitch rate about the body axis (rad/s, nose up positive): auto trim can hold the nose with it.
+            const angularVelocity = body.getAngularVelocity();
+            tempVec.set(angularVelocity.x(), angularVelocity.y(), angularVelocity.z());
+            tempVec.applyQuaternion(tempQuat.copy(frameTransform.quaternion).conjugate());
+            controllablePiece.setStatusKey(ENUMS.ControllableStatus.STATUS_PITCH_RATE, -tempVec.x);
+
             torqueSum.applyQuaternion(frameTransform.quaternion)
             torqueSum.add(boostTorque);
 

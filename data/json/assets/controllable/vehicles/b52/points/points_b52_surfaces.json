@@ -11,7 +11,9 @@
       "points_b52_surfaces__rudder",
       "points_b52_surfaces__stabiliser",
       "points_b52_surfaces__wing_l",
-      "points_b52_surfaces__fuselage"
+      "points_b52_surfaces__fuselage",
+      "points_b52_surfaces__brake_l",
+      "points_b52_surfaces__brake_r"
     ]
   }
 }

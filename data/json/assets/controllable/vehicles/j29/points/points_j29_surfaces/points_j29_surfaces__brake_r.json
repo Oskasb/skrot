@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T21:14:56.574Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j29_surfaces__brake_r",
+    "entry_id": "BRAKE_R",
+    "pos": [0, 0.2, 0.6],
+    "rot": [0, 0, -1.5708],
+    "sample": [{"dynamic": "SURFACE_BRAKE_RIGHT", "axis": "rotateX", "factor": -0.45}]
+  }
+}

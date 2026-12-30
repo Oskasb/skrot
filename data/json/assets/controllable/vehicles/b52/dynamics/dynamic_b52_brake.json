@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T21:14:56.574Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_b52_brake",
+    "dynamic": "SURFACE_BRAKE",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
+    "sample": {"status": "STATUS_BRAKE"},
+    "targets": []
+  }
+}

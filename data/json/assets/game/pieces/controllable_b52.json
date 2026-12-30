@@ -15,19 +15,27 @@
       "controllable_b52__ui_gear",
       "controllable_b52__ui_power",
       "controllable_b52__ui_camera",
-      "controllable_b52__ui_status"
+      "controllable_b52__ui_status",
+      "controllable_b52__ui_brake",
+      "controllable_b52__ui_trim_pitch",
+      "controllable_b52__ui_trim_yaw"
     ],
     "inputs": [
       "controllable_b52__inputs_input_roll",
       "controllable_b52__inputs_input_pitch",
       "controllable_b52__inputs_input_yaw",
       "controllable_b52__inputs_input_gear",
-      "controllable_b52__inputs_input_power"
+      "controllable_b52__inputs_input_power",
+      "controllable_b52__inputs_input_brake",
+      "controllable_b52__inputs_input_trim_pitch",
+      "controllable_b52__inputs_input_trim_yaw"
     ],
     "controls": [
       "controllable_b52__controls_controls_flight",
       "controllable_b52__controls_controls_gear",
-      "controllable_b52__controls_controls_weapons"
+      "controllable_b52__controls_controls_weapons",
+      "controllable_b52__controls_controls_brake",
+      "controllable_b52__controls_controls_trim"
     ],
     "propulsion": [
       {"point": "ENGINE_A", "file": "propulsion_b52_engine"},
@@ -44,7 +52,9 @@
       {"point": "AEILRON_L", "file": "surface_b52_tail"},
       {"point": "RUDDER", "file": "surface_b52_rudder"},
       {"point": "WING_L", "file": "surface_b52_wing"},
-      {"point": "FUSELAGE", "file": "surface_b52_fuselage"}
+      {"point": "FUSELAGE", "file": "surface_b52_fuselage"},
+      {"point": "BRAKE_L", "file": "surface_b52_brake"},
+      {"point": "BRAKE_R", "file": "surface_b52_brake"}
     ],
     "hardpoints": []
   }

@@ -16,7 +16,7 @@ class PieceInput {
             statusMap['selections'] = selections;
         }
 
-        // Auto trim (DomTrim): settings, plus the torque status and the pausing input read each frame in update().
+        // Auto trim (DomTrim): settings, plus the status it follows and the pausing input read each frame in update().
         const autoTrim = json['auto_trim'] || null;
         if (autoTrim) {
             statusMap['auto_trim'] = autoTrim;
