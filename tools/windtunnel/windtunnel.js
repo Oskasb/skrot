@@ -10,8 +10,10 @@
 // their local -Z thrust pushes along +Z). Air therefore flows along -Z through the tunnel, from nose to tail.
 
 import {
-	Color, DirectionalLight, Euler, GridHelper, HemisphereLight, Object3D, Quaternion, Timer, Vector3
+	Color, DirectionalLight, DoubleSide, Euler, GridHelper, HemisphereLight, Mesh, MeshBasicNodeMaterial, Object3D, PlaneGeometry,
+	Quaternion, Timer, Vector3
 } from 'three';
+import { texture as textureNode, uv, vec2 } from 'three/tsl';
 import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
 
 import { ENUMS } from '../../client/js/application/ENUMS.js';
@@ -27,6 +29,7 @@ import { bodyTransformToObj3d, getBodyVelocity, setPhysicalWorld } from '../../c
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
 import { SurfaceEditor } from './surfaceEditor.js';
+import { PieceLightTexture } from '../../client/js/game/pieces/PieceLightTexture.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.windtunnel.state';
@@ -60,6 +63,7 @@ const settings = {
 	vectorScale: -1.3, // log10 of metres per kN
 	debug: Object.fromEntries(DEBUG_VIEWS.map((d) => [d.key, d.on])),
 	hudCollapsed: { force: false, torque: false },
+	lights: { systems: {}, displays: {}, lampTest: false, preview: false },
 };
 
 function loadSettings() {
@@ -68,6 +72,7 @@ function loadSettings() {
 		if (saved) Object.assign(settings, saved, {
 			debug: { ...settings.debug, ...(saved.debug || {}) },
 			hudCollapsed: { ...settings.hudCollapsed, ...(saved.hudCollapsed || {}) },
+			lights: { systems: {}, displays: {}, lampTest: false, preview: false, ...(saved.lights || {}) },
 		});
 	} catch (e) { /* private window or blocked storage: defaults */ }
 	const hashVehicle = decodeURIComponent(location.hash.slice(1));
@@ -650,6 +655,120 @@ function buildInputs() {
 	document.getElementById('reset-inputs').addEventListener('click', () => sliders.forEach((s) => s.set(s.center)));
 }
 
+// ---------------------------------------------------------------------------------------------- lights and screens
+
+let lights = null;
+let lightPreview = null;
+
+/** A panel beside the vehicle showing the drawn texture as it is (atlas layout, top up). */
+function setLightPreview(lt, on) {
+	if (on && !lightPreview) {
+		const material = new MeshBasicNodeMaterial({ side: DoubleSide });
+		material.colorNode = textureNode(lt.lightTexture.texture, vec2(uv().x, uv().y.oneMinus())).rgb;
+		lightPreview = new Mesh(new PlaneGeometry(3, 3), material);
+		window.ThreeAPI.addToScene(lightPreview);
+	}
+	if (lightPreview) lightPreview.visible = on;
+}
+
+let lightValuesAt = 0;
+/** The flight values the screens show, a few times a second. */
+function updateLightValues(now) {
+	const el = document.getElementById('light-values');
+	if (!el || now - lightValuesAt < 250) return;
+	lightValuesAt = now;
+	const v = lights.values, d = (r) => (r * 180 / Math.PI).toFixed(1);
+	el.textContent = `Screens: pitch ${d(v.pitch)}° · roll ${d(v.roll)}° · heading ${d(v.heading)}° · aoa ${d(v.aoa)}° · ` +
+		`${v.altitude.toFixed(0)} m · ${v.speed.toFixed(0)} m/s · climb ${v.climb.toFixed(1)} m/s`;
+}
+
+function updateLightPreview() {
+	if (!lightPreview || !lightPreview.visible) return;
+	// Pinned to the view: lower right, 10 m in front of the camera, facing it.
+	const cam = store.camera;
+	lightPreview.quaternion.copy(cam.quaternion);
+	lightPreview.position.set(4.3, -1.6, -10).applyQuaternion(cam.quaternion).add(cam.position);
+}
+
+/** The piece's lights texture (lamps and cockpit screens drawn on the GPU), with its controls in the sidebar. */
+function startLights(loaded) {
+	const box = document.getElementById('lights');
+	const id = loaded.json && loaded.json.lightTexture;
+	if (!id) {
+		box.innerHTML = '<div class="muted small">This vehicle has no lights texture.</div>';
+		return;
+	}
+	new PieceLightTexture(loaded, id, (lt) => {
+		lights = lt;
+		buildLights(lt);
+	});
+}
+
+function lightSlider(box, label, value, max, onSet) {
+	const el = document.createElement('div');
+	el.className = 'slider';
+	el.innerHTML = `<div class="head"><span>${label}</span><span class="value muted"></span></div>` +
+		`<input type="range" min="0" max="${max}" step="0.01" value="${value}">`;
+	const range = el.querySelector('input');
+	const shown = el.querySelector('.value');
+	const set = (v) => { shown.textContent = (+v).toFixed(2); onSet(+v); };
+	range.addEventListener('input', () => { set(range.value); saveSettings(); });
+	set(value);
+	box.appendChild(el);
+}
+
+function buildLights(lt) {
+	const box = document.getElementById('lights');
+	box.innerHTML = '';
+	const cfg = lt.config;
+	const head = document.createElement('div');
+	head.className = 'muted small';
+	head.textContent = `${cfg.label || cfg.id} · ${cfg.lamps.length} lamps · ${(cfg.displays || []).length} screens`;
+	box.appendChild(head);
+	const values = document.createElement('div');
+	values.className = 'muted small';
+	values.id = 'light-values';
+	box.appendChild(values);
+
+	lt.systems.forEach((system, index) => {
+		if (!system) return;
+		const saved = settings.lights.systems[system.id];
+		lightSlider(box, `${system.label} (${system.curve}, ${system.cycleTime} s)`, saved ?? 1, 1, (v) => {
+			settings.lights.systems[system.id] = v;
+			lt.setSystemMaster(index, v);
+		});
+	});
+	for (const d of cfg.displays || []) {
+		const saved = settings.lights.displays[d.id];
+		lightSlider(box, `Screen: ${d.label || d.id}`, saved ?? d.intensity ?? 0.7, 2, (v) => {
+			settings.lights.displays[d.id] = v;
+			lt.lightTexture.setDisplayIntensity(d.id, v);
+		});
+	}
+
+	const test = document.createElement('label');
+	test.className = 'check';
+	test.innerHTML = '<input type="checkbox"> Lamp test (every lamp on)';
+	const box2 = test.querySelector('input');
+	const applyTest = () => {
+		lt.clearLampOverrides();
+		if (settings.lights.lampTest) for (const lamp of cfg.lamps) lt.setLampOverride(lamp.id, 1);
+	};
+	box2.checked = !!settings.lights.lampTest;
+	box2.addEventListener('change', () => { settings.lights.lampTest = box2.checked; applyTest(); saveSettings(); });
+	applyTest();
+	box.appendChild(test);
+
+	const preview = document.createElement('label');
+	preview.className = 'check';
+	preview.innerHTML = '<input type="checkbox"> Texture preview beside the vehicle';
+	const box3 = preview.querySelector('input');
+	box3.checked = !!settings.lights.preview;
+	box3.addEventListener('change', () => { settings.lights.preview = box3.checked; setLightPreview(lt, box3.checked); saveSettings(); });
+	setLightPreview(lt, box3.checked);
+	box.appendChild(preview);
+}
+
 function setLoadState(text) {
 	document.getElementById('load-state').textContent = text;
 }
@@ -727,6 +846,11 @@ function startLoop(grid) {
 			updateHud(performance.now());
 		}
 		controls.update();
+		if (lights) {
+			lights.update(window.ThreeAPI.getRenderer(), frame.systemTime);
+			updateLightPreview();
+			updateLightValues(performance.now());
+		}
 
 		window.ThreeAPI.updateCamera();
 		window.ThreeAPI.requestFrameRender(frame);
@@ -749,6 +873,7 @@ function loadVehicle() {
 		releaseFree = true;
 		buildInputs();
 		buildHud();
+		startLights(loaded);
 		// Mirrored surfaces are added once their points have loaded (ControllablePiece.resolveMirroredSurfaces).
 		const ready = setInterval(() => {
 			if (!loaded.mirrorsResolved) return;

@@ -56,7 +56,8 @@
             "required": ["point", "file"],
             "additionalProperties": false
           }
-        }
+        },
+        "lightTexture": {"type": "string", "$refSchema": "urn:skrot:visuals:LightTexture", "description": "Lamps and cockpit screens drawn on the vehicle's lights texture."}
       },
       "required": ["id", "label", "controllable", "ui", "inputs", "controls"],
       "additionalProperties": false
