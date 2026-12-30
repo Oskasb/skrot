@@ -20,6 +20,14 @@ let minimap = null;
 // The edit-mode cannon of a scenario without edit_weapon.
 const DEFAULT_EDIT_WEAPON = 'cannon_vulcan';
 
+// A scenario piece starts parked: brake on, flaps and slats engaged.
+function applyParkedStatus(ctrlPiece) {
+    const status = ctrlPiece.assetInstance.status;
+    status.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0.01);
+    status.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1.01);
+    status.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1.01);
+}
+
 class GameScenario {
     constructor(fileName) {
 
@@ -69,9 +77,7 @@ class GameScenario {
                 if (cfg['auto_launch']) {
                     hostControllable.detachUi();
                     getGamePlayer().call.setPlayerActiveControllable(ctrlPiece);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1.01);
+                    applyParkedStatus(ctrlPiece);
                     buttonLayer.call.close(buttonLayer);
 
                     setTimeout(function() {
@@ -80,9 +86,7 @@ class GameScenario {
 
                 } else {
                     pieces.push(ctrlPiece);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1.01);
+                    applyParkedStatus(ctrlPiece);
                     if (json['controllables'].length) {
                         loadControlable(json)
                     }
@@ -106,19 +110,13 @@ class GameScenario {
                 if (cfg['auto_launch']) {
                     hostControllable.detachUi();
                     getGamePlayer().call.setPlayerActiveControllable(ctrlPiece);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1.01);
+                    applyParkedStatus(ctrlPiece);
                     buttonLayer.call.close(buttonLayer);
                 } else {
                     pieces.push(ctrlPiece);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, 0.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.FLAP_ENGAGE, 1.01);
-                    ctrlPiece.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1.01);
+                    applyParkedStatus(ctrlPiece);
                     if (json['controllables'].length) {
-                        if (json['controllables'].length) {
-                            loadControlable(json)
-                        }
+                        loadControlable(json)
                     }
                 }
             }

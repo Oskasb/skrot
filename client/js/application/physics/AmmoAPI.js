@@ -112,12 +112,7 @@ class AmmoAPI {
     // fall back to the physics_world body defaults.
     setupRigidBody = function(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, bodyReadyCB, material) {
 
-        let onReady = function(body, bdCfg) {
-/*
-            if (bdCfg.joints) {
-                ammoFunctions.attachBodyBySliderJoints(world, body, bdCfg)
-            }
-*/
+        let onReady = function(body) {
             window.AmmoAPI.includeBody(body)
 
 
