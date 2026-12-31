@@ -1,10 +1,11 @@
 import {PCFShadowMap} from "../../../../../libs/three/constants.js";
 import {CSMShadowNode} from "../../../../../libs/jsm/csm/CSMShadowNode.js";
 import {CSMHelper} from "../../../../../libs/jsm/csm/CSMHelper.js";
+import {renderConfig} from "../RenderConfig.js";
 
 class ThreeShadows {
-    // cfg: config_render shadows
-    constructor(store, cfg) {
+    // cfg: config_render shadows (the tools pass none: the current render config)
+    constructor(store, cfg = renderConfig.shadows) {
         let camera, scene, renderer;
         camera = store.camera;
         scene = store.scene;
