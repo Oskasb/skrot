@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.712Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_battleship__ui_cannon",
+    "entry_id": "CANNON",
+    "file": "ui_cannon",
+    "layout": {"anchor": "bottom_left", "x": 15, "y": 239, "w": 102, "h": 103},
+    "labels": {"title": "Fire"}
+  }
+}

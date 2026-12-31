@@ -22,6 +22,7 @@ import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/Rend
 import {CarrierControl, getCarrierControl} from "./game/player/CarrierControl.js";
 import {EscortControl} from "./game/player/EscortControl.js";
 import {VehicleBoarding} from "./game/player/VehicleBoarding.js";
+import {WeaponSight} from "./game/pieces/weapons/WeaponSight.js";
 import {keepPiecesOnGround} from "./game/pieces/PieceGround.js";
 import {resetSites} from "./game/world/sites/SiteSystem.js";
 import {activePieces} from "./game/pieces/ActivePieces.js";
@@ -137,6 +138,7 @@ function startGameWorld() {
     setGameWorld(gameWorld);
     gameWorld.initGameWorld();
     new VehicleBoarding(player);
+    new WeaponSight(player);
     keepPiecesOnGround();
 
     let spawned = false; // the doc callback runs again on every reload

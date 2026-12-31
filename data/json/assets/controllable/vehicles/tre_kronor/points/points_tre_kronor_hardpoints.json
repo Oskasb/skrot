@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.708Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_tre_kronor_hardpoints",
+    "items": [
+      "points_tre_kronor_hardpoints__hardpoint_fore",
+      "points_tre_kronor_hardpoints__hardpoint_aft_1",
+      "points_tre_kronor_hardpoints__hardpoint_aft_2"
+    ]
+  }
+}

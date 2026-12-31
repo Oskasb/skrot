@@ -66,7 +66,8 @@ class PieceHardpoint {
         }
 
         this.call = {
-            setHardpointAttachment:setHardpointAttachment
+            setHardpointAttachment:setHardpointAttachment,
+            getAttachments:() => attachments
         }
 
     }

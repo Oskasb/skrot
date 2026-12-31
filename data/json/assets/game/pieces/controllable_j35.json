@@ -19,7 +19,8 @@
       "controllable_j35__ui_status",
       "controllable_j35__ui_trim_pitch",
       "controllable_j35__ui_trim_yaw",
-      "controllable_j35__ui_exit"
+      "controllable_j35__ui_exit",
+      "controllable_j35__ui_sight"
     ],
     "inputs": [
       "controllable_j35__inputs_input_roll",
@@ -30,7 +31,8 @@
       "controllable_j35__inputs_input_cannon",
       "controllable_j35__inputs_input_trim_pitch",
       "controllable_j35__inputs_input_trim_yaw",
-      "controllable_j35__inputs_input_exit"
+      "controllable_j35__inputs_input_exit",
+      "controllable_j35__inputs_input_sight"
     ],
     "controls": [
       "controllable_j35__controls_controls_flight",

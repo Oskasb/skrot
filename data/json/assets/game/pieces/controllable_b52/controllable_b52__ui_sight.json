@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.713Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_b52__ui_sight",
+    "entry_id": "SIGHT",
+    "file": "ui_sight",
+    "layout": {"anchor": "bottom_left", "x": 200, "y": 64, "w": 110, "h": 110},
+    "labels": {"title": "Sight"}
+  }
+}

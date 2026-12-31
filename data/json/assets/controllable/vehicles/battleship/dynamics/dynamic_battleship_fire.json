@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.711Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_battleship_fire",
+    "dynamic": "CANNON",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 100},
+    "targets": [
+      {"points": ["HARDPOINT_FORE_1", "HARDPOINT_FORE_2", "HARDPOINT_AFT_1", "HARDPOINT_AFT_2"]}
+    ]
+  }
+}

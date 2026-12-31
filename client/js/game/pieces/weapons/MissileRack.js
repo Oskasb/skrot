@@ -72,6 +72,11 @@ class MissileRack {
         return true;
     }
 
+    /** The slot whose missile leaves next: of a rack that is loaded again, the first one while it is empty. */
+    nextSlot() {
+        return this.slots.find((other) => other.isLoaded()) || (this.rearm > 0 ? this.slots[0] : null);
+    }
+
     startStepping() {
         if (this.stepping) return;
         this.stepping = true;

@@ -21,7 +21,8 @@
       "controllable_j29__ui_brake",
       "controllable_j29__ui_trim_pitch",
       "controllable_j29__ui_trim_yaw",
-      "controllable_j29__ui_exit"
+      "controllable_j29__ui_exit",
+      "controllable_j29__ui_sight"
     ],
     "inputs": [
       "controllable_j29__inputs_input_roll",
@@ -34,7 +35,8 @@
       "controllable_j29__inputs_input_trim_pitch",
       "controllable_j29__inputs_input_trim_yaw",
       "controllable_j29__inputs_input_exit",
-      "controllable_j29__inputs_input_rocket"
+      "controllable_j29__inputs_input_rocket",
+      "controllable_j29__inputs_input_sight"
     ],
     "controls": [
       "controllable_j29__controls_controls_flight",

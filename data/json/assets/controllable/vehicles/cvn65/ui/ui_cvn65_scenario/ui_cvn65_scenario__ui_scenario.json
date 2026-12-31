@@ -63,6 +63,20 @@
       },
       {
         "sample": "PRESS",
+        "select": "scenario_tre_kronor",
+        "label": "TRE KRONOR",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
+        "select": "scenario_battleship",
+        "label": "BATTLE SHIP",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
         "select": "scenario_pilot",
         "label": "Pilot",
         "call": "APPLY_SCENARIO",

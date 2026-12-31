@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Turrets",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "turrets_tre_kronor",
+    "start": {"bearing": 45, "elevation": 2.2},
+    "stick": {"train": 12, "elevate": 2.5},
+    "limits": {"min": -1, "max": 30},
+    "turrets": [
+      {
+        "hardpoint": "HARDPOINT_FORE",
+        "rest": 0,
+        "train": {"bone": "main_gun_fore", "arc": 140, "speed": 8},
+        "elevate": {"bone": "main_fore_elev", "min": -5, "max": 35, "speed": 8}
+      },
+      {
+        "hardpoint": "HARDPOINT_AFT_1",
+        "rest": 180,
+        "train": {"bone": "main_gun_aft_1", "arc": 140, "speed": 8},
+        "elevate": {"bone": "main_aft_elev_1", "min": -5, "max": 35, "speed": 8}
+      },
+      {
+        "hardpoint": "HARDPOINT_AFT_2",
+        "rest": 180,
+        "train": {"bone": "main_gun_aft_2", "arc": 140, "speed": 8},
+        "elevate": {"bone": "main_aft_elev_2", "min": -5, "max": 35, "speed": 8}
+      }
+    ]
+  }
+}

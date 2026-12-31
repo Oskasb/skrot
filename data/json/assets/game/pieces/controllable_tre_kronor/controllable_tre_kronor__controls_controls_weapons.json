@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceControl",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_tre_kronor__controls_controls_weapons",
+    "entry_id": "CONTROLS_WEAPONS",
+    "file": "controls_weapons"
+  }
+}

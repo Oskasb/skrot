@@ -10,6 +10,8 @@ import {ControllableStatusProcessor} from "./ControllableStatusProcessor.js";
 import {PieceHardpoint} from "../controls/PieceHardpoint.js";
 import {PieceLightTexture} from "./PieceLightTexture.js";
 import {PieceInstruments} from "./PieceInstruments.js";
+import {ShipHelm} from "./ShipHelm.js";
+import {TurretControl} from "./TurretControl.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
@@ -37,6 +39,8 @@ class ControllablePiece {
         this.statusProcessor = null;
         this.lights = null;
         this.instruments = null;
+        this.helm = null;
+        this.turrets = null;
         this.closed = false;
     }
 
@@ -108,6 +112,7 @@ class ControllablePiece {
             _this.statusProcessor = new ControllableStatusProcessor(_this);
             _this.startLights();
             _this.startInstruments();
+            _this.startShip();
             activePieces.push(_this);
             callback(_this)
         }
@@ -308,6 +313,18 @@ class ControllablePiece {
         });
     }
 
+    /** The engines and rudder of a ship (the Piece doc's ship) and its gun turrets (game:Turrets, its turrets). */
+    startShip() {
+        this.helm = this.json['ship'] ? new ShipHelm(this, this.json['ship']) : null;
+        this.turrets = null;
+        if (!this.json['turrets']) return;
+        loadDoc(this.json['turrets'], (turrets) => {
+            if (this.closed) return;
+            if (this.turrets) this.turrets.close(); // the doc was edited
+            this.turrets = new TurretControl(this, turrets);
+        });
+    }
+
     getInputState(id) {
         return this.inputs[id].getValue();
     }
@@ -384,6 +401,7 @@ class ControllablePiece {
         this.forceProcessor.close();
         if (this.statusProcessor) this.statusProcessor.close();
         this.closeLights();
+        if (this.turrets) this.turrets.close();
         if (this.assetInstance) this.assetInstance.call.closeInstance();
     }
 

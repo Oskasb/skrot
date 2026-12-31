@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.712Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_battleship",
+    "controllables": ["scenario_battleship__controllables_controllable_battleship"],
+    "terrain": true
+  }
+}

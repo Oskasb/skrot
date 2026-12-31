@@ -8,8 +8,29 @@
     "id": "controllable_tre_kronor",
     "label": "Tre Kronor",
     "controllable": "vehicle_tre_kronor",
-    "ui": [],
-    "inputs": [],
-    "controls": []
+    "ui": [
+      "controllable_tre_kronor__ui_turrets",
+      "controllable_tre_kronor__ui_steer",
+      "controllable_tre_kronor__ui_throttle",
+      "controllable_tre_kronor__ui_cannon",
+      "controllable_tre_kronor__ui_camera",
+      "controllable_tre_kronor__ui_sight"
+    ],
+    "inputs": [
+      "controllable_tre_kronor__inputs_input_roll",
+      "controllable_tre_kronor__inputs_input_pitch",
+      "controllable_tre_kronor__inputs_input_yaw",
+      "controllable_tre_kronor__inputs_input_power",
+      "controllable_tre_kronor__inputs_input_cannon",
+      "controllable_tre_kronor__inputs_input_sight"
+    ],
+    "controls": ["controllable_tre_kronor__controls_controls_weapons"],
+    "ship": {"maxSpeed": 17, "maxTurn": 0.03},
+    "turrets": "turrets_tre_kronor",
+    "hardpoints": [
+      {"point": "HARDPOINT_FORE", "file": "cannon_bofors_152mm_triple"},
+      {"point": "HARDPOINT_AFT_1", "file": "cannon_bofors_152mm_twin"},
+      {"point": "HARDPOINT_AFT_2", "file": "cannon_bofors_152mm_twin"}
+    ]
   }
 }

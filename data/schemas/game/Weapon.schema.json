@@ -5,70 +5,56 @@
   "$comment": "Generated from 1 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
-    "_meta": {
-      "$ref": "urn:skrot:shared:Meta"
-    },
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
     "data": {
       "type": "object",
       "properties": {
-        "id": {
-          "$ref": "urn:skrot:shared:DataId"
-        },
+        "id": {"$ref": "urn:skrot:shared:DataId"},
         "attachments": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "attach": {
-                "$ref": "urn:skrot:enums:WeaponClass",
-                "description": "Attachment class."
-              },
-              "options": {
-                "description": "Options of the attachment class."
-              }
+              "attach": {"$ref": "urn:skrot:enums:WeaponClass", "description": "Attachment class."},
+              "options": {"description": "Options of the attachment class."}
             },
-            "required": [
-              "attach",
-              "options"
-            ],
+            "required": ["attach", "options"],
             "additionalProperties": false,
             "allOf": [
               {
-                "if": {
-                  "properties": {
-                    "attach": {
-                      "const": "WeaponCannon"
-                    }
-                  }
-                },
+                "if": {"properties": {"attach": {"const": "WeaponCannon"}}},
                 "then": {
                   "properties": {
                     "options": {
                       "type": "object",
                       "properties": {
                         "rate": {
-                          "type": "number", "exclusiveMinimum": 0, "description": "Rounds per second while the trigger is held; the gun reloads for 1 / rate seconds after each round."
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "description": "Rounds per second while the trigger is held; the gun reloads for 1 / rate seconds after each round."
                         },
-                        "velocity": {
-                          "type": "number", "description": "Muzzle velocity, m/s."
+                        "velocity": {"type": "number", "description": "Muzzle velocity, m/s."},
+                        "muzzle_fx": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "$refSchema": "urn:skrot:effects:ParticleEffect"
+                          },
+                          "description": "One-shot effects at the muzzle (the hardpoint) for each round fired: flash and smoke."
                         },
-                        "muzzle_fx": {"type": "array", "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}, "description": "One-shot effects at the muzzle (the hardpoint) for each round fired: flash and smoke."},
-                        "muzzle_force": {"type": "number", "minimum": 0, "default": 1250, "description": "Emit force of the muzzle effects along the barrel, as a spawner sample_gain velocity_base (default 1250, the cannon muzzle spawners)."},
+                        "muzzle_force": {
+                          "type": "number",
+                          "minimum": 0,
+                          "default": 1250,
+                          "description": "Emit force of the muzzle effects along the barrel, as a spawner sample_gain velocity_base (default 1250, the cannon muzzle spawners)."
+                        },
                         "bullet": {
                           "type": "object",
                           "properties": {
-                            "mass": {
-                              "type": "number"
-                            },
-                            "duration": {
-                              "type": "integer"
-                            },
-                            "caliber": {
-                              "type": "number"
-                            },
-                            "spread": {
-                              "type": "number"
-                            },
+                            "mass": {"type": "number"},
+                            "duration": {"type": "integer"},
+                            "caliber": {"type": "number"},
+                            "spread": {"type": "number"},
                             "hit_fx": {
                               "type": "array",
                               "items": {
@@ -76,39 +62,58 @@
                                 "$refSchema": "urn:skrot:effects:ParticleEffect"
                               }
                             },
-                            "drag": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.999, "description": "Velocity factor per physics step (air drag)."},
-                            "tracer_interval": {"type": "integer", "minimum": 1, "default": 3, "description": "One pooled bullet in this many draws a tracer."},
-                            "tracer_scale": {"type": "number", "exclusiveMinimum": 0, "default": 3, "description": "Tracer size relative to the bullet (caliber, step length)."},
-                            "arming_time": {"type": "number", "minimum": 0, "default": 0.02, "description": "Seconds after firing before the bullet can hit anything (clear of the gun)."}
+                            "drag": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1,
+                              "default": 0.999,
+                              "description": "Velocity factor per physics step (air drag)."
+                            },
+                            "tracer_interval": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "default": 3,
+                              "description": "One pooled bullet in this many draws a tracer."
+                            },
+                            "tracer_scale": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "default": 3,
+                              "description": "Tracer size relative to the bullet (caliber, step length)."
+                            },
+                            "arming_time": {
+                              "type": "number",
+                              "minimum": 0,
+                              "default": 0.02,
+                              "description": "Seconds after firing before the bullet can hit anything (clear of the gun)."
+                            },
+                            "blast_fx": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "$refSchema": "urn:skrot:effects:ParticleEffect"
+                              },
+                              "description": "Explosion effects where the shell hits, on the sea too (as hit_fx of a WeaponMissile)."
+                            }
                           },
-                          "required": [
-                            "mass",
-                            "duration",
-                            "caliber",
-                            "spread",
-                            "hit_fx"
-                          ],
+                          "required": ["mass", "duration", "caliber", "spread", "hit_fx"],
                           "additionalProperties": false
+                        },
+                        "barrels": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {"$ref": "urn:skrot:shared:Vec3"},
+                          "description": "Muzzles of a gun with several barrels, m from the hardpoint in its axes (x left, z along the barrels); each fires a shell every round. Without it one, at the hardpoint."
                         }
                       },
-                      "required": [
-                        "rate",
-                        "velocity",
-                        "bullet"
-                      ],
+                      "required": ["rate", "velocity", "bullet"],
                       "additionalProperties": false
                     }
                   }
                 }
               },
               {
-                "if": {
-                  "properties": {
-                    "attach": {
-                      "const": "WeaponMissile"
-                    }
-                  }
-                },
+                "if": {"properties": {"attach": {"const": "WeaponMissile"}}},
                 "then": {
                   "properties": {
                     "options": {
@@ -135,26 +140,43 @@
                           "exclusiveMinimum": 0,
                           "description": "Seconds (physics time) after release until the missile is removed from the world."
                         },
-                        "hit_fx": {"type": "array", "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}, "description": "One-shot effects where the missile hits: it explodes and is gone, armed after release seconds. Without it the missile only collides."},
-                        "rearm": {"type": "number", "exclusiveMinimum": 0, "description": "Seconds (physics time) after the last missile of the rack left until all of them are loaded again. Without it the rack stays empty."},
+                        "hit_fx": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "$refSchema": "urn:skrot:effects:ParticleEffect"
+                          },
+                          "description": "One-shot effects where the missile hits: it explodes and is gone, armed after release seconds. Without it the missile only collides."
+                        },
+                        "rearm": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "description": "Seconds (physics time) after the last missile of the rack left until all of them are loaded again. Without it the rack stays empty."
+                        },
                         "salvo": {
                           "type": "object",
                           "description": "Releasing the whole rack in a stream: while the input (a toggle) is on, a press releases every missile left.",
                           "properties": {
-                            "input": {"type": "string", "description": "Input of the carrier (PieceInput entry_id)."},
-                            "interval": {"type": "number", "exclusiveMinimum": 0, "description": "Seconds (physics time) between two missiles."}
+                            "input": {
+                              "type": "string",
+                              "description": "Input of the carrier (PieceInput entry_id)."
+                            },
+                            "interval": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "Seconds (physics time) between two missiles."
+                            }
                           },
                           "required": ["input", "interval"],
                           "additionalProperties": false
                         },
-                        "carried": {"type": "boolean", "default": true, "description": "false: carried in a bay, not drawn on the hardpoint."}
+                        "carried": {
+                          "type": "boolean",
+                          "default": true,
+                          "description": "false: carried in a bay, not drawn on the hardpoint."
+                        }
                       },
-                      "required": [
-                        "piece",
-                        "release",
-                        "burn",
-                        "lifetime"
-                      ],
+                      "required": ["piece", "release", "burn", "lifetime"],
                       "additionalProperties": false
                     }
                   }
@@ -164,16 +186,10 @@
           }
         }
       },
-      "required": [
-        "id",
-        "attachments"
-      ],
+      "required": ["id", "attachments"],
       "additionalProperties": false
     }
   },
-  "required": [
-    "_meta",
-    "data"
-  ],
+  "required": ["_meta", "data"],
   "additionalProperties": false
 }

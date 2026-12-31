@@ -12,7 +12,11 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "label": {"type": "string"},
         "controllable": {"type": "string", "$refSchema": "urn:skrot:vehicles:Vehicle"},
-        "character": {"type": "string", "$refSchema": "urn:skrot:characters:Character", "description": "A walking character instead of a vehicle: exactly one of controllable and character is set."},
+        "character": {
+          "type": "string",
+          "$refSchema": "urn:skrot:characters:Character",
+          "description": "A walking character instead of a vehicle: exactly one of controllable and character is set."
+        },
         "ui": {"type": "array", "items": {"type": "string", "$refSchema": "urn:skrot:game:PieceUi"}},
         "inputs": {
           "type": "array",
@@ -58,11 +62,50 @@
             "additionalProperties": false
           }
         },
-        "carrierPropulsion": {"type": "string", "$refSchema": "urn:skrot:vehicles:Propulsion", "description": "A carrier thrust, applied by CarrierControl at the propulsion forcePoint (not an engine on a point)."},
-        "arrestingGear": {"type": "string", "$refSchema": "urn:skrot:vehicles:ArrestingGear", "description": "The arresting wires of a carrier (ArrestingGear.js). Aircraft with a HOOK_TIP point and a DYNAMIC_HOOK catch them."},
-        "flightSchedule": {"type": "string", "$refSchema": "urn:skrot:game:FlightSchedule", "description": "Slats, canards, wing sweep, flaps and auto-brake set by Mach number; without it the piece has none."},
-        "instruments": {"type": "string", "$refSchema": "urn:skrot:game:Instruments", "description": "What moves in the cockpit: gauge needles, gyros, stick, pedals and levers."},
-        "lightTexture": {"type": "string", "$refSchema": "urn:skrot:visuals:LightTexture", "description": "Lamps and cockpit screens drawn on the vehicle's lights texture."}
+        "carrierPropulsion": {
+          "type": "string",
+          "$refSchema": "urn:skrot:vehicles:Propulsion",
+          "description": "A carrier thrust, applied by CarrierControl at the propulsion forcePoint (not an engine on a point)."
+        },
+        "arrestingGear": {
+          "type": "string",
+          "$refSchema": "urn:skrot:vehicles:ArrestingGear",
+          "description": "The arresting wires of a carrier (ArrestingGear.js). Aircraft with a HOOK_TIP point and a DYNAMIC_HOOK catch them."
+        },
+        "flightSchedule": {
+          "type": "string",
+          "$refSchema": "urn:skrot:game:FlightSchedule",
+          "description": "Slats, canards, wing sweep, flaps and auto-brake set by Mach number; without it the piece has none."
+        },
+        "instruments": {
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Instruments",
+          "description": "What moves in the cockpit: gauge needles, gyros, stick, pedals and levers."
+        },
+        "lightTexture": {
+          "type": "string",
+          "$refSchema": "urn:skrot:visuals:LightTexture",
+          "description": "Lamps and cockpit screens drawn on the vehicle's lights texture."
+        },
+        "ship": {
+          "type": "object",
+          "description": "A ship that sails: engines and rudder (ShipHelm.js), for the player (INPUT_POWER, INPUT_ROLL) or an escort station.",
+          "properties": {
+            "maxSpeed": {"type": "number", "exclusiveMinimum": 0, "description": "m/s."},
+            "maxTurn": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Turn rate at full rudder, rad/s."
+            }
+          },
+          "required": ["maxSpeed", "maxTurn"],
+          "additionalProperties": false
+        },
+        "turrets": {
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Turrets",
+          "description": "Gun turrets laid by the player on one aim (TurretControl.js)."
+        }
       },
       "required": ["id", "label", "ui", "inputs", "controls"],
       "oneOf": [{"required": ["controllable"]}, {"required": ["character"]}],

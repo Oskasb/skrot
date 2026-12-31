@@ -82,4 +82,4 @@ function missileImpact(missile, noseLength, hitFx, stepTime) {
     return true;
 }
 
-export { missileImpact };
+export { missileImpact, explode };

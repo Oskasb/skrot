@@ -7,6 +7,9 @@ import {rackFor} from "./MissileRack.js";
 import {missileImpact} from "./MissileImpact.js";
 import {preloadWorldEffects} from "../../../3d/three/assets/WorldEffect.js";
 import {activePieces} from "../ActivePieces.js";
+import {predictImpact} from "./Ballistics.js";
+import {getPhysicsWorldConfig} from "../../../application/physics/PhysicsConfig.js";
+import {MATH} from "../../../application/MATH.js";
 import {COLLISION_FLAGS} from "../../../application/physics/AmmoConstants.js";
 
 // A missile on a hardpoint (Weapon attachment "WeaponMissile"). While loaded the missile is only its model, a child of
@@ -33,6 +36,17 @@ const unitScale = new Vector3(1, 1, 1);
 const turn = new Quaternion();
 const bodyQuat = new Quaternion();
 const bodyPos = new Vector3();
+const predictedPos = new Vector3();
+const predictedVel = new Vector3();
+const nose = new Vector3();
+const world = getPhysicsWorldConfig();
+const BASE_DRAG = 0.1;          // of a surface without its own (ControllableForceProcessor)
+const PRESSED = 0.1;            // of the trigger, which comes up over a few frames: a short tap may not get to 1
+// Measured on the flying rocket: its motor comes on a little after the release, and while it burns the nose hangs below
+// the path, so thrust and fins press it down more than its weight does.
+const IGNITION = 0.07;          // s
+const BURN_DROP = 2;            // m/s2
+const PREDICTION_STEP = 0.02;   // s
 
 function setContactResponse(body, on) {
     if (!body) return;
@@ -63,6 +77,11 @@ function setVelocity(body, vel) {
     body.setLinearVelocity(linear);
 }
 
+function motorReady(missile) {
+    const control = missile.controlStates['INPUT_POWER'];
+    return !!control && control.call.getControlStateDynamicTargets().every((target) => !target.dynamic || !!missile.assetInstance.controlDynamics[target.dynamic]);
+}
+
 class WeaponMissile {
     constructor() {
 
@@ -76,6 +95,9 @@ class WeaponMissile {
             hitFx: null,
             noseLength: 0,
             triggerActive: false,
+            mass: 1,
+            dragArea: 0,
+            thrust: 0,
             release: 0.6,
             burn: 30,
             lifetime: 60
@@ -99,14 +121,28 @@ class WeaponMissile {
             visual.removeFromParent();
         }
 
+        /** The missile's thrust and drag, for the prediction. */
+        function readFlight(piece) {
+            info.dragArea = 0;
+            info.thrust = 0;
+            for (const entry of piece.surfaces || []) {
+                jsonAsset(entry.file, function(surface) {
+                    if (surface.size[0] > 0) info.dragArea += surface.size[0] * surface.size[1] * (surface.baseDrag ?? BASE_DRAG);
+                });
+            }
+            for (const entry of piece.propulsion || []) jsonAsset(entry.file, function(engine) { info.thrust += engine.force; });
+        }
+
         /** Shows the missile's model on the hardpoint (the model named by the missile piece's vehicle). */
         function load() {
             if (info.state !== 'empty') return;
             info.state = 'loading';
             jsonAsset(info.piece, function(piece) {
+                readFlight(piece);
                 jsonAsset(piece.controllable, function(vehicle) {
                     jsonAsset(vehicle.physical, function(physical) {
                         info.noseLength = physical.shapes[0].scale[2] / 2 + 0.05;
+                        info.mass = physical.shapes[0].mass;
                     });
                     if (!info.carried) {
                         if (info.state === 'loading') info.state = 'loaded';
@@ -165,7 +201,6 @@ class WeaponMissile {
                 if (visual) removeVisual(visual);
                 if (info.visual === visual) info.visual = null;
                 const motor = !!flying.inputs['INPUT_POWER']; // a bomb has none
-                if (motor) flying.setInputTargetState('INPUT_POWER', 1);
                 const release = info.release;
                 const burn = info.burn;
                 const lifetime = info.lifetime;
@@ -173,7 +208,8 @@ class WeaponMissile {
                 const noseLength = info.noseLength;
                 let age = 0;
                 let colliding = false;
-                let burning = true;
+                let burning = motor;
+                let lit = false;
                 function flightStep(stepTime) {
                     if (flying.closed) {
                         AmmoAPI.unregisterPhysicsStepCallback(flightStep);
@@ -184,9 +220,14 @@ class WeaponMissile {
                         colliding = true;
                         setContactResponse(flying.getAmmoBody(), true);
                     }
+                    // The first of its kind may still be loading its controls: the motor waits for them.
+                    if (burning && !lit && motorReady(flying)) {
+                        lit = true;
+                        flying.setInputTargetState('INPUT_POWER', 1);
+                    }
                     if (burning && age >= burn) {
                         burning = false;
-                        if (motor) flying.setInputTargetState('INPUT_POWER', 0);
+                        flying.setInputTargetState('INPUT_POWER', 0);
                     }
                     const hit = colliding && hitFx !== null && missileImpact(flying, noseLength, hitFx, stepTime);
                     if (hit || age >= lifetime) {
@@ -221,12 +262,36 @@ class WeaponMissile {
         }
 
         function onAttachmentStateChange(value) {
-            const pressed = value >= 1;
+            const pressed = value > PRESSED;
             if (pressed && !info.triggerActive && info.rack) info.rack.press(getFrame().frame);
             info.triggerActive = pressed;
         }
 
+        /** Where the rack's next missile would hit if it was released now (WeaponSight); null: nowhere, or not this one. */
+        function predict(impact) {
+            if (!info.rack || !info.hitFx || (info.rack.nextSlot() || {}).id !== info.point.id) return null;
+            info.point.getTransformWS(tempObj);
+            predictedPos.copy(tempObj.position);
+            predictedVel.copy(info.point.getVel());
+            const flight = {stepTime: PREDICTION_STEP, lifetime: info.lifetime, armed: info.release};
+            nose.set(0, 0, 1).applyQuaternion(tempObj.quaternion);
+            return predictImpact(predictedPos, predictedVel, flight, fly, impact) ? (info.thrust > 0 ? 'rocket' : 'bomb') : null;
+        }
+
+        /** Its fins keep it pointing the way it flies: weight, drag, and thrust along its path. */
+        function fly(position, velocity, age, out) {
+            const speed = velocity.length();
+            const density = MATH.valueFromCurve(position.y, MATH.curves["densityByAlt"]);
+            const burning = info.thrust > 0 && age >= IGNITION && age < info.burn;
+            const along = (burning ? info.thrust : 0) - info.dragArea * density * speed * speed;
+            if (speed > 1) velocity.addScaledVector(velocity, along / info.mass * PREDICTION_STEP / speed);
+            else velocity.addScaledVector(nose, along / info.mass * PREDICTION_STEP);
+            velocity.y += (world.gravity - (burning ? BURN_DROP : 0)) * PREDICTION_STEP;
+            out.copy(position).addScaledVector(velocity, PREDICTION_STEP);
+        }
+
         this.call = {
+            predict: predict,
             applyHardpointOptions: applyHardpointOptions,
             onAttachmentStateChange: onAttachmentStateChange
         };

@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Weapon",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.711Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "cannon_naval_356mm",
+    "attachments": [
+      {
+        "attach": "WeaponCannon",
+        "options": {
+          "rate": 0.1,
+          "velocity": 820,
+          "barrels": [[-1.3, 0, 0], [1.3, 0, 0]],
+          "muzzle_fx": ["particles_muzzle_cannon"],
+          "muzzle_force": 1250,
+          "bullet": {
+            "mass": 680,
+            "duration": 100,
+            "caliber": 0.356,
+            "spread": 3,
+            "hit_fx": ["particles_hit_cannon"],
+            "blast_fx": ["particles_explosion_bomb"],
+            "drag": 0.9997,
+            "tracer_interval": 1,
+            "tracer_scale": 4,
+            "arming_time": 0.05
+          }
+        }
+      }
+    ]
+  }
+}

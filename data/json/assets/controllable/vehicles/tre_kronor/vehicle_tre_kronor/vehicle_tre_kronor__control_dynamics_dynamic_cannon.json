@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_tre_kronor__control_dynamics_dynamic_cannon",
+    "entry_id": "DYNAMIC_CANNON",
+    "file": "dynamic_tre_kronor_fire"
+  }
+}

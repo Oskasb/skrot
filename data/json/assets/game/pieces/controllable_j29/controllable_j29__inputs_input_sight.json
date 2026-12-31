@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceInput",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.713Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j29__inputs_input_sight",
+    "entry_id": "INPUT_SIGHT",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 40}
+  }
+}

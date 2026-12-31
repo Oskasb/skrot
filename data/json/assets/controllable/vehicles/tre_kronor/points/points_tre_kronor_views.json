@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.708Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_tre_kronor_views",
+    "items": [
+      "points_tre_kronor_views__crew_view_pilot",
+      "points_tre_kronor_views__crew_view_bridge",
+      "points_tre_kronor_views__view_guns_fore",
+      "points_tre_kronor_views__view_guns_aft"
+    ]
+  }
+}

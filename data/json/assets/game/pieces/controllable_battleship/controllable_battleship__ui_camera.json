@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.712Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_battleship__ui_camera",
+    "entry_id": "CAMERA",
+    "file": "ui_battleship_camera",
+    "layout": {"anchor": "top_left", "x": 20, "y": 20, "w": 420, "h": 74}
+  }
+}

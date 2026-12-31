@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.711Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_battleship_views__crew_view_pilot",
+    "entry_id": "CREW_VIEW_PILOT",
+    "pos": [0, 24, 5],
+    "rot": [0, 0, 0]
+  }
+}

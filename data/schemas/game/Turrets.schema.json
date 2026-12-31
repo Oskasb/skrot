@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ship Turrets",
+  "description": "The gun turrets of a ship (TurretControl), laid together on one aim: a compass bearing and an elevation over the horizon, moved by INPUT_YAW and INPUT_PITCH. A game:Piece names one in turrets. Angles in degrees.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "description": "",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "start": {
+          "type": "object",
+          "description": "The aim when the player takes the ship.",
+          "properties": {
+            "bearing": {"type": "number", "description": "From the bow, positive to port."},
+            "elevation": {"type": "number", "description": "Over the horizon."}
+          },
+          "required": ["bearing", "elevation"],
+          "additionalProperties": false
+        },
+        "stick": {
+          "type": "object",
+          "description": "How fast the aim moves at full stick, per second; finer near the middle.",
+          "properties": {
+            "train": {"type": "number", "description": "Bearing."},
+            "elevate": {"type": "number", "description": "Elevation."}
+          },
+          "required": ["train", "elevate"],
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "description": "Elevation the aim can have.",
+          "properties": {
+            "min": {"type": "number", "description": "Lowest."},
+            "max": {"type": "number", "description": "Highest."}
+          },
+          "required": ["min", "max"],
+          "additionalProperties": false
+        },
+        "turrets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "One turret.",
+            "properties": {
+              "hardpoint": {
+                "type": "string",
+                "description": "Point of its weapon, at the muzzles; blocked while the turret cannot bear."
+              },
+              "rest": {
+                "type": "number",
+                "description": "Where its guns point in the model, from the bow: 0 ahead, 180 astern."
+              },
+              "train": {
+                "type": "object",
+                "description": "The turning part.",
+                "properties": {
+                  "bone": {"type": "string"},
+                  "arc": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 180,
+                    "description": "To each side of rest."
+                  },
+                  "speed": {"type": "number", "exclusiveMinimum": 0, "description": "Per second."}
+                },
+                "required": ["bone", "arc", "speed"],
+                "additionalProperties": false
+              },
+              "elevate": {
+                "type": "object",
+                "description": "The guns.",
+                "properties": {
+                  "bone": {"type": "string"},
+                  "min": {"type": "number", "description": "Lowest, to the deck."},
+                  "max": {"type": "number", "description": "Highest, to the deck."},
+                  "speed": {"type": "number", "exclusiveMinimum": 0, "description": "Per second."}
+                },
+                "required": ["bone", "min", "max", "speed"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["hardpoint", "rest", "train", "elevate"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "start", "stick", "limits", "turrets"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

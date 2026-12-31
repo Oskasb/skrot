@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.711Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_battleship_hardpoints__hardpoint_fore_1",
+    "entry_id": "HARDPOINT_FORE_1",
+    "bone": "main_elev_1",
+    "pos": [1.25, -0.01, 14.28],
+    "rot": [0, 0, 0]
+  }
+}

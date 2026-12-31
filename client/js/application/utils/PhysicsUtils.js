@@ -303,7 +303,9 @@ function bodyForObj3dByParams(obj3d, params, bodyCb) {
 
 function applyActiveBulletForce(activeBullet, position, velocity, body) {
     tempVec.copy(velocity).multiplyScalar(activeBullet.info.mass)
-    AmmoAPI.applyForceAtPointToBody(tempVec, position, body)
+    const origin = body.getWorldTransform().getOrigin(); // the arm is from the body's centre
+    tempVec2.set(position.x - origin.x(), position.y - origin.y(), position.z - origin.z());
+    AmmoAPI.applyForceAtPointToBody(tempVec, tempVec2, body)
 }
 
 function registerBodyActivationCB(ptr, cb) {

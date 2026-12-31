@@ -451,6 +451,18 @@ iframe.ui_missile {
     color: #ecffdc;
 }
 
+/* The bomb sight toggle (WeaponSight). */
+iframe.ui_sight {
+    z-index: 100000;
+    bottom: 80em;
+    left: 190em;
+    width: 110em;
+    height: 110em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 iframe.ui_target {
     z-index: 100000;
     bottom: 80em;

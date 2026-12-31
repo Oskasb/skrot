@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.710Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_tre_kronor__ui_steer",
+    "entry_id": "STEER",
+    "file": "ui_sherman_steer",
+    "layout": {"anchor": "bottom_right", "x": 26, "y": 10, "w": 255, "h": 246}
+  }
+}

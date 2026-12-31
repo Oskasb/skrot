@@ -15,7 +15,8 @@
       "controllable_sherman__ui_throttle",
       "controllable_sherman__ui_cannon",
       "controllable_sherman__ui_camera",
-      "controllable_sherman__ui_exit"
+      "controllable_sherman__ui_exit",
+      "controllable_sherman__ui_sight"
     ],
     "inputs": [
       "controllable_sherman__inputs_input_roll",
@@ -23,7 +24,8 @@
       "controllable_sherman__inputs_input_yaw",
       "controllable_sherman__inputs_input_power",
       "controllable_sherman__inputs_input_cannon",
-      "controllable_sherman__inputs_input_exit"
+      "controllable_sherman__inputs_input_exit",
+      "controllable_sherman__inputs_input_sight"
     ],
     "controls": [
       "controllable_sherman__controls_controls_drive",

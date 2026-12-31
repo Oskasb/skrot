@@ -9,9 +9,8 @@ import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
 import "../../../Client.js";
-import {getPhysicsWorldConfig} from "../../../application/physics/PhysicsConfig.js";
-
-const worldCfg = getPhysicsWorldConfig();
+import {stepShell} from "./Ballistics.js";
+import {explode} from "./MissileImpact.js";
 
 const tempVec = new Vector3();
 const defaultHitFx = ["particles_hit_cannon"]
@@ -79,12 +78,8 @@ class ActiveBullet {
                 return;
             }
 
-            tempVec.set(0, worldCfg.gravity, 0);
-            tempVec.add(vel);
-            tempVec.multiplyScalar(stepTime);
-            vel.multiplyScalar(info.drag)
-            obj3d.scale.set(info.caliber, info.caliber, tempVec.length())
-            tempVec.add(obj3d.position);
+            stepShell(obj3d.position, vel, info.drag, stepTime, tempVec);
+            obj3d.scale.set(info.caliber, info.caliber, tempVec.distanceTo(obj3d.position))
             obj3d.lookAt(tempVec);
 
             if (info.age > info.armingTime) {
@@ -95,6 +90,7 @@ class ActiveBullet {
 
                     obj3d.up.copy(tempVec);
                     activateWorldEffects(obj3d, info.hit_fx)
+                    if (info.blast_fx) explode(obj3d.position, info.blast_fx);
                     callBodyActivation(rayHit.ptr)
                     const body = getBodyByPointer(rayHit.ptr);
                     if (body !== null) {
@@ -116,6 +112,7 @@ class ActiveBullet {
                 splashEvt.velocity.set(0, 1,0);
                 splashEvt.normal.set(0, 1,0);
                 evt.dispatch(ENUMS.Event.SPLASH_OCEAN, splashEvt)
+                if (info.blast_fx) explode(splashEvt.pos, info.blast_fx);
                 closeBullet()
             } else {
                 activatePhysicsProbe(obj3d.position)
@@ -129,6 +126,7 @@ class ActiveBullet {
             info.duration = bulletData.duration;
             info.caliber = bulletData.caliber || 0.1;
             info.hit_fx = bulletData.hit_fx || defaultHitFx;
+            info.blast_fx = bulletData.blast_fx || null;
             info.drag = bulletValue(bulletData, 'drag');
             info.tracerScale = bulletValue(bulletData, 'tracer_scale');
             info.armingTime = bulletValue(bulletData, 'arming_time');
@@ -178,6 +176,7 @@ function fireBullet(sourceObj3d, sourceVelV3, exitVelMPS, bulletData) {
 
 
 export {
+    bulletValue,
     ActiveBullet,
     fireBullet
 }

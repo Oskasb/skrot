@@ -8,8 +8,30 @@
     "id": "controllable_battleship",
     "label": "Battleship",
     "controllable": "vehicle_battleship",
-    "ui": [],
-    "inputs": [],
-    "controls": []
+    "ui": [
+      "controllable_battleship__ui_turrets",
+      "controllable_battleship__ui_steer",
+      "controllable_battleship__ui_throttle",
+      "controllable_battleship__ui_cannon",
+      "controllable_battleship__ui_camera",
+      "controllable_battleship__ui_sight"
+    ],
+    "inputs": [
+      "controllable_battleship__inputs_input_roll",
+      "controllable_battleship__inputs_input_pitch",
+      "controllable_battleship__inputs_input_yaw",
+      "controllable_battleship__inputs_input_power",
+      "controllable_battleship__inputs_input_cannon",
+      "controllable_battleship__inputs_input_sight"
+    ],
+    "controls": ["controllable_battleship__controls_controls_weapons"],
+    "ship": {"maxSpeed": 11, "maxTurn": 0.02},
+    "turrets": "turrets_battleship",
+    "hardpoints": [
+      {"point": "HARDPOINT_FORE_1", "file": "cannon_naval_356mm"},
+      {"point": "HARDPOINT_FORE_2", "file": "cannon_naval_356mm"},
+      {"point": "HARDPOINT_AFT_1", "file": "cannon_naval_356mm"},
+      {"point": "HARDPOINT_AFT_2", "file": "cannon_naval_356mm"}
+    ]
   }
 }

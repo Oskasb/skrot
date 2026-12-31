@@ -21,7 +21,8 @@
       "controllable_b52__ui_trim_yaw",
       "controllable_b52__ui_exit",
       "controllable_b52__ui_bomb",
-      "controllable_b52__ui_bomb_all"
+      "controllable_b52__ui_bomb_all",
+      "controllable_b52__ui_sight"
     ],
     "inputs": [
       "controllable_b52__inputs_input_roll",
@@ -34,7 +35,8 @@
       "controllable_b52__inputs_input_trim_yaw",
       "controllable_b52__inputs_input_exit",
       "controllable_b52__inputs_input_bomb",
-      "controllable_b52__inputs_input_bomb_all"
+      "controllable_b52__inputs_input_bomb_all",
+      "controllable_b52__inputs_input_sight"
     ],
     "controls": [
       "controllable_b52__controls_controls_flight",

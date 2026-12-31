@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.710Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_tre_kronor_camera__ui_camera",
+    "entry_id": "UI_CAMERA",
+    "ui": "DomControlButtonRow",
+    "html": "ui_cam_controls",
+    "class": "ui_cam_controls",
+    "selections": [
+      {
+        "sample": "PRESS",
+        "select": {"point": "CREW_VIEW_PILOT", "min": 30, "max": 8000, "init": 240},
+        "label": "Ship",
+        "call": "APPLY_CAMERA_SELECTION",
+        "init": true,
+        "keyAdd": "1"
+      },
+      {
+        "sample": "PRESS",
+        "select": {"point": "CREW_VIEW_BRIDGE", "min": 0.15, "max": 0.15, "init": 0.15},
+        "label": "Bridge",
+        "call": "APPLY_CAMERA_SELECTION",
+        "init": false,
+        "keyAdd": "2"
+      },
+      {
+        "sample": "PRESS",
+        "select": {"point": "VIEW_GUNS_FORE", "min": 12, "max": 2000, "init": 60},
+        "label": "Fore guns",
+        "call": "APPLY_CAMERA_SELECTION",
+        "init": false,
+        "keyAdd": "3"
+      },
+      {
+        "sample": "PRESS",
+        "select": {"point": "VIEW_GUNS_AFT", "min": 12, "max": 2000, "init": 60},
+        "label": "Aft guns",
+        "call": "APPLY_CAMERA_SELECTION",
+        "init": false,
+        "keyAdd": "4"
+      }
+    ],
+    "input_targets": []
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.712Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_battleship__ui_turrets",
+    "entry_id": "TURRETS",
+    "file": "ui_ship_turrets",
+    "layout": {"anchor": "bottom_left", "x": 13, "y": -26, "w": 266, "h": 263}
+  }
+}

@@ -24,7 +24,8 @@
       "controllable_f14__ui_target",
       "controllable_f14__ui_trim_pitch",
       "controllable_f14__ui_trim_yaw",
-      "controllable_f14__ui_exit"
+      "controllable_f14__ui_exit",
+      "controllable_f14__ui_sight"
     ],
     "inputs": [
       "controllable_f14__inputs_input_roll",
@@ -40,7 +41,8 @@
       "controllable_f14__inputs_input_target_select",
       "controllable_f14__inputs_input_trim_pitch",
       "controllable_f14__inputs_input_trim_yaw",
-      "controllable_f14__inputs_input_exit"
+      "controllable_f14__inputs_input_exit",
+      "controllable_f14__inputs_input_sight"
     ],
     "controls": [
       "controllable_f14__controls_controls_flight",

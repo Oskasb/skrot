@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceInput",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T23:20:56.712Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_battleship__inputs_input_yaw",
+    "entry_id": "INPUT_YAW",
+    "state": {"min": -1, "max": 1, "value": 0, "speed": 4}
+  }
+}
