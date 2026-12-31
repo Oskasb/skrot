@@ -65,6 +65,11 @@ class DomControlButtonRow {
 
         function setupListeners() {
             const container = htmlElement.call.getChildElement('row_container')
+            // Several rows (vehicles:UiElement rows): filled from the left, the top row first.
+            if (statusMap['rows'] > 1) {
+                addElementClass(container, 'button_rows');
+                container.style.gridTemplateColumns = 'repeat(' + Math.ceil(statusMap['selections'].length / statusMap['rows']) + ', auto)';
+            }
 
             console.log("statusMap", statusMap);
 

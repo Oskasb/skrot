@@ -133,6 +133,13 @@ div.button_row_container {
     transform-origin: 50% 50%;
 }
 
+div.button_rows {
+    display: inline-grid;
+    justify-content: start;
+    align-content: start;
+    row-gap: 0.5em;
+}
+
 div.row_button_surface {
     position: relative;
     left: 0.1em;

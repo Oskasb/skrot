@@ -22,6 +22,7 @@ class PieceInput {
 
         if (selections.length) {
             statusMap['selections'] = selections;
+            statusMap['rows'] = json['rows'] || 1;
         }
 
         // Auto trim (DomTrim): settings, plus the status it follows and the pausing input read each frame in update().

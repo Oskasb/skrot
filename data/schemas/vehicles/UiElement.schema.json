@@ -27,6 +27,12 @@
         "class": {
           "type": "string"
         },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "Rows the buttons of a DomControlButtonRow are laid out in, filled from the left with the top row first. Default 1."
+        },
         "selections": {
           "type": "array",
           "items": {

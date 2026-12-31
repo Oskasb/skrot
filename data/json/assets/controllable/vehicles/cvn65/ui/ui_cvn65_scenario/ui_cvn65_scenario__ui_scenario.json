@@ -10,6 +10,7 @@
     "ui": "DomControlButtonRow",
     "html": "ui_cam_controls",
     "class": "ui_scenario_cvn65",
+    "rows": 2,
     "selections": [
       {
         "sample": "PRESS",
@@ -21,7 +22,7 @@
       {
         "sample": "PRESS",
         "select": "scenario_solo_f14",
-        "label": " F14 OCEAN",
+        "label": "F14 OCEAN",
         "call": "APPLY_SCENARIO",
         "init": false
       },
