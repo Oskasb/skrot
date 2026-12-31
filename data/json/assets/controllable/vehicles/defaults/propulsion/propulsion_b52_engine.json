@@ -1,15 +1,21 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Propulsion",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-21T15:16:00.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "propulsion_b52_engine",
     "type": "jet",
-    "force": 80000
+    "force": 75600,
+    "envelope": {
+      "military": 1,
+      "idleThrust": 0.06,
+      "militaryThrust": 75600,
+      "exhaust": {"dry": "particles_jet_exhaust_turbofan"},
+      "idle": {"light": 0.03, "brightness": 0.6, "length": 0.6, "rate": 0.6},
+      "dry": {"light": 0.3, "brightness": 1, "length": 1, "rate": 1},
+      "afterburner": []
+    }
   }
 }

@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Propulsion",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T16:02:45.395Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "propulsion_j35_engine",
+    "type": "jet",
+    "force": 77300,
+    "envelope": {
+      "military": 0.7,
+      "idleThrust": 0.05,
+      "militaryThrust": 57300,
+      "exhaust": {
+        "dry": "particles_jet_exhaust_dry",
+        "afterburner": "particles_jet_exhaust_afterburner"
+      },
+      "idle": {"light": 0.04, "brightness": 0.3, "length": 0.6, "rate": 0.6},
+      "dry": {"light": 0.3, "brightness": 0.95, "length": 1, "rate": 1},
+      "afterburner": [
+        {
+          "label": "AB 1",
+          "thrust": 64000,
+          "feedback": {"light": 0.6, "brightness": 0.65, "length": 0.7, "rate": 0.8}
+        },
+        {
+          "label": "AB 2",
+          "thrust": 70600,
+          "feedback": {"light": 0.8, "brightness": 0.95, "length": 0.95, "rate": 1}
+        },
+        {
+          "label": "AB 3",
+          "thrust": 77300,
+          "feedback": {"light": 1, "brightness": 1.25, "length": 1.2, "rate": 1.2}
+        }
+      ]
+    }
+  }
+}

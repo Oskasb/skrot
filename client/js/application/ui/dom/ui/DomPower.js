@@ -72,12 +72,11 @@ class DomPower {
             engineState(envelope, statusMap['INPUT_POWER'], targetState);
             for (let i = 0; i < bands.length; i++) bands[i].classList.toggle('active', i === targetState.stage);
             targetLabel.textContent = targetState.label;
-            let text = '';
-            for (const key in engines) {
-                const st = engines[key].state;
-                if (st) text += (text ? ' ' : '') + key.replace('ENGINE_', '') + ' ' + st.label;
-            }
-            enginesLabel.textContent = text;
+            const states = Object.keys(engines).filter((key) => engines[key].state);
+            // Each engine by name; more than two do not fit on the line, so then only the states they are in.
+            enginesLabel.textContent = states.length > 2 ?
+                [...new Set(states.map((key) => engines[key].state.label))].join(' ') :
+                states.map((key) => key.replace('ENGINE_', '') + ' ' + engines[key].state.label).join(' ');
         }
 
         // The lever's range (drag axis Y min..max): 0..1 for a throttle, -1..1 for one that also reverses.

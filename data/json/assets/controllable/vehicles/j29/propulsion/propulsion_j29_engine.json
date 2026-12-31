@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Propulsion",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T16:02:45.394Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "propulsion_j29_engine",
+    "type": "jet",
+    "force": 27600,
+    "envelope": {
+      "military": 0.8,
+      "idleThrust": 0.05,
+      "militaryThrust": 21100,
+      "exhaust": {
+        "dry": "particles_jet_exhaust_dry",
+        "afterburner": "particles_jet_exhaust_afterburner"
+      },
+      "idle": {"light": 0.03, "brightness": 0.25, "length": 0.5, "rate": 0.5},
+      "dry": {"light": 0.25, "brightness": 0.7, "length": 0.7, "rate": 0.8},
+      "afterburner": [
+        {
+          "label": "AB",
+          "thrust": 27600,
+          "feedback": {"light": 0.8, "brightness": 0.85, "length": 0.75, "rate": 0.9}
+        }
+      ]
+    }
+  }
+}

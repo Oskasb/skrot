@@ -3,7 +3,7 @@
 // The engine's control dynamic (e.g. DYNAMIC_ENGINE_L) carries the spooled throttle position 0..1. Below
 // `military` the engine runs dry: thrust and feedback blend from idle to military. The throttle range above military
 // is split evenly into the afterburner stages; each stage is a detent with its own thrust and feedback (no blending
-// between stages, as zones light one after another).
+// between stages, as zones light one after another). An engine without an afterburner has no stages and military at 1.
 //
 // One state per engine drives everything that shows it: thrust (ControllableForceProcessor), the exhaust particles
 // (emitter brightness / length / rate on the engine point, see ParticleNodes) and the engine lamps (LightTexture
@@ -32,8 +32,8 @@ function engineState(envelope, throttle, out = {}) {
 	out.throttle = t;
 	const mil = envelope.military;
 	const stages = envelope.afterburner;
-	if (t <= mil) {
-		const dry = t / mil;
+	if (t <= mil || !stages.length) {
+		const dry = Math.min(1, t / mil);
 		const a = envelope.idle, b = envelope.dry;
 		out.stage = 0;
 		out.dry = dry;

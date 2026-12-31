@@ -7,7 +7,7 @@
   "data": {
     "id": "dynamic_f14_engine_l",
     "dynamic": "ENGINE_L",
-    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.1},
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.15},
     "targets": [
       {
         "joints": [

@@ -1,22 +1,13 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Dynamic",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-21T15:16:00.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T15:16:00.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "dynamic_b52_engine_g",
     "dynamic": "ENGINE_G",
     "state": {"min": 0, "max": 1, "value": 0, "speed": 0.1},
-    "targets": [
-      {
-        "emitters": [
-          {"point": "ENGINE_G", "particles": ["particles_jet_exhaust"]}
-        ]
-      }
-    ]
+    "targets": []
   }
 }

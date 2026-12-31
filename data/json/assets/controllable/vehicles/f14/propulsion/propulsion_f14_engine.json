@@ -7,11 +7,11 @@
   "data": {
     "id": "propulsion_f14_engine",
     "type": "jet",
-    "force": 93000,
+    "force": 119900,
     "envelope": {
       "military": 0.7,
       "idleThrust": 0.06,
-      "militaryThrust": 54700,
+      "militaryThrust": 72700,
       "exhaust": {
         "dry": "particles_jet_exhaust_dry",
         "afterburner": "particles_jet_exhaust_afterburner"
@@ -21,27 +21,27 @@
       "afterburner": [
         {
           "label": "AB 1",
-          "thrust": 62300,
+          "thrust": 82100,
           "feedback": {"light": 0.55, "brightness": 0.55, "length": 0.6, "rate": 0.7}
         },
         {
           "label": "AB 2",
-          "thrust": 69900,
+          "thrust": 91600,
           "feedback": {"light": 0.65, "brightness": 0.75, "length": 0.75, "rate": 0.85}
         },
         {
           "label": "AB 3",
-          "thrust": 77600,
+          "thrust": 101000,
           "feedback": {"light": 0.75, "brightness": 0.95, "length": 0.9, "rate": 1}
         },
         {
           "label": "AB 4",
-          "thrust": 85300,
+          "thrust": 110500,
           "feedback": {"light": 0.87, "brightness": 1.15, "length": 1.1, "rate": 1.15}
         },
         {
           "label": "AB 5",
-          "thrust": 92900,
+          "thrust": 119900,
           "feedback": {"light": 1, "brightness": 1.35, "length": 1.3, "rate": 1.3}
         }
       ]

@@ -53,9 +53,8 @@
         "dry": {"$ref": "#/$defs/feedback", "description": "Feedback at military power."},
         "afterburner": {
           "type": "array",
-          "minItems": 1,
           "maxItems": 9,
-          "description": "Afterburner stages in order of the throttle detents.",
+          "description": "Afterburner stages in order of the throttle detents. Empty for an engine without an afterburner, with military at 1.",
           "items": {
             "type": "object",
             "properties": {

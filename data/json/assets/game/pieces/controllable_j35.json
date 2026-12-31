@@ -33,7 +33,7 @@
       "controllable_j35__controls_controls_gear",
       "controllable_j35__controls_controls_weapons"
     ],
-    "propulsion": [{"point": "ENGINE_A", "file": "propulsion_jet_engine"}],
+    "propulsion": [{"point": "ENGINE_A", "file": "propulsion_j35_engine"}],
     "surfaces": [
       {"point": "STABILISER", "file": "surface_wing"},
       {"point": "AEILRON_L", "file": "surface_tail"},

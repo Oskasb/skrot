@@ -41,7 +41,7 @@
       "controllable_j29__controls_controls_brake",
       "controllable_j29__controls_controls_trim"
     ],
-    "propulsion": [{"point": "ENGINE_A", "file": "propulsion_jet_engine"}],
+    "propulsion": [{"point": "ENGINE_A", "file": "propulsion_j29_engine"}],
     "surfaces": [
       {"point": "STABILISER", "file": "surface_wing"},
       {"point": "AEILRON_L", "file": "surface_tail"},
