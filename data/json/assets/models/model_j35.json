@@ -1,19 +1,16 @@
 {
   "_meta": {
     "$schema": "urn:skrot:models:Model",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-02-21T12:12:28.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T12:12:28.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "model_j35",
     "assets": [
-      {"file":"j35_fuselage",         "material": "material_plane_opaque_shadow"},
-      {"file":"j35_surfaces",         "material": "material_plane_opaque"},
-      {"file":"j35_cockpit",          "material": "material_plane_opaque"},
-      {"file":"j35_canopy",           "material": "material_f14_glass"}
+      {"file": "j35_fuselage", "material": "material_plane_opaque_shadow"},
+      {"file": "j35_surfaces", "material": "material_plane_opaque"},
+      {"file": "j35_cockpit", "material": "material_j35_cockpit"},
+      {"file": "j35_canopy", "material": "material_f14_glass"}
     ],
     "skeleton_file": "j35_fuselage",
     "rotation": [0, 0, 0],

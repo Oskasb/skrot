@@ -64,6 +64,7 @@
       {"point": "HARDPOINT_ROCKET_6", "file": "missile_rocket_18cm"},
       {"point": "HARDPOINT_ROCKET_7", "file": "missile_rocket_18cm"},
       {"point": "HARDPOINT_ROCKET_8", "file": "missile_rocket_18cm"}
-    ]
+    ],
+    "instruments": "instruments_j29"
   }
 }

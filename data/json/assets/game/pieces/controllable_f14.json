@@ -70,6 +70,7 @@
       {"point": "HARDPOINT_MISSILE_5", "file": "missile_aim54"},
       {"point": "HARDPOINT_MISSILE_6", "file": "missile_aim54"}
     ],
-    "lightTexture": "light_texture_f14"
+    "lightTexture": "light_texture_f14",
+    "instruments": "instruments_f14"
   }
 }

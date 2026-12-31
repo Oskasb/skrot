@@ -1,0 +1,101 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Instruments",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T18:20:41.048Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "instruments_f14",
+    "parts": [
+      {
+        "bone": "airspeed",
+        "sample": "speed",
+        "scale": 1.94384,
+        "curve": [
+          [0, 0],
+          [100, 44],
+          [150, 90],
+          [200, 132],
+          [300, 176],
+          [400, 224],
+          [500, 253],
+          [600, 278],
+          [700, 306],
+          [800, 334]
+        ],
+        "factor": -1,
+        "rotate": "x",
+        "lag": 0.15
+      },
+      {
+        "bone": "climb",
+        "sample": "climb_rate",
+        "scale": 0.19685,
+        "curve": [
+          [-6, -178],
+          [-4, -129],
+          [-2, -85],
+          [-1, -45],
+          [0, 0],
+          [1, 45],
+          [2, 77],
+          [4, 120],
+          [6, 178]
+        ],
+        "factor": -1,
+        "rotate": "x",
+        "lag": 0.4
+      },
+      {
+        "bone": "acceleration",
+        "sample": "g",
+        "curve": [[-3, -86], [1, 0], [5, 90], [9, 174]],
+        "factor": -1,
+        "rotate": "x",
+        "lag": 0.1
+      },
+      {"bone": "altimeter", "sample": "altitude", "scale": 3.28084, "factor": -0.36, "rotate": "x"},
+      {
+        "bone": "ground_alt",
+        "sample": "radar_altitude",
+        "scale": 3.28084,
+        "curve": [
+          [0, 0],
+          [50, 37],
+          [100, 77],
+          [150, 99],
+          [250, 121],
+          [400, 148],
+          [600, 183],
+          [1000, 220],
+          [2000, 267],
+          [3000, 293],
+          [5000, 321],
+          [6000, 335]
+        ],
+        "factor": -1,
+        "rotate": "x",
+        "lag": 0.2
+      },
+      {"bone": "gyro_roll", "sample": "roll", "factor": -1, "rotate": "x"},
+      {"bone": "gyro_pitch", "sample": "pitch", "rotate": "x"},
+      {"bone": "gyro_compass", "sample": "heading", "factor": -1, "rotate": "x"},
+      {"bone": "compass_2", "sample": "heading", "rotate": "x", "lag": 0.3},
+      {
+        "bone": "turn_quality",
+        "sample": "slip",
+        "curve": [[-12, 0.15], [0, 0], [12, -0.15]],
+        "move": "z",
+        "lag": 0.15
+      },
+      {"bone": "stick_roll", "input": "INPUT_ROLL", "factor": 12, "rotate": "x", "lag": 0.06},
+      {"bone": "stick_pitch", "input": "INPUT_PITCH", "factor": 12, "rotate": "x", "lag": 0.06},
+      {"bone": "throttle_l", "input": "INPUT_POWER", "factor": -46, "rotate": "x", "lag": 0.06},
+      {"bone": "throttle_r", "input": "INPUT_POWER", "factor": -46, "rotate": "x", "lag": 0.06},
+      {"bone": "pedal_l", "input": "INPUT_YAW", "factor": 20, "rotate": "x", "lag": 0.06},
+      {"bone": "pedal_r", "input": "INPUT_YAW", "factor": 20, "rotate": "x", "lag": 0.06},
+      {"bone": "flaps_lever", "dynamic": "DYNAMIC_FLAP_L", "factor": 34, "rotate": "x"},
+      {"bone": "hook_lever", "dynamic": "DYNAMIC_HOOK", "factor": 34, "rotate": "x"}
+    ]
+  }
+}

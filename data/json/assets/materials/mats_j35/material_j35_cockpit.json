@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:materials:Material",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T18:14:41.187Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_j35_cockpit",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      {"slot": "map", "tx": "texture_j29_details"},
+      {"slot": "normalMap", "tx": "texture_plane_atlas_normal"},
+      {"slot": "metalnessMap", "tx": "texture_plane_atlas_metalness"},
+      {"slot": "roughnessMap", "tx": "texture_plane_atlas_roughness"}
+    ],
+    "settings": {"metalness": 1.2, "roughness": 0.9}
+  }
+}

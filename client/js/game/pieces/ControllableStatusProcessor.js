@@ -116,6 +116,7 @@ class ControllableStatusProcessor {
 
         function updateControllableStatus() {
             processControllableStatus(controllable)
+            if (controllable.instruments) controllable.instruments.update();
         }
 
         ThreeAPI.addPrerenderCallback(updateControllableStatus)

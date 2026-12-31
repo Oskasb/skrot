@@ -9,6 +9,7 @@ import {PieceSurface} from "../controls/PieceSurface.js";
 import {ControllableStatusProcessor} from "./ControllableStatusProcessor.js";
 import {PieceHardpoint} from "../controls/PieceHardpoint.js";
 import {PieceLightTexture} from "./PieceLightTexture.js";
+import {PieceInstruments} from "./PieceInstruments.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
@@ -35,6 +36,7 @@ class ControllablePiece {
         this.forceProcessor = new ControllableForceProcessor(this);
         this.statusProcessor = null;
         this.lights = null;
+        this.instruments = null;
         this.closed = false;
     }
 
@@ -105,6 +107,7 @@ class ControllablePiece {
             _this.assetInstance = assetInstance;
             _this.statusProcessor = new ControllableStatusProcessor(_this);
             _this.startLights();
+            _this.startInstruments();
             activePieces.push(_this);
             callback(_this)
         }
@@ -294,6 +297,15 @@ class ControllablePiece {
             this.lights.dispose();
             this.lights = null;
         }
+    }
+
+    /** The cockpit's needles and controls (game:Instruments, the Piece doc's instruments); pieces without one skip it. */
+    startInstruments() {
+        this.instruments = null;
+        if (!this.json['instruments']) return;
+        loadDoc(this.json['instruments'], (instruments) => {
+            if (!this.closed) this.instruments = new PieceInstruments(this, instruments);
+        });
     }
 
     getInputState(id) {
