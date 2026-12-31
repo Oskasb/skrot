@@ -17,6 +17,8 @@
       "controllable_j35__ui_cannon",
       "controllable_j35__ui_camera",
       "controllable_j35__ui_status",
+      "controllable_j35__ui_trim_pitch",
+      "controllable_j35__ui_trim_yaw",
       "controllable_j35__ui_exit"
     ],
     "inputs": [
@@ -26,12 +28,15 @@
       "controllable_j35__inputs_input_gear",
       "controllable_j35__inputs_input_power",
       "controllable_j35__inputs_input_cannon",
+      "controllable_j35__inputs_input_trim_pitch",
+      "controllable_j35__inputs_input_trim_yaw",
       "controllable_j35__inputs_input_exit"
     ],
     "controls": [
       "controllable_j35__controls_controls_flight",
       "controllable_j35__controls_controls_gear",
-      "controllable_j35__controls_controls_weapons"
+      "controllable_j35__controls_controls_weapons",
+      "controllable_j35__controls_controls_trim"
     ],
     "propulsion": [{"point": "ENGINE_A", "file": "propulsion_j35_engine"}],
     "surfaces": [

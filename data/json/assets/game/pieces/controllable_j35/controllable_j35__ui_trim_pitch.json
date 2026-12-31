@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T16:56:40.074Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j35__ui_trim_pitch",
+    "entry_id": "TRIM_PITCH",
+    "file": "ui_j35_trim_pitch"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceControl",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T16:56:40.074Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j35__controls_controls_trim",
+    "entry_id": "CONTROLS_TRIM",
+    "file": "controls_trim"
+  }
+}
