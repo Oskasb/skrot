@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T18:06:46.953Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_b52_bombs__hardpoint_bomb_96",
+    "entry_id": "HARDPOINT_BOMB_96",
+    "pos": [-0.75, -0.5, 3.6],
+    "rot": [0, 0, 0]
+  }
+}
