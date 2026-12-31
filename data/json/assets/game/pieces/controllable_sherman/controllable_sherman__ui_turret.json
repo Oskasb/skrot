@@ -1,15 +1,13 @@
 {
   "_meta": {
     "$schema": "urn:skrot:game:PieceUi",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2026-12-31T15:00:00.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T15:00:00.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "controllable_sherman__ui_turret",
     "entry_id": "TURRET",
-    "file": "ui_sherman_turret"
+    "file": "ui_sherman_turret",
+    "layout": {"anchor": "bottom_right", "x": 760, "y": -45, "w": 266, "h": 263}
   }
 }

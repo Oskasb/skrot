@@ -1,15 +1,13 @@
 {
   "_meta": {
     "$schema": "urn:skrot:game:PieceUi",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2026-12-31T15:00:00.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T15:00:00.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "controllable_sherman__ui_throttle",
     "entry_id": "THROTTLE",
-    "file": "ui_sherman_throttle"
+    "file": "ui_sherman_throttle",
+    "layout": {"anchor": "bottom_center", "x": 217, "y": 16, "w": 84, "h": 260}
   }
 }

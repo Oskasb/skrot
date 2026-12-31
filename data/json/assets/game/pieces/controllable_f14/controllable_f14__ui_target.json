@@ -8,6 +8,6 @@
     "id": "controllable_f14__ui_target",
     "entry_id": "TARGET",
     "file": "ui_f14_target",
-    "layout": {"anchor": "bottom_left", "x": 132, "y": 204, "w": 97, "h": 95}
+    "layout": {"anchor": "bottom_left", "x": 15, "y": 192, "w": 97, "h": 95}
   }
 }
