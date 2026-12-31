@@ -28,6 +28,15 @@
           "required": ["distance", "speedKnots", "inputs"],
           "additionalProperties": false
         },
+        "escort": {
+          "description": "Only in scenario_start: a ship that sails with the host carrier, in every scenario (EscortControl.js).",
+          "type": "object",
+          "properties": {
+            "station": {"$ref": "urn:skrot:shared:Vec3", "description": "Its place in the carrier's axes, m: x to port, z ahead; y is the height of its origin when it is put there."}
+          },
+          "required": ["station"],
+          "additionalProperties": false
+        },
         "auto_launch": {"type": "boolean"},
         "point": {"type": "string"},
         "status": {

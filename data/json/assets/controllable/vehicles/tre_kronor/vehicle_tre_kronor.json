@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Vehicle",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:02:58.704Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_tre_kronor",
+    "model": "model_tre_kronor",
+    "physical": "physical_tre_kronor",
+    "points": [],
+    "control_dynamics": ["vehicle_tre_kronor__control_dynamics_dynamic_radars"]
+  }
+}

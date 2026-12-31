@@ -20,6 +20,7 @@ import {PlayerCamera} from "./game/player/PlayerCamera.js";
 import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
 import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/RenderConfig.js";
 import {CarrierControl, getCarrierControl} from "./game/player/CarrierControl.js";
+import {EscortControl} from "./game/player/EscortControl.js";
 import {VehicleBoarding} from "./game/player/VehicleBoarding.js";
 import {keepPiecesOnGround} from "./game/pieces/PieceGround.js";
 import {resetSites} from "./game/world/sites/SiteSystem.js";
@@ -78,6 +79,21 @@ let tickTO;
 let startHost = null;
 let hostReady = false;
 
+// The ships that sail with the carrier, through every scenario: the start scenario's controllables with an escort station.
+let escorts = [];
+
+function spawnEscorts(carrier) {
+    for (const escort of escorts) {
+        const pos = [carrier.getPos().x + 1000, 0, carrier.getPos().z]; // clear of the carrier until it is put on station
+        getGameWorld().call.loadGamePiece(escort.id, function(ship) {
+            if (carrier.closed) return ship.closeControllablePiece();
+            ship.isEscort = true;
+            ship.addToScene();
+            new EscortControl(ship, carrier, escort.escort.station);
+        }, pos, HOST_DEFAULT.rot);
+    }
+}
+
 function spawnHost(host) {
     startHost = host;
     enterState('Loading the carrier');
@@ -86,6 +102,7 @@ function spawnHost(host) {
         new CarrierControl(boat).call.playerControl(true);
         hostReady = true;
         enterState('Ready');
+        spawnEscorts(boat);
     }, host.pos, host.rot || HOST_DEFAULT.rot);
 }
 
@@ -128,6 +145,7 @@ function startGameWorld() {
         spawned = true;
         const host = scenario && scenario['controllables'] && scenario['controllables'][0];
         if (host && host.id && host.pos) {
+            escorts = scenario['controllables'].filter((cfg) => cfg.escort);
             spawnHost(host);
         } else {
             console.warn(START_SCENARIO + ' has no host controllable with a position: using the default');

@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:02:58.704Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_tre_kronor",
+    "label": "Tre Kronor",
+    "controllable": "vehicle_tre_kronor",
+    "ui": [],
+    "inputs": [],
+    "controls": []
+  }
+}

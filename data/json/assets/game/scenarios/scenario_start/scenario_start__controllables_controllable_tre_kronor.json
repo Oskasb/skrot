@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:02:58.704Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_start__controllables_controllable_tre_kronor",
+    "entry_id": "controllable_tre_kronor",
+    "escort": {"station": [-260, 0, 40]},
+    "auto_launch": false
+  }
+}

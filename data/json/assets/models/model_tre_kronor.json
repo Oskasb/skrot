@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:02:58.704Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_tre_kronor",
+    "assets": [{"file": "tre_kronor", "material": "material_tre_kronor"}],
+    "skeleton_file": "tre_kronor",
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

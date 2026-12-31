@@ -6,7 +6,10 @@
   },
   "data": {
     "id": "scenario_start",
-    "controllables": ["scenario_start__controllables_controllable_enterprise"],
+    "controllables": [
+      "scenario_start__controllables_controllable_enterprise",
+      "scenario_start__controllables_controllable_tre_kronor"
+    ],
     "terrain": false,
     "keep_ui": true
   }

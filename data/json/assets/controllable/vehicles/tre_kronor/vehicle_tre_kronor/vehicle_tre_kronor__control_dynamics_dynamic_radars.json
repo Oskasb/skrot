@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:02:58.704Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_tre_kronor__control_dynamics_dynamic_radars",
+    "entry_id": "DYNAMIC_RADARS",
+    "file": "dynamic_tre_kronor_radars"
+  }
+}

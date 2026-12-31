@@ -361,7 +361,7 @@ class GameScenario {
             }
         }
 
-        // Everything but the carrier goes: also what came with the pieces (drivers, missiles in flight). The piece the
+        // Everything but the carrier and its escort goes: also what came with the pieces (drivers, missiles in flight). The piece the
         // player is in, and its driver with it, only when the player has another.
         function close() {
             closed = true;
@@ -372,7 +372,7 @@ class GameScenario {
             pieces.length = 0;
             const playerPiece = getGamePlayer().call.getPlayerControllable();
             for (const piece of [...activePieces]) {
-                if (piece === hostPiece || (playerPiece && piece === playerPiece.driver)) continue;
+                if (piece === hostPiece || piece.isEscort || (playerPiece && piece === playerPiece.driver)) continue;
                 if (piece === playerPiece) leftBehind.push(piece);
                 else piece.closeControllablePiece();
             }

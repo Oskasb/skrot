@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:02:58.704Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_tre_kronor_radars",
+    "dynamic": "RADARS",
+    "state": {"min": 0, "max": 999999999, "value": 0, "speed": 99},
+    "sample": {"status": "RADAR_SPIN"},
+    "targets": [
+      {
+        "joints": [
+          {"bone": "radar", "call": "setBoneRotation", "args": ["rotateY"], "factor": 1.6},
+          {
+            "bone": "parabolic_antenna",
+            "call": "setBoneRotation",
+            "args": ["rotateY"],
+            "factor": -0.6
+          }
+        ]
+      }
+    ]
+  }
+}
