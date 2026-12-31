@@ -36,6 +36,9 @@ class PieceInput {
         if (json['labels']) {
             statusMap['labels'] = json['labels'];
         }
+        if (json['styles']) {
+            statusMap['styles'] = json['styles'];
+        }
 
         for (let i = 0; i < inputTargets.length; i++) {
             statusMap[inputTargets[i].sample] = inputTargets[i].init || 0;

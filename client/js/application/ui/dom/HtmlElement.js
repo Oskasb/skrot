@@ -2,7 +2,7 @@ import {updateKeyState} from "../input/KeyboardState.js";
 import {getSetting} from "../../utils/StatusUtils.js";
 import {MATH} from "../../MATH.js";
 import {uiTiming} from "../config/UiConfig.js";
-import {addClickFunction, applyWidgetLabels, applyWidgetLayout, buildCssTransform, createDivElement, createIframeElement, removeIframeElement, getElementById, removeElement, removeElementChildren, rootFontSize} from "./DomUtils.js";
+import {addClickFunction, applyWidgetLabels, applyWidgetLayout, applyWidgetStyles, buildCssTransform, createDivElement, createIframeElement, removeIframeElement, getElementById, removeElement, removeElementChildren, rootFontSize} from "./DomUtils.js";
 
 let index = 0;
 
@@ -339,6 +339,8 @@ class HtmlElement {
 
             // The piece's own texts for this widget (game:PieceUi labels), before the widget reads its elements.
             if (statusMap && statusMap.labels) applyWidgetLabels(iframeDocument, statusMap.labels);
+            // ... and its styling of the widget's inner elements (game:PieceUi styles).
+            if (statusMap && statusMap.styles) applyWidgetStyles(iframeDocument, statusMap.styles);
 
             if (typeof (readyCb) === 'function') {
                 readyCb(this);

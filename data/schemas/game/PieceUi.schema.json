@@ -5,39 +5,358 @@
   "$comment": "Generated from 35 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
-    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "_meta": {
+      "$ref": "urn:skrot:shared:Meta"
+    },
     "data": {
       "type": "object",
       "properties": {
-        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "id": {
+          "$ref": "urn:skrot:shared:DataId"
+        },
         "entry_id": {
           "description": "The entry's id in its list (its \"id\" before it became a document).",
           "type": "string"
         },
-        "file": {"type": "string", "$refSchema": "urn:skrot:vehicles:Ui"},
+        "file": {
+          "type": "string",
+          "$refSchema": "urn:skrot:vehicles:Ui"
+        },
         "layout": {
           "type": "object",
           "description": "Where this piece puts the widget on screen (made in the UI design tool, /ui). Without it the widget's CSS class (html/css/base.css) places it. Units: the widget's em, 1/900 of the short side of the screen.",
           "properties": {
-            "anchor": {"type": "string", "enum": ["top_left", "top_center", "top_right", "mid_left", "center", "mid_right", "bottom_left", "bottom_center", "bottom_right"], "description": "The screen edge or corner the widget is placed from."},
-            "x": {"type": "number", "description": "In from the anchored left / right edge; for a centre anchor, off the centre (positive right)."},
-            "y": {"type": "number", "description": "In from the anchored top / bottom edge; for a mid anchor, off the middle (positive down)."},
-            "w": {"type": "number", "exclusiveMinimum": 0, "description": "Width."},
-            "h": {"type": "number", "exclusiveMinimum": 0, "description": "Height."}
+            "anchor": {
+              "type": "string",
+              "enum": [
+                "top_left",
+                "top_center",
+                "top_right",
+                "mid_left",
+                "center",
+                "mid_right",
+                "bottom_left",
+                "bottom_center",
+                "bottom_right"
+              ],
+              "description": "The screen edge or corner the widget is placed from."
+            },
+            "x": {
+              "type": "number",
+              "description": "In from the anchored left / right edge; for a centre anchor, off the centre (positive right)."
+            },
+            "y": {
+              "type": "number",
+              "description": "In from the anchored top / bottom edge; for a mid anchor, off the middle (positive down)."
+            },
+            "w": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Width."
+            },
+            "h": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Height."
+            }
           },
-          "required": ["anchor", "x", "y", "w", "h"],
+          "required": [
+            "anchor",
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
           "additionalProperties": false
         },
         "labels": {
           "type": "object",
           "description": "This piece's texts for the widget: slot -> text. Slots are the template's [data-label] elements (title, and alt / ias / ... on the flight status), and button_<i> for the buttons of a button row.",
-          "additionalProperties": {"type": "string"}
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styles": {
+          "type": "object",
+          "description": "This piece's styling of the elements inside the widget (made in the UI design tool's Details): CSS selector -> properties. Injected into the widget's page as !important rules, so they win over the template's stylesheets; elements the widget makes later (row buttons) get them too. Not offered: transform, which the widgets animate. A property the widget's code sets on an element (lever marks, stick knobs) is frozen by a style here.",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^{};<>]+$",
+            "description": "A CSS selector inside the widget's page: #id, [data-label=\"slot\"], or a path from an element with an id (#row_container > div:nth-of-type(2))."
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/style"
+          }
         }
       },
-      "required": ["id", "entry_id", "file"],
+      "required": [
+        "id",
+        "entry_id",
+        "file"
+      ],
       "additionalProperties": false
     }
   },
-  "required": ["_meta", "data"],
-  "additionalProperties": false
+  "required": [
+    "_meta",
+    "data"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "style": {
+      "type": "object",
+      "description": "CSS properties of one element (kebab-case names, CSS values). Each property's $comment names its group in the UI design tool: layout, box or text.",
+      "properties": {
+        "display": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "position": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "left": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "top": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "right": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "bottom": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "width": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "height": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "min-width": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "min-height": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "max-width": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "max-height": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "margin": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "padding": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "flex-direction": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "justify-content": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "align-items": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "gap": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "z-index": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "overflow": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: layout"
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "background-color": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "border": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "border-color": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "border-width": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "border-style": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "border-radius": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "box-shadow": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "opacity": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "visibility": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: box"
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "font-family": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "font-size": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "font-weight": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "font-style": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "line-height": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "letter-spacing": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "text-align": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "text-transform": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "text-shadow": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        },
+        "white-space": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^[^{};<>]*$",
+          "$comment": "group: text"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }

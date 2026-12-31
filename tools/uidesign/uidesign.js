@@ -15,13 +15,14 @@ import { MATH } from '../../client/js/application/MATH.js';
 import { initPools } from '../../client/js/application/utils/PoolUtils.js';
 import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
 import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
-import { WIDGET_ANCHORS, applyWidgetLayout, clearWidgetLayout, setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
+import { WIDGET_ANCHORS, applyWidgetLayout, applyWidgetStyles, clearWidgetLayout, setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
 import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { PieceInput } from '../../client/js/game/controls/PieceInput.js';
 import { selectCalls } from '../../client/js/game/player/Selections.js';
 import { fetchDoc, loadIndex } from '../shared/contentClient.js';
 import { checkTemplate } from '../characters/controlsCheck.js';
 import { SaveBar } from '../vehicles/saveBar.js';
+import { DetailsEditor } from './detailsEditor.js';
 
 const STATE_KEY = 'skrot.uidesign.state';
 const MIN_SIZE = 10; // em
@@ -163,6 +164,7 @@ async function loadPiece(pieceId) {
 			const config = { ...item, id: item.entry_id };
 			if (rec.doc.data.layout) config.layout = rec.doc.data.layout;
 			if (rec.doc.data.labels) config.labels = rec.doc.data.labels;
+			if (rec.doc.data.styles) config.styles = rec.doc.data.styles;
 			const problem = await checkTemplate(config);
 			const w = { key: `${uiEntryId}/${item.entry_id}`, rec, ui: rec.doc.data.file, config, servable: !problem, problem, input: null, slots: await templateSlots(config) };
 			if (w.servable) w.input = new PieceInput(stubPiece, config.id, config);
@@ -176,6 +178,41 @@ async function loadPiece(pieceId) {
 
 const layoutOf = (w) => w.rec.doc.data.layout || null;
 const labelsOf = (w) => w.rec.doc.data.labels || {};
+const stylesOf = (w) => w.rec.doc.data.styles || {};
+
+/** The widget's inner styling (Details): saved on its PieceUi entry and injected into its page at once. */
+function setStyles(w, styles) {
+	if (styles && Object.keys(styles).length) w.rec.doc.data.styles = styles;
+	else delete w.rec.doc.data.styles;
+	const frame = w.input && w.input.call.getFrame();
+	if (frame) applyWidgetStyles(frame.contentDocument, w.rec.doc.data.styles || null);
+	saveBar.mark(w.rec);
+	showList();
+}
+
+// The Details panel: the widget's inner elements and their styling. It follows the selected widget while open.
+let detailsFor = null;
+const details = new DetailsEditor(el('details-root'), {
+	getStyles: () => (detailsFor ? stylesOf(detailsFor) : {}),
+	setStyles: (styles) => { if (detailsFor) setStyles(detailsFor, styles); },
+});
+
+function openDetails(w) {
+	const frame = w && w.input && w.input.call.getFrame();
+	if (!frame) return;
+	detailsFor = w;
+	el('details').hidden = false;
+	el('details-title').textContent = `Details: ${w.config.id}`;
+	details.open(frame);
+	el('details').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+function closeDetails() {
+	if (!detailsFor) return;
+	details.close();
+	detailsFor = null;
+	el('details').hidden = true;
+}
 
 function setLayout(w, layout) {
 	const frame = w.input && w.input.call.getFrame();
@@ -226,6 +263,8 @@ function applyLabelLive(w, slot, text) {
 }
 
 function select(w) {
+	if (detailsFor && w && w !== detailsFor) openDetails(w);
+	else if (!w) closeDetails();
 	selected = w;
 	for (const x of widgets) if (x.box) x.box.classList.toggle('selected', x === w);
 	showSelected();
@@ -300,7 +339,7 @@ function showList() {
 	}
 	for (const w of widgets) {
 		const b = document.createElement('button');
-		const edited = [layoutOf(w) && 'placed', Object.keys(labelsOf(w)).length && 'labels'].filter(Boolean).join(', ');
+		const edited = [layoutOf(w) && 'placed', Object.keys(labelsOf(w)).length && 'labels', Object.keys(stylesOf(w)).length && 'styled'].filter(Boolean).join(', ');
 		b.innerHTML = `<span></span><span class="ud-tag"></span>`;
 		b.firstChild.textContent = w.config.id;
 		b.lastChild.textContent = w.servable ? (edited || 'CSS') : 'failed';
@@ -389,6 +428,8 @@ function buildSidebar(pieces) {
 		});
 	}
 	el('sel-reset-layout').addEventListener('click', () => { if (selected) setLayout(selected, null); });
+	el('sel-details').addEventListener('click', () => { if (selected) openDetails(selected); });
+	el('details-close').addEventListener('click', closeDetails);
 	el('sel-reset-labels').addEventListener('click', () => {
 		const w = selected;
 		if (!w) return;

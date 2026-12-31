@@ -408,11 +408,41 @@ function applyWidgetLabels(doc, labels) {
     }
 }
 
+// A widget's inner styling from data (game:PieceUi "styles"): selector -> {css-property: value}, as one stylesheet of
+// !important rules at the end of the widget page's head, so it wins over the template's stylesheets and also reaches
+// elements the widget makes later. Calling it again replaces the rules (the UI design tool edits them live). A selector
+// the page cannot parse is skipped; values lose any rule breakers ({ } ; < >), which the schema already forbids.
+function applyWidgetStyles(doc, styles) {
+    if (!doc || !doc.head) return;
+    let sheet = doc.getElementById('piece-styles');
+    if (!styles || !Object.keys(styles).length) {
+        if (sheet) sheet.textContent = '';
+        return;
+    }
+    const rules = [];
+    for (const selector in styles) {
+        try { doc.querySelector(selector); } catch (e) { continue; }
+        const decls = [];
+        for (const prop in styles[selector]) {
+            const value = String(styles[selector][prop]).replace(/[{};<>]/g, '').trim();
+            if (value) decls.push(`${prop}: ${value} !important;`);
+        }
+        if (decls.length) rules.push(`${selector} { ${decls.join(' ')} }`);
+    }
+    if (!sheet) {
+        sheet = doc.createElement('style');
+        sheet.id = 'piece-styles';
+        doc.head.appendChild(sheet);
+    }
+    sheet.textContent = rules.join('\n');
+}
+
 export {
     WIDGET_ANCHORS,
     applyWidgetLayout,
     clearWidgetLayout,
     applyWidgetLabels,
+    applyWidgetStyles,
     setRefDiv,
     getRefDiv,
     getWindowBoundingRect,

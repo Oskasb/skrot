@@ -54,3 +54,23 @@ body.ud-trying .ud-box { display: none; }
 #selected[hidden] { display: none; }
 /* The client's loading feedback panels: not part of a piece's UI. */
 .asynch_list_feedback, .asynch_queue_feedback { display: none !important; }
+
+/* Details: the widget's element tree and the styling of the picked element. */
+#details[hidden] { display: none; }
+.ud-details-head { display: flex; justify-content: space-between; align-items: center; }
+.ud-details-head button { padding: 0 8px; }
+.ud-tree { max-height: 260px; overflow: auto; margin: 6px 0; border: 1px solid rgba(255, 255, 255, 0.1); }
+.ud-node { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; margin: 0; padding: 2px 6px;
+	font: 11px/16px ui-monospace, monospace; background: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ud-node:hover { background: rgba(255, 255, 255, 0.06); }
+.ud-node.selected { background: rgba(34, 211, 238, 0.25); }
+.ud-node.styled::after { content: ' •'; color: #22d3ee; }
+.ud-prop-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 6px 0; }
+.ud-prop-head code { font-size: 11px; overflow-wrap: anywhere; }
+.ud-props { margin: 4px 0; }
+.ud-props summary { cursor: pointer; font-weight: 600; margin: 4px 0; }
+.ud-prop { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
+.ud-prop span { width: 112px; flex: none; font: 11px/16px ui-monospace, monospace; }
+.ud-prop input[type=text] { flex: 1; min-width: 0; }
+.ud-prop input[type=color] { width: 26px; height: 22px; padding: 0; border: 0; background: none; flex: none; }
+.ud-prop.locked span { opacity: 0.5; text-decoration: line-through; }

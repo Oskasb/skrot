@@ -120,13 +120,14 @@ class ControllablePiece {
         }
 
         // A game:PieceUi entry: its widgets (the vehicles:Ui file), with the piece's own placement and texts for them
-        // (layout, labels: made in the UI design tool) added to each widget's config.
+        // (layout, labels, styles: made in the UI design tool) added to each widget's config.
         function attachUi(entry) {
             function attach(json) {
                 for (let i = 0; i < json.length; i++) {
                     const config = Object.assign({}, json[i]);
                     if (entry.layout) config.layout = entry.layout;
                     if (entry.labels) config.labels = entry.labels;
+                    if (entry.styles) config.styles = entry.styles;
                     ui[json[i].id] = new PieceInput(_this, json[i].id, config)
                 }
             }
