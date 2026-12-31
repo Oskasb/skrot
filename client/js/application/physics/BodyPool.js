@@ -50,4 +50,12 @@ class BodyPool {
 
     }
 
-export {BodyPool}
+/**
+ * The pool a body belongs to. A pool's bodies share their mass and collision shape, so everything that decides those is
+ * in the key: aircraft can have the same outer box and differ in weight and hulls.
+ */
+function bodyPoolKey(name, scaleKey, mass, convex, children) {
+    return name + '_' + scaleKey + '_mass_' + (mass || 0) + (convex ? '_convex' : '') + (children ? '_' + JSON.stringify(children) : '');
+}
+
+export {BodyPool, bodyPoolKey}

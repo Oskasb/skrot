@@ -1,4 +1,4 @@
-import {BodyPool} from "./BodyPool.js";
+import {BodyPool, bodyPoolKey} from "./BodyPool.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {Euler} from "../../../../libs/three/math/Euler.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
@@ -793,8 +793,7 @@ class AmmoFunctions {
     createRigidBody(obj3d, shapeKey, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material) {
 
 
-        let dataKey = assetId || shapeKey
-        dataKey += '_'+getObj3dScaleKey(obj3d, scale);
+        const dataKey = bodyPoolKey(assetId || shapeKey, getObj3dScaleKey(obj3d, scale), mass, convex, children);
 
         MATH.vec3FromArray(threeVec, pos);
         threeVec.applyQuaternion(obj3d.quaternion);
