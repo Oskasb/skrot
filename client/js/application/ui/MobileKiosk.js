@@ -137,6 +137,7 @@ function initMobileKiosk() {
 }
 
 export {
+    isMobileDevice,
     initMobileKiosk,
     attachKiosk,
     toggleFullscreen,

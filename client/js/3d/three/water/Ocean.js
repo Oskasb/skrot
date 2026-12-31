@@ -1,5 +1,5 @@
 import {FrontSide, Mesh, Object3D, PlaneGeometry, Vector3} from "../../../../../libs/three/Three.Core.js";
-import {float, Fn, max, min, positionLocal, transformNormalToView, uniform, varyingProperty, positionView, vec2, vec3, texture, vec4, floor} from "../../../../../libs/three/Three.TSL.js";
+import {float, Fn, If, max, min, positionLocal, transformNormalToView, uniform, varyingProperty, positionView, vec2, vec3, texture, vec4, floor} from "../../../../../libs/three/Three.TSL.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import MeshStandardNodeMaterial from "../../../../../libs/three/materials/nodes/MeshStandardNodeMaterial.js";
 import {ENUMS} from "../../../application/ENUMS.js";
@@ -10,7 +10,7 @@ import {loadGroundAtlas} from "../terrain/GroundAtlas.js";
 import {activateWorldEffects} from "../assets/WorldEffect.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {terrainHeightAtNode} from "../terrain/ComputeTerrain.js";
-import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanTextureColor, oceanTextureSlope, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
+import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanTextureColor, oceanTextureSlope, oceanWaveNoise, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
 
 // The ocean surface's look comes from a world:Ocean document (OceanWaves.js has the wave model); the editor can change
 // it live through call.applyParams. The loaded world:World names its ocean (setOceanDoc); before that, and for worlds
@@ -121,6 +121,10 @@ class Ocean {
             // Plane-local position of the surface point (x, y: the plane, z: height); world x = x, world z = -y.
             const vPosition = varyingProperty( 'vec3', 'v_positionFinal' );
 
+            // The waves' slow noise at the vertices, and how far out in the grid (1: where it starts to stretch).
+            const vWaveNoise = varyingProperty( 'vec4', 'v_waveNoise' );
+            const EVEN_GRID = 0.9;
+
             waterMaterial.positionNode = Fn( () => {
                 const { camPos } = effectController;
                 const uvX = positionLocal.x;
@@ -139,10 +143,11 @@ class Ocean {
 
                 const x = globalPos.x.add(edgeX);
                 const y = globalPos.z.add(edgeZ);
-                const w = oceanWaves(u, x, y);
+                const w = oceanWaves(u, x, y, oceanWaveNoise(u, x, y));
                 const fadeIn = min(1, centerNess.mul(4));
                 const vPos = vec3(x.add(w.shiftX.mul(fadeIn)), y.add(w.shiftY.mul(fadeIn)), w.height.mul(fadeIn));
                 vPosition.assign(vPos);
+                vWaveNoise.assign(vec4(oceanWaveNoise(u, vPos.x, vPos.y), max(uvX.abs(), uvY.abs()).mul(2.2)));
                 varyingProperty( 'vec2', 'v_waveSlope' ).assign(vec2(w.slopeX, w.slopeY).mul(fadeIn));
                 return vPos;
             } )();
@@ -164,7 +169,12 @@ class Ocean {
             function shading() {
                 // The waves evaluated per pixel, at full height: the geometry's waves fade out towards the outer ring
                 // (and the grid is coarse), but the tint follows the wave surface everywhere.
-                const surface = oceanWaves(u, vPosition.x, vPosition.y).height;
+                // The slow noise comes from the vertices where they are close together.
+                const noise = vWaveNoise.xyz.toVar();
+                If(vWaveNoise.w.greaterThan(EVEN_GRID), () => {
+                    noise.assign(oceanWaveNoise(u, vPosition.x, vPosition.y));
+                });
+                const surface = oceanWaves(u, vPosition.x, vPosition.y, noise).height;
                 const depth = max(0, surface.sub(terrainHeightAtNode(vPosition.x, vPosition.y.negate())));
                 const tint = atlasColor ? oceanTextureColor(u, atlasColor, vPosition.x, vPosition.y, positionView.length()) : null;
                 return oceanColor(u, depth, surface, vPosition.x, vPosition.y, tint);
@@ -182,6 +192,8 @@ class Ocean {
                 waterMesh.frustumCulled = false;
                 waterMesh.castShadow = false;
                 waterMesh.receiveShadow = true;
+                // After the other opaque meshes: the water is costly to shade, and much of it lies hidden under the land.
+                waterMesh.renderOrder = 1;
                 waterMesh.updateMatrix();
                 scene.add( waterMesh );
                 visuals.water = waterMesh;
