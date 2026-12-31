@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T22:02:30.369Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_tre_kronor_smoke",
+    "dynamic": "SMOKE",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 0.5},
+    "targets": [
+      {
+        "emitters": [
+          {"point": "FUNNEL_1", "particles": ["particles_funnel_smoke"]},
+          {"point": "FUNNEL_2", "particles": ["particles_funnel_smoke"]}
+        ]
+      }
+    ]
+  }
+}

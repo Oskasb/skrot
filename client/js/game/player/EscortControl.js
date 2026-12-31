@@ -25,6 +25,9 @@ const YAW_INERTIA = 2900;   // m2, of a hull 185 m long: length2 / 12
 // (1 - damping) ^ seconds. The engines make up for it.
 const waterDrag = (speed) => -Math.log(1 - Math.min(0.1 + 0.04 * speed, 0.95));
 
+const SMOKE = 'DYNAMIC_SMOKE'; // the ship's funnels, if it has them: they follow the load of its engines
+const FULL_LOAD = MAX_SPEED * waterDrag(MAX_SPEED);
+
 const flat = (vec) => vec.setY(0).normalize();
 
 class EscortControl {
@@ -55,6 +58,11 @@ class EscortControl {
             AmmoAPI.applyForceAtPointToBody(impulse, at.copy(forward).multiplyScalar(arm), body);
         }
 
+        function setEngineLoad(acceleration) {
+            const smoke = ship.assetInstance.getControlDynamic(SMOKE);
+            if (smoke) smoke.setTargetState(MATH.clamp(acceleration / FULL_LOAD, 0.05, 1));
+        }
+
         function step() {
             if (ship.closed) return close();
             ship.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.RADAR_SPIN, getFrame().gameTime);
@@ -70,7 +78,11 @@ class EscortControl {
             if (!onStation) return placeOnStation(body);
 
             sailed += AmmoAPI.getStepTime();
-            if (sailed < GET_UNDER_WAY) return sailWithCarrier(body, body.getLinearVelocity().y());
+            if (sailed < GET_UNDER_WAY) {
+                const speed = carrierVelocity.length();
+                setEngineLoad(speed * waterDrag(speed));
+                return sailWithCarrier(body, body.getLinearVelocity().y());
+            }
 
             bodyTransformToObj3d(body, pose);
             flat(forward.set(0, 0, 1).applyQuaternion(pose.quaternion));
@@ -83,7 +95,9 @@ class EscortControl {
             const speed = velocity.dot(forward);
             const wanted = MATH.clamp(carrierVelocity.dot(forward) + target.dot(forward) * CLOSE_IN, 0, MAX_SPEED);
             const acceleration = MATH.clamp((wanted - speed) * SPEED_GAIN, -MAX_ACCELERATION, MAX_ACCELERATION);
-            push(body, forward, (acceleration + speed * waterDrag(velocity.length())) * impulsePerMetre, 0);
+            const thrust = acceleration + speed * waterDrag(velocity.length()); // m/s2
+            setEngineLoad(thrust);
+            push(body, forward, thrust * impulsePerMetre, 0);
             push(body, left, -velocity.dot(left) * KEEL_GAIN * impulsePerMetre, 0);
 
             const side = MATH.clamp(target.dot(carrierLeft) / SIDE_RANGE, -MAX_COURSE, MAX_COURSE);

@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehiclePoint",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T22:02:30.369Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_tre_kronor__points_funnels",
+    "entry_id": "FUNNELS",
+    "file": "points_tre_kronor_funnels"
+  }
+}

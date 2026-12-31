@@ -8,7 +8,7 @@
     "id": "vehicle_battleship",
     "model": "model_battleship",
     "physical": "physical_battleship",
-    "points": [],
-    "control_dynamics": []
+    "points": ["vehicle_battleship__points_funnels"],
+    "control_dynamics": ["vehicle_battleship__control_dynamics_dynamic_smoke"]
   }
 }

@@ -8,7 +8,10 @@
     "id": "vehicle_tre_kronor",
     "model": "model_tre_kronor",
     "physical": "physical_tre_kronor",
-    "points": [],
-    "control_dynamics": ["vehicle_tre_kronor__control_dynamics_dynamic_radars"]
+    "points": ["vehicle_tre_kronor__points_funnels"],
+    "control_dynamics": [
+      "vehicle_tre_kronor__control_dynamics_dynamic_radars",
+      "vehicle_tre_kronor__control_dynamics_dynamic_smoke"
+    ]
   }
 }

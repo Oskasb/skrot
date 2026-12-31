@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T22:02:30.369Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_battleship_funnels__funnel_3",
+    "entry_id": "FUNNEL_3",
+    "pos": [-5.35, 25.1, -6.1],
+    "rot": [-1.5708, 0, 0]
+  }
+}
