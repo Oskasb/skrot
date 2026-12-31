@@ -46,6 +46,8 @@ class InputDragPointer {
         function pressStart(e) {
             registerPressStart(e);
             pressActive = true;
+            // Counted, so a press that is over before the next frame is still noticed (PieceInput).
+            statusMap['PRESS_count'] = (statusMap['PRESS_count'] || 0) + 1;
             setDragStart();
 
             let now = getFrame().systemTime;

@@ -1,5 +1,6 @@
 
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {activateParticleEffectConfig} from "./NodeParticles.js";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 
 class NodeParticleEmitter {
@@ -9,6 +10,7 @@ class NodeParticleEmitter {
         let particleList = null;
         const spawners = []
         let modulation = null;
+        let use = 0; // counts its owners: it is pooled
 
         function attachEffectJson(json) {
         //    console.log("attachEffectJson", json)
@@ -24,8 +26,17 @@ class NodeParticleEmitter {
         function activatePointList(pnt, list) {
             point = pnt;
             particleList = list;
+            const thisUse = ++use;
             for (let i =0; i < list.length; i++) {
-                jsonAsset(list[i], attachEffectJson)
+                jsonAsset(list[i], function(json) {
+                    if (thisUse === use) {
+                        attachEffectJson(json);
+                        return;
+                    }
+                    // Loaded after its owner let go: only made ready for the next time. A spawner added now would
+                    // stay on the old owner's point and be driven by the next owner.
+                    for (const spawner of json['spawners']) jsonAsset(spawner, activateParticleEffectConfig);
+                })
             }
         }
 
@@ -44,6 +55,7 @@ class NodeParticleEmitter {
         }
 
         function closeEmitter() {
+            use++;
             modulation = null;
             while (spawners.length) {
                 spawners.pop().call.closeParticleSpawner();

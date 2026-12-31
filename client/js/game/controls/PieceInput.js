@@ -2,6 +2,11 @@ import {poolFetch} from "../../application/utils/PoolUtils.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {landingView} from "../pieces/LandingView.js";
 
+// A press lasts at least this long, however short the tap: the input and its dynamic both ease towards it, and a press
+// of a frame or two would never reach the weapon.
+const TAP_SECONDS = 0.1;
+const TAP_FRAMES = 4;
+
 class PieceInput {
     constructor(controllablePiece, id, json) {
 
@@ -63,18 +68,38 @@ class PieceInput {
         // Toggle targets ("toggle": true) flip between 0 and 1 on each press of their sample instead of following it.
         // Rate targets ("rate": n) move the input by sample * n per second from where it is, and hold it when the
         // sample is back at 0: a centring stick that turns a turret while held. The input's own range clamps it.
+        let pressed = 0; // of this frame
+        let presses = 0;
+        let pressing = false;
+        let holdTime = 0;
+        let holdFrames = 0;
+        function pressValue() {
+            const count = statusMap['PRESS_count'] || 0;
+            const down = statusMap['PRESS'] > 0;
+            if (count !== presses || (down && !pressing)) {
+                holdTime = TAP_SECONDS;
+                holdFrames = TAP_FRAMES;
+            }
+            presses = count;
+            pressing = down;
+            const held = holdTime > 0 || holdFrames > 0;
+            holdTime -= getFrame().tpf;
+            holdFrames--;
+            return down ? statusMap['PRESS'] : held ? 1 : 0;
+        }
+
         const toggled = {};
         const wasPressed = {};
         function sampleValue(inputToTarget) {
-            let value = statusMap[inputToTarget.sample];
+            let value = inputToTarget.sample === 'PRESS' ? pressed : statusMap[inputToTarget.sample];
             if (typeof (inputToTarget.rate) === 'number') {
                 return controllablePiece.getInputState(inputToTarget.target) + (value || 0) * inputToTarget.rate * getFrame().tpf;
             }
             if (!inputToTarget.toggle) return value;
             const target = inputToTarget.target;
-            const pressed = value > 0.5;
-            if (pressed && !wasPressed[target]) toggled[target] = toggled[target] ? 0 : 1;
-            wasPressed[target] = pressed;
+            const isOn = value > 0.5;
+            if (isOn && !wasPressed[target]) toggled[target] = toggled[target] ? 0 : 1;
+            wasPressed[target] = isOn;
             return toggled[target] || 0;
         }
 
@@ -127,6 +152,7 @@ class PieceInput {
                 return;
             }
 
+            pressed = pressValue();
             for (let i = 0; i < inputTargets.length; i++) {
                 updateInputStatus(inputTargets[i]);
             }

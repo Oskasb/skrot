@@ -30,7 +30,7 @@ function updateKeyboardFrame(f) {
         if (!keyStates[key]) {
             keyStates[key] = new KeyState(key);
         }
-        return keyStates[key].pressed();
+        return keyStates[key].pressed(frame);
     }
 
 
