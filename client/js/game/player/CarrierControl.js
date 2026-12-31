@@ -6,6 +6,7 @@ import {debugDrawControllable} from "../../application/utils/DebugUtils.js";
 import {MATH} from "../../application/MATH.js";
 import {evt} from "../../application/event/evt.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
+import {ArrestingGear} from "../pieces/ArrestingGear.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
 
 // The carrier's thrust: its piece's carrierPropulsion doc (vehicles:Propulsion) applies force as the impulse of every
@@ -41,6 +42,17 @@ class CarrierControl {
             });
         } else {
             console.warn('Carrier piece has no carrierPropulsion: using the default thrust');
+        }
+
+        let arrestingGear = null;
+        if (cvn.json && cvn.json['arrestingGear']) {
+            loadDoc(cvn.json['arrestingGear'], function(config) {
+                if (!cvn.closed) arrestingGear = new ArrestingGear(cvn, config);
+            });
+        }
+
+        function getArrestingGear() {
+            return arrestingGear;
         }
 
         function playerControl(bool) {
@@ -86,6 +98,7 @@ class CarrierControl {
         this.call = {
             getLights:getLights,
             getLandingAid:getLandingAid,
+            getArrestingGear:getArrestingGear,
             solveApproach:solveApproach,
             setWaveOff:setWaveOff,
             playerControl:playerControl,
@@ -98,6 +111,7 @@ class CarrierControl {
         function close() {
             AmmoAPI.unregisterPhysicsStepCallback(updatePhys);
             MATH.splice(carrierControls, control);
+            if (arrestingGear) arrestingGear.close();
             cvn.closeControllablePiece();
         }
 

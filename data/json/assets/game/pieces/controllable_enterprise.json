@@ -9,6 +9,7 @@
     "label": "CVN65",
     "controllable": "vehicle_enterprise",
     "carrierPropulsion": "propulsion_cvn65",
+    "arrestingGear": "arresting_gear_cvn65",
     "ui": [
       "controllable_enterprise__ui_camera",
       "controllable_enterprise__ui_env_select",

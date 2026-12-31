@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T17:39:21.788Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_f14__ui_hook",
+    "entry_id": "HOOK",
+    "file": "ui_f14_hook",
+    "layout": {
+      "anchor": "bottom_right",
+      "x": 585,
+      "y": 19,
+      "w": 70,
+      "h": 140
+    }
+  }
+}

@@ -9,6 +9,7 @@ import {getCarrierControl} from "../../player/CarrierControl.js";
 import {DomThumbstick} from "../../../application/ui/dom/ui/DomThumbstick.js";
 import {activateSites, closeSiteButtons, editSites} from "../sites/SiteSystem.js";
 import {startOnApproach} from "./ApproachStart.js";
+import {failOnWater} from "./WaterFail.js";
 import {activePieces} from "../../pieces/ActivePieces.js";
 import {WeaponCannon} from "../../pieces/weapons/WeaponCannon.js";
 import {DomControlButton} from "../../../application/ui/dom/ui/DomControlButton.js";
@@ -54,6 +55,7 @@ class GameScenario {
         const hostPiece = getCarrierControl().piece;
         const hostControllable = getGamePlayer().call.getPlayerControllable() || hostPiece;
         let stopEditing = null;
+        let stopWaterFail = null;
 
         // What the scenario loads: its terrain, then its pieces one after the other. Timers go back into the scope.
         const name = fileName.replace('scenario_', '').replace(/^./, (c) => c.toUpperCase());
@@ -164,7 +166,12 @@ class GameScenario {
             function scenarioPieceLoaded(ctrlPiece) {
                 if (closed) return dropPiece(ctrlPiece);
                 ctrlPiece.addToScene();
-                startOnApproach(ctrlPiece, hostPiece, cfg['approach'], () => givePlayer(ctrlPiece), loadInBackground, () => loadScope.seal());
+                startOnApproach(ctrlPiece, hostPiece, cfg['approach'], () => givePlayer(ctrlPiece), function() {
+                    if (json['water_fail'] && !closed) {
+                        stopWaterFail = failOnWater(ctrlPiece, json['water_fail'], () => getGameWorld().call.loadScenario(fileName));
+                    }
+                    loadInBackground();
+                }, () => loadScope.seal());
             }
 
             // The landing aid gives the place: it comes with the carrier's lights.
@@ -360,6 +367,7 @@ class GameScenario {
             closed = true;
             if (latestScope === loadScope) latestScope = null;
             if (stopEditing) stopEditing();
+            if (stopWaterFail) stopWaterFail();
             buttonLayer.call.close();
             pieces.length = 0;
             const playerPiece = getGamePlayer().call.getPlayerControllable();

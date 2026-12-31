@@ -241,6 +241,7 @@ const doc = {
 		landingAid: (old && old.data.landingAid) || {
 			ball: 'ball', datums: 'datums', waveoff: 'waveoff', centreline: 'runway_centre',
 			waveoffLevel: 0.5, glideslope: 3.5, cellAngle: 0.3, azimuth: 20,
+			touchdown: { distance: 55, eyeAhead: 13.9, eyeAbove: 5.2 },
 		},
 		lamps: ordered.map((l) => ({ id: l.id, rect: l.rect, at: l.pos.map((v) => round(v)) })),
 	},

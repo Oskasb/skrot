@@ -17,7 +17,17 @@
         "terrain": {"description": "Load the world: true for the default world (world_main), or the id of a world:World.", "oneOf": [{"type": "boolean"}, {"type": "string", "$refSchema": "urn:skrot:world:World"}]},
         "edit_mode": {"type": "boolean"},
         "edit_weapon": {"type": "string", "$refSchema": "urn:skrot:game:Weapon", "description": "Edit mode: the weapon whose WeaponCannon attachment the camera fires with the trigger (without it cannon_vulcan)."},
-        "keep_ui": {"type": "boolean"}
+        "keep_ui": {"type": "boolean"},
+        "water_fail": {
+          "description": "The scenario fails when its approach piece touches the sea: a message counts down, then it starts over (WaterFail.js).",
+          "type": "object",
+          "properties": {
+            "title": {"description": "Heading of the message.", "type": "string"},
+            "countdown": {"description": "Seconds until it starts over.", "type": "number", "minimum": 0}
+          },
+          "required": ["title", "countdown"],
+          "additionalProperties": false
+        }
       },
       "required": ["id", "controllables"],
       "additionalProperties": false

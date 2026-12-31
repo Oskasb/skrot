@@ -13,13 +13,12 @@
     "auto_launch": true,
     "approach": {
       "distance": 3000,
-      "speedKnots": 250,
+      "speedKnots": 160,
       "inputs": {
-        "INPUT_POWER": 0.21,
-        "INPUT_GEAR": 1
-      },
-      "dynamics": {
-        "DYNAMIC_HOOK": 1
+        "INPUT_POWER": 0.14,
+        "INPUT_GEAR": 1,
+        "INPUT_BRAKE": 1,
+        "INPUT_HOOK": 1
       },
       "camera": "CAM_PILOT"
     }

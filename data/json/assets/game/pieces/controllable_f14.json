@@ -13,6 +13,7 @@
       "controllable_f14__ui_flight_stick",
       "controllable_f14__ui_yaw_pedals",
       "controllable_f14__ui_gear",
+      "controllable_f14__ui_hook",
       "controllable_f14__ui_power",
       "controllable_f14__ui_brake",
       "controllable_f14__ui_cannon",
@@ -30,6 +31,7 @@
       "controllable_f14__inputs_input_yaw",
       "controllable_f14__inputs_input_sweep",
       "controllable_f14__inputs_input_gear",
+      "controllable_f14__inputs_input_hook",
       "controllable_f14__inputs_input_power",
       "controllable_f14__inputs_input_brake",
       "controllable_f14__inputs_input_cannon",
@@ -42,6 +44,7 @@
     "controls": [
       "controllable_f14__controls_controls_flight",
       "controllable_f14__controls_controls_gear",
+      "controllable_f14__controls_controls_hook",
       "controllable_f14__controls_controls_brake",
       "controllable_f14__controls_controls_weapons"
     ],

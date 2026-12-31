@@ -101,7 +101,18 @@
             "centreline": {"type": "string", "description": "Group along the runway's centreline, first lamp at the landing end."},
             "glideslope": {"type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "Angle of the approach in degrees."},
             "cellAngle": {"type": "number", "exclusiveMinimum": 0, "maximum": 5, "description": "Height in degrees that one cell covers."},
-            "azimuth": {"type": "number", "exclusiveMinimum": 0, "maximum": 90, "description": "Degrees to each side of the landing direction where the ball can be seen."}
+            "azimuth": {"type": "number", "exclusiveMinimum": 0, "maximum": 90, "description": "Degrees to each side of the landing direction where the ball can be seen."},
+            "touchdown": {
+              "type": "object",
+              "description": "Where the hook meets the deck when the pilot keeps the ball centred (without it the glideslope ends at the lens).",
+              "properties": {
+                "distance": {"type": "number", "description": "Metres along the runway from the first lamp of the centreline."},
+                "eyeAhead": {"type": "number", "description": "Metres the pilot's eye is ahead of the tip of the hook."},
+                "eyeAbove": {"type": "number", "description": "Metres the pilot's eye is above the tip of the hook."}
+              },
+              "required": ["distance", "eyeAhead", "eyeAbove"],
+              "additionalProperties": false
+            }
           },
           "required": ["ball", "datums", "waveoff", "centreline", "glideslope", "cellAngle", "azimuth"],
           "additionalProperties": false

@@ -226,7 +226,8 @@
       "waveoffLevel": 0.5,
       "glideslope": 3.5,
       "cellAngle": 0.3,
-      "azimuth": 20
+      "azimuth": 20,
+      "touchdown": {"distance": 55, "eyeAhead": 13.9, "eyeAbove": 5.2}
     },
     "lamps": [
       {"id": "runway_centre_1", "rect": [0, 0, 10, 10], "at": [-7.75, 21.64, -140.06]},

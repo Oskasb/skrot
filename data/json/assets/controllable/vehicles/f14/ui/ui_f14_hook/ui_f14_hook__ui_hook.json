@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T17:39:21.788Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_hook__ui_hook",
+    "entry_id": "UI_HOOK",
+    "ui": "DomHook",
+    "html": "ui_control_hook",
+    "class": "ui_hook",
+    "input_targets": [
+      {
+        "sample": "AXIS_Y",
+        "target": "INPUT_HOOK",
+        "init": 0,
+        "keyAdd": "j",
+        "keySub": "k"
+      }
+    ],
+    "drag": {
+      "axes": [
+        {
+          "axis": "Y",
+          "min": 0,
+          "max": 1,
+          "origin": 0,
+          "tapToggle": true
+        }
+      ]
+    }
+  }
+}

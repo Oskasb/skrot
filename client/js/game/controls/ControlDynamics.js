@@ -288,6 +288,13 @@ class ControlDynamics {
             applyTargetStateChange(total);
         }
 
+        /** What the controls ask for together, without one of them. */
+        function getContributionWithout(sourceId) {
+            let total = 0;
+            for (const id in contributions) if (id !== sourceId) total += contributions[id];
+            return total;
+        }
+
         function closeEffects() {
             closed = true;
             for (let i = 0; i < dynEffects.length; i++) {
@@ -298,6 +305,7 @@ class ControlDynamics {
         this.call = {
             applyTargetStateChange:applyTargetStateChange,
             setContribution:setContribution,
+            getContributionWithout:getContributionWithout,
             closeEffects:closeEffects
         }
 

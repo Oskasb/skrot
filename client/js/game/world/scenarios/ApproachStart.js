@@ -61,7 +61,7 @@ function controlsSettled(piece, inputs) {
 /**
  * @param {ControllablePiece} piece  in the scene
  * @param {ControllablePiece} ship  a carrier whose lights (and landing aid) are ready
- * @param {object} approach  {distance, speedKnots, inputs, dynamics, camera}
+ * @param {object} approach  {distance, speedKnots, inputs, camera}
  * @param {function} givePiece  called once, when the player gets the piece
  * @param {function} onReleased  called once, when it flies
  * @param {function} onClosed  called instead when the piece or the ship is closed before that
@@ -109,14 +109,6 @@ function startOnApproach(piece, ship, approach, givePiece, onReleased, onClosed)
         return Math.abs(lift) < BALANCED_LIFT && Math.abs(pitch) < BALANCED_PITCH;
     }
 
-    function setControls() {
-        for (const id in inputs) piece.restInput(id, inputs[id]);
-        for (const id in approach.dynamics) {
-            const dynamic = piece.assetInstance.getControlDynamic(id);
-            if (dynamic) dynamic.setTargetState(approach.dynamics[id]);
-        }
-    }
-
     function give() {
         if (approach.camera) {
             for (const id in piece.ui) piece.ui[id].call.preselect(approach.camera);
@@ -139,7 +131,7 @@ function startOnApproach(piece, ship, approach, givePiece, onReleased, onClosed)
 
         if (phase === 'load') {
             if (controlsLoaded(piece, inputs)) {
-                setControls();
+                for (const id in inputs) piece.restInput(id, inputs[id]);
                 phase = 'balance';
             }
         } else if (phase === 'balance') {

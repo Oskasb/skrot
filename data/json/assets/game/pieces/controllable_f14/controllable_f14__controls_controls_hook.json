@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceControl",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T17:39:21.788Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_f14__controls_controls_hook",
+    "entry_id": "CONTROLS_HOOK",
+    "file": "controls_f14_hook"
+  }
+}

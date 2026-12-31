@@ -11,6 +11,7 @@
     "id": "scenario_landing_f14",
     "controllables": [
       "scenario_landing_f14__controllables_controllable_f14"
-    ]
+    ],
+    "water_fail": {"title": "LANDING FAILED", "countdown": 3}
   }
 }

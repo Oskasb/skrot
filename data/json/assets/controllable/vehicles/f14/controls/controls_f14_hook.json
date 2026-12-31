@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Controls",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T17:39:21.788Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_f14_hook",
+    "items": [
+      "controls_f14_hook__input_hook"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Ui",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T17:39:21.788Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_hook",
+    "items": [
+      "ui_f14_hook__ui_hook"
+    ]
+  }
+}

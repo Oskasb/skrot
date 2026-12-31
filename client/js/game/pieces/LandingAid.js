@@ -43,6 +43,18 @@ class LandingAid {
 		this.state = this.createState(); // what the camera sees, renewed by updateLamps
 	}
 
+	/**
+	 * Metres the glideslope lies below the lens, so that a pilot who keeps the ball centred puts the hook down at the
+	 * touchdown point: the eye comes in above and ahead of the hook.
+	 */
+	drop() {
+		const aim = this.config.touchdown;
+		if (!aim) return 0;
+		const lensAlong = (this.lens.x - this.lineStart.x) * this.lineAhead.x + (this.lens.z - this.lineStart.z) * this.lineAhead.z;
+		const toLens = lensAlong - aim.distance - aim.eyeAhead;
+		return this.lens.y + Math.tan(this.config.glideslope / DEG) * toLens - this.lineStart.y - aim.eyeAbove;
+	}
+
 	createState() {
 		return { distance: 0, angle: 0, error: 0, ball: 0, azimuth: 0, lineup: 0, visible: false, brightness: 0, waveOff: false };
 	}
@@ -78,6 +90,7 @@ class LandingAid {
 		const rightOf = (v) => -v.x * ahead.z + v.z * ahead.x;
 
 		lensWorld.copy(this.lens).applyQuaternion(shipObj3d.quaternion).add(shipObj3d.position);
+		lensWorld.y -= this.drop();
 		toEye.copy(eye).sub(lensWorld);
 		out.distance = -(toEye.x * ahead.x + toEye.z * ahead.z);
 		out.angle = Math.atan2(toEye.y, out.distance) * DEG;
@@ -100,6 +113,7 @@ class LandingAid {
 	approachPoint(shipObj3d, distance, error = 0, lineup = 0, out = new Vector3()) {
 		this.landingDirection(shipObj3d, ahead);
 		lensWorld.copy(this.lens).applyQuaternion(shipObj3d.quaternion).add(shipObj3d.position);
+		lensWorld.y -= this.drop();
 		start.copy(this.lineStart).applyQuaternion(shipObj3d.quaternion).add(shipObj3d.position);
 		const along = (lensWorld.x - start.x) * ahead.x + (lensWorld.z - start.z) * ahead.z - distance;
 		out.copy(start).addScaledVector(ahead, along);

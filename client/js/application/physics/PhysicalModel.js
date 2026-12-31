@@ -13,6 +13,7 @@ import {evt} from "../event/evt.js";
 import {getFrame} from "../utils/DataUtils.js";
 import {jsonAsset} from "../utils/AssetUtils.js";
 import {AmmoVehicle} from "./AmmoVehicle.js";
+import {MovingGroundWheels} from "./MovingGroundWheels.js";
 import {Object3D} from "three/webgpu";
 import {Quaternion} from "three";
 import {getSetting} from "../utils/StatusUtils.js";
@@ -161,6 +162,8 @@ class PhysicalModel {
                 tempObj.position.lerp(tempObj2.position, 0.01);
                 transformBody(tempObj, obj3d.userData.body)
                 setBodyVelocity(obj3d.userData.body, attachedToPoint.getVel())
+            } else if (deckWheels !== null) {
+                deckWheels.update(AmmoAPI.getStepTime(), obj3d.userData.mass, wheelBrake());
             }
 
             acceleration.copy(velocity);
@@ -185,15 +188,20 @@ class PhysicalModel {
             updateFloatation()
         }
 
+        // Impulse per physics step of each braked wheel. The parking brake holds the wheels only; STATUS_BRAKE also moves
+        // the airbrakes.
+        function wheelBrake() {
+            const inputBrake = Math.max(assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_BRAKE) || 0, assetStatus.getStatus(ENUMS.InstanceStatus.PARKING_BRAKE) || 0);
+            return inputBrake * (assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_MASS) || 1000) * 0.01;
+        }
+
         function updateWheeledVehicle() {
             let vehicle = ammoVehicle.vehicle;
             //    console.log(vehicle);
             vehicle.updateWheelTransformsWS();
 
             const inputYaw = assetStatus.getStatus(ENUMS.InstanceStatus.STEERING_YAW) || 0;
-            // The parking brake holds the wheels only; STATUS_BRAKE also moves the airbrakes.
-            const inputBrake = Math.max(assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_BRAKE) || 0, assetStatus.getStatus(ENUMS.InstanceStatus.PARKING_BRAKE) || 0);
-            const mass = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_MASS) || 1000;
+            const brake = wheelBrake();
 
             const wheels = vehicle.getNumWheels();
 
@@ -224,7 +232,7 @@ class PhysicalModel {
                     vehicle.setSteeringValue(inputYaw, i);
                 }
 
-                vehicle.setBrake(inputBrake * mass* 0.01, i)
+                vehicle.setBrake(brake, i)
 
                 //    wInfo.updateWheel()
                 let rayInfo = wInfo.get_m_raycastInfo();
@@ -344,6 +352,7 @@ get_m_worldTransform
 
 
         let ammoVehicle = null;
+        let deckWheels = null;
         let closed = false;
 
         // Takes the body out of the physics world and stops updating it (the piece is going away).
@@ -368,6 +377,7 @@ get_m_worldTransform
                 }
                 if (config['tuning']) {
                     ammoVehicle = new AmmoVehicle(getPhysicalWorld(), body, config['wheels'], config['tuning'])
+                    deckWheels = new MovingGroundWheels(ammoVehicle.vehicle, body);
                     console.log("ammoVehicle:", ammoVehicle); // getChassisWorldTransform
 
                 //    body = ammoVehicle.body;
