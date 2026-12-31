@@ -88,6 +88,14 @@ function createTriMeshFromBuffer(buffer) {
 // Heightfield shapes by key: { shape, data (Ammo heap pointer) }. A key's shape and its height data are made once;
 // later calls with the key rewrite its heights.
 const heightFieldShapes = {};
+// Height data blocks of released shapes, by byte size, for the next shape of that size: the Ammo build has _malloc
+// but no _free, so blocks are reused instead of freed (terrain chunks are all one size).
+const freeHeightData = new Map();
+
+function allocHeightData(bytes) {
+    const pool = freeHeightData.get(bytes);
+    return pool && pool.length ? pool.pop() : Ammo._malloc(bytes);
+}
 
 /** A heightfield (square grid of heights, row-major) of side sideSize metres, for the key's dataset. */
 function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, margin, shapeKey = 'default') {
@@ -97,7 +105,7 @@ function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, 
     const terrainWidth = Math.sqrt(data.length);
 
     if (!ammoHeightData) {
-        ammoHeightData = Ammo._malloc(4 * terrainWidth * terrainWidth);
+        ammoHeightData = allocHeightData(4 * terrainWidth * terrainWidth);
         const upAxis = 1;            // Y up
         const hdt = "PHY_FLOAT";     // height data type
         const flipQuadEdges = false;
@@ -116,17 +124,25 @@ function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, 
         Ammo.HEAPF32[(ammoHeightData + i * 4) >> 2] = data[i];
     }
 
-    heightFieldShapes[shapeKey] = { shape: heightFieldShape, data: ammoHeightData };
+    heightFieldShapes[shapeKey] = { shape: heightFieldShape, data: ammoHeightData, bytes: 4 * terrainWidth * terrainWidth };
     return heightFieldShape;
 }
 
-/** Free a heightfield shape made by createTerrainShape and its height data; returns the shape (destroyed), or null. */
+/**
+ * Release a heightfield shape made by createTerrainShape: the shape is destroyed and its height data block kept for
+ * the next shape of its size. Returns the shape (destroyed), or null.
+ */
 function releaseTerrainShape(shapeKey) {
     const cached = heightFieldShapes[shapeKey];
     if (!cached) return null;
     delete heightFieldShapes[shapeKey];
     Ammo.destroy(cached.shape);
-    Ammo._free(cached.data);
+    if (typeof Ammo._free === 'function') {
+        Ammo._free(cached.data);
+    } else {
+        if (!freeHeightData.has(cached.bytes)) freeHeightData.set(cached.bytes, []);
+        freeHeightData.get(cached.bytes).push(cached.data);
+    }
     return cached.shape;
 }
 
