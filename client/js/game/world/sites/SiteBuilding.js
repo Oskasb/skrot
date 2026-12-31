@@ -61,11 +61,7 @@ class SiteBuilding{
                 }
 */
 
-                if (struct.info.lodMax < lod) {
-                    struct.call.setVisible(true);
-                } else {
-                    struct.call.setVisible(false);
-                }
+                struct.call.setLod(lod);
             }
         }
 

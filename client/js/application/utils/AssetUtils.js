@@ -100,6 +100,24 @@ function loadAsset(fileName, fileType, callback) {
 }
 
 
+/** A png as an ImageBitmap, decoded in the background: an image element is decoded in the frame that uploads it. */
+function loadImageBitmap(fileName, callback) {
+    const url = getConfigs()['files']['png'][fileName].url;
+    const key = 'bitmap:' + url;
+    if (loadedAssets[key]) {
+        callback(loadedAssets[key]);
+        return;
+    }
+    const file = beginLoad('png', fileName);
+    getLoader('bitmap').load(url, (bitmap) => {
+        loadedAssets[key] = bitmap;
+        file.complete(() => callback(bitmap));
+    }, undefined, (error) => {
+        console.error('Asset', url, error); // also what a callback throws
+        file.fail(error);
+    });
+}
+
 function loadAssetModel(modelFileName, callback, obj3d) {
     if (!loadedModels[modelFileName]) {
         loadedModels[modelFileName] = poolFetch('ModelAsset');
@@ -197,6 +215,7 @@ export {
     loadAssetMaterial,
     loadModelGeometry,
     loadAssetTexture,
+    loadImageBitmap,
     loadAssetInstance,
     applyMaterial,
     getAssetBoneByName,

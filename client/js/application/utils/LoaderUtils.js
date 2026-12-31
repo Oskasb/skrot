@@ -1,5 +1,5 @@
 import {GLTFLoader} from "../../../../libs/jsm/loaders/GLTFLoader.js";
-import {FileLoader, ImageLoader} from "../../../../libs/three/Three.Core.js";
+import {FileLoader, ImageBitmapLoader, ImageLoader} from "../../../../libs/three/Three.Core.js";
 
 let path = '../../data/'
 if (window.islocal === true) {
@@ -9,6 +9,7 @@ if (window.islocal === true) {
 let loaders = {}
 loaders['glb'] = new GLTFLoader().setPath(path);
 loaders['png'] = new ImageLoader().setPath(path);
+loaders['bitmap'] = new ImageBitmapLoader().setPath(path); // png as ImageBitmap: decoded off the main thread
 loaders['r32'] = new FileLoader().setPath(path).setResponseType('arraybuffer'); // raw Float32 grids (terrain heights)
 
 function getLoader(fileType) {

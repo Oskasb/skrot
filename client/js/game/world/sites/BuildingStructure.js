@@ -24,6 +24,7 @@ class BuildingStructure{
             shapes:[],
             visibleOn:false,
             physicalOn:false,
+            lod:0,
             lodMax:4,
             building:null
         }
@@ -63,6 +64,9 @@ class BuildingStructure{
 
             info.box.getSize(tempObj3d.scale);
             info.lodMax = minLodLevelByBoxSize(tempObj3d.scale)
+            // The LOD level may have come before the shapes: they are new, none is shown yet.
+            info.visibleOn = false;
+            setLod(info.lod);
         }
 
         function removeShapes() {
@@ -106,6 +110,12 @@ class BuildingStructure{
 
         }
 
+        /** LOD level of the ground the building is on: the higher, the nearer. */
+        function setLod(lod) {
+            info.lod = lod;
+            setVisible(info.lodMax < lod);
+        }
+
         function simulatePhysical(bool) {
             debugDraqBStruct()
             for (let i = 0; i < info.shapes.length; i++) {
@@ -115,7 +125,7 @@ class BuildingStructure{
         }
 
         this.call = {
-            setVisible:setVisible,
+            setLod:setLod,
             simulatePhysical:simulatePhysical,
             setJson:setJson,
             applyTrx:applyTrx,
@@ -128,6 +138,8 @@ class BuildingStructure{
     removeStructure() {
         this.call.removeShapes();
         this.info.building = null;
+        this.info.visibleOn = false;
+        this.info.lod = 0;
         poolReturn(this)
     }
 

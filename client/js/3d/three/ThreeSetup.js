@@ -6,6 +6,7 @@ import {WebGPURenderer} from "../../../../libs/three/Three.WebGPU.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {pipelineAPI} from "../../application/utils/DataUtils.js";
 import {cameraConfig, renderConfig, toneMappingFor} from "./RenderConfig.js";
+import {buildPipelinesInBackground} from "./BackgroundPipelines.js";
 
 class ThreeSetup {
 
@@ -140,7 +141,10 @@ class ThreeSetup {
             this.scene = scene;
             this.renderer = renderer;
             this.rendererReady = false;
-            renderer.init().then(() => { this.rendererReady = true; });
+            renderer.init().then(() => {
+                buildPipelinesInBackground(renderer, scene);
+                this.rendererReady = true;
+            });
 
         pipelineAPI.setCategoryKeyValue('SYSTEM', 'SCENE', scene);
         pipelineAPI.setCategoryKeyValue('SYSTEM', 'RENDERER', renderer);

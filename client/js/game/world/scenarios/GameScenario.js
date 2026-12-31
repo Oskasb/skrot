@@ -55,6 +55,9 @@ class GameScenario {
         const name = fileName.replace('scenario_', '').replace(/^./, (c) => c.toUpperCase());
         const loadScope = openScope('scenario', fileName, name, null);
         latestScope = loadScope;
+        // The scope of the pieces: the scenario's, and one of its own for those that follow once the player has a piece.
+        let pieceScope = loadScope;
+        let closed = false;
         enterState('Loading ' + name);
         loadScope.onEnd = function() {
             if (latestScope === loadScope) enterState('Playing ' + name);
@@ -94,6 +97,7 @@ class GameScenario {
             }
 
             function scenarioPieceLoaded(ctrlPiece) {
+                if (closed) return dropPiece(ctrlPiece);
                 ctrlPiece.addToScene();
                 ctrlPiece.attachPieceToDynamicPoint(point);
 
@@ -127,6 +131,7 @@ class GameScenario {
             const id = cfg['id'];
 
             function scenarioPieceLoaded(ctrlPiece) {
+                if (closed) return dropPiece(ctrlPiece);
                 ctrlPiece.addToScene();
 
                 if (cfg['auto_launch']) {
@@ -134,8 +139,8 @@ class GameScenario {
                     givePlayer(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
                     buttonLayer.call.close(buttonLayer);
-                    // The pieces listed after the player's own stand by in the world.
-                    loadControlable(json)
+                    // The pieces listed after the player's own stand by in the world: they come while the player plays.
+                    loadInBackground();
                 } else {
                     pieces.push(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
@@ -148,12 +153,27 @@ class GameScenario {
             getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, () => loadControlable(json))
         }
 
+        // The scenario was closed while the piece was loading.
+        function dropPiece(ctrlPiece) {
+            ctrlPiece.closeControllablePiece();
+            pieceScope.seal();
+        }
+
+        function loadInBackground() {
+            if (json['controllables'].length) {
+                loadScope.announce([]);
+                pieceScope = openScope('standby', fileName, 'Vehicles', null);
+            }
+            pieceScope.run(() => loadControlable(json));
+            loadScope.seal();
+        }
+
         function announcePieces() {
-            loadScope.announce((json['controllables'] || []).map((cfg) => ({kind: 'piece', id: cfg['id']})));
+            pieceScope.announce((json['controllables'] || []).map((cfg) => ({kind: 'piece', id: cfg['id']})));
         }
 
         function loadControlable(json) {
-            if (json['controllables'].length) {
+            if (json['controllables'].length && !closed) {
                 const cfg = json['controllables'].shift()
                 announcePieces();
                 if (cfg['point']) {
@@ -165,7 +185,7 @@ class GameScenario {
                     loadControlable(json)
                 }
             } else {
-                loadScope.seal(); // the last piece is asked for
+                pieceScope.seal(); // the last piece is asked for
             }
         }
 
@@ -283,6 +303,7 @@ class GameScenario {
         }
 
         function close() {
+            closed = true;
             while (pieces.length) {
                 const piece = pieces.pop();
                 if (piece === getGamePlayer().call.getPlayerControllable()) leftBehind.push(piece);

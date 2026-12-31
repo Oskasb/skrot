@@ -1,7 +1,6 @@
-import {loadImageAsset} from "../../../application/utils/DataUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {RepeatWrapping, Texture} from "../../../../../libs/three/Three.Core.js";
-import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {jsonAsset, loadImageBitmap} from "../../../application/utils/AssetUtils.js";
 import {TextureSource} from "three";
 
 class AssetTexture {
@@ -37,7 +36,7 @@ class AssetTexture {
 
             function onJson(data) {
                 settings.texture = new Texture();
-                loadImageAsset(data.file, assetLoaded)
+                loadImageBitmap(data.file, assetLoaded)
             }
 
             jsonAsset(txName, onJson);

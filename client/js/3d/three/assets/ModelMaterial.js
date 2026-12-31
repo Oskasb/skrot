@@ -180,7 +180,6 @@ class ModelMaterial {
                     if (slotTx.slot === 'aoMap') {
                         assetTx.texture.channel = 1;
                     }
-                    assetTx.texture.needsUpdate = true;
                     settings.material[slotTx.slot] = assetTx.texture;
                     if (txLoads.length === 0) {
                         materialLoaded()
