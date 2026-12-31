@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot UI Design</title>
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./uidesign.css">
+	<!-- Same runtime as the client; two folders deep like app.html, so the client's relative paths resolve. -->
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./uidesign.js"></script>
+</head>
+<body>
+<div id="stage-grid"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>UI Design</h1>
+		<div id="load-state" class="muted" role="status">Starting…</div>
+	</header>
+
+	<section>
+		<h2>Piece</h2>
+		<label class="row"><span>Piece</span><select id="piece"></select></label>
+		<div id="piece-info" class="muted small"></div>
+		<label class="check" title="Use the controls as in the game instead of placing them"><input type="checkbox" id="try"> Try controls</label>
+		<label class="row"><span>Snap</span><select id="snap">
+			<option value="1">1 em</option>
+			<option value="5">5 em</option>
+			<option value="10">10 em</option>
+		</select></label>
+		<div id="stage-info" class="muted small"></div>
+	</section>
+
+	<section>
+		<h2>Widgets</h2>
+		<div id="widgets" class="ud-list"><div class="muted small">Loading…</div></div>
+	</section>
+
+	<section id="selected" hidden>
+		<h2 id="sel-title">Widget</h2>
+		<div id="sel-info" class="muted small"></div>
+		<label class="row"><span>Anchor</span><select id="sel-anchor"></select></label>
+		<div class="ud-grid">
+			<label>X <input type="number" id="sel-x" step="1"></label>
+			<label>Y <input type="number" id="sel-y" step="1"></label>
+			<label>W <input type="number" id="sel-w" step="1" min="1"></label>
+			<label>H <input type="number" id="sel-h" step="1" min="1"></label>
+		</div>
+		<button id="sel-reset-layout" class="wide" title="Remove this piece's placement: the widget's CSS class places it again">Use CSS placement</button>
+		<h2>Labels</h2>
+		<div id="sel-labels"></div>
+		<button id="sel-reset-labels" class="wide">Default labels</button>
+	</section>
+
+	<section>
+		<div id="save"></div>
+		<div class="muted small">Drag a widget to move it, drag a corner to resize it, arrow keys nudge it (shift: 10 em). Placement is saved per piece, in em (1/900 of the short side of the screen), from the anchored edge.</div>
+	</section>
+</aside>
+</body>
+</html>

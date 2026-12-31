@@ -29,6 +29,14 @@ class PieceInput {
             statusMap['drag'] = json['drag'];
         }
 
+        // The piece's own placement and texts (game:PieceUi layout / labels): HtmlElement applies them to the iframe.
+        if (json['layout']) {
+            statusMap['layout'] = json['layout'];
+        }
+        if (json['labels']) {
+            statusMap['labels'] = json['labels'];
+        }
+
         for (let i = 0; i < inputTargets.length; i++) {
             statusMap[inputTargets[i].sample] = inputTargets[i].init || 0;
             statusMap[inputTargets[i].target] = inputTargets[i].init || 0;
@@ -174,6 +182,8 @@ class PieceInput {
 
         this.call = {
             isReady:() => isActive,
+            // The widget's iframe once it is open (null before), for tools that place widgets.
+            getFrame:() => (domUiElement && domUiElement.htmlElement && domUiElement.htmlElement.container) || null,
             setInputValue:setInputValue,
             restInput:restInput,
             update:update,

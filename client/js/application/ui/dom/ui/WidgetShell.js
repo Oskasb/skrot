@@ -14,6 +14,7 @@ function widgetShell(owner, {bind, setup, update}) {
         bind(statusMap, null);
         poolFetch('HtmlElement').initHtmlElement(url, null, statusMap, styleClass, function(htmlEl) {
             htmlElement = htmlEl;
+            owner.htmlElement = htmlEl; // its iframe (container), for tools that place widgets (PieceInput getFrame)
             bind(statusMap, htmlEl);
             onReady(owner);
             if (setup) setup();

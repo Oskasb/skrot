@@ -8,6 +8,7 @@
 //   GET  /terrain                  -> redirect to the terrain tool (tools/terrain/)
 //   GET  /props                    -> redirect to the prop editor (tools/props/)
 //   GET  /vehicles                 -> redirect to the vehicle viewer and editor (tools/vehicles/)
+//   GET  /uidesign                 -> redirect to the UI design tool: place and label a piece's controls (tools/uidesign/)
 //   GET  /characters               -> redirect to the character viewer and animation editor (tools/characters/)
 //   GET  /world                    -> redirect to the world editor (tools/world/)
 //   GET  /tools/html/<name>.html   -> the client's UI template skrot/html/<name>.html, for client DOM elements on tool pages
@@ -143,6 +144,7 @@ export function handleToolRequest(request, response) {
 	if (pathname === '/terrain' || pathname === '/terrain/') return redirect(response, '/tools/terrain/index.html'), true;
 	if (pathname === '/props' || pathname === '/props/') return redirect(response, '/tools/props/index.html'), true;
 	if (pathname === '/vehicles' || pathname === '/vehicles/') return redirect(response, '/tools/vehicles/index.html'), true;
+	if (pathname === '/uidesign' || pathname === '/uidesign/') return redirect(response, '/tools/uidesign/index.html'), true;
 	if (pathname === '/characters' || pathname === '/characters/') return redirect(response, '/tools/characters/index.html'), true;
 	if (pathname === '/world' || pathname === '/world/') return redirect(response, '/tools/world/index.html'), true;
 	// Client UI templates: DOM elements load '../html/<name>.html', which from a tools page (tools/<tool>/) is

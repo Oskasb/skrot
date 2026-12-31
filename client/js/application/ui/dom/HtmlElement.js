@@ -2,7 +2,7 @@ import {updateKeyState} from "../input/KeyboardState.js";
 import {getSetting} from "../../utils/StatusUtils.js";
 import {MATH} from "../../MATH.js";
 import {uiTiming} from "../config/UiConfig.js";
-import {addClickFunction, buildCssTransform, createDivElement, createIframeElement, removeIframeElement, getElementById, removeElement, removeElementChildren, rootFontSize} from "./DomUtils.js";
+import {addClickFunction, applyWidgetLabels, applyWidgetLayout, buildCssTransform, createDivElement, createIframeElement, removeIframeElement, getElementById, removeElement, removeElementChildren, rootFontSize} from "./DomUtils.js";
 
 let index = 0;
 
@@ -337,6 +337,9 @@ class HtmlElement {
                 }
             }
 
+            // The piece's own texts for this widget (game:PieceUi labels), before the widget reads its elements.
+            if (statusMap && statusMap.labels) applyWidgetLabels(iframeDocument, statusMap.labels);
+
             if (typeof (readyCb) === 'function') {
                 readyCb(this);
             }
@@ -359,6 +362,8 @@ class HtmlElement {
         }.bind(this);
 
         this.container = createIframeElement(document.body, this.id, file, containerClass, onLoad)
+        // The piece's own placement for this widget (game:PieceUi layout); without one its class rule places it.
+        if (statusMap && statusMap.layout) applyWidgetLayout(this.container, statusMap.layout);
         this.container.style.display = "none";
         this.container.style.visibility = "hidden";
         this.container.style.opacity = 0;
@@ -367,6 +372,7 @@ class HtmlElement {
             if (this.container) {
                 removeElement(this.container);
                 this.container = createIframeElement(document.body, this.id, file, containerClass, onLoad)
+                if (statusMap && statusMap.layout) applyWidgetLayout(this.container, statusMap.layout);
             } else {
                 if (reload) {
                     clearInterval(reload);

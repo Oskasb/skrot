@@ -119,13 +119,18 @@ class ControllablePiece {
             inputs[input.id] = new PieceControl(_this, input.id, input.state);
         }
 
-        function attachUi(id, file) {
+        // A game:PieceUi entry: its widgets (the vehicles:Ui file), with the piece's own placement and texts for them
+        // (layout, labels: made in the UI design tool) added to each widget's config.
+        function attachUi(entry) {
             function attach(json) {
                 for (let i = 0; i < json.length; i++) {
-                    ui[json[i].id] = new PieceInput(_this, json[i].id, json[i])
+                    const config = Object.assign({}, json[i]);
+                    if (entry.layout) config.layout = entry.layout;
+                    if (entry.labels) config.labels = entry.labels;
+                    ui[json[i].id] = new PieceInput(_this, json[i].id, config)
                 }
             }
-            jsonAsset(file, attach)
+            jsonAsset(entry.file, attach)
         }
 
         function attachControls(id, fileName) {
@@ -179,7 +184,7 @@ class ControllablePiece {
 
             if (ui.length) {
                 for (let i = 0; i < ui.length; i++) {
-                    attachUi(ui[i].id, ui[i].file)
+                    attachUi(ui[i])
                 }
             }
 

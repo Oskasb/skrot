@@ -60,7 +60,9 @@ class DomControlButtonRow {
 
             for (let i =0; i < statusMap['selections'].length; i++) {
                 let selection = statusMap['selections'][i];
-                let label = selection['label'] || "Label";
+                // The piece's own text for the button (game:PieceUi labels "button_<i>") wins over the selection's.
+                const labels = statusMap['labels'] || {};
+                let label = labels['button_' + i] || selection['label'] || "Label";
                 let select = selection['select'];
                 if (typeof (selection['select']) !== 'string') {
                     select = select['point'];
@@ -90,6 +92,7 @@ class DomControlButtonRow {
             statusMap = sMap;
             function elemReady(htmlEl) {
                 htmlElement = htmlEl;
+                _this.htmlElement = htmlEl; // its iframe (container), for tools that place widgets (PieceInput getFrame)
                 setupListeners()
                 onReady(_this)
             }

@@ -1,0 +1,56 @@
+/* UI design tool, on top of the shared tool sidebar (windtunnel.css).
+   The page body is the screen: it starts right of the sidebar, so widgets (iframes appended to body, placed in em from
+   its edges by their class rule or the piece's layout) sit as they would in the game window. */
+
+html, body { height: 100%; overflow: hidden; }
+body {
+	position: relative;
+	margin: 0 0 0 330px;
+	width: calc(100vw - 330px);
+	height: 100vh;
+	background: #1d2733 linear-gradient(180deg, #5b7fa6 0%, #8fb0cf 45%, #4c6a4a 46%, #2e4430 100%);
+}
+#stage-grid {
+	position: absolute; inset: 0; pointer-events: none;
+	background-image:
+		linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+	background-size: 100em 100em;
+	background-position: left bottom;
+}
+
+/* A box over each widget: drag it to move the widget, its corners to resize. Hidden while trying the controls. */
+.ud-box {
+	position: absolute; z-index: 200000; box-sizing: border-box;
+	border: 1px dashed rgba(255, 255, 255, 0.55); cursor: move;
+}
+.ud-box:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
+.ud-box.selected { border: 2px solid #22d3ee; background: rgba(34, 211, 238, 0.08); z-index: 200001; } /* on top: its handles stay reachable */
+.ud-box.css { border-style: dotted; }
+.ud-box .ud-name {
+	position: absolute; left: 0; top: -18px; font: 11px/16px system-ui, sans-serif; color: #fff;
+	background: rgba(0, 0, 0, 0.55); padding: 0 4px; white-space: nowrap; pointer-events: none;
+}
+.ud-box .ud-handle {
+	position: absolute; width: 12px; height: 12px; background: #22d3ee; border: 1px solid #083344; display: none;
+}
+.ud-box.selected .ud-handle { display: block; }
+.ud-handle.nw { left: -7px; top: -7px; cursor: nwse-resize; }
+.ud-handle.ne { right: -7px; top: -7px; cursor: nesw-resize; }
+.ud-handle.sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
+.ud-handle.se { right: -7px; bottom: -7px; cursor: nwse-resize; }
+body.ud-trying .ud-box { display: none; }
+
+.ud-list button { display: flex; justify-content: space-between; width: 100%; margin: 2px 0; text-align: left; }
+.ud-list button.selected { outline: 2px solid #22d3ee; }
+.ud-list .ud-tag { opacity: 0.7; font-size: 11px; }
+.ud-list .ud-failed { color: #fca5a5; font-size: 11px; margin: 2px 0 6px; }
+.ud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 6px 0; }
+.ud-grid label { display: flex; gap: 6px; align-items: center; }
+.ud-grid input { width: 100%; min-width: 0; }
+#sel-labels label { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+#sel-labels label span { width: 72px; flex: none; font-size: 12px; }
+#sel-labels input { flex: 1; min-width: 0; }
+#selected[hidden] { display: none; }
+/* The client's loading feedback panels: not part of a piece's UI. */
+.asynch_list_feedback, .asynch_queue_feedback { display: none !important; }

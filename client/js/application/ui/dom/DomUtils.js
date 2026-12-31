@@ -361,7 +361,58 @@ function registerPressStart(e) {
     pointerPositions[id].position.set(e.pageX, e.pageY)
 }
 
+// A widget's placement from data (game:PieceUi "layout", made in the UI design tool), set inline on its iframe so it
+// wins over the iframe's class rule (html/css/base.css). Units are the widget's em (1/900 of the short screen side,
+// GameScreen): x / y move the widget in from the anchored edges, or off the centre for a centre anchor (positive right
+// / down); w / h size it. transform is left alone: showing and hiding the element animate it.
+const WIDGET_ANCHORS = ['top_left', 'top_center', 'top_right', 'mid_left', 'center', 'mid_right', 'bottom_left', 'bottom_center', 'bottom_right'];
+
+function widgetAnchorSides(anchor) {
+    const [v, h] = (WIDGET_ANCHORS.includes(anchor) ? anchor : 'top_left').split('_');
+    const vertical = v === 'top' ? 'top' : v === 'bottom' ? 'bottom' : 'mid';
+    const horizontal = anchor === 'center' ? 'center' : h === 'left' ? 'left' : h === 'right' ? 'right' : 'center';
+    return {vertical: anchor === 'center' ? 'mid' : vertical, horizontal};
+}
+
+function applyWidgetLayout(elem, layout) {
+    if (!elem || !layout) return;
+    const {vertical, horizontal} = widgetAnchorSides(layout.anchor);
+    const em = (n) => (n || 0) + 'em';
+    const s = elem.style;
+    s.position = 'absolute';
+    s.border = 'none';
+    if (!s.zIndex) s.zIndex = '100000';
+    s.width = em(layout.w);
+    s.height = em(layout.h);
+    s.left = s.right = s.top = s.bottom = 'auto';
+    if (horizontal === 'left') s.left = em(layout.x);
+    else if (horizontal === 'right') s.right = em(layout.x);
+    else s.left = `calc(50% - ${(layout.w || 0) / 2}em + ${em(layout.x)})`;
+    if (vertical === 'top') s.top = em(layout.y);
+    else if (vertical === 'bottom') s.bottom = em(layout.y);
+    else s.top = `calc(50% - ${(layout.h || 0) / 2}em + ${em(layout.y)})`;
+}
+
+/** Drops a data layout: the iframe's class rule places it again. */
+function clearWidgetLayout(elem) {
+    if (!elem) return;
+    for (const key of ['position', 'border', 'zIndex', 'width', 'height', 'left', 'right', 'top', 'bottom']) elem.style[key] = '';
+}
+
+// A widget's texts from data (game:PieceUi "labels"): slot -> text, into its template's [data-label="<slot>"] elements.
+function applyWidgetLabels(doc, labels) {
+    if (!doc || !labels) return;
+    for (const slot in labels) {
+        const elems = doc.querySelectorAll(`[data-label="${slot}"]`);
+        for (let i = 0; i < elems.length; i++) elems[i].textContent = labels[slot];
+    }
+}
+
 export {
+    WIDGET_ANCHORS,
+    applyWidgetLayout,
+    clearWidgetLayout,
+    applyWidgetLabels,
     setRefDiv,
     getRefDiv,
     getWindowBoundingRect,
