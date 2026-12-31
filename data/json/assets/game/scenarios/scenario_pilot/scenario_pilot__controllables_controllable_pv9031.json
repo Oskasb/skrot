@@ -5,10 +5,10 @@
     "status": "DRAFT"
   },
   "data": {
-    "id": "scenario_drive_pv9031__controllables_controllable_pv9031",
+    "id": "scenario_pilot__controllables_controllable_pv9031",
     "entry_id": "controllable_pv9031",
-    "pos": [2080, 39, 2270],
-    "rot": [0, 1.57, 0],
+    "pos": [1806, 39.1, 2313],
+    "rot": [0, 3.14159, 0],
     "auto_launch": false
   }
 }

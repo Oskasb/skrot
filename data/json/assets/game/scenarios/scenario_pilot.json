@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_pilot",
+    "controllables": [
+      "scenario_pilot__controllables_piece_pilot",
+      "scenario_pilot__controllables_controllable_pv9031",
+      "scenario_pilot__controllables_controllable_sherman",
+      "scenario_pilot__controllables_controllable_j29",
+      "scenario_pilot__controllables_controllable_j35",
+      "scenario_pilot__controllables_controllable_f14",
+      "scenario_pilot__controllables_controllable_b52"
+    ],
+    "terrain": true
+  }
+}

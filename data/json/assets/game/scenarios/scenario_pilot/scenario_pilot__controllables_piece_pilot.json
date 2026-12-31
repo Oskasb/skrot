@@ -5,9 +5,9 @@
     "status": "DRAFT"
   },
   "data": {
-    "id": "scenario_drive_pv9031__controllables_piece_pilot",
+    "id": "scenario_pilot__controllables_piece_pilot",
     "entry_id": "piece_pilot",
-    "pos": [2080, 38.3, 2267],
+    "pos": [1846, 38.3, 2300],
     "rot": [0, 0, 0],
     "auto_launch": true
   }

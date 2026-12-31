@@ -191,7 +191,8 @@ class PhysicalModel {
             vehicle.updateWheelTransformsWS();
 
             const inputYaw = assetStatus.getStatus(ENUMS.InstanceStatus.STEERING_YAW) || 0;
-            const inputBrake = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_BRAKE) || 0;
+            // The parking brake holds the wheels only; STATUS_BRAKE also moves the airbrakes.
+            const inputBrake = Math.max(assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_BRAKE) || 0, assetStatus.getStatus(ENUMS.InstanceStatus.PARKING_BRAKE) || 0);
             const mass = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_MASS) || 1000;
 
             const wheels = vehicle.getNumWheels();

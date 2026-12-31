@@ -7,6 +7,7 @@
   "enum": [
     "STATUS_THROTTLE",
     "STATUS_BRAKE",
+    "PARKING_BRAKE",
     "STATUS_MASS",
     "STEERING_YAW",
     "STATUS_PITCH_INPUT",

@@ -11,6 +11,8 @@ import {activePieces} from "../pieces/ActivePieces.js";
 //   - A vehicle the player controls has a driver (a character piece) in its seat; one without gets a new pilot.
 //   - INPUT_EXIT of the vehicle puts the driver on the ground next to it and gives the player the character. Only on
 //     its wheels and about standing still over the ground or deck; STATUS_CAN_EXIT tells the exit button.
+//   - The parking brake is on in a vehicle nobody sits in, and after that until its throttle is opened (an F-14's
+//     idling engines would move it).
 //   - A character near such a vehicle gets an "Enter" button at the seat (or presses ENTER_KEY).
 
 const SEAT_POINT = 'SEAT_PILOT';
@@ -21,6 +23,7 @@ const ENTER_HEIGHT = 10;        // m the seat may be above the character
 const STILL_SPEED = 2;          // m/s between vehicle and ground
 const EXIT_SIDE = {from:0.8, to:6, step:0.4}; // m from the seat to the side, where there is room to stand
 const EXIT_LOOK_DOWN = 14;      // m below the seat ground is looked for
+const OPEN_THROTTLE = 0.02;     // INPUT_POWER, either way, that lets the parking brake go
 const CHECK_FRAMES = 10;        // how often that is looked for
 const RELEASED_FRAMES = 3;      // the exit control has to be let go this long after getting in: it follows the key late
 const WALK_CAMERA = 9;          // m; the camera comes at least this close when the player gets out
@@ -142,7 +145,10 @@ class VehicleBoarding {
             if (!isCharacter(driver) || !canEnter(driver, vehicle)) return;
             enterButtons.length = 0;
             seat(driver, vehicle);
-            if (vehicle.inputs['INPUT_BRAKE']) vehicle.restInput('INPUT_BRAKE', 0);
+            // The F-14's throttle starts fully open, for the catapult.
+            for (const id of ['INPUT_BRAKE', 'INPUT_POWER']) {
+                if (vehicle.inputs[id]) vehicle.restInput(id, 0);
+            }
             player.call.switchControllable(vehicle);
         }
 
@@ -171,9 +177,19 @@ class VehicleBoarding {
             if (tempVec.length() > WALK_CAMERA) camera.position.copy(target).add(tempVec.setLength(WALK_CAMERA));
         }
 
+        function updateParkingBrakes(playerPiece) {
+            for (const vehicle of activePieces) {
+                if (!vehicle.assetInstance || !seatOf(vehicle)) continue;
+                if (vehicle !== playerPiece && !vehicle.driver) vehicle.parked = true;
+                else if (!vehicle.inputs['INPUT_POWER'] || Math.abs(vehicle.getInputState('INPUT_POWER')) > OPEN_THROTTLE) vehicle.parked = false;
+                vehicle.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.PARKING_BRAKE, vehicle.parked ? 1 : 0);
+            }
+        }
+
         function update() {
             frame++;
             const piece = player.call.getPlayerControllable();
+            updateParkingBrakes(piece);
             const key = isPressed(ENTER_KEY) === true;
             const keyPressed = key && !keyDown;
             keyDown = key;

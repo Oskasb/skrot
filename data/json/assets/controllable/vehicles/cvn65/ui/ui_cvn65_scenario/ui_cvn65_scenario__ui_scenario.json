@@ -48,8 +48,8 @@
       },
       {
         "sample": "PRESS",
-        "select": "scenario_drive_pv9031",
-        "label": "CAR",
+        "select": "scenario_pilot",
+        "label": "Pilot",
         "call": "APPLY_SCENARIO",
         "init": false
       },
