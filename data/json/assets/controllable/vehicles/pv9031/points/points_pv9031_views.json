@@ -6,6 +6,10 @@
   },
   "data": {
     "id": "points_pv9031_views",
-    "items": ["points_pv9031_views__crew_view_pilot", "points_pv9031_views__view_camera_1"]
+    "items": [
+      "points_pv9031_views__crew_view_pilot",
+      "points_pv9031_views__view_camera_1",
+      "points_pv9031_views__seat_pilot"
+    ]
   }
 }

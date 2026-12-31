@@ -20,6 +20,16 @@ let minimap = null;
 // The edit-mode cannon of a scenario without edit_weapon.
 const DEFAULT_EDIT_WEAPON = 'cannon_vulcan';
 
+// Pieces of a closed scenario that the player was still in: closed when the next one has given the player another.
+const leftBehind = [];
+
+function givePlayer(ctrlPiece) {
+    getGamePlayer().call.setPlayerActiveControllable(ctrlPiece);
+    while (leftBehind.length) {
+        leftBehind.pop().closeControllablePiece();
+    }
+}
+
 // A scenario piece starts parked: brake on, flaps and slats engaged.
 function applyParkedStatus(ctrlPiece) {
     const status = ctrlPiece.assetInstance.status;
@@ -41,7 +51,7 @@ class GameScenario {
             const ctrlPiece = e.target.value
             hostControllable.detachUi();
             console.log("Click Controllable Button", ctrlPiece);
-            getGamePlayer().call.setPlayerActiveControllable(ctrlPiece);
+            givePlayer(ctrlPiece);
             buttonLayer.call.close(buttonLayer);
 
             const ctrl = getCarrierControl();
@@ -76,7 +86,7 @@ class GameScenario {
 
                 if (cfg['auto_launch']) {
                     hostControllable.detachUi();
-                    getGamePlayer().call.setPlayerActiveControllable(ctrlPiece);
+                    givePlayer(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
                     buttonLayer.call.close(buttonLayer);
 
@@ -109,7 +119,7 @@ class GameScenario {
 
                 if (cfg['auto_launch']) {
                     hostControllable.detachUi();
-                    getGamePlayer().call.setPlayerActiveControllable(ctrlPiece);
+                    givePlayer(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
                     buttonLayer.call.close(buttonLayer);
                     // The pieces listed after the player's own stand by in the world.
@@ -243,7 +253,8 @@ class GameScenario {
         function close() {
             while (pieces.length) {
                 const piece = pieces.pop();
-                piece.closeControllablePiece();
+                if (piece === getGamePlayer().call.getPlayerControllable()) leftBehind.push(piece);
+                else piece.closeControllablePiece();
             }
         }
 

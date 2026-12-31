@@ -134,6 +134,7 @@
             "additionalProperties": false
           }
         },
+        "enabled_status": {"$ref": "urn:skrot:enums:ControllableStatus", "description": "DomControlButton: dimmed while this status of the piece is 0."},
         "feedback": {
           "type": "array",
           "items": {

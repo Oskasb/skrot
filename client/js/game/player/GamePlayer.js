@@ -29,6 +29,7 @@ class GamePlayer {
         function setPlayerActiveControllable(ctrlPiece) {
             status.setStatusKey(ENUMS.PlayerStatus.CONTROLLABLE_ID, ctrlPiece.getStatus(ENUMS.ControllableStatus.CONTROLLABLE_ID));
             playerControllable = ctrlPiece;
+            ctrlPiece.attachUi();
             ThreeAPI.threeSetup.addPrerenderCallback(updatePlayer)
         }
 
@@ -36,6 +37,12 @@ class GamePlayer {
             status.setStatusKey(ENUMS.PlayerStatus.CONTROLLABLE_ID, "");
             playerControllable = null;
             ThreeAPI.threeSetup.removePrerenderCallback(updatePlayer);
+        }
+
+        /** Moves the player from the piece they control to another one that is in the world. */
+        function switchControllable(ctrlPiece) {
+            if (playerControllable && playerControllable !== ctrlPiece) playerControllable.detachUi();
+            setPlayerActiveControllable(ctrlPiece);
         }
 
         function setControllable(ctrlPiece) {
@@ -84,6 +91,7 @@ class GamePlayer {
             getObj3d:getObj3d,
             activateControllable:activateControllable,
             setPlayerActiveControllable:setPlayerActiveControllable,
+            switchControllable:switchControllable,
             releasePlayerActiveControllable:releasePlayerActiveControllable,
             getPlayerControllable:getPlayerControllable
         }

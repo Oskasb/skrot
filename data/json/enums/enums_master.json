@@ -86,7 +86,8 @@
           "STATUS_FORWARD",
           "STATUS_SPEED",
           "SPEED_MACH",
-          "STATUS_FORCE_G"
+          "STATUS_FORCE_G",
+          "STATUS_CAN_EXIT"
         ]
       },
       "PointStatus": {

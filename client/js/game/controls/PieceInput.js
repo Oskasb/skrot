@@ -5,6 +5,7 @@ class PieceInput {
     constructor(controllablePiece, id, json) {
 
         let isActive = false;
+        let detached = false;
         let statusMap = {};
         let domUiElement = null;
 
@@ -96,7 +97,7 @@ class PieceInput {
 
         function update() {
             if (isActive === false) {
-                if (domUiElement === null) {
+                if (domUiElement === null && !detached) {
                     activate();
                 }
 
@@ -113,6 +114,9 @@ class PieceInput {
                 let statusKey = feedback[i].status;
                 statusMap[statusKey] = controllablePiece.getStatus(statusKey);
             }
+            if (json['enabled_status']) {
+                statusMap['enabled'] = controllablePiece.getStatus(json['enabled_status']);
+            }
             if (autoTrim) {
                 statusMap[autoTrim.status] = controllablePiece.getStatus(autoTrim.status) || 0;
                 if (autoTrim.pause_input) statusMap['auto_trim_pause'] = controllablePiece.getInputState(autoTrim.pause_input) || 0;
@@ -122,7 +126,12 @@ class PieceInput {
 
         }
 
-        function elemReady() {
+        function elemReady(widget) {
+            if (widget !== domUiElement) {
+                // Closed while it was loading. Its element is handed over just now: close it after that.
+                setTimeout(widget.call.closeElement, 0);
+                return;
+            }
             isActive = true;
         }
 
@@ -131,8 +140,28 @@ class PieceInput {
             domUiElement.call.initElement(statusMap, 'ui/'+json['html'], json['class'], elemReady)
         }
 
+        // Stays closed, also when it is updated, until open(): a piece can still be the player's while the next one loads.
         function close() {
-            domUiElement.call.closeElement();
+            detached = true;
+            const widget = domUiElement;
+            domUiElement = null;
+            if (isActive) widget.call.closeElement();
+            isActive = false;
+        }
+
+        // The next update() opens it.
+        function open() {
+            detached = false;
+        }
+
+        function restInput(target, value) {
+            for (let i = 0; i < inputTargets.length; i++) {
+                if (inputTargets[i].target !== target) continue;
+                statusMap[inputTargets[i].sample] = value;
+                statusMap[target] = value;
+                toggled[target] = value;
+                wasPressed[target] = false;
+            }
         }
 
         function setInputValue(value) {
@@ -146,7 +175,9 @@ class PieceInput {
         this.call = {
             isReady:() => isActive,
             setInputValue:setInputValue,
+            restInput:restInput,
             update:update,
+            open:open,
             close:close
         }
 

@@ -394,6 +394,18 @@ iframe.ui_gear {
     color: #ecffdc;
 }
 
+/* Get out of the vehicle: right of the gear lever. */
+iframe.ui_exit {
+    z-index: 100000;
+    top: 280em;
+    left: 130em;
+    width: 110em;
+    height: 110em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 iframe.ui_cannon {
     z-index: 100000;
     bottom: 80em;

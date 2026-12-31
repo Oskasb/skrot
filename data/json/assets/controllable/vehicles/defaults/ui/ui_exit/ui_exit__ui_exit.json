@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T11:43:54.567Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_exit__ui_exit",
+    "entry_id": "UI_EXIT",
+    "ui": "DomControlButton",
+    "html": "ui_control_exit",
+    "class": "ui_exit",
+    "enabled_status": "STATUS_CAN_EXIT",
+    "input_targets": [{"sample": "PRESS", "target": "INPUT_EXIT", "init": 0, "keyAdd": "x"}]
+  }
+}

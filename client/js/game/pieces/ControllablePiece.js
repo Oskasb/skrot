@@ -13,6 +13,8 @@ import {getFrame} from "../../application/utils/DataUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
 import {CharacterInstance} from "../characters/CharacterInstance.js";
+import {activePieces} from "./ActivePieces.js";
+import {MATH} from "../../application/MATH.js";
 
 let tempArray = [];
 
@@ -75,6 +77,13 @@ class ControllablePiece {
         }
     }
 
+    /** Lets the UI open again after detachUi: the player gets the piece. */
+    attachUi() {
+        for (let key in this.ui) {
+            this.ui[key].call.open()
+        }
+    }
+
     detachUi() {
         for (let key in this.ui) {
             this.ui[key].call.close()
@@ -95,6 +104,7 @@ class ControllablePiece {
             _this.assetInstance = assetInstance;
             _this.statusProcessor = new ControllableStatusProcessor(_this);
             _this.startLights();
+            activePieces.push(_this);
             callback(_this)
         }
 
@@ -287,6 +297,14 @@ class ControllablePiece {
         return this.inputs[id].setValue(value);
     }
 
+    /** Puts an input at a value and its control on the screen with it (which would set the old value again). */
+    restInput(id, value) {
+        for (let key in this.ui) {
+            this.ui[key].call.restInput(id, value);
+        }
+        this.setInputTargetState(id, value);
+    }
+
     applyControlState(id, value) {
         if (this.controlStates[id]) {
             this.controlStates[id].call.setControlState(value)
@@ -334,6 +352,11 @@ class ControllablePiece {
 
     /** Removes the piece from the world: its force and status updates, physics body, effects and visual (UI: detachUi). */
     closeControllablePiece() {
+        MATH.splice(activePieces, this);
+        if (this.driver) {
+            this.driver.closeControllablePiece(); // the character in its seat (VehicleBoarding)
+            this.driver = null;
+        }
         this.forceProcessor.close();
         if (this.statusProcessor) this.statusProcessor.close();
         this.closeLights();

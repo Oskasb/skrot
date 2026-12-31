@@ -74,7 +74,8 @@ export const ControllableStatus = Object.freeze({
     STATUS_FORWARD: 'STATUS_FORWARD',
     STATUS_SPEED: 'STATUS_SPEED',
     SPEED_MACH: 'SPEED_MACH',
-    STATUS_FORCE_G: 'STATUS_FORCE_G'
+    STATUS_FORCE_G: 'STATUS_FORCE_G',
+    STATUS_CAN_EXIT: 'STATUS_CAN_EXIT'
 });
 
 export const PointStatus = Object.freeze({

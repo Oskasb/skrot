@@ -16,7 +16,8 @@
       "controllable_j35__ui_power",
       "controllable_j35__ui_cannon",
       "controllable_j35__ui_camera",
-      "controllable_j35__ui_status"
+      "controllable_j35__ui_status",
+      "controllable_j35__ui_exit"
     ],
     "inputs": [
       "controllable_j35__inputs_input_roll",
@@ -24,7 +25,8 @@
       "controllable_j35__inputs_input_yaw",
       "controllable_j35__inputs_input_gear",
       "controllable_j35__inputs_input_power",
-      "controllable_j35__inputs_input_cannon"
+      "controllable_j35__inputs_input_cannon",
+      "controllable_j35__inputs_input_exit"
     ],
     "controls": [
       "controllable_j35__controls_controls_flight",

@@ -20,6 +20,7 @@ import {PlayerCamera} from "./game/player/PlayerCamera.js";
 import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
 import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/RenderConfig.js";
 import {CarrierControl} from "./game/player/CarrierControl.js";
+import {VehicleBoarding} from "./game/player/VehicleBoarding.js";
 import {loadDoc} from "./application/load/ConfigDocs.js";
 
 // The host carrier is the first controllable of the start scenario (game:Scenario); without the doc, these values.
@@ -55,6 +56,7 @@ function startGameWorld() {
     new DomWorldHud();
     setGameWorld(gameWorld);
     gameWorld.initGameWorld();
+    new VehicleBoarding(player);
 
     function cvn(boat) {
         console.log("CVN ", boat);

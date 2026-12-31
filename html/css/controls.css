@@ -529,3 +529,8 @@ div.trim_track.trim_auto {
     border-color: rgba(120, 255, 150, 0.8);
     box-shadow: 0 0 0.8em rgba(120, 255, 150, 0.45);
 }
+
+/* DomControlButton whose enabled_status is 0. */
+.button_disabled {
+    opacity: 0.35;
+}

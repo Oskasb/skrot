@@ -18,7 +18,8 @@
       "controllable_b52__ui_status",
       "controllable_b52__ui_brake",
       "controllable_b52__ui_trim_pitch",
-      "controllable_b52__ui_trim_yaw"
+      "controllable_b52__ui_trim_yaw",
+      "controllable_b52__ui_exit"
     ],
     "inputs": [
       "controllable_b52__inputs_input_roll",
@@ -28,7 +29,8 @@
       "controllable_b52__inputs_input_power",
       "controllable_b52__inputs_input_brake",
       "controllable_b52__inputs_input_trim_pitch",
-      "controllable_b52__inputs_input_trim_yaw"
+      "controllable_b52__inputs_input_trim_yaw",
+      "controllable_b52__inputs_input_exit"
     ],
     "controls": [
       "controllable_b52__controls_controls_flight",

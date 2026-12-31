@@ -317,16 +317,7 @@ class CharacterBody {
 
         const movable = !object.isStaticObject();
         const groundBody = movable ? Ammo.castObject(object, Ammo.btRigidBody) : null;
-        target.set(0, 0, 0);
-        let spin = 0;
-        if (movable) {
-            // Velocity of the ground at the contact: v + w x r.
-            const v = groundBody.getLinearVelocity(), w = groundBody.getAngularVelocity();
-            const center = groundBody.getWorldTransform().getOrigin();
-            const rx = ground.point.x - center.x(), ry = ground.point.y - center.y(), rz = ground.point.z - center.z();
-            target.set(v.x() + w.y() * rz - w.z() * ry, v.y() + w.z() * rx - w.x() * rz, v.z() + w.x() * ry - w.y() * rx);
-            spin = w.y();
-        }
+        const spin = this.velocityAt(groundBody, ground.point, target);
 
         // On the ground it is held down over small drops; from the air it has to reach the ground first.
         const reach = wasOnGround ? this.movement.ground.snap_distance : Math.max(0.01, (target.y - velocity.y) * dt);
@@ -336,6 +327,60 @@ class CharacterBody {
         ground.contact = true;
         ground.spin = spin;
         return movable && !object.isKinematicObject() ? groundBody : null;
+    }
+
+    /** Velocity of a body (null: static) at a world point, v + w x r, into out. Returns its spin about the vertical. */
+    velocityAt(body, point, out) {
+        out.set(0, 0, 0);
+        if (body === null) return 0;
+        const v = body.getLinearVelocity(), w = body.getAngularVelocity();
+        const center = body.getWorldTransform().getOrigin();
+        const rx = point.x - center.x(), ry = point.y - center.y(), rz = point.z - center.z();
+        out.set(v.x() + w.y() * rz - w.z() * ry, v.y() + w.z() * rx - w.x() * rz, v.z() + w.x() * ry - w.y() * rx);
+        return w.y();
+    }
+
+    /**
+     * Ground to stand on below a point, with room for the character all the way down to it. Not on the body "except".
+     * Sets the place for the feet and the velocity of the ground there. For a character that is not in the world.
+     */
+    findStand(below, depth, except, feetOut, velocityOut) {
+        const Ammo = AmmoAPI.getAmmo();
+        const {radius, height} = this.movement.body;
+        const startY = below.y + height;
+        const length = height + depth;
+        this.bt.from.getOrigin().setValue(below.x, startY, below.z);
+        this.bt.to.getOrigin().setValue(below.x, startY - length, below.z);
+        this.sweep.set_m_closestHitFraction(1);
+        getPhysicalWorld().convexSweepTest(this.probe, this.bt.from, this.bt.to, this.sweep, 0);
+        const fraction = this.sweep.get_m_closestHitFraction();
+        let y = -Infinity, body = null;
+        to.set(0, 1, 0);
+        if (fraction < 1) {
+            const object = this.sweep.get_m_hitCollisionObject();
+            const hit = Ammo.castObject(object, Ammo.btRigidBody);
+            if (fraction <= 0 || Ammo.getPointer(hit) === Ammo.getPointer(except)) return false;
+            y = startY - length * fraction - radius * PROBE_FRACTION;
+            to.y = this.sweep.get_m_hitNormalWorld().y();
+            if (!object.isStaticObject()) body = hit;
+        }
+        if (this.castRay(this.terrainRay, below.x, startY, below.z, length, from, relative) && from.y + TERRAIN_DROP > y) {
+            y = from.y + TERRAIN_DROP;
+            body = null;
+            to.copy(relative);
+        }
+        if (y === -Infinity || to.y < this.slopeLimit()) return false;
+        feetOut.set(below.x, y, below.z);
+        this.velocityAt(body, feetOut, velocityOut);
+        return true;
+    }
+
+    /** Sets it moving, with the ground it is put on. */
+    setVelocity(velocity) {
+        this.bt.vec.setValue(velocity.x, velocity.y, velocity.z);
+        this.body.setLinearVelocity(this.bt.vec);
+        this.velocity.copy(velocity);
+        this.ground.velocity.copy(velocity);
     }
 
     isSteep() {

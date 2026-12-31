@@ -14,10 +14,20 @@ class DomControlButton {
         let stickElement;
 
         let pressActive = false;
+        let enabled = true;
 
         function update() {
 
             inputDragPointer.call.updateKeyState();
+
+            // A button with enabled_status (UiElement) is dimmed while that status is 0.
+            const isEnabled = statusMap['enabled'] !== 0;
+            if (enabled !== isEnabled) {
+                enabled = isEnabled;
+                const page = htmlElement.call.getChildElement('container');
+                if (enabled) removeElementClass(page, 'button_disabled');
+                else addElementClass(page, 'button_disabled');
+            }
 
             let press = statusMap['PRESS'];
 
@@ -38,6 +48,7 @@ class DomControlButton {
         function setupListeners() {
             let surface = htmlElement.call.getChildElement('sampler_surface')
             inputElement = htmlElement.call.getChildElement('input')
+            enabled = true;
             let opts = [
                 {axis:"PRESS", min:0, max:1, origin: 0, margin:0.5},
             ]

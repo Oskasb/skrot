@@ -6,6 +6,10 @@
   },
   "data": {
     "id": "points_j35_views",
-    "items": ["points_j35_views__crew_view_pilot", "points_j35_views__view_camera_1"]
+    "items": [
+      "points_j35_views__crew_view_pilot",
+      "points_j35_views__view_camera_1",
+      "points_j35_views__seat_pilot"
+    ]
   }
 }

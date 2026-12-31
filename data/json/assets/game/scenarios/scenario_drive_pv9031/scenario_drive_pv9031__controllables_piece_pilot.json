@@ -9,6 +9,6 @@
     "entry_id": "piece_pilot",
     "pos": [2080, 38.3, 2267],
     "rot": [0, 0, 0],
-    "auto_launch": false
+    "auto_launch": true
   }
 }

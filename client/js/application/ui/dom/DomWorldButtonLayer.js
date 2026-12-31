@@ -15,6 +15,8 @@ class DomWorldButtonLayer {
         let buttonDivs = [];
         let label = "init";
         let onClick = null;
+        let loading = 0;     // iframes on their way
+        let closed = false;
 
 
         const settings = {
@@ -25,11 +27,17 @@ class DomWorldButtonLayer {
             label = lbl;
             onClick = clickFunc;
             worldElements = wElements;
+            closed = false;
             MATH.emptyArray(visibleElements);
             ThreeAPI.registerPrerenderCallback(update)
         }
 
         function buttonIframeLoaded(iframe) {
+            loading--;
+            if (closed) {
+                removeDivElement(iframe);
+                return;
+            }
             buttonDivs.push(iframe);
             let iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
             let btn = iframeDocument.getElementById('button_spatial');
@@ -60,7 +68,8 @@ class DomWorldButtonLayer {
 
             let iframes = visibleElements.length;
 
-                if (buttonDivs.length < iframes) {
+                if (buttonDivs.length + loading < iframes) {
+                    loading++;
                     createIframeElement('canvas_window', 'wbl_' + visibleElements.length, "edit_button_spatial.html", 'layer_button', buttonIframeLoaded)
                     iframes++
                 }
@@ -115,6 +124,7 @@ class DomWorldButtonLayer {
 
         let close = function() {
             ThreeAPI.unregisterPrerenderCallback(update)
+            closed = true;
             while (buttonDivs.length) {
                 removeDivElement(buttonDivs.pop());
             }

@@ -14,13 +14,15 @@
       "controllable_pv9031__ui_yaw_pedals",
       "controllable_pv9031__ui_power",
       "controllable_pv9031__ui_camera",
-      "controllable_pv9031__ui_status"
+      "controllable_pv9031__ui_status",
+      "controllable_pv9031__ui_exit"
     ],
     "inputs": [
       "controllable_pv9031__inputs_input_roll",
       "controllable_pv9031__inputs_input_pitch",
       "controllable_pv9031__inputs_input_yaw",
-      "controllable_pv9031__inputs_input_power"
+      "controllable_pv9031__inputs_input_power",
+      "controllable_pv9031__inputs_input_exit"
     ],
     "controls": [
       "controllable_pv9031__controls_controls_flight",

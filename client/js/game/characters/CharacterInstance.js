@@ -15,11 +15,15 @@ import {CharacterBody} from "./CharacterBody.js";
 //   INPUT_MOVE_X / INPUT_MOVE_Y   the stick, right / towards the camera; its deflection sets the speed
 //   INPUT_JUMP                    jumps when pressed
 //
+// sit() puts it in a vehicle's seat, as a part of the vehicle's model without physics or controls; stand() ends that.
+//
 // Numbers: the character's "movement" document (characters:CharacterMovement).
 
 const VIEW_POINT = 'CREW_VIEW_PILOT'; // the point the game's cameras follow
 const VIEW_HEIGHT = 0.85;             // of the body height
 const AIR_SECONDS = 0.15;             // shorter hops keep the ground animation
+const SEAT_BONE = 'Bip01_Pelvis';     // the bone that is at the seat point
+const HEAD_CLEARANCE = 1;             // m; a camera closer to its head sits in it: not drawn then
 const MOVING_SPEED = 0.25;            // m/s; slower counts as standing
 
 const move = new Vector3();
@@ -45,6 +49,8 @@ class CharacterInstance {
 
         this.stepPhysics = this.stepPhysics.bind(this);
         this.updateFrame = this.updateFrame.bind(this);
+        this.updateSeated = this.updateSeated.bind(this);
+        this.seated = false;
 
         this.call = {
             getObj3d:() => this.obj3d,
@@ -113,7 +119,56 @@ class CharacterInstance {
         }
     }
 
+    /** Sits down at a point (DynamicPoint) of a vehicle (AssetInstance), facing the point's +Z. */
+    sit(vehicleInstance, point) {
+        const {character, obj3d} = this;
+        this.setActive(false);
+        character.play(this.movement.animation.seat || this.movement.animation.idle, 0);
+        character.update(0);
+        obj3d.removeFromParent();
+        obj3d.position.set(0, 0, 0);
+        obj3d.quaternion.identity();
+        obj3d.updateMatrixWorld(true);
+        character.bones[SEAT_BONE].getWorldPosition(move);
+        point.updateDynamicPoint();
+        point.call.getLocalTransform(obj3d);
+        obj3d.position.sub(move.applyQuaternion(obj3d.quaternion));
+        // Some vehicle models are scaled (the F-14 by 0.1): the character keeps its size.
+        const vehicleScale = vehicleInstance.getObj3d().scale.x;
+        obj3d.position.divideScalar(vehicleScale);
+        obj3d.scale.setScalar(1 / vehicleScale);
+        vehicleInstance.getObj3d().add(obj3d);
+        if (!this.seated) ThreeAPI.addPostrenderCallback(this.updateSeated);
+        this.seated = true;
+    }
+
+    /** Gets up with the feet at a world position, moving with the ground there. */
+    stand(pos, heading, velocity) {
+        this.leaveSeat();
+        this.call.addToScene();
+        this.placeAt(pos, heading);
+        this.body.setVelocity(velocity);
+        this.character.play(this.movement.animation.idle, 0);
+        this.setActive(true);
+    }
+
+    leaveSeat() {
+        if (!this.seated) return;
+        this.seated = false;
+        ThreeAPI.unregisterPostrenderCallback(this.updateSeated);
+        this.obj3d.removeFromParent();
+        this.obj3d.scale.setScalar(1);
+        this.obj3d.visible = true;
+    }
+
+    updateSeated() {
+        this.character.update(getFrame().tpf);
+        this.character.bones['Bip01_Head'].getWorldPosition(move);
+        this.obj3d.visible = move.distanceTo(ThreeAPI.getCamera().position) > HEAD_CLEARANCE;
+    }
+
     close() {
+        this.leaveSeat();
         while (this.closeCallbacks.length) this.closeCallbacks.pop()();
         this.setActive(false);
         this.body.close();
