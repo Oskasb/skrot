@@ -22,12 +22,33 @@ import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/Rend
 import {CarrierControl} from "./game/player/CarrierControl.js";
 import {VehicleBoarding} from "./game/player/VehicleBoarding.js";
 import {loadDoc} from "./application/load/ConfigDocs.js";
+import {enterState, loadReport, openScope, setLoadStorage} from "./application/load/LoadTracker.js";
 
 // The host carrier is the first controllable of the start scenario (game:Scenario); without the doc, these values.
 // Yaw pi: the carrier faces +Z in its own frame, and sails towards world -Z here as it always has.
 const START_SCENARIO = 'scenario_start';
 const HOST_DEFAULT = {id: 'controllable_enterprise', pos: [-2800, 0, 18000], rot: [0, Math.PI, 0]};
 
+
+// The totals of earlier loads, so a progress bar knows its length before the documents naming the files are in.
+const LOAD_TOTALS_KEY = 'skrot_load_totals';
+const loadTotals = {
+    load() {
+        try {
+            return JSON.parse(localStorage.getItem(LOAD_TOTALS_KEY));
+        } catch (e) {
+            return null; // storage blocked or unreadable: progress from the files known so far
+        }
+    },
+    save(totals) {
+        try {
+            localStorage.setItem(LOAD_TOTALS_KEY, JSON.stringify(totals));
+        } catch (e) {
+            // storage blocked: see load
+        }
+    }
+};
+let startScope = null;
 
 let gameWorld = new GameWorld();
 let player = new GamePlayer();
@@ -53,6 +74,8 @@ let tickTO;
 function startGameWorld() {
     removeDivElement(document.getElementById('load_splash'));
     clearTimeout(tickTO);
+    startScope.seal();
+    enterState('Loading the carrier');
     new DomWorldHud();
     setGameWorld(gameWorld);
     gameWorld.initGameWorld();
@@ -63,6 +86,7 @@ function startGameWorld() {
         boat.addToScene();
         let ctrl = new CarrierControl(boat);
         ctrl.call.playerControl(true)
+        enterState('Ready');
     }
 
     function spawnHost(host) {
@@ -169,11 +193,14 @@ class Client{
         evt.setEventKeys(ENUMS.Event)
         initPools()
         loadTick()
+        setLoadStorage(loadTotals);
+        window.loadReport = loadReport; // console: what loaded when, and what the application waits for
+        startScope = openScope('start', 'start', 'Starting');
+        enterState('Starting');
     }
 
     loadDataIndex(loadCB) {
-
-        loadEditIndex("data/json/index.json" ,loadCB)
+        startScope.run(() => loadEditIndex("data/json/index.json", loadCB))
     }
 
     initClient() {
@@ -181,7 +208,7 @@ class Client{
             setupSocket()
         }
 
-        init3d(startGameWorld);
+        startScope.run(() => init3d(startGameWorld));
     }
 
 }

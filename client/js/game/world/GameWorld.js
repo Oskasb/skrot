@@ -1,5 +1,6 @@
 import {poolFetch} from "../../application/utils/PoolUtils.js";
 import {GameScenario} from "./scenarios/GameScenario.js";
+import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
 
 let pieces = []
 
@@ -8,9 +9,23 @@ class GameWorld {
 
         let activeScenario = null;
 
-        function loadGamePiece(name, callback, pos, rot) {
+        // The piece loads in a scope of its own, in the scope this is called in; callback runs in the caller's again.
+        // onFailed: the piece will not come, a file it needs failed to load.
+        function loadGamePiece(name, callback, pos, rot, onFailed) {
+            const caller = currentScope();
+            const scope = openScope('piece', name, name.replace('controllable_', '').toUpperCase());
             let controllable = poolFetch('ControllablePiece');
-            controllable.initControllable(name, callback, pos, rot);
+            let delivered = false;
+            scope.onEnd = function() {
+                if (!delivered && onFailed) runInScope(caller, onFailed);
+            };
+            function pieceLoaded(piece) {
+                delivered = true;
+                scope.label = piece.getLabel();
+                runInScope(caller, () => callback(piece));
+            }
+            scope.run(() => controllable.initControllable(name, pieceLoaded, pos, rot));
+            scope.seal();
         }
 
         function update() {

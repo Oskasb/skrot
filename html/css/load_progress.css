@@ -1,0 +1,138 @@
+/* The load progress panel (client/js/application/ui/dom/DomLoadProgress.js), on the game and the tool pages. */
+
+.load_progress {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(300px, 44vw);
+    box-sizing: border-box;
+    padding: 6px 10px 8px;
+    z-index: 120;
+    pointer-events: none;
+    border: 1px solid rgba(128, 239, 255, 0.35);
+    border-radius: 6px;
+    background-color: rgba(2, 24, 40, 0.72);
+    color: #cffbff;
+    font: 12px/1.35 system-ui, sans-serif;
+    text-align: left;
+}
+
+.load_progress[hidden] {
+    display: none;
+}
+
+.load_progress span {
+    display: inline;
+}
+
+.load_progress_head,
+.load_row_text {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.load_progress_state {
+    font-weight: 600;
+    color: rgb(255, 231, 138);
+}
+
+.load_progress_toggle {
+    pointer-events: auto;
+    width: 28px;
+    height: 20px;
+    margin: -2px -6px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.load_progress.open .load_progress_toggle {
+    transform: rotate(180deg);
+}
+
+.load_row {
+    margin-top: 4px;
+}
+
+.load_row.inner {
+    margin-left: 12px;
+}
+
+.load_row_label {
+    white-space: nowrap;
+}
+
+.load_row_info {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+.load_row_bar {
+    height: 5px;
+    margin-top: 2px;
+    border-radius: 3px;
+    background-color: rgba(128, 239, 255, 0.18);
+    overflow: hidden;
+}
+
+.load_row.inner .load_row_bar,
+.load_row.stream .load_row_bar {
+    height: 3px;
+}
+
+.load_row_fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(71, 228, 255);
+    transition: width 0.12s linear;
+}
+
+.load_row.stream .load_row_fill { background-color: rgb(150, 170, 190); }
+.load_row.done .load_row_fill { background-color: rgb(95, 214, 130); }
+.load_row.stalled .load_row_fill { background-color: rgb(255, 190, 70); }
+.load_row.failed .load_row_fill { background-color: rgb(255, 92, 80); }
+.load_row.stalled .load_row_info { color: rgb(255, 205, 110); opacity: 1; }
+.load_row.failed .load_row_info { color: rgb(255, 140, 130); opacity: 1; }
+
+.load_progress_waiting {
+    display: none;
+    margin-top: 6px;
+    font: 11px/1.35 ui-monospace, monospace;
+    white-space: pre;
+    overflow: hidden;
+    opacity: 0.75;
+}
+
+.load_progress.open .load_progress_waiting {
+    display: block;
+}
+
+/* The start screen's bar (skrot/html/app.html). */
+.load_splash_bar {
+    width: min(420px, 70vw);
+    height: 10px;
+    margin: 24px auto 10px;
+    border-radius: 5px;
+    background-color: rgba(2, 24, 40, 0.35);
+    overflow: hidden;
+}
+
+#load_splash_fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(255, 231, 138);
+    transition: width 0.15s linear;
+}
+
+div.load_screen p#load_splash_text {
+    font: 15px/1.4 system-ui, sans-serif;
+    color: #cffbff;
+}

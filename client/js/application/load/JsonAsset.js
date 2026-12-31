@@ -1,5 +1,6 @@
-import {getJsonUrlByFileName, loadJsonFile, pipeMsgCB, pipeMsgLoadInitCB} from "../utils/DataUtils.js";
+import {getJsonUrlByFileName, loadJsonFile} from "../utils/DataUtils.js";
 import {MATH} from "../MATH.js";
+import {beginLoad} from "./LoadTracker.js";
 
 
 class JsonAsset {
@@ -13,20 +14,20 @@ class JsonAsset {
         let onDataUpdated = function(url,data) {
             this.json = data;
         //    console.log("Json Data Updated", url, data)
-            pipeMsgCB('load OK', 'json', this.name+'.json')
-            MATH.callAll(this.subscribers, this.json)
+            // The first time in the scope that asked for it; later calls are updates of the document on disk.
+            this.file.complete(() => MATH.callAll(this.subscribers, this.json));
         }.bind(this);
 
         this.call = {
             onDataUpdated:onDataUpdated
         }
 
+        this.file = beginLoad('json', name);
         this.loadJsonAsset();
     }
 
     loadJsonAsset() {
-        pipeMsgLoadInitCB('load json', this.name+'.json');
-        loadJsonFile(this.url, this.call.onDataUpdated)
+        loadJsonFile(this.url, this.call.onDataUpdated, (error) => this.file.fail(error))
     }
 
     subscribe(callback) {

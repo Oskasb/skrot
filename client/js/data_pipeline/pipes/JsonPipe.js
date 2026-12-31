@@ -2,6 +2,7 @@
 import { DataWorker } from '../DataWorker.js';
 import { ENUMS} from "../../application/ENUMS.js";
 import { assemblePayload, directEntryRefs, entryUrl, isContentEnvelope } from "../ContentEnvelope.js";
+import { beginLoad, currentScope, runInScope } from "../../application/load/LoadTracker.js";
 
 class JsonPipe {
 
@@ -83,25 +84,34 @@ class JsonPipe {
 		entryCache = {};    // entry id -> entry document
 		entryRoots = {};    // entry id -> { root url: true }
 
-		fetchEntryDocument(url) {
+		fetchEntryDocument(url, id) {
+			const file = beginLoad('json', id);
 			return fetch(this.dataWorker.resolveUrl(url), { cache: 'no-store' }).then(function(res) {
 				if (!res.ok) throw new Error('Entry document ' + url + ': HTTP ' + res.status);
-				return res.json();
+				return res.text();
+			}).then(function(text) {
+				const doc = JSON.parse(text);
+				file.complete(null, text.length);
+				return doc;
+			}).catch(function(error) {
+				file.fail(error);
+				throw error;
 			});
 		};
 
 		loadEntryDocuments(envelope, url, rootUrl) {
 			const _this = this;
+			const scope = currentScope(); // gone in the promises
 			return Promise.all(directEntryRefs(envelope).map(function(id) {
 				const childUrl = entryUrl(url, id);
 				(_this.entryRoots[id] = _this.entryRoots[id] || {})[rootUrl] = true;
 				const cached = _this.entryCache[id];
-				const ready = cached ? Promise.resolve(cached) : _this.fetchEntryDocument(childUrl).then(function(doc) {
+				const ready = cached ? Promise.resolve(cached) : _this.fetchEntryDocument(childUrl, id).then(function(doc) {
 					_this.entryCache[id] = doc;
 					return doc;
 				});
 				return ready.then(function(doc) {
-					return _this.loadEntryDocuments(doc, childUrl, rootUrl);
+					return runInScope(scope, function() { return _this.loadEntryDocuments(doc, childUrl, rootUrl); });
 				});
 			}));
 		};
@@ -135,6 +145,7 @@ class JsonPipe {
 
 		loadJsonFromUrl(url, dataUpdated, fail) {
 		    let _this = this;
+			const scope = currentScope(); // gone when the worker answers
 
             let onLoaded = function(config, fileUrl) {
                 _this.storeConfig(fileUrl, config, dataUpdated);
@@ -145,7 +156,7 @@ class JsonPipe {
 				// Every JSON load (initial, cache and polled reloads) passes here: hand game code the payload,
 				// with entry documents inlined.
 				if (isContentEnvelope(res) && directEntryRefs(res).length) {
-					_this.assembleDocument(resUrl, res).then(function(payload) {
+					runInScope(scope, function() { return _this.assembleDocument(resUrl, res); }).then(function(payload) {
 						onLoaded(payload, resUrl);
 					}).catch(function(err) {
 						fail("Assemble fail: " + resUrl + " " + err);
@@ -175,7 +186,7 @@ class JsonPipe {
 				if (this.lastPolledIndex >= this.pollIndex.length) {
                     this.lastPolledIndex = 0;
 				}
-                let pollFail = function(err) {
+                let pollFail = (err) => {
                     this.errorCallback("Json: ", err);
 				};
 				this.loadJsonFromUrl(this.pollIndex[this.lastPolledIndex], this.pollCallbacks[this.pollIndex[this.lastPolledIndex]], pollFail, false);

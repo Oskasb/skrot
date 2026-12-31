@@ -24,7 +24,11 @@ class DataWorker {
                     _this.onUpdateCallbacks[msg.data[1]][0](msg.data[1], msg.data[2]);
                     messageHandler.handleDataUpdated(msg.data[1]);
                 }
-                if (msg.data[0] === 'fail') messageHandler.handleWorkerError(msg.data[1], msg.data[2]);
+                if (msg.data[0] === 'fail') {
+                    const callbacks = _this.onUpdateCallbacks[msg.data[1]];
+                    if (callbacks && callbacks[1]) callbacks[1](msg.data[1] + ' ' + msg.data[2]);
+                    messageHandler.handleWorkerError(msg.data[1], msg.data[2]);
+                }
                 if (msg.data[0] === 'error_resolved') messageHandler.handleErrorUpdate(msg.data[1], msg.data[2]);
                 if (msg.data[0] === 'error_unchanged') messageHandler.handleErrorUpdate(msg.data[1], msg.data[2]);
                 if (msg.data[0] === 'error_changed') messageHandler.handleErrorUpdate(msg.data[1], msg.data[2]);

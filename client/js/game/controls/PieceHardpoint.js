@@ -1,22 +1,35 @@
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {poolFetch} from "../../application/utils/PoolUtils.js";
+import {currentScope, runInScope} from "../../application/load/LoadTracker.js";
 
 class PieceHardpoint {
     constructor(pointName, controllablePiece) {
         this.id = pointName;
         const attachments = [];
         let retries = 0;
+        let loadScope = null;  // the piece is not loaded before its weapon hangs on the point
+        let release = null;
+
+        function waitOver() {
+            if (release) release();
+            release = null;
+        }
 
         // The asset instance and its point lists load asynchronously after the piece: wait for the point to exist
         // (getDynamicPoint gives null until then), and give up with a warning if it never shows up.
         function retryLater(json, what) {
             retries++;
+            if (retries === 1) {
+                loadScope = currentScope();
+                release = loadScope ? loadScope.hold(`hardpoint ${pointName}`) : null;
+            }
             if (retries > 30) {
+                waitOver();
                 console.warn(`Hardpoint ${pointName}: ${what} after ${retries - 1} s; attachment not set up`, controllablePiece);
                 return;
             }
             setTimeout(function() {
-                setJson(json);
+                runInScope(loadScope, () => setJson(json));
             }, 1000)
         }
 
@@ -45,6 +58,7 @@ class PieceHardpoint {
                 point.call.addPointStateChangeCallback(attachment.call.onAttachmentStateChange);
                 attachments.push(attachment);
             }
+            waitOver();
         }
 
         function setHardpointAttachment(fileName) {

@@ -52,7 +52,8 @@ define([
 				}
 
 				catch(err) {
-					console.log("Bad JSON", url, err)
+					// Also a missing file: its response is not JSON.
+					responseFail(url, 'missing or not JSON: ' + err.message);
 					return;
 				}
 

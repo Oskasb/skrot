@@ -1,4 +1,4 @@
-import {getConfigs, loadImageAsset, loadJsonFile, loadModelAsset, pipeMsgCB, pipeMsgLoadInitCB, pipelineAPI, urlFromMessageEntry} from "./DataUtils.js";
+import {getConfigs, loadImageAsset, loadJsonFile, loadModelAsset, pipelineAPI, urlFromMessageEntry} from "./DataUtils.js";
 import {parentIdOf} from "../../data_pipeline/ContentEnvelope.js";
 
 const isEntryDocumentId = (id) => parentIdOf(id) !== null;
@@ -7,9 +7,9 @@ import {poolFetch} from "./PoolUtils.js";
 import "../event/evt.js";
 import {Object3D} from "../../../../libs/three/Three.Core.js";
 import {JsonAsset} from "../load/JsonAsset.js";
+import {beginLoad, waitInScope} from "../load/LoadTracker.js";
 import {AssetBatchGeometry} from "../../3d/three/assets/AssetBatchGeometry.js";
 
-let loadCalls = {};
 let loadedAssets = {};
 let loadedModels = {};
 let loadedMaterials = {};
@@ -25,7 +25,7 @@ function jsonAsset(name, callback) {
         jsonAssets[name] = new JsonAsset(name);
     }
 
-    jsonAssets[name].subscribe(callback);
+    jsonAssets[name].subscribe(jsonAssets[name].json === null ? waitInScope(name, callback) : callback);
 
 }
 
@@ -62,8 +62,6 @@ function notifyAssetUpdated(url, entry) {
 }
 
 function loadAsset(fileName, fileType, callback) {
-    pipeMsgLoadInitCB('load '+fileType, fileName+'.'+fileType);
-
     let configs = getConfigs();
     let files = configs['files'];
     let assetCfgs = files[fileType];
@@ -77,26 +75,28 @@ function loadAsset(fileName, fileType, callback) {
  //   console.log("load url:", url);
 
     if (loadedAssets[url]) {
-        console.log("load url: loadedAssets[url", loadedAssets[url]);
-        pipeMsgCB('load Ok', fileType,fileName+'.'+fileType);
         callback(loadedAssets[url])
         return;
     }
 
-    if (loadCalls[url]) {
-
-    } else {
-        loadCalls[url] = []
-    }
+    const file = beginLoad(fileType, fileName);
 
     function onLoad(asset) {
         loadedAssets[url] = asset;
-        pipeMsgCB('load Ok', fileType,fileName+'.'+fileType);
-        callback(asset)
+        file.complete(() => callback(asset));
+    }
+
+    function onProgress(event) {
+        file.progress(event.loaded, event.total);
+    }
+
+    function onError(error) {
+        console.error('Asset', url, error); // also what a callback of a glb throws: the loader reports it here
+        file.fail(error);
     }
 
     let loader = getLoader(fileType);
-    loader.load(url, onLoad);
+    loader.load(url, onLoad, onProgress, onError);
 }
 
 
@@ -105,7 +105,7 @@ function loadAssetModel(modelFileName, callback, obj3d) {
         loadedModels[modelFileName] = poolFetch('ModelAsset');
         loadedModels[modelFileName].initModelAsset(modelFileName);
     }
-    loadedModels[modelFileName].subscribeToModel(callback, obj3d);
+    loadedModels[modelFileName].subscribeToModel(waitInScope('model ' + modelFileName, callback), obj3d);
 }
 
 function loadAssetMaterial(materialFileName, callback) {
@@ -113,7 +113,7 @@ function loadAssetMaterial(materialFileName, callback) {
         loadedMaterials[materialFileName] = poolFetch('ModelMaterial');
         loadedMaterials[materialFileName].initModelMaterial(materialFileName);
     }
-    loadedMaterials[materialFileName].subscribeToMaterial(callback)
+    loadedMaterials[materialFileName].subscribeToMaterial(waitInScope('material ' + materialFileName, callback))
 }
 
 function loadModelGeometry(geometryFileName, callback) {
@@ -121,7 +121,7 @@ function loadModelGeometry(geometryFileName, callback) {
         loadedGeometries[geometryFileName] = poolFetch('ModelGeometry');
         loadedGeometries[geometryFileName].initModelGeometry(geometryFileName);
     }
-    loadedGeometries[geometryFileName].subscribeToGeometry(callback);
+    loadedGeometries[geometryFileName].subscribeToGeometry(waitInScope('geometry ' + geometryFileName, callback));
 }
 
 function loadAssetTexture(textureFileName, callback) {
@@ -129,7 +129,7 @@ function loadAssetTexture(textureFileName, callback) {
         loadedTextures[textureFileName] = poolFetch('AssetTexture');
         loadedTextures[textureFileName].initAssetTexture(textureFileName);
     }
-    loadedTextures[textureFileName].subscribeToTexture(callback);
+    loadedTextures[textureFileName].subscribeToTexture(waitInScope('texture ' + textureFileName, callback));
 }
 
 function loadBatchGeometry(fileName, callback) {
@@ -139,7 +139,7 @@ function loadBatchGeometry(fileName, callback) {
         loadedBatches[fileName] = new AssetBatchGeometry(fileName);
     }
 
-    loadedBatches[fileName].call.subscribe(callback);
+    loadedBatches[fileName].call.subscribe(waitInScope('batch ' + fileName, callback));
 
 }
 

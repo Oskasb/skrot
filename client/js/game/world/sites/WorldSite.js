@@ -4,6 +4,7 @@ import {MATH} from "../../../application/MATH.js";
 import {createBuilding} from "./SiteBuilding.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {registerLowFrequencySpatialCallback} from "../../player/PlayerCamera.js";
+import {streamScope} from "../../../application/load/LoadTracker.js";
 
 const tempObj3d = new Object3D();
 
@@ -45,7 +46,7 @@ class WorldSite {
             let dst = MATH.lowResMaxDistance(lowResXYZ, info.lowResPoint);
             if (info.isActive === false) {
                 if (dst < 100) {
-                    activateSite()
+                    streamScope('sites', 'Sites').run(activateSite)
                 }
             } else {
                 if (dst > 100) {

@@ -6,9 +6,7 @@ import {SpatialTransition} from "./SpatialTransition.js";
 import { WorldActorStatusUI } from "../ui/gui/systems/WorldActorStatusUI.js";
 import {HtmlElement} from "../ui/dom/HtmlElement.js";
 import {ScalarTransition} from "./ScalarTransition.js";
-import {AsynchQueueFeedback} from "./AsynchQueueFeedback.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
-import {DomQueueNotice} from "../ui/dom/DomQueueNotice.js";
 import {ModelAsset} from "../../3d/three/assets/ModelAsset.js";
 import {ModelMaterial} from "../../3d/three/assets/ModelMaterial.js";
 import {ModelGeometry} from "../../3d/three/assets/ModelGeometry.js";
@@ -59,8 +57,6 @@ function initPools() {
     registerPool(WorldActorStatusUI);
     registerPool(HtmlElement);
     registerPool(ScalarTransition);
-    registerPool(AsynchQueueFeedback);
-    registerPool(DomQueueNotice);
     registerPool(ModelAsset);
     registerPool(ModelMaterial);
     registerPool(ModelGeometry);

@@ -23,9 +23,6 @@ html, body {
 /* The client's GameScreen sets a tiny body font-size as a scale unit for the game UI; the tool panels set their own. */
 #sidebar, #legend, #hud { font-size: 13px; }
 
-/* The client's asset-loading notice iframe points at skrot/html/, which has no copy next to this page. */
-.asynch_queue_feedback { display: none !important; }
-
 #viewport { position: fixed; inset: 0; }
 #viewport canvas { display: block; }
 

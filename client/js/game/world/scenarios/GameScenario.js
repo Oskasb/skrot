@@ -14,8 +14,10 @@ import {CameraDynamicPoint} from "../../player/CameraDynamicPoint.js";
 import {isPressed} from "../../../application/ui/input/KeyboardState.js";
 import {activatePhysicsProbe, debugDrawPhysLodGrid} from "../../../application/physics/PhysicsLodGrid.js";
 import {loadWorldTerrain} from "../WorldLoader.js";
+import {enterState, openScope} from "../../../application/load/LoadTracker.js";
 
 let minimap = null;
+let latestScope = null;
 
 // The edit-mode cannon of a scenario without edit_weapon.
 const DEFAULT_EDIT_WEAPON = 'cannon_vulcan';
@@ -46,6 +48,15 @@ class GameScenario {
         const pieces = [];
         const scenarioUi = {};
         const hostControllable = getGamePlayer().call.getPlayerControllable();
+
+        // What the scenario loads: its terrain, then its pieces one after the other. Timers go back into the scope.
+        const name = fileName.replace('scenario_', '').replace(/^./, (c) => c.toUpperCase());
+        const loadScope = openScope('scenario', fileName, name, null);
+        latestScope = loadScope;
+        enterState('Loading ' + name);
+        loadScope.onEnd = function() {
+            if (latestScope === loadScope) enterState('Playing ' + name);
+        };
 
         function worldElementClick(e) {
             const ctrlPiece = e.target.value
@@ -89,6 +100,7 @@ class GameScenario {
                     givePlayer(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
                     buttonLayer.call.close(buttonLayer);
+                    loadScope.seal();
 
                     setTimeout(function() {
                         ctrl.call.activateCatapultPoint(point, ctrlPiece)
@@ -97,9 +109,7 @@ class GameScenario {
                 } else {
                     pieces.push(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
-                    if (json['controllables'].length) {
-                        loadControlable(json)
-                    }
+                    loadControlable(json)
                 }
             }
 
@@ -108,7 +118,7 @@ class GameScenario {
             const rotArray = [];
             MATH.vec3ToArray(point.getPos(), posArray);
             MATH.rotObj3dToArray(point.getObj3d(), rotArray);
-            getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray)
+            getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, () => loadControlable(json))
         }
 
         function loadWorldControllable(cfg) {
@@ -127,36 +137,45 @@ class GameScenario {
                 } else {
                     pieces.push(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
-                    if (json['controllables'].length) {
-                        loadControlable(json)
-                    }
+                    loadControlable(json)
                 }
             }
 
             const posArray = cfg['pos'];
             const rotArray = cfg['rot'];
-            getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray)
+            getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, () => loadControlable(json))
+        }
+
+        function announcePieces() {
+            loadScope.announce((json['controllables'] || []).map((cfg) => ({kind: 'piece', id: cfg['id']})));
         }
 
         function loadControlable(json) {
             if (json['controllables'].length) {
                 const cfg = json['controllables'].shift()
+                announcePieces();
                 if (cfg['point']) {
                     loadCarrierControllable(cfg)
                 } else if (cfg['pos']) {
                     loadWorldControllable(cfg)
+                } else {
+                    console.warn('Scenario ' + fileName + ': ' + cfg['id'] + ' has no point or position');
+                    loadControlable(json)
                 }
+            } else {
+                loadScope.seal(); // the last piece is asked for
             }
         }
 
         function worldLoaded() {
             setTimeout(function() {
-                loadControlable(json)
+                loadScope.run(() => loadControlable(json))
             }, 500)
         }
 
         function onJson(jsn) {
             json = jsn;
+            announcePieces();
 
             if (json['keep_ui'] !== true) {
                 hostControllable.detachUi();
@@ -231,20 +250,23 @@ class GameScenario {
 
             if (json['terrain']) {
 
+                const terrainScope = openScope('terrain', String(json['terrain']), 'Terrain');
+
                 function terrainReady() {
+                    terrainScope.seal();
                     if (minimap === null) {
                         setTimeout(function () {
                             minimap = new DomMinimap();
                         }, 2000)
                     }
-                    activateSites()
+                    loadScope.run(activateSites)
                     worldLoaded()
                 }
 
                 // "terrain": true loads the default world (world_main); a string names the world:World to load.
-                loadWorldTerrain(typeof json['terrain'] === 'string' ? json['terrain'] : null, function() {
+                terrainScope.run(() => loadWorldTerrain(typeof json['terrain'] === 'string' ? json['terrain'] : null, function() {
                     ThreeAPI.initComputeTerrain(terrainReady)
-                })
+                }))
             } else {
                 worldLoaded();
             }
@@ -263,7 +285,7 @@ class GameScenario {
         }
 
 
-        jsonAsset(fileName, onJson)
+        loadScope.run(() => jsonAsset(fileName, onJson))
 
     }
 

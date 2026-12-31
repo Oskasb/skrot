@@ -1,12 +1,12 @@
 import { PipelineAPI } from "../../data_pipeline/PipelineAPI.js";
 import {isDev} from "./DebugUtils.js";
-import {poolFetch} from "./PoolUtils.js";
+import {beginLoad} from "../load/LoadTracker.js";
+import {showLoadProgress} from "../ui/dom/DomLoadProgress.js";
 import {loadAsset} from "./AssetUtils.js";
 import {ENTRY_SEPARATOR} from "../../data_pipeline/ContentEnvelope.js";
 
 let pipelineAPI = new PipelineAPI();
 
-let loadCalls = [];
 let frame = {
     tpf:0.01,
     tpfAvg:0.01,
@@ -28,49 +28,20 @@ function onDataIndexReady(cb) {
     }
 }
 
-let loadDoneCBs = [];
-
-function pipeMsgCB(msg, e, url) {
-//    console.log("Pipeline Msg ", msg, e, url);
-
-    let entry = null;
-
-    for (let i = 0; i < loadCalls.length; i++) {
-        if (loadCalls[i].key === url) {
-            entry = loadCalls[i];
-            entry.closeQueueEntry()
-        }
-    }
-
-    if (loadCalls.length === 0) {
-        while (loadDoneCBs.length) {
-            loadDoneCBs.pop()(msg);
-        }
-    }
-
-}
-
-function pipeMsgLoadInitCB(msg, url) {
-//    console.log("pipeMsgLoadInitCB", url);
-    for (let i = 0; i < loadCalls.length; i++) {
-        if (loadCalls[i].key === url) {
-        //    console.log("Request already sent before return", url);
-        //    return;
-        }
-    }
-
-    let queueEntry = poolFetch('AsynchQueueFeedback');
-    let splits = url.split('.');
-    loadCalls = queueEntry.initQueueEntry(url, splits[1]);
+// Messages of the data pipeline: only failures matter here, the progress is LoadTracker's.
+function pipeMsgCB(msg, channel, detail) {
+    if (channel === 'data_error_channel') console.error('Data pipeline:', detail);
 }
 
 function initPipelineAPI(pipeReadyCB) {
+    showLoadProgress();
     pipelineAPI.initConfigCache(pipeReadyCB, pipeMsgCB)
 }
 
 function loadEditIndex(url, callback) {
   //  console.log("loadEditIndex", pipelineAPI, url, callback)
-    loadDoneCBs.push(callback);
+    const file = beginLoad('index', 'index');
+    let loaded = false;
 
 
     const dataPipelineOptions = {
@@ -92,9 +63,12 @@ function loadEditIndex(url, callback) {
         configs = msg;
         while (indexReadyCallbacks.length) indexReadyCallbacks.shift()();
         console.log("Load init Ok", configs);
+        if (loaded) return; // the index changed on disk
+        loaded = true;
+        file.complete(() => callback(configs));
     }
 
-    pipelineAPI.dataPipelineSetup(url, dataPipelineOptions, loadInitOk, onError, pipeMsgLoadInitCB)
+    pipelineAPI.dataPipelineSetup(url, dataPipelineOptions, loadInitOk, onError, function() {})
 }
 
 function urlFromIndexEntry(id, entry) {
@@ -121,8 +95,8 @@ function jsonLoadFail(e) {
     console.log("Json load fail", e)
 }
 
-function loadJsonFile(url, callback) {
-    pipelineAPI.configCache.requestJsonFile(url, callback, jsonLoadFail)
+function loadJsonFile(url, callback, onFail) {
+    pipelineAPI.configCache.requestJsonFile(url, callback, onFail || jsonLoadFail)
 }
 
 function loadModelAsset(assetId, callback) {
@@ -177,8 +151,6 @@ function listJsonFilesByFirstSubstring(substr, splitBy, store, ext) {
 
 export {
     onDataIndexReady,
-    pipeMsgCB,
-    pipeMsgLoadInitCB,
     urlFromMessageEntry,
     urlFromIndexEntry,
     initPipelineAPI,

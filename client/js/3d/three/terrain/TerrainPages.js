@@ -9,6 +9,7 @@ import {
 import {PageResidency, wantedChunks} from "./TerrainResidency.js";
 import {MAX_TERRAIN_DATASETS} from "./TerrainInstances.js";
 import {renderConfig} from "../RenderConfig.js";
+import {beginLoad, currentScope, streamScope} from "../../../application/load/LoadTracker.js";
 
 // Terrain pages: the GPU pool the terrain draws its heights and ground from. Each terrain dataset is a pyramid of
 // chunks (TerrainChunks.js); a chunk in the pool is a page: PAGE_SIDE^2 heights (m) in a storage buffer and a
@@ -114,10 +115,18 @@ async function inflate(buffer) {
     return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-async function fetchBytes(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${url}: ${res.status}`);
-    return res.arrayBuffer();
+async function fetchBytes(url, kind, scope) {
+    const file = beginLoad(kind, url.split('/').pop().split('.')[0], scope, true);
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${url}: ${res.status}`);
+        const buffer = await res.arrayBuffer();
+        file.complete(null, buffer.byteLength);
+        return buffer;
+    } catch (error) {
+        file.fail(error);
+        throw error;
+    }
 }
 
 /**
@@ -125,7 +134,7 @@ async function fetchBytes(url) {
  * whose file fails to load comes back zeroed (sea level, no ground) with a warning, so a missing file shows as a flat
  * patch instead of stalling the stream or leaving the page's previous chunk in place.
  */
-async function chunkData(c) {
+async function chunkData(c, scope) {
     const ds = datasets[c.d];
     const src = ds.source;
     const info = ds.levels[c.level];
@@ -136,7 +145,7 @@ async function chunkData(c) {
         cutChunk(src.heights, ds.width, info, c.cx, c.cz, heights, src.heightOffset);
     } else {
         try {
-            if (!decodeChunk(await fetchBytes(src.heightsFolder + chunkFileName(c.level, c.cx, c.cz)), heights)) throw new Error('not a height chunk');
+            if (!decodeChunk(await fetchBytes(src.heightsFolder + chunkFileName(c.level, c.cx, c.cz), 'hchunk', scope), heights)) throw new Error('not a height chunk');
         } catch (error) {
             heights.fill(0);
             failed('heights', error);
@@ -146,7 +155,7 @@ async function chunkData(c) {
         ground = cutGroundChunk(src.ground, src.groundWidth, src.groundHeight, info, c.cx, c.cz, new Uint8Array(GROUND_PAGE_BYTES));
     } else if (src.groundFolder) {
         try {
-            ground = await inflate(await fetchBytes(src.groundFolder + groundChunkFileName(c.level, c.cx, c.cz)));
+            ground = await inflate(await fetchBytes(src.groundFolder + groundChunkFileName(c.level, c.cx, c.cz), 'gchunk', scope));
             if (ground.length !== GROUND_PAGE_BYTES) throw new Error('not a ground chunk');
         } catch (error) {
             ground = new Uint8Array(GROUND_PAGE_BYTES);
@@ -179,11 +188,11 @@ function placeChunk(c, data) {
  * Load a chunk into a page; then onDone(placed). A chunk whose files fail to load takes sea level and no ground, so a
  * missing file shows as a flat hole instead of stalling the stream. Results of a previous layout are dropped.
  */
-function requestChunk(c, onDone) {
+function requestChunk(c, scope, onDone) {
     const key = residency.key(c.d, c.level, c.cx, c.cz);
     inFlight.add(key);
     const generation = layoutGeneration;
-    chunkData(c).catch((error) => {
+    chunkData(c, scope).catch((error) => {
         // Not a file failure (chunkData handles those): still give the page zeroed data rather than a stale chunk.
         console.warn('Terrain pages: chunk', c.d, c.level, c.cx, c.cz, 'failed:', error.message);
         const src = datasets[c.d].source;
@@ -226,10 +235,17 @@ function loadPinnedPages(onDone) {
         onDone();
         return;
     }
+    const scope = currentScope();
+    const release = scope ? scope.hold('coarse terrain') : null;
+    const done = () => {
+        if (scope) scope.run(onDone);
+        else onDone();
+        if (release) release();
+    };
     function pump() {
         while (inFlight.size < CHUNK_FETCHES && next < queue.length) {
-            requestChunk(queue[next++], function() {
-                if (++finished === queue.length) onDone();
+            requestChunk(queue[next++], scope, function() {
+                if (++finished === queue.length) done();
                 else pump();
             });
         }
@@ -247,12 +263,17 @@ function streamPages(camera, instances, now) {
         warnedFull = false;
         missing = residency.want(wantedChunks(instances, datasets, camera, renderConfig.terrainLod.streamRadius || 1.5));
     }
+    const stream = streamScope('terrain', 'Terrain detail');
     let started = 0;
     while (missing.length && started < LOADS_PER_FRAME && inFlight.size < CHUNK_FETCHES) {
         const c = missing.shift();
         if (residency.pageOf(c.d, c.level, c.cx, c.cz) >= 0 || inFlight.has(residency.key(c.d, c.level, c.cx, c.cz))) continue;
-        requestChunk(c);
+        requestChunk(c, stream);
         started++;
+    }
+    if (stream.queued !== missing.length) {
+        stream.queue(missing.length);
+        stream.check();
     }
 }
 
@@ -335,6 +356,8 @@ function loadChunkGrid(width, height, heightsUrl, offset, onDone) {
         for (let cx = 0; cx < level0.chunksX; cx++) queue.push({ cx, cz });
     }
     const page = new Float32Array(PAGE_AREA);
+    const scope = currentScope();
+    if (scope) scope.queue(scope.queued + queue.length);
     let next = 0, active = 0, finished = 0, failed = 0;
     function settle(c, buffer) {
         if (decodeChunk(buffer, page)) {
@@ -354,7 +377,8 @@ function loadChunkGrid(width, height, heightsUrl, offset, onDone) {
         finished++;
         if (finished === queue.length) {
             if (failed) console.error(`Terrain: ${failed} chunk file(s) of ${folder} failed to load (npm run gen:terrain-chunks)`);
-            onDone(grid, failed);
+            if (scope) scope.run(() => onDone(grid, failed));
+            else onDone(grid, failed);
         } else {
             pump();
         }
@@ -363,10 +387,9 @@ function loadChunkGrid(width, height, heightsUrl, offset, onDone) {
         while (active < CHUNK_FETCHES && next < queue.length) {
             const c = queue[next++];
             active++;
-            fetch(folder + chunkFileName(0, c.cx, c.cz))
-                .then((res) => (res.ok ? res.arrayBuffer() : null))
-                .then((buffer) => settle(c, buffer))
-                .catch(() => settle(c, null));
+            fetchBytes(folder + chunkFileName(0, c.cx, c.cz), 'hchunk', scope)
+                .catch(() => null)
+                .then((buffer) => settle(c, buffer));
         }
     }
     pump();
