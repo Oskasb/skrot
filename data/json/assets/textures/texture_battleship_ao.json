@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:textures:Texture",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:49:55.684Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "texture_battleship_ao", "file": "battleship_ao", "channel": 1}
+}

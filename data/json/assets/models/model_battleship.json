@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:49:55.685Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_battleship",
+    "assets": [{"file": "battleship", "material": "material_battleship"}],
+    "skeleton_file": "battleship",
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:materials:Material",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:49:55.685Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_battleship",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      {"slot": "map", "tx": "texture_plane_atlas"},
+      {"slot": "normalMap", "tx": "texture_plane_atlas_normal"},
+      {"slot": "metalnessMap", "tx": "texture_plane_atlas_metalness"},
+      {"slot": "roughnessMap", "tx": "texture_plane_atlas_roughness"},
+      {"slot": "aoMap", "tx": "texture_battleship_ao"}
+    ],
+    "settings": {
+      "color": [1, 1, 1],
+      "metalness": 1,
+      "roughness": 1,
+      "aoMapIntensity": 1,
+      "side": "DoubleSide",
+      "alphaTest": 0.75
+    },
+    "shadows": {"cast": true, "receive": true}
+  }
+}

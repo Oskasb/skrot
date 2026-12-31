@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Vehicle",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:49:55.685Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_battleship",
+    "model": "model_battleship",
+    "physical": "physical_battleship",
+    "points": [],
+    "control_dynamics": []
+  }
+}

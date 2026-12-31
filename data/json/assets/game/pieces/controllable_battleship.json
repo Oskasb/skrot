@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T21:49:55.685Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_battleship",
+    "label": "Battleship",
+    "controllable": "vehicle_battleship",
+    "ui": [],
+    "inputs": [],
+    "controls": []
+  }
+}

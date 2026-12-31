@@ -8,7 +8,8 @@
     "id": "scenario_start",
     "controllables": [
       "scenario_start__controllables_controllable_enterprise",
-      "scenario_start__controllables_controllable_tre_kronor"
+      "scenario_start__controllables_controllable_tre_kronor",
+      "scenario_start__controllables_controllable_battleship"
     ],
     "terrain": false,
     "keep_ui": true
