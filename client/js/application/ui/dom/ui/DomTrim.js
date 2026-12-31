@@ -6,7 +6,9 @@ import {widgetShell} from "./WidgetShell.js";
 // statusMap['TRIM'] (-1..1), which PieceInput sends to the trim input. Directions follow the stick: dragging down trims
 // pitch up, dragging right trims yaw right.
 //
-// Auto (UiElement "auto_trim"): on by default. The trim then changes by "gain" * statusMap[status] per second; it pauses
+// Auto (UiElement "auto_trim"): on by default. The trim then changes by "gain" * statusMap[status] per second, slowly: the
+// status is smoothed over "smoothing" seconds and the trim never moves faster than "max_rate" per second, so it settles
+// instead of chasing every swing of the nose (the gain has to be low enough for that at high speed too). It pauses
 // while the stick axis ("pause_input") is deflected, so it does not trim out what the pilot holds. Two uses:
 //   axis torque (STATUS_TORQUE_PITCH / _YAW, nose up / right positive), gain > 0: trims until the torque is zero
 //   pitch rate (STATUS_PITCH_RATE, nose up positive), gain < 0: trims against the nose moving, so it stays where the
@@ -19,6 +21,8 @@ import {widgetShell} from "./WidgetShell.js";
 
 const NEUTRAL = 0.02;
 const PAUSE_INPUT = 0.05;
+const SMOOTHING = 0.5;  // s, auto_trim.smoothing
+const MAX_RATE = 0.05;  // trim per second, auto_trim.max_rate: neutral to full in 20 s
 
 class DomTrim {
     constructor() {
@@ -32,6 +36,7 @@ class DomTrim {
         let value = 0;
         let auto = false;
         let press = null;
+        let smoothed = 0;
 
         function show() {
             const pct = 50 + value * 50;
@@ -83,11 +88,18 @@ class DomTrim {
 
         function update() {
             const cfg = statusMap['auto_trim'];
-            if (!auto || !cfg || press) return;
-            if (cfg.pause_input && Math.abs(statusMap['auto_trim_pause'] || 0) > PAUSE_INPUT) return;
+            const paused = cfg && cfg.pause_input && Math.abs(statusMap['auto_trim_pause'] || 0) > PAUSE_INPUT;
+            if (!auto || !cfg || press || paused) {
+                smoothed = 0; // what the pilot flew does not carry over
+                return;
+            }
             const state = statusMap[cfg.status] || 0;
             const dt = Math.min(getFrame().tpf || 0, 0.1);
-            if (state !== 0 && dt > 0) set(value + cfg.gain * state * dt);
+            if (dt <= 0) return;
+            smoothed += (state - smoothed) * (1 - Math.exp(-dt / (cfg.smoothing ?? SMOOTHING)));
+            const maxRate = cfg.max_rate ?? MAX_RATE;
+            const rate = Math.max(-maxRate, Math.min(maxRate, cfg.gain * smoothed));
+            if (rate !== 0) set(value + rate * dt);
         }
 
         function setupListeners() {

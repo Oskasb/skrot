@@ -13,6 +13,6 @@
     "input_targets": [
       {"sample": "TRIM", "target": "INPUT_TRIM_YAW", "init": 0}
     ],
-    "auto_trim": {"status": "STATUS_TORQUE_YAW", "gain": 0.00000004, "pause_input": "INPUT_YAW"}
+    "auto_trim": {"status": "STATUS_TORQUE_YAW", "gain": 0.00000001, "pause_input": "INPUT_YAW"}
   }
 }

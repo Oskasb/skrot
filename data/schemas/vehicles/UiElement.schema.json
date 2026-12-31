@@ -222,7 +222,7 @@
         },
         "auto_trim": {
           "type": "object",
-          "description": "Auto trim for a trim widget (DomTrim): while on, the trim follows a status (trim += gain * status * seconds): the axis torque until it is zero, or the pitch rate to hold the nose. On by default; a tap turns it off, a tap at neutral turns it on.",
+          "description": "Auto trim for a trim widget (DomTrim): while on, the trim follows a status (trim += gain * smoothed status * seconds, at most max_rate per second): the axis torque until it is zero, or the pitch rate to hold the nose. On by default; a tap turns it off, a tap at neutral turns it on.",
           "properties": {
             "status": {
               "$ref": "urn:skrot:enums:ControllableStatus",
@@ -231,6 +231,16 @@
             "gain": {
               "type": "number",
               "description": "Trim change per second per unit of the status: positive for a torque (N·m), negative for a rate (rad/s), which the trim counters."
+            },
+            "smoothing": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Seconds the status is smoothed over before the trim follows it. Default 0.5."
+            },
+            "max_rate": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Fastest the trim moves, per second (full range -1..1). Default 0.05: neutral to full in 20 s."
             },
             "pause_input": {
               "type": "string",
