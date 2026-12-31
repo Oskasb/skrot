@@ -112,6 +112,8 @@ class GameScenario {
                     getGamePlayer().call.setPlayerActiveControllable(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
                     buttonLayer.call.close(buttonLayer);
+                    // The pieces listed after the player's own stand by in the world.
+                    loadControlable(json)
                 } else {
                     pieces.push(ctrlPiece);
                     applyParkedStatus(ctrlPiece);

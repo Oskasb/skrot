@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T10:48:14.781Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_drive_pv9031__controllables_piece_pilot",
+    "entry_id": "piece_pilot",
+    "pos": [2080, 38.3, 2267],
+    "rot": [0, 0, 0],
+    "auto_launch": false
+  }
+}

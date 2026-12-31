@@ -6,7 +6,10 @@
   },
   "data": {
     "id": "scenario_drive_pv9031",
-    "controllables": ["scenario_drive_pv9031__controllables_controllable_pv9031"],
+    "controllables": [
+      "scenario_drive_pv9031__controllables_controllable_pv9031",
+      "scenario_drive_pv9031__controllables_piece_pilot"
+    ],
     "terrain": true
   }
 }
