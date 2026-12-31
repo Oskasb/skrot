@@ -4,5 +4,10 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T11:33:42.000Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "controllable_j29__ui_gear", "entry_id": "GEAR", "file": "ui_gear"}
+  "data": {
+    "id": "controllable_j29__ui_gear",
+    "entry_id": "GEAR",
+    "file": "ui_gear",
+    "layout": {"anchor": "bottom_right", "x": 535, "y": 8, "w": 70, "h": 140}
+  }
 }

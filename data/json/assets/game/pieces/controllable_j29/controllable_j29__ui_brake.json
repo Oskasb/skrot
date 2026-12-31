@@ -7,6 +7,7 @@
   "data": {
     "id": "controllable_j29__ui_brake",
     "entry_id": "BRAKE",
-    "file": "ui_brake"
+    "file": "ui_brake",
+    "layout": {"anchor": "bottom_right", "x": 427, "y": 8, "w": 99, "h": 142}
   }
 }

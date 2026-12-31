@@ -4,5 +4,10 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T11:33:42.000Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "controllable_j29__ui_cannon", "entry_id": "CANNON", "file": "ui_cannon"}
+  "data": {
+    "id": "controllable_j29__ui_cannon",
+    "entry_id": "CANNON",
+    "file": "ui_cannon",
+    "layout": {"anchor": "bottom_left", "x": 53, "y": 64, "w": 140, "h": 140}
+  }
 }
