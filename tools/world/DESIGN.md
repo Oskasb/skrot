@@ -73,17 +73,22 @@ What assumes one terrain at (0, 0) today, and the change each needs:
 
 ## Scale per terrain and streaming
 
-Status: steps 1 to 4 are done (chunk export, height pages and scale per terrain, streaming, ground pages). Steps 5
-and 6 are not started.
+Status: steps 1 to 6 are done.
 
 What was built, and where it differs from the proposal below:
 
 - `client/js/3d/three/terrain/TerrainChunks.js`: the pure layout, cut, chunk file format, CPU lookup and ground page
   cut. Node and the client share it.
-- `tools/content/terrainChunks.js` with `npm run gen:terrain-chunks` (`--check` reports stale chunks). Saving an
-  `.r32` under data/assets through the content API regenerates its chunks; only changed chunks are rewritten.
-- Chunks are one file each (`<heights>.chunks/<level>_<x>_<z>.hchunk`), not packs. The server has no Range
-  support, and per-chunk files keep git diffs to the edited chunks.
+- `tools/content/terrainChunks.js` with `npm run gen:terrain-chunks` (`--check` reports stale files) writes every
+  streaming file. Saving an `.r32` or a ground/map PNG under data/assets through the content API regenerates the files
+  cut from it; only changed files are rewritten:
+  - height chunks: `<heights>.chunks/<level>_<x>_<z>.hchunk` (world:TerrainHeights `chunks`);
+  - ground chunks: `<ground>.chunks/<level>_<x>_<z>.gchunk`, the chunk's ground page zlib-compressed (world:Terrain
+    `groundChunks`; 12 MB for the main island against the 9.6 MB PNG);
+  - map tiles: `<map>.tiles/<level>_<x>_<y>.png`, 512 px tiles of the map image halved level by level
+    (world:Terrain `mapTiles`; 85 tiles for the 4096 px main island map).
+- Files are one per chunk or tile, not packs. The server has no Range support, and separate files keep git diffs to
+  what an edit changed. The content index skips `.chunks` and `.tiles` folders (generated, found by path).
 - `TerrainResidency.js` (pure, tested in node) decides which chunks hold pages:
   - The coarsest `config_render terrainLod.pinnedLevels` levels of every dataset load first and stay.
   - Other chunks are wanted within `streamRadius` chunk sides of the camera at every level, nearest first. The
@@ -97,13 +102,26 @@ What was built, and where it differs from the proposal below:
   texture layers, the used part of the table).
 - The ground atlas is gone: each dataset's ground map is scaled to 2 texels per height cell and paged with its
   heights. A world holds up to 8 datasets of any size and spacing.
-- Pages are cut from the grids the CPU still keeps per dataset (the height grid and ground map, for terrainAt,
-  groundAt and physics). In the game the height grid comes from the level 0 chunk files only; the coarser chunk files
-  are not fetched until step 5. Ground chunk files also come with step 5, when the CPU copies go and pages are
-  fetched instead of cut.
-- The terrain tool still loads the whole `.r32` (`setTerrainGridSource(true)`), so edits and saves stay exact. A
-  stroke re-cuts only the loaded pages that read the edited texels, for heights and ground.
-- Physics heightfields assume square grids (a warning says so).
+- Page sources in the game:
+  - Ground pages are fetched from the ground chunk files and inflated, a few at a time. The game no longer loads
+    the ground PNG or keeps a CPU copy of it; `groundAt` reads the loaded ground pages (its callers are vegetation,
+    plants and forests near the camera).
+  - Height pages are cut from a full CPU height grid per dataset, built from the level 0 chunk files. That grid is
+    kept on purpose, unlike the proposal: the sites place their buildings across the whole island with `terrainAt`
+    when the terrain loads, and physics probes (bullets) reach beyond the streamed area, so both need exact heights
+    everywhere. It is 16 MB for a 2048^2 terrain; the coarser height chunk files are what a future CPU streaming would
+    read.
+- Physics (`TerrainPhysics.js`): a heightfield body per level 0 chunk (1280 m on the main island), made within 250 m
+  of any physics probe (active pieces, bullets, characters, and the camera for pieces parked in view) and removed after
+  15 s without one. Instances of a dataset share each chunk's shape, freed with its last body. This replaces one
+  2048^2 heightfield per instance.
+- The terrain tool still loads the whole `.r32` and ground PNG (`setTerrainGridSource(true)`), so edits and saves stay
+  exact. A stroke re-cuts only the loaded pages that read the edited texels, for heights and ground.
+- Maps (`MapProjection.js`): each terrain layer draws its single coarsest tile under the tiles of the level that
+  matches its size on screen, only those in view, so the browser loads only those images instead of the 32 MB map.
+  The world map can zoom out until the world's bounds (all its terrains) fit. `MAP_REFERENCE_SIZE` is only the zoom
+  scale now.
+- Non-square height grids work everywhere now (the physics chunks are square heightfields of 129^2 samples each).
 - The `1/4096` constants in the ground UV code are pixel offsets into the 8 x 8 ground tile texture atlas, not the
   ground map; they stay.
 

@@ -9,10 +9,9 @@ import {evt} from "../../event/evt.js";
 import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig, uiTiming} from "../config/UiConfig.js";
-import {MAP_REFERENCE_SIZE, MapImageLayers, metresToPercent, stepZoom} from "./MapProjection.js";
+import {MAP_REFERENCE_SIZE, MapImageLayers, metresToPercent, stepZoom, worldZoomMin} from "./MapProjection.js";
 
 // Zoom range and steps, grid spacing and colours: the Map doc (ui_map, worldmap).
-// TODO: the world extent comes from the terrain heights doc (world:TerrainHeights); the lead wires it there.
 const worldSize = MAP_REFERENCE_SIZE; // metres the map spans at zoom 1 (MapProjection)
 const mapImages = new MapImageLayers(); // the terrains of the loaded world, as on the minimap
 let tempObj = new Object3D();
@@ -216,12 +215,21 @@ class DomWorldmap {
             setTimeout(remove, uiTiming().closeAfterHideSeconds*1000);
         }
 
+        // The zoom range of the Map doc, opened out so the whole world fits (its terrains' bounds, MapProjection).
+        // Below zoom 1 the steps keep their fractions.
+        function zoomRange() {
+            const cfg = mapConfig().worldmap.zoom;
+            return Object.assign({}, cfg, { min: worldZoomMin(cfg) });
+        }
+
         let zoomIn = function() {
-            statusMap.zoom = stepZoom(mapConfig().worldmap.zoom, statusMap.zoom, 1, true);
+            const next = stepZoom(zoomRange(), statusMap.zoom, 1, false);
+            statusMap.zoom = next >= 1 ? Math.round(next) : next;
         }
 
         let zoomOut = function() {
-            statusMap.zoom = stepZoom(mapConfig().worldmap.zoom, statusMap.zoom, -1, true);
+            const next = stepZoom(zoomRange(), statusMap.zoom, -1, false);
+            statusMap.zoom = next >= 1 ? Math.round(next) : next;
         }
 
 

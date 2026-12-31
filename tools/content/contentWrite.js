@@ -12,7 +12,7 @@ import path from 'node:path';
 import { SchemaRegistry, SCHEMA_GROUPS, META_URN } from './schemaRegistry.js';
 import { DEFAULTS, isEnvelope, formatAjvError } from './audit.js';
 import { formatJson } from './jsonFormat.js';
-import { exportChunksForHeightFile } from './terrainChunks.js';
+import { exportForAssetFile } from './terrainChunks.js';
 
 const REPO_ROOT = path.resolve(DEFAULTS.contentRoot, '../..');
 
@@ -120,8 +120,9 @@ export function writeAsset(body) {
 	}
 	fs.mkdirSync(path.dirname(abs), { recursive: true });
 	fs.writeFileSync(abs, buf);
-	// A runtime height grid: regenerate the chunk files the game loads (only the chunks that changed are written).
+	// A runtime height grid, ground map or map image: regenerate the streaming files the game loads from it (only the
+	// files that changed are written).
 	const inData = !path.relative(ASSET_ROOTS[0], abs).startsWith('..');
-	const chunks = path.extname(abs).toLowerCase() === '.r32' && inData ? exportChunksForHeightFile(abs) : undefined;
+	const chunks = inData ? exportForAssetFile(abs) : undefined;
 	return { written: relPath, bytes: buf.length, chunks };
 }

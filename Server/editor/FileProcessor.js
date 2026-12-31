@@ -37,6 +37,12 @@ function getAllEditFiles(dir, done) {
         list.forEach(function(file) {
             file = server.resolvePath(dir, file);
             server.lstat(file, function(err, stat) {
+                // Terrain streaming files (<heights>.chunks/, <ground>.chunks/, <map>.tiles/) are generated and found
+                // by path next to their source, not by name: left out of the index.
+                if (stat && stat.isDirectory() && /\.(chunks|tiles)$/.test(file)) {
+                    if (!--pending) done(null, results);
+                    return;
+                }
                 if (stat && stat.isDirectory()) {
                     root = folder;
                     folder = stat;
@@ -129,9 +135,13 @@ function indexReloadedCb(e) {
     console.log("indexReloadedCb", Object.keys(e).length);
 }
 
-function handleDirChange(e) {
+function handleDirChange(e, filename) {
 //    console.log("Notify Change", e);
     if (e === 'change') {
+        return;
+    }
+    // Writing terrain streaming files (left out of the index) does not change the index.
+    if (filename && /\.(chunks|tiles)([\\/]|$)/.test(String(filename))) {
         return;
     }
     clearTimeout(reIndexTO);

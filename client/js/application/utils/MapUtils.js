@@ -28,6 +28,12 @@ function generateActiveWorldMap() {
 
     let heightData = getHeightmapData();
     let groundData = getGroundDataArray();
+    if (!groundData) {
+        // The game streams the ground map in chunks; only the terrain tool (and a world without ground chunks) holds
+        // the whole map this generator reads.
+        console.warn("generateActiveWorldMap: the whole ground map is not loaded (the game streams it); run it where the terrain loads the whole map");
+        return;
+    }
     let mapWorker = new Worker("/client/js/application/utils/WorldMapGeneratorWorker.js", { type: "module" });
 
     let tParams = getTerrainParams();

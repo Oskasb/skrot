@@ -9,7 +9,7 @@ import {MATH} from "../MATH.js";
 import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
 import {ACTIVATION_STATE, PARK_POSITIONS, COLLISION_GROUPS, TERRAIN_DROP} from "./AmmoConstants.js";
 import {
-    ammoBoxShape, ammoCompoundShape, createConvexHullFromBuffer, createTerrainShape, createTriMeshFromBuffer, setShapesAmmo
+    ammoBoxShape, ammoCompoundShape, createConvexHullFromBuffer, createTerrainShape, createTriMeshFromBuffer, releaseTerrainShape, setShapesAmmo
 } from "./AmmoShapes.js";
 
 // physics_world doc values (code defaults until it loads): gravity, step, sleep thresholds, body and terrain defaults.
@@ -680,7 +680,7 @@ class AmmoFunctions {
         // Margin not accounted for by raycasts... need to make two layers to work?
         let groundMass = 0;
         let groundShape = createTerrainShape( data, totalSize, maxHeight, minHeight, margin, shapeKey);
-        shapes.push(groundShape);
+        if (shapes.indexOf(groundShape) === -1) shapes.push(groundShape); // a shape key is shared by its bodies
 
         let groundTransform = new Ammo.btTransform();
         groundTransform.setIdentity();
@@ -730,6 +730,18 @@ class AmmoFunctions {
         return groundBody;
     };
 
+
+    /** Remove a terrain body made by createPhysicalTerrain; releaseShape: also free its heightfield shape (last user). */
+    removePhysicalTerrain(world, body, shapeKey, releaseShape) {
+        world.removeRigidBody(body);
+        const motionState = body.getMotionState();
+        Ammo.destroy(body);
+        if (motionState) Ammo.destroy(motionState);
+        if (releaseShape) {
+            const shape = releaseTerrainShape(shapeKey);
+            if (shape) MATH.splice(shapes, shape);
+        }
+    };
 
     setBodyPosition(body, posVec) {
 

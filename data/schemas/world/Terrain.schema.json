@@ -13,7 +13,31 @@
         "heights": {"description": "The height grid (world:TerrainHeights descriptor).", "type": "string", "$refSchema": "urn:skrot:world:TerrainHeights"},
         "ground": {"description": "Basename of the ground map image (R biome, G vegetation, B paved; two texels per height texel).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
         "map": {"description": "Basename of the world map image (the minimap and world map draw it).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
-        "roads": {"description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.", "type": "string", "$refSchema": "urn:skrot:world:TerrainRoads"}
+        "roads": {"description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.", "type": "string", "$refSchema": "urn:skrot:world:TerrainRoads"},
+        "groundChunks": {
+          "description": "The ground map cut along the height chunks for streaming, generated from the ground map (npm run gen:terrain-chunks; saving the map in the terrain tool regenerates it): <ground>.chunks/<level>_<x>_<z>.gchunk next to the PNG. Without it the game loads the whole PNG.",
+          "type": "object",
+          "properties": {
+            "size": {"description": "Ground texels per chunk side (2 per height cell).", "const": 256},
+            "border": {"description": "Extra texels on each side of a chunk.", "const": 2},
+            "levels": {"description": "Levels, as the height chunks.", "type": "integer", "minimum": 1, "maximum": 8},
+            "format": {"description": "Chunk file format: zlib-compressed RGBA bytes.", "enum": ["rgba8-deflate"]}
+          },
+          "required": ["size", "border", "levels", "format"],
+          "additionalProperties": false
+        },
+        "mapTiles": {
+          "description": "The map image as a tile pyramid, generated from it (npm run gen:terrain-chunks): <map>.tiles/<level>_<x>_<y>.png next to the PNG; level 0 is the full image, each next level half the size, the last one a single tile. Without it the maps draw the whole image.",
+          "type": "object",
+          "properties": {
+            "size": {"description": "Tile side (px).", "const": 512},
+            "levels": {"type": "integer", "minimum": 1, "maximum": 12},
+            "width": {"description": "Full image width (px).", "type": "integer", "minimum": 1},
+            "height": {"description": "Full image height (px).", "type": "integer", "minimum": 1}
+          },
+          "required": ["size", "levels", "width", "height"],
+          "additionalProperties": false
+        }
       },
       "required": ["id", "heights", "ground"],
       "additionalProperties": false

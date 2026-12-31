@@ -41,7 +41,7 @@ function loadWorldTerrain(worldId, onReady) {
                     terrains[id] = terrain;
                     heights[id] = desc;
                     if (Object.keys(terrains).length < used.length) return;
-                    setTerrainDatasets(used.map((tid) => ({ heights: terrains[tid].heights, ground: terrains[tid].ground })));
+                    setTerrainDatasets(used.map((tid) => ({ heights: terrains[tid].heights, ground: terrains[tid].ground, groundChunks: !!terrains[tid].groundChunks })));
                     setTerrainInstances(instances
                         .filter((inst) => used.includes(datasetOf(inst)))
                         .map((inst) => ({ origin: inst.origin, dataset: used.indexOf(datasetOf(inst)) })));
@@ -49,7 +49,8 @@ function loadWorldTerrain(worldId, onReady) {
                         .filter((inst) => used.includes(datasetOf(inst)) && terrains[datasetOf(inst)].map)
                         .map((inst) => {
                             const desc = heights[datasetOf(inst)];
-                            return { map: terrains[datasetOf(inst)].map, origin: inst.origin, extent: desc.width * desc.spacing };
+                            const terrain = terrains[datasetOf(inst)];
+                            return { map: terrain.map, tiles: terrain.mapTiles || null, origin: inst.origin, extent: desc.width * desc.spacing };
                         }));
                     onReady(world);
                 }));

@@ -76,6 +76,10 @@ class AmmoAPI {
         return body;
     };
 
+    removePhysicalTerrain = function(body, shapeKey, releaseShape) {
+        ammoFunctions.removePhysicalTerrain(world, body, shapeKey, releaseShape);
+    };
+
     registerGeoBuffer = function(id, buffer) {
         ammoFunctions.setGeometryBuffer(id, buffer);
     };

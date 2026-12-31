@@ -129,8 +129,15 @@ function physIndexForPos(pos, store) {
 }
 
 let updateActive = false;
+const probeListeners = [];
+
+/** cb(pos) on every physics probe (the terrain makes its heightfield chunks around them). */
+function addPhysicsProbeListener(cb) {
+    if (probeListeners.indexOf(cb) === -1) probeListeners.push(cb);
+}
 
 function activatePhysicsProbe(pos) {
+    for (let i = 0; i < probeListeners.length; i++) probeListeners[i](pos);
     gridIndexForPos(pos, indexVec, lodGridCfg.cellSize);
     activateAroundIndexPos(indexVec, lodGridCfg.activationFrames);
 
@@ -184,5 +191,6 @@ export {
     physIndexForPos,
     debugDrawPhysLodGrid,
     activatePhysicsProbe,
+    addPhysicsProbeListener,
     updatePhysicsGrid
 }

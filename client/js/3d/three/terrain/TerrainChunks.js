@@ -189,6 +189,16 @@ function groundChunksTouching(levels, x0, z0, x1, z1) {
     return chunksTouching(levels, Math.floor((x0 - pad) / GROUND_RATIO), Math.floor((z0 - pad) / GROUND_RATIO), Math.ceil((x1 + pad) / GROUND_RATIO), Math.ceil((z1 + pad) / GROUND_RATIO));
 }
 
+/** The ground chunk folder of a ground map path or URL: <dir>/<basename>.chunks/ next to <basename>.png. */
+function groundChunkFolder(groundFile) {
+    return groundFile.replace(/\.png$/i, '') + '.chunks/';
+}
+
+/** File name of a ground chunk inside its chunk folder (<ground>.chunks/ next to the ground map PNG). */
+function groundChunkFileName(level, cx, cz) {
+    return `${level}_${cx}_${cz}.gchunk`;
+}
+
 /** File name of a chunk inside its grid's chunk folder. */
 function chunkFileName(level, cx, cz) {
     return `${level}_${cx}_${cz}.hchunk`;
@@ -207,5 +217,5 @@ function chunkDescriptor(width, height) {
 export {
     CHUNK_SIZE, CHUNK_BORDER, PAGE_SIDE, PAGE_AREA, CHUNK_FORMAT, CHUNK_FILE_BYTES, MAX_CHUNK_LEVELS,
     chunkLevels, chunkCount, cutChunk, chunksTouching, levelCoords, samplePages, encodeChunk, decodeChunk,
-    GROUND_RATIO, GROUND_CHUNK, GROUND_BORDER, GROUND_PAGE_SIDE, GROUND_PAGE_BYTES, cutGroundChunk, groundPageCoord, groundChunksTouching, chunkFileName, chunkFolder, chunkDescriptor
+    GROUND_RATIO, GROUND_CHUNK, GROUND_BORDER, GROUND_PAGE_SIDE, GROUND_PAGE_BYTES, cutGroundChunk, groundPageCoord, groundChunksTouching, groundChunkFileName, groundChunkFolder, chunkFileName, chunkFolder, chunkDescriptor
 };

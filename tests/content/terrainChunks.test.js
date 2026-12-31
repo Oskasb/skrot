@@ -8,7 +8,10 @@ import path from 'node:path';
 import {
 	CHUNK_SIZE, PAGE_AREA, PAGE_SIDE, MAX_CHUNK_LEVELS, chunkLevels, chunkCount, cutChunk, chunksTouching, samplePages, encodeChunk, decodeChunk, chunkFileName, chunkFolder
 } from '../../client/js/3d/three/terrain/TerrainChunks.js';
-import { heightDescriptors, exportHeightChunks } from '../../tools/content/terrainChunks.js';
+import zlib from 'node:zlib';
+import { GROUND_PAGE_BYTES, cutGroundChunk, groundChunkFileName, groundChunkFolder } from '../../client/js/3d/three/terrain/TerrainChunks.js';
+import { exportAll } from '../../tools/content/terrainChunks.js';
+import { decodePng } from '../../tools/content/png.js';
 
 /** A smooth test grid with a known value at every texel. */
 function testGrid(w, h) {
@@ -115,11 +118,23 @@ test('chunksTouching lists every chunk that reads an edited texel', () => {
 	}
 });
 
-test('the chunk files on disk are up to date with their height grids', () => {
-	for (const entry of heightDescriptors()) {
-		const r = exportHeightChunks(entry, { check: true });
-		assert.equal(r.written + r.removed, 0, `${r.id}: chunk files out of date (npm run gen:terrain-chunks)`);
-		assert.equal(r.descriptor, false, `${r.id}: descriptor chunks field out of date`);
+test('the streaming files on disk (height chunks, ground chunks, map tiles) are up to date with their sources', () => {
+	for (const r of exportAll({ check: true })) {
+		assert.equal(r.written + r.removed, 0, `${r.id} ${r.kind}: files out of date (npm run gen:terrain-chunks)`);
+		assert.equal(r.descriptor, false, `${r.id} ${r.kind}: doc field out of date`);
+	}
+});
+
+test('ground chunk files inflate to the ground pages cut from the main island ground map', () => {
+	const root = path.resolve(import.meta.dirname, '../..');
+	const file = path.join(root, 'data/assets/images/textures/terrainmap_w01_20.png');
+	const img = decodePng(fs.readFileSync(file));
+	const levels = chunkLevels(2048, 2048);
+	for (const [level, cx, cz] of [[0, 0, 0], [0, 9, 4], [2, 3, 3], [4, 0, 0]]) {
+		const bytes = zlib.inflateSync(fs.readFileSync(path.join(groundChunkFolder(file), groundChunkFileName(level, cx, cz))));
+		assert.equal(bytes.length, GROUND_PAGE_BYTES);
+		const want = cutGroundChunk(img.rgba, img.width, img.height, levels[level], cx, cz, new Uint8Array(GROUND_PAGE_BYTES));
+		assert.ok(Buffer.from(want).equals(bytes), `ground chunk ${level}_${cx}_${cz}`);
 	}
 });
 

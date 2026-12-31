@@ -120,6 +120,16 @@ function createTerrainShape(data, sideSize, terrainMaxHeight, terrainMinHeight, 
     return heightFieldShape;
 }
 
+/** Free a heightfield shape made by createTerrainShape and its height data; returns the shape (destroyed), or null. */
+function releaseTerrainShape(shapeKey) {
+    const cached = heightFieldShapes[shapeKey];
+    if (!cached) return null;
+    delete heightFieldShapes[shapeKey];
+    Ammo.destroy(cached.shape);
+    Ammo._free(cached.data);
+    return cached.shape;
+}
+
 export {
     setShapesAmmo,
     ammoBoxShape,
@@ -127,5 +137,6 @@ export {
     createPrimitiveShape,
     createConvexHullFromBuffer,
     createTriMeshFromBuffer,
-    createTerrainShape
+    createTerrainShape,
+    releaseTerrainShape
 };
