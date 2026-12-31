@@ -8,7 +8,8 @@
     "start": "node server.js",
     "audit:content": "node tools/content/cli/audit.mjs",
     "test:content": "node --test \"tests/content/**/*.test.js\"",
-    "gen:enums": "node tools/content/cli/generate-enums.mjs"
+    "gen:enums": "node tools/content/cli/generate-enums.mjs",
+    "gen:terrain-chunks": "node tools/content/cli/generate-terrain-chunks.mjs"
   },
   "dependencies": {
     "ajv": "^8.21.0",

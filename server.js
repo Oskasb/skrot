@@ -77,6 +77,7 @@ let server = createServer(
                 cacheControl = 'max-age=36000, public'
                 break;
             case '.r32':
+            case '.hchunk':
                 contentType = 'application/octet-stream';
                 break;
             case '.png':

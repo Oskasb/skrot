@@ -12,6 +12,7 @@
     "width": 2048,
     "height": 2048,
     "spacing": 10,
-    "range": [-200, 2630.5]
+    "range": [-200, 2630.5],
+    "chunks": {"size": 128, "border": 1, "levels": 5, "format": "u16q"}
   }
 }

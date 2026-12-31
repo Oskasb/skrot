@@ -15,7 +15,19 @@
         "width": {"description": "Texels per row.", "type": "integer", "minimum": 2},
         "height": {"description": "Rows.", "type": "integer", "minimum": 2},
         "spacing": {"description": "World distance between texels (m).", "type": "number", "exclusiveMinimum": 0},
-        "range": {"description": "Lowest and highest height in the file (m), informational.", "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+        "range": {"description": "Lowest and highest height in the file (m), informational.", "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "chunks": {
+          "description": "The chunk pyramid the game streams, generated from the height file (npm run gen:terrain-chunks; the terrain tool regenerates it on save): <heights>.chunks/<level>_<x>_<z>.hchunk next to the .r32. Without it the game loads the whole .r32.",
+          "type": "object",
+          "properties": {
+            "size": {"description": "Cells per chunk side.", "const": 128},
+            "border": {"description": "Extra samples on each side of a chunk.", "const": 1},
+            "levels": {"description": "Levels: 0 is the grid, each next one every second sample, the last one a single chunk.", "type": "integer", "minimum": 1, "maximum": 8},
+            "format": {"description": "Chunk file format: Float32 min and step, then Uint16 samples.", "enum": ["u16q"]}
+          },
+          "required": ["size", "border", "levels", "format"],
+          "additionalProperties": false
+        }
       },
       "required": ["id", "heights", "format", "units", "width", "height", "spacing"],
       "additionalProperties": false
