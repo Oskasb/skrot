@@ -8,6 +8,6 @@
     "id": "controllable_sherman__ui_turret",
     "entry_id": "TURRET",
     "file": "ui_sherman_turret",
-    "layout": {"anchor": "bottom_right", "x": 760, "y": -45, "w": 266, "h": 263}
+    "layout": {"anchor": "bottom_left", "x": 13, "y": -26, "w": 266, "h": 263}
   }
 }

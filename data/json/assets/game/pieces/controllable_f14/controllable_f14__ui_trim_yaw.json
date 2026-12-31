@@ -8,6 +8,6 @@
     "id": "controllable_f14__ui_trim_yaw",
     "entry_id": "TRIM_YAW",
     "file": "ui_f14_trim_yaw",
-    "layout": {"anchor": "bottom_right", "x": 141, "y": 110, "w": 179, "h": 65}
+    "layout": {"anchor": "bottom_right", "x": 136, "y": 100, "w": 179, "h": 65}
   }
 }
