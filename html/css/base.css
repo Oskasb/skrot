@@ -279,6 +279,32 @@ iframe.ui_flight_stick {
     color: #ecffdc;
 }
 
+/* A walking character: stick for the left thumb, jump for the right one. */
+iframe.ui_character_stick {
+    z-index: 100000;
+    top: auto;
+    bottom: 60em;
+    left: 30em;
+    width: 320em;
+    height: 320em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
+iframe.ui_character_jump {
+    z-index: 100000;
+    top: auto;
+    bottom: 100em;
+    left: auto;
+    right: 60em;
+    width: 160em;
+    height: 160em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 iframe.ui_status_flight {
     pointer-events: none;
     z-index: 90000;

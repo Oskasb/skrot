@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T10:12:58.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_character_stick__ui_stick",
+    "entry_id": "UI_STICK",
+    "ui": "DomThumbstick",
+    "html": "ui_flight_stick",
+    "class": "ui_character_stick",
+    "input_targets": [
+      {"sample": "AXIS_X", "target": "INPUT_MOVE_X", "init": 0, "keyAdd": "d", "keySub": "a"},
+      {"sample": "AXIS_Y", "target": "INPUT_MOVE_Y", "init": 0, "keyAdd": "s", "keySub": "w"}
+    ],
+    "drag": {
+      "axes": [
+        {
+          "axis": "X",
+          "min": -1,
+          "max": 1,
+          "origin": 0,
+          "margin": 0.5,
+          "autoZero": true,
+          "additive": true,
+          "keySpeed": 10
+        },
+        {
+          "axis": "Y",
+          "min": -1,
+          "max": 1,
+          "origin": 0,
+          "margin": 0.5,
+          "autoZero": true,
+          "additive": true,
+          "keySpeed": 10
+        }
+      ],
+      "travel": 50
+    }
+  }
+}

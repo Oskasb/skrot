@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character Movement",
+  "description": "How a character moves as a game piece: its physics capsule, walking, jumping and the clips it moves with (client/js/game/characters/CharacterBody.js and CharacterInstance.js). Tuned in the Controls tab of tools/characters.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "body": {
+          "type": "object",
+          "properties": {
+            "height": {"type": "number", "exclusiveMinimum": 0, "description": "Metres, feet to top."},
+            "radius": {"type": "number", "exclusiveMinimum": 0, "description": "Metres."},
+            "mass": {"type": "number", "exclusiveMinimum": 0, "description": "Kilograms."},
+            "step_height": {"type": "number", "minimum": 0, "description": "Highest step it walks up, in metres. The capsule floats this far above the feet."}
+          },
+          "required": ["height", "radius", "mass", "step_height"],
+          "additionalProperties": false
+        },
+        "ground": {
+          "type": "object",
+          "properties": {
+            "speed": {"type": "number", "minimum": 0, "description": "Metres per second at full stick."},
+            "acceleration": {"type": "number", "minimum": 0, "description": "Metres per second squared while steered; also limits how hard it pushes things."},
+            "deceleration": {"type": "number", "minimum": 0, "description": "Metres per second squared with the stick at rest."},
+            "max_slope": {"type": "number", "minimum": 0, "maximum": 85, "description": "Degrees; it slides off steeper ground."},
+            "snap_distance": {"type": "number", "minimum": 0, "description": "Metres the ground may drop under a step without it leaving the ground."},
+            "ride_frequency": {"type": "number", "exclusiveMinimum": 0, "maximum": 8, "description": "Stiffness of the spring that holds the feet on the ground, in hertz."}
+          },
+          "required": ["speed", "acceleration", "deceleration", "max_slope", "snap_distance", "ride_frequency"],
+          "additionalProperties": false
+        },
+        "air": {
+          "type": "object",
+          "properties": {
+            "acceleration": {"type": "number", "minimum": 0, "description": "Steering in the air, in metres per second squared."},
+            "jump_height": {"type": "number", "minimum": 0, "description": "Metres."},
+            "coyote_time": {"type": "number", "minimum": 0, "description": "Seconds after leaving an edge in which it can still jump."},
+            "jump_buffer": {"type": "number", "minimum": 0, "description": "Seconds a jump pressed before landing is remembered."}
+          },
+          "required": ["acceleration", "jump_height", "coyote_time", "jump_buffer"],
+          "additionalProperties": false
+        },
+        "turn_speed": {"type": "number", "exclusiveMinimum": 0, "description": "Degrees per second it turns to where it walks."},
+        "animation": {
+          "type": "object",
+          "description": "Clips (entry_id) of the character's animation set.",
+          "properties": {
+            "idle": {"type": "string"},
+            "move": {"type": "string"},
+            "move_speed": {"type": "number", "exclusiveMinimum": 0, "description": "Metres per second at which the move clip's feet do not slide; it is sped up or slowed down for other speeds."},
+            "air": {"type": "string", "description": "Omitted: the clip it left the ground with, almost stopped."}
+          },
+          "required": ["idle", "move", "move_speed"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "body", "ground", "air", "turn_speed", "animation"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

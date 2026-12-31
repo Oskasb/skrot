@@ -16,6 +16,7 @@ import {AssetInstance} from "../../3d/three/assets/AssetInstance.js";
 import {AssetTexture} from "../../3d/three/assets/AssetTexture.js";
 import {ControllablePiece} from "../../game/pieces/ControllablePiece.js";
 import {DomFlightstick} from "../ui/dom/ui/DomFlightstick.js";
+import {DomThumbstick} from "../ui/dom/ui/DomThumbstick.js";
 import {DomYawPedals} from "../ui/dom/ui/DomYawPedals.js";
 import {DomSweep} from "../ui/dom/ui/DomSweep.js";
 import {DomGear} from "../ui/dom/ui/DomGear.js";
@@ -67,6 +68,7 @@ function initPools() {
     registerPool(AssetTexture);
     registerPool(ControllablePiece)
     registerPool(DomFlightstick)
+    registerPool(DomThumbstick)
     registerPool(DomStatusFlight)
     registerPool(DomYawPedals)
     registerPool(DomSweep)

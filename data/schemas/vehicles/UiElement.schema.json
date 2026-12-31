@@ -181,6 +181,11 @@
                     "description": "Returns to origin on release and when its keys are let go.",
                     "type": "boolean"
                   },
+                  "keySpeed": {
+                    "description": "Units per second the axis moves while its key is held. Omitted: 1.",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
                   "additive": {
                     "description": "A new press continues from the last position instead of the origin.",
                     "type": "boolean"

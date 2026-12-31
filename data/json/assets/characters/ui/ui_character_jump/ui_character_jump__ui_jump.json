@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T10:12:58.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_character_jump__ui_jump",
+    "entry_id": "UI_JUMP",
+    "ui": "DomControlButton",
+    "html": "ui_control_jump",
+    "class": "ui_character_jump",
+    "input_targets": [{"sample": "PRESS", "target": "INPUT_JUMP", "init": 0, "keyAdd": " "}]
+  }
+}

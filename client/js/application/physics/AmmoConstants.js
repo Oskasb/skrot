@@ -30,8 +30,23 @@ const PARK_POSITIONS = Object.freeze({
     EFFECT_Y: -1000
 });
 
+// Broadphase groups: Bullet's own (btBroadphaseProxy), which addRigidBody(body) picks from, and TERRAIN for the
+// heightfields. Terrain collides with everything the static group does; characters leave it out and follow it with rays.
+const COLLISION_GROUPS = {
+    DEFAULT:1,
+    STATIC:2,
+    CHARACTER:32,
+    TERRAIN:64,
+    ALL:-1
+};
+
+// Rays hit the terrain this far below its drawn height (contacts: this much less the terrain's margin), m.
+const TERRAIN_DROP = 0.1;
+
 export {
     ACTIVATION_STATE,
     COLLISION_FLAGS,
-    PARK_POSITIONS
+    PARK_POSITIONS,
+    COLLISION_GROUPS,
+    TERRAIN_DROP
 }

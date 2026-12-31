@@ -12,6 +12,7 @@ import {PieceLightTexture} from "./PieceLightTexture.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
+import {CharacterInstance} from "../characters/CharacterInstance.js";
 
 let tempArray = [];
 
@@ -202,7 +203,13 @@ class ControllablePiece {
                 }
             }
 
-            loadAssetInstance(json['controllable'], pos, rot, controllableLoaded)
+            if (json['character']) {
+                // A character moves itself (CharacterBody): no engine, surface or flight forces.
+                _this.forceProcessor.close();
+                new CharacterInstance(_this).load(json['character'], pos, rot, controllableLoaded);
+            } else {
+                loadAssetInstance(json['controllable'], pos, rot, controllableLoaded)
+            }
         }
 
         jsonAsset(id, onData)

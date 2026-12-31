@@ -57,6 +57,10 @@ class AmmoAPI {
         return ammoFunctions.getSimModel().PhysicsStepTime;
     }
 
+    getStepFraction() {
+        return ammoFunctions.getStepFraction();
+    }
+
     unregisterPhysicsStepCallback(cb) {
         ammoFunctions.removePhysStepC(cb);
     }

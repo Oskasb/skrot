@@ -38,7 +38,7 @@
 		<label class="check"><input type="checkbox" id="show-joints"> Show joints <span class="muted small">(red X, green Y, blue Z)</span></label>
 	</section>
 
-	<section>
+	<section id="playback">
 		<h2>Playback</h2>
 		<div class="ch-now"><span id="clip-name">–</span><span id="clip-time" class="muted"></span></div>
 		<input type="range" id="scrub" min="0" max="1" step="0.001" value="0" aria-label="Time in the clip">
@@ -52,6 +52,7 @@
 	<div class="ch-tabs segmented" id="tabs">
 		<button data-tab="clips">Animations</button>
 		<button data-tab="joints">Joints</button>
+		<button data-tab="controls">Controls</button>
 	</div>
 
 	<section data-panel="clips">
@@ -63,6 +64,9 @@
 		<div id="joint-list" class="ch-list"></div>
 		<div id="joint-editor"></div>
 		<div id="joint-save"></div>
+	</section>
+	<section data-panel="controls" hidden>
+		<div id="controls"><div class="muted small">Loading…</div></div>
 	</section>
 </aside>
 </body>

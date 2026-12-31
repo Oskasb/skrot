@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:CharacterMovement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T10:12:58.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "movement_pilot",
+    "body": {"height": 1.85, "radius": 0.3, "mass": 85, "step_height": 0.35},
+    "ground": {
+      "speed": 4.5,
+      "acceleration": 25,
+      "deceleration": 30,
+      "max_slope": 45,
+      "snap_distance": 0.3,
+      "ride_frequency": 4
+    },
+    "air": {"acceleration": 6, "jump_height": 0.9, "coyote_time": 0.1, "jump_buffer": 0.12},
+    "turn_speed": 720,
+    "animation": {"idle": "IDLE", "move": "RUN", "move_speed": 5.3}
+  }
+}

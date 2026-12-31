@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T10:12:58.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "piece_pilot__ui_stick", "entry_id": "UI_STICK", "file": "ui_character_stick"}
+}

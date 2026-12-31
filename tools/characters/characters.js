@@ -3,17 +3,18 @@
 //
 //   Animations  play any clip of the character's animation set, scrub it, and edit how it plays (loop, speed, fade)
 //   Joints      the named places things attach to (head, grips, feet): bone, offset, rotation and size
+//   Controls    drive it as its game piece (game:Piece) over a test course, and tune its movement (controlsPanel.js)
 //
 // Everything applies live and is saved to the content documents. The clips themselves live in the set's glb, which
 // tools/import/build-animations.mjs builds from the exported files.
 
-import { AxesHelper, BoxGeometry, GridHelper, Mesh, MeshStandardNodeMaterial, SkeletonHelper, Timer } from 'three';
+import { AxesHelper, BoxGeometry, GridHelper, Mesh, MeshStandardNodeMaterial, SkeletonHelper, Timer, Vector3 } from 'three';
 import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
 
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
-import { initPools } from '../../client/js/application/utils/PoolUtils.js';
+import { initPools, poolFetch } from '../../client/js/application/utils/PoolUtils.js';
 import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
 import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
 import { loadRenderConfig } from '../../client/js/3d/three/RenderConfig.js';
@@ -22,12 +23,16 @@ import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
 import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
 import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
 import { setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
+import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
+import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { AnimatedCharacter } from '../../client/js/game/characters/AnimatedCharacter.js';
 import { fetchDoc, listDocIds } from '../shared/contentClient.js';
 import { SaveBar } from '../vehicles/saveBar.js';
+import { ControlsPanel } from './controlsPanel.js';
 
 const DEFAULT_CHARACTER = 'character_pilot';
 const CHARACTER_SCHEMA = 'urn:skrot:characters:Character';
+const VIEW_HEIGHT = 0.95; // m above the feet the view turns around
 const STATE_KEY = 'skrot.characters.state';
 const PAD = { top: 20, size: 60, thickness: 1 }; // m; above the waves
 const GROUPS = ['idle', 'movement', 'dance', 'melee', 'ranged', 'reaction'];
@@ -43,6 +48,7 @@ const settings = {
 	environment: '',
 	showSkeleton: false,
 	showJoints: false,
+	showPhysics: true,
 };
 
 const el = (id) => document.getElementById(id);
@@ -65,12 +71,13 @@ function saveSettings() {
 
 let character = null; // AnimatedCharacter
 let paused = false;
+let drive = null; // ControlsPanel, when a game piece uses the character
 let clipDocs = {}; // entry_id -> { id, path, doc } as on disk plus unsaved edits
 let characterDoc = null;
 let clipSave = null;
 let jointSave = null;
 let leaving = false;
-const unsaved = () => [clipSave, jointSave].some((bar) => bar && bar.hasUnsavedChanges());
+const unsaved = () => [clipSave, jointSave, drive].some((bar) => bar && bar.hasUnsavedChanges());
 
 function setPaused(on) {
 	paused = on;
@@ -152,6 +159,15 @@ function showTab(tab) {
 	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
 	document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab; });
 	saveSettings();
+	updateDriving();
+}
+
+/** The Controls tab drives the character; the other tabs show it on its spot, playing the selected clip. */
+function updateDriving() {
+	const driving = settings.tab === 'controls';
+	if (!drive || drive.driving === driving) return;
+	drive.setDriving(driving);
+	if (!driving) selectClip(settings.clip);
 }
 
 function showClips() {
@@ -386,27 +402,63 @@ function characterReady(loaded) {
 	obj3d.updateMatrixWorld(true);
 
 	el('character-info').textContent = `${Object.keys(character.bones).length} bones · ${Object.keys(character.clips).length} animations`;
-	controls.target.set(0, PAD.top + 0.95, 0);
+	lastPosition.copy(obj3d.position);
+	controls.target.set(0, PAD.top + VIEW_HEIGHT, 0);
 	store.camera.position.set(1.6, PAD.top + 1.6, 3.4);
 	showClips();
 	showJoints();
 	setLoadState('Running');
+	startControls().catch((e) => { el('controls').textContent = `Could not load the controls: ${e.message}`; });
 }
 
 async function loadCharacter() {
 	setLoadState('Loading character…');
 	await loadDocs();
-	new AnimatedCharacter().initCharacter(settings.character, characterReady);
+	const pieces = await Promise.all((await listDocIds((id) => id.startsWith('piece_'))).map(fetchDoc));
+	const found = pieces.find((rec) => rec.doc.data.character === settings.character);
+	if (!found) {
+		new AnimatedCharacter().initCharacter(settings.character, characterReady);
+		return;
+	}
+	piece = poolFetch('ControllablePiece');
+	piece.initControllable(found.id, (loaded) => {
+		loaded.assetInstance.setActive(false); // until the Controls tab drives it
+		characterReady(loaded.assetInstance.character);
+	}, [0, PAD.top, 0], [0, 0, 0]);
+}
+
+let piece = null; // ControllablePiece that uses the character
+
+async function startControls() {
+	if (!piece) {
+		el('controls').innerHTML = '<div class="muted small">No game piece uses this character, so it has no controls. A game:Piece document (piece_…) with "character" gives it some.</div>';
+		return;
+	}
+	const panel = new ControlsPanel(el('controls'), piece, PAD, settings, { slider, saveSettings });
+	await panel.load();
+	drive = panel;
+	updateDriving();
 }
 
 // ---------------------------------------------------------------------------------------------- scene and loop
 
 let store = null;
 let controls = null;
+const lastPosition = new Vector3(); // of the character: the view moves along with it
+const moved = new Vector3();
+
+function followCharacter() {
+	const { position } = character.getObj3d();
+	moved.subVectors(position, lastPosition);
+	lastPosition.copy(position);
+	controls.target.add(moved);
+	store.camera.position.add(moved);
+}
 
 function initScene() {
 	store = window.ThreeAPI.initThreeScene(el('viewport'), 1, true);
 	const { camera, renderer } = store;
+	new DebugLines();
 	camera.fov = 45;
 	camera.near = 0.05;
 	camera.updateProjectionMatrix();
@@ -446,10 +498,17 @@ function startLoop() {
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
-		if (character) {
+		updateKeyboardFrame(frame.frame);
+
+		const driving = drive && drive.driving;
+		if (driving) {
+			window.AmmoAPI.updatePhysicsSimulation(frame.tpf);
+			drive.update(performance.now());
+		} else if (character) {
 			if (!paused) character.update(frame.tpf * settings.speed);
 			updatePlayback();
 		}
+		if (character) followCharacter();
 		controls.update();
 
 		window.ThreeAPI.updateCamera();
@@ -486,7 +545,7 @@ window.GameScreen.registerAppContainer(document.body);
 window.ThreeAPI = new ThreeAPI();
 setRefDiv(document.body);
 
-// The ocean and the environment expect the physics API to exist; nothing is simulated here.
+// The physics runs while the Controls tab drives the character. The ocean and the environment expect it to exist.
 window.AMMO = new Ammo();
 window.AmmoAPI = new AmmoAPI(() => {
 	setPhysicalWorld(window.AmmoAPI.initPhysics());
@@ -509,6 +568,8 @@ window.AmmoAPI = new AmmoAPI(() => {
 window.characterTool = {
 	settings, selectClip, restart, setPaused, showJoints,
 	get character() { return character; },
+	get piece() { return piece; },
+	get drive() { return drive; },
 	get camera() { return store.camera; },
 	get controls() { return controls; },
 	get saveBars() { return { clips: clipSave, joints: jointSave }; },

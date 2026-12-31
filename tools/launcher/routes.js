@@ -11,6 +11,7 @@
 //   GET  /characters               -> redirect to the character viewer and animation editor (tools/characters/)
 //   GET  /world                    -> redirect to the world editor (tools/world/)
 //   GET  /tools/html/<name>.html   -> the client's UI template skrot/html/<name>.html, for client DOM elements on tool pages
+//   GET  /tools/html/ui/<name>.html -> the same for the control widgets in skrot/html/ui/
 //   GET  /api/audit                -> run the whole audit in one go, return the report
 //
 // Stepped audit session (the auditor page traces the run through these; one session per server):
@@ -84,8 +85,8 @@ const routes = {
 };
 
 function serveClientTemplate(name, response) {
-	const file = path.join(CLIENT_HTML, path.basename(name));
-	if (!/^[\w-]+\.html$/.test(path.basename(name)) || !fs.existsSync(file)) {
+	const file = path.join(CLIENT_HTML, name);
+	if (!/^(ui\/)?[\w-]+\.html$/.test(name) || !fs.existsSync(file)) {
 		response.writeHead(404);
 		response.end();
 		return;

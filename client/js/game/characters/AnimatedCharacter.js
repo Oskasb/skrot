@@ -138,6 +138,13 @@ class AnimatedCharacter {
         }
     }
 
+    /** Speed of the clip playing, on top of its own time_scale; play() of another clip starts at 1. */
+    setRate(rate) {
+        if (this.current !== null) {
+            this.actions[this.current].setEffectiveTimeScale(this.clips[this.current]['time_scale'] * rate);
+        }
+    }
+
     update(tpf) {
         if (this.mixer !== null) this.mixer.update(tpf);
     }

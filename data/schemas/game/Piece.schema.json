@@ -12,6 +12,7 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "label": {"type": "string"},
         "controllable": {"type": "string", "$refSchema": "urn:skrot:vehicles:Vehicle"},
+        "character": {"type": "string", "$refSchema": "urn:skrot:characters:Character", "description": "A walking character instead of a vehicle: exactly one of controllable and character is set."},
         "ui": {"type": "array", "items": {"type": "string", "$refSchema": "urn:skrot:game:PieceUi"}},
         "inputs": {
           "type": "array",
@@ -61,7 +62,8 @@
         "flightSchedule": {"type": "string", "$refSchema": "urn:skrot:game:FlightSchedule", "description": "Slats, canards, wing sweep, flaps and auto-brake set by Mach number; without it the piece has none."},
         "lightTexture": {"type": "string", "$refSchema": "urn:skrot:visuals:LightTexture", "description": "Lamps and cockpit screens drawn on the vehicle's lights texture."}
       },
-      "required": ["id", "label", "controllable", "ui", "inputs", "controls"],
+      "required": ["id", "label", "ui", "inputs", "controls"],
+      "oneOf": [{"required": ["controllable"]}, {"required": ["character"]}],
       "additionalProperties": false
     }
   },

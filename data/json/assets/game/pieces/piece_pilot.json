@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T10:12:58.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "piece_pilot",
+    "label": "Pilot",
+    "character": "character_pilot",
+    "ui": ["piece_pilot__ui_stick", "piece_pilot__ui_jump"],
+    "inputs": [
+      "piece_pilot__inputs_input_move_x",
+      "piece_pilot__inputs_input_move_y",
+      "piece_pilot__inputs_input_jump"
+    ],
+    "controls": []
+  }
+}

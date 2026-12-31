@@ -1,0 +1,201 @@
+import {Object3D, Quaternion, Vector3} from "../../../../libs/three/Three.Core.js";
+import {MATH} from "../../application/MATH.js";
+import {DEG2RAD} from "../../../../libs/three/math/MathUtils.js";
+import {ENUMS} from "../../application/ENUMS.js";
+import {SimpleStatus} from "../../application/setup/SimpleStatus.js";
+import {jsonAsset} from "../../application/utils/AssetUtils.js";
+import {getFrame} from "../../application/utils/DataUtils.js";
+import {activatePhysicsProbe} from "../../application/physics/PhysicsLodGrid.js";
+import {AnimatedCharacter} from "./AnimatedCharacter.js";
+import {CharacterBody} from "./CharacterBody.js";
+
+// A walking character as the asset instance of a ControllablePiece (game:Piece with "character"), next to AssetInstance
+// for vehicles: the animated model, its CharacterBody, and what turns the piece's inputs into movement and animation.
+//
+//   INPUT_MOVE_X / INPUT_MOVE_Y   the stick, right / towards the camera; its deflection sets the speed
+//   INPUT_JUMP                    jumps when pressed
+//
+// Numbers: the character's "movement" document (characters:CharacterMovement).
+
+const VIEW_POINT = 'CREW_VIEW_PILOT'; // the point the game's cameras follow
+const VIEW_HEIGHT = 0.85;             // of the body height
+const AIR_SECONDS = 0.15;             // shorter hops keep the ground animation
+const MOVING_SPEED = 0.25;            // m/s; slower counts as standing
+
+const move = new Vector3();
+const forward = new Vector3();
+
+class CharacterInstance {
+    constructor(piece) {
+        this.piece = piece;
+        this.character = new AnimatedCharacter();
+        this.obj3d = this.character.getObj3d();
+        this.obj3d.userData.attachedToPoint = null;
+        this.status = new SimpleStatus();
+        this.controlDynamics = {};
+        this.dynamicPoints = [];
+        this.closeCallbacks = [];
+        this.movement = null;
+        this.body = null;
+        this.active = false;
+        this.heading = 0;        // rad about Y, 0 faces +Z
+        this.wantedHeading = 0;
+        this.jumpHeld = false;
+        this.viewPoint = this.createViewPoint();
+
+        this.stepPhysics = this.stepPhysics.bind(this);
+        this.updateFrame = this.updateFrame.bind(this);
+
+        this.call = {
+            getObj3d:() => this.obj3d,
+            addToScene:() => ThreeAPI.addToScene(this.obj3d),
+            removeFromScene:() => ThreeAPI.removeFromScene(this.obj3d),
+            setPos:(pos) => this.placeAt(pos, this.heading),
+            getPointById:(id) => id === VIEW_POINT ? this.viewPoint : null,
+            closeInstance:() => this.close()
+        };
+    }
+
+    load(characterId, pos, rot, onReady) {
+        this.character.initCharacter(characterId, () => {
+            jsonAsset(this.character.json['movement'], (movement) => {
+                if (this.movement !== null) return; // a later update of the document
+                this.movement = movement;
+                this.body = new CharacterBody(movement);
+                this.obj3d.userData.body = this.body.body;
+                this.obj3d.userData.mass = movement.body.mass;
+                MATH.vec3FromArray(move, pos || [0, 0, 0]);
+                this.placeAt(move, rot ? rot[1] : 0);
+                this.setActive(true);
+                onReady(this);
+            });
+        });
+    }
+
+    // The part of DynamicPoint the cameras use.
+    createViewPoint() {
+        const point = new Object3D();
+        const still = new Vector3();
+        return {
+            id:VIEW_POINT,
+            updateDynamicPoint:() => {
+                point.position.copy(this.obj3d.position);
+                point.position.y += this.movement.body.height * VIEW_HEIGHT;
+                point.quaternion.copy(this.obj3d.quaternion);
+            },
+            getObj3d:() => point,
+            getPos:() => point.position,
+            getQuat:() => point.quaternion,
+            getVel:() => this.body ? this.body.velocity : still
+        };
+    }
+
+    /** Puts the feet at a world position, standing still. */
+    placeAt(pos, heading) {
+        this.body.setFeet(pos);
+        this.heading = this.wantedHeading = heading;
+        this.obj3d.position.copy(pos);
+        this.obj3d.rotation.set(0, heading, 0);
+    }
+
+    /** Switches its physics, controls and movement animation on or off (off: a tool poses and animates it). */
+    setActive(on) {
+        if (on === this.active) return;
+        this.active = on;
+        this.body.setActive(on);
+        if (on) {
+            AmmoAPI.registerPhysicsStepCallback(this.stepPhysics);
+            ThreeAPI.addPostrenderCallback(this.updateFrame);
+        } else {
+            AmmoAPI.unregisterPhysicsStepCallback(this.stepPhysics);
+            ThreeAPI.unregisterPostrenderCallback(this.updateFrame);
+            this.character.setRate(1);
+        }
+    }
+
+    close() {
+        while (this.closeCallbacks.length) this.closeCallbacks.pop()();
+        this.setActive(false);
+        this.body.close();
+        this.obj3d.userData.body = null;
+        this.call.removeFromScene();
+    }
+
+    getObj3d() {
+        return this.obj3d;
+    }
+
+    getControlDynamic() {
+        return undefined;
+    }
+
+    getControlDynamicByName() {
+        return undefined;
+    }
+
+    getAssetBodyVelocity() {
+        return this.body.velocity;
+    }
+
+    inputValue(id) {
+        return this.piece.inputs[id] ? this.piece.getInputState(id) : 0;
+    }
+
+    stepPhysics(dt) {
+        activatePhysicsProbe(this.obj3d.position); // wakes the bodies of the world around it
+
+        // The stick is relative to the view: up on the stick is away from the camera.
+        ThreeAPI.getCamera().getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 0.0001) forward.set(0, 1, 0).applyQuaternion(ThreeAPI.getCamera().quaternion).setY(0);
+        forward.normalize();
+        const x = this.inputValue('INPUT_MOVE_X'), y = this.inputValue('INPUT_MOVE_Y');
+        move.set(-forward.z * x - forward.x * y, 0, forward.x * x - forward.z * y);
+        move.clampLength(0, 1);
+        if (move.lengthSq() > 0.0025) this.wantedHeading = Math.atan2(move.x, move.z);
+        else move.set(0, 0, 0);
+        move.multiplyScalar(this.movement.ground.speed);
+
+        const jumpHeld = this.inputValue('INPUT_JUMP') > 0.5;
+        this.body.step(dt, move, jumpHeld && !this.jumpHeld);
+        this.jumpHeld = jumpHeld;
+    }
+
+    updateFrame() {
+        const {body, movement, obj3d} = this;
+        const tpf = getFrame().tpf;
+        body.getRenderFeet(obj3d.position, AmmoAPI.getStepFraction(), AmmoAPI.getStepTime());
+
+        if (body.ground.contact) {
+            this.heading += body.ground.spin * tpf;
+            this.wantedHeading += body.ground.spin * tpf;
+        }
+        const turn = Math.atan2(Math.sin(this.wantedHeading - this.heading), Math.cos(this.wantedHeading - this.heading));
+        const most = movement.turn_speed * DEG2RAD * tpf;
+        this.heading += MATH.clamp(turn, -most, most);
+        obj3d.rotation.set(0, this.heading, 0);
+
+        this.animate(tpf);
+        this.status.setStatusKey(ENUMS.InstanceStatus.SPEED_AIR, body.velocity.length());
+    }
+
+    animate(tpf) {
+        const {idle, move:moveClip, move_speed, air} = this.movement.animation;
+        const {character, body} = this;
+        const speed = body.getGroundSpeed();
+        if (body.airTime > AIR_SECONDS) {
+            // Without a clip for it, the legs almost stop where they are.
+            character.play(air || character.current);
+            character.setRate(air ? 1 : 0.1);
+        } else if (speed > MOVING_SPEED) {
+            character.play(moveClip);
+            character.setRate(speed / move_speed);
+        } else {
+            character.play(idle);
+            character.setRate(1);
+        }
+        character.update(tpf);
+    }
+}
+
+export {CharacterInstance}

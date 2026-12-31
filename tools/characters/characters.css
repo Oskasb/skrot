@@ -7,6 +7,15 @@
 
 .ch-now { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ch-now .muted { font-weight: 400; }
+/* Driving: the piece's own stick and buttons are client widgets. As in html/css/base.css, which tool pages do not load
+   (em: the client's scale on body), with the stick clear of the sidebar. */
+.ch-driving #playback { display: none; }
+iframe.ui_character_stick, iframe.ui_character_jump { position: absolute; z-index: 20; border: none; }
+iframe.ui_character_stick { left: 350px; bottom: 60em; width: 320em; height: 320em; }
+iframe.ui_character_jump { right: 60em; bottom: 100em; width: 160em; height: 160em; }
+body:not(.ch-driving) iframe.ui_character_stick, body:not(.ch-driving) iframe.ui_character_jump { visibility: hidden !important; } /* the client shows them inline */
+.ch-state { font-variant-numeric: tabular-nums; margin: 6px 0; }
+
 #scrub { width: 100%; accent-color: var(--accent); margin: 4px 0; }
 .ch-buttons { display: flex; gap: 6px; margin-bottom: 6px; }
 .ch-buttons button { flex: 1; }

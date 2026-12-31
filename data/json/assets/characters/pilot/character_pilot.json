@@ -9,6 +9,7 @@
     "label": "Pilot",
     "model": "model_pilot",
     "animations": "animations_pilot",
+    "movement": "movement_pilot",
     "default_clip": "IDLE",
     "joints": {
       "HEAD": {

@@ -282,7 +282,7 @@ class InputDragPointer {
                             if (value !== null) keyMove[axis] = value;
                         }
 
-                        keyMove[axis] += keySum*getFrame().tpf
+                        keyMove[axis] += keySum*getFrame().tpf*(options[i].keySpeed || 1)
 
                         let inputPos = MATH.clamp(keyMove[axis], min, max);
 
@@ -301,6 +301,8 @@ class InputDragPointer {
 
                     } else {
                         if (autoZero === true) {
+                            // Let go while the other axis is still held: this one returns alone (else see pressEnd).
+                            if (keyMove[axis] !== 0 && !pressActive) statusMap['AXIS_'+axis] = origin;
                             keyMove[axis] = 0;
                         }
                     }

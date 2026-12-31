@@ -7,7 +7,7 @@ import {getObj3dScaleKey} from "../utils/ModelUtils.js";
 import {isDev} from "../utils/DebugUtils.js";
 import {MATH} from "../MATH.js";
 import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
-import {ACTIVATION_STATE, PARK_POSITIONS} from "./AmmoConstants.js";
+import {ACTIVATION_STATE, PARK_POSITIONS, COLLISION_GROUPS, TERRAIN_DROP} from "./AmmoConstants.js";
 import {
     ammoBoxShape, ammoCompoundShape, createConvexHullFromBuffer, createTerrainShape, createTriMeshFromBuffer, setShapesAmmo
 } from "./AmmoShapes.js";
@@ -81,9 +81,7 @@ function createBody(geometry, mass) {
 
     let body = new Ammo.btRigidBody(rbInfo);
 
-    if (mass) {
-    //    console.log("Setup Dynamic rigid body", body, rbInfo);
-    }
+    body.mass = mass; // this Ammo build has no getter for it
 
 
     return body;
@@ -653,6 +651,12 @@ class AmmoFunctions {
         return physTime;
     };
 
+    /** How far the render clock is into the last physics step (0..1), for drawing between the last two steps. */
+    getStepFraction() {
+        const ahead = MODEL.PhysicsTotalTime - MODEL.TotalRenderTime - MODEL.PhysicsStepTime;
+        return MATH.clamp(1 - ahead / MODEL.PhysicsStepTime, 0, 1);
+    }
+
     getSimModel() {
         return MODEL;
     }
@@ -682,7 +686,7 @@ class AmmoFunctions {
         groundTransform.setIdentity();
         // Shifts the terrain, since bullet re-centers it on its bounding box.
         let posY = minHeight*2 + heightDiff*0.5;
-        groundTransform.setOrigin( new Ammo.btVector3(posx, posY-margin-0.1 ,posz) );
+        groundTransform.setOrigin( new Ammo.btVector3(posx, posY-margin-TERRAIN_DROP ,posz) );
 
 
      /*
@@ -720,7 +724,8 @@ class AmmoFunctions {
         groundBody.setRestitution(restitution);
         groundBody.setFriction(friction);
         groundBody.setDamping(damping, damping);
-        world.addRigidBody( groundBody );
+        const {TERRAIN, STATIC, ALL} = COLLISION_GROUPS;
+        world.addRigidBody( groundBody, TERRAIN, ALL ^ STATIC ^ TERRAIN );
 
         return groundBody;
     };

@@ -12,6 +12,7 @@
         "label": {"type": "string"},
         "model": {"type": "string", "$refSchema": "urn:skrot:models:Model"},
         "animations": {"type": "string", "$refSchema": "urn:skrot:characters:AnimationSet"},
+        "movement": {"type": "string", "$refSchema": "urn:skrot:characters:CharacterMovement", "description": "How it moves as a game piece. Needed when a game:Piece uses the character."},
         "default_clip": {"type": "string", "description": "entry_id of the clip it starts with, and returns to after a clip that plays once without hold."},
         "joints": {
           "description": "Attachment joints by name (e.g. HEAD, GRIP_R): a bone and a transform on it.",
