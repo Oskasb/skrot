@@ -4,5 +4,10 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2024-12-18T08:13:53.000Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "controllable_f14__ui_camera", "entry_id": "CAMERA", "file": "ui_f14_camera"}
+  "data": {
+    "id": "controllable_f14__ui_camera",
+    "entry_id": "CAMERA",
+    "file": "ui_f14_camera",
+    "layout": {"anchor": "top_left", "x": 11, "y": 17, "w": 314, "h": 93}
+  }
 }

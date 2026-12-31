@@ -7,6 +7,7 @@
   "data": {
     "id": "controllable_f14__ui_trim_pitch",
     "entry_id": "TRIM_PITCH",
-    "file": "ui_f14_trim_pitch"
+    "file": "ui_f14_trim_pitch",
+    "layout": {"anchor": "mid_right", "x": 22, "y": 238, "w": 70, "h": 206}
   }
 }

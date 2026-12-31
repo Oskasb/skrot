@@ -4,5 +4,10 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T14:06:11.764Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "controllable_f14__ui_brake", "entry_id": "BRAKE", "file": "ui_f14_brake"}
+  "data": {
+    "id": "controllable_f14__ui_brake",
+    "entry_id": "BRAKE",
+    "file": "ui_f14_brake",
+    "layout": {"anchor": "bottom_center", "x": 194, "y": 15, "w": 83, "h": 141}
+  }
 }

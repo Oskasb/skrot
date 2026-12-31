@@ -7,6 +7,7 @@
   "data": {
     "id": "controllable_f14__ui_flight_stick",
     "entry_id": "FLIGHT_STICK",
-    "file": "ui_f14_stick"
+    "file": "ui_f14_stick",
+    "layout": {"anchor": "bottom_right", "x": 11, "y": 88, "w": 360, "h": 361}
   }
 }

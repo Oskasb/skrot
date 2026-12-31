@@ -7,6 +7,7 @@
   "data": {
     "id": "controllable_f14__ui_yaw_pedals",
     "entry_id": "YAW_PEDALS",
-    "file": "ui_f14_pedals"
+    "file": "ui_f14_pedals",
+    "layout": {"anchor": "bottom_right", "x": 105, "y": 16, "w": 256, "h": 87}
   }
 }
