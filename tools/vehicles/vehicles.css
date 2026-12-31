@@ -38,3 +38,30 @@
 .sp-list tr.selected td { background: rgba(14, 138, 159, 0.35); }
 .sp-list tr:hover td { background: rgba(255, 255, 255, 0.06); }
 .sp-list button { padding: 0; width: 100%; background: none; border: 0; text-align: right; font-size: inherit; }
+
+/* Vehicle controls (Show vehicle controls): the client widgets of html/css/base.css, which tool pages do not load.
+ Same places and sizes (em: the client scale on body), with anything placed from the left moved clear of the sidebar.
+ Generated from base.css; rerun the copy when a widget is added there. */
+iframe[class^="ui_"] { position: absolute; z-index: 20; border: none; }
+body:not(.vh-ui) iframe[class^="ui_"] { visibility: hidden !important; }
+iframe.ui_flight_stick { top: auto; bottom: 130em; right: 10em; left: auto; width: 400em; height: 400em; }
+iframe.ui_sherman_turret { top: auto; bottom: 60em; right: 20em; left: auto; width: 320em; height: 320em; }
+iframe.ui_sherman_steer { top: auto; bottom: 60em; right: 370em; left: auto; width: 240em; height: 240em; }
+iframe.ui_sherman_throttle { top: auto; bottom: 60em; right: 640em; left: auto; width: 120em; height: 260em; }
+iframe.ui_character_stick { top: auto; bottom: 60em; left: calc(350px + 30em); width: 320em; height: 320em; }
+iframe.ui_character_jump { top: auto; bottom: 100em; left: auto; right: 60em; width: 160em; height: 160em; }
+iframe.ui_status_flight { top: 0; bottom: auto; right: auto; left: calc(350px + 20%); width: 60%; height: 300em; }
+iframe.ui_yaw_pedals { top: auto; bottom: 30em; left: auto; right: 40em; width: 340em; height: 90em; }
+iframe.ui_sweep_wings { top: 130em; left: calc(350px + 40em); width: 60em; height: 120em; }
+iframe.ui_gear { top: 280em; left: calc(350px + 40em); width: 70em; height: 140em; }
+iframe.ui_cannon { bottom: 80em; left: calc(350px + 40em); width: 140em; height: 140em; }
+iframe.ui_missile { bottom: 80em; left: calc(350px + 190em); width: 140em; height: 140em; }
+iframe.ui_target { bottom: 80em; left: calc(350px + 340em); width: 140em; height: 140em; }
+iframe.ui_cam_controls { top: 20em; left: calc(350px + 20em); width: 300em; height: 74em; }
+iframe.ui_cam_controls_cvn65 { top: 20em; left: calc(350px + 20em); width: 800em; height: 74em; }
+iframe.ui_env_select_cvn65 { top: 150em; left: calc(350px + 20em); width: 600em; height: 74em; }
+iframe.ui_scenario_cvn65 { top: 250em; left: calc(350px + 20em); width: 600em; height: 74em; }
+iframe.ui_power { bottom: 60em; right: 430em; left: auto; top: auto; width: 120em; height: 260em; }
+iframe.ui_brake { bottom: 60em; right: 560em; left: auto; top: auto; width: 100em; height: 200em; }
+iframe.ui_trim_pitch { top: auto; bottom: 400em; right: 10em; left: auto; width: 70em; height: 130em; }
+iframe.ui_trim_yaw { top: auto; bottom: 130em; right: 10em; left: auto; width: 130em; height: 70em; }

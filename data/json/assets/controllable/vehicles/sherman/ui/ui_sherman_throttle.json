@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Ui",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T15:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_sherman_throttle",
+    "items": [
+      "ui_sherman_throttle__ui_throttle"
+    ]
+  }
+}

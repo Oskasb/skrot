@@ -279,6 +279,46 @@ iframe.ui_flight_stick {
     color: #ecffdc;
 }
 
+/* A tank (Sherman), bottom right from the edge in: turret stick, turn stick, throttle. Its fire button is ui_cannon. */
+iframe.ui_sherman_turret {
+    z-index: 100000;
+    top: auto;
+    bottom: 60em;
+    right: 20em;
+    left: auto;
+    width: 320em;
+    height: 320em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
+iframe.ui_sherman_steer {
+    z-index: 100000;
+    top: auto;
+    bottom: 60em;
+    right: 370em;
+    left: auto;
+    width: 240em;
+    height: 240em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
+iframe.ui_sherman_throttle {
+    z-index: 100000;
+    top: auto;
+    bottom: 60em;
+    right: 640em;
+    left: auto;
+    width: 120em;
+    height: 260em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 /* A walking character: stick for the left thumb, jump for the right one. */
 iframe.ui_character_stick {
     z-index: 100000;

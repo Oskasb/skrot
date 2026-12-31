@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T15:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_sherman_throttle__ui_throttle",
+    "entry_id": "UI_THROTTLE",
+    "ui": "DomPower",
+    "html": "ui_power",
+    "class": "ui_sherman_throttle",
+    "input_targets": [
+      {
+        "sample": "AXIS_Y",
+        "target": "INPUT_POWER",
+        "init": 0,
+        "keyAdd": "r",
+        "keySub": "f"
+      }
+    ],
+    "drag": {
+      "axes": [
+        {
+          "axis": "Y",
+          "min": -1,
+          "max": 1,
+          "origin": 0,
+          "invert": true,
+          "autoZero": false,
+          "additive": true
+        }
+      ]
+    }
+  }
+}

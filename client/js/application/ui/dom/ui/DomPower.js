@@ -80,13 +80,21 @@ class DomPower {
             enginesLabel.textContent = text;
         }
 
+        // The lever's range (drag axis Y min..max): 0..1 for a throttle, -1..1 for one that also reverses.
+        let rangeMin = 0;
+        let rangeMax = 1;
+        // Percent down the track for a value: max at the top, min at the bottom.
+        function trackPercent(value) {
+            return 100 - ((value || 0) - rangeMin) / (rangeMax - rangeMin) * 100;
+        }
+
         function update() {
             inputDragPointer.call.updateKeyState();
 
-            translateElement3DPercent(inputElement, 0, 100 - statusMap['AXIS_Y']*100, 0);
-            translateElement3DPercent(stickElement, 0,100 - statusMap['INPUT_POWER']*100,  0);
+            translateElement3DPercent(inputElement, 0, trackPercent(statusMap['AXIS_Y']), 0);
+            translateElement3DPercent(stickElement, 0, trackPercent(statusMap['INPUT_POWER']),  0);
 
-            let outRoll = 100 - statusMap['output_INPUT_POWER']*100
+            let outRoll = trackPercent(statusMap['output_INPUT_POWER'])
 
             translateElement3DPercent(controlLineX, 0, outRoll,   0);
 
@@ -110,6 +118,11 @@ class DomPower {
 
             const track = htmlElement.call.getChildElement('track')
             let opts = trackedDragAxes(statusMap, DRAG_DEFAULT, track);
+            const yAxis = opts.find((axis) => axis.axis === 'Y');
+            if (yAxis && yAxis.max > yAxis.min) {
+                rangeMin = yAxis.min;
+                rangeMax = yAxis.max;
+            }
             inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, opts)
         }
 

@@ -120,6 +120,10 @@
               "toggle": {
                 "type": "boolean",
                 "description": "Each press of the sample flips the target between 0 and 1 instead of the target following the sample."
+              },
+              "rate": {
+                "type": "number",
+                "description": "The sample moves the target by sample * rate per second from where it is, and the target holds when the sample is back at 0 (a centring stick that turns a turret while held). Negative turns the other way."
               }
             },
             "required": [

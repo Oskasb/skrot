@@ -3,13 +3,13 @@
     "$schema": "urn:skrot:game:PieceUi",
     "lineage": {
       "author": "Oskar Åsbrink",
-      "createdAt": "2026-12-31T12:00:00.000Z"
+      "createdAt": "2026-12-31T15:00:00.000Z"
     },
     "status": "DRAFT"
   },
   "data": {
-    "id": "controllable_sherman__ui_power",
-    "entry_id": "POWER",
-    "file": "ui_power"
+    "id": "controllable_sherman__ui_cannon",
+    "entry_id": "CANNON",
+    "file": "ui_cannon"
   }
 }

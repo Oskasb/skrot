@@ -3,13 +3,13 @@
     "$schema": "urn:skrot:game:PieceControl",
     "lineage": {
       "author": "Oskar Åsbrink",
-      "createdAt": "2026-12-31T12:00:00.000Z"
+      "createdAt": "2026-12-31T15:00:00.000Z"
     },
     "status": "DRAFT"
   },
   "data": {
     "id": "controllable_sherman__controls_controls_weapons",
     "entry_id": "CONTROLS_WEAPONS",
-    "file": "controls_weapons"
+    "file": "controls_sherman_weapons"
   }
 }

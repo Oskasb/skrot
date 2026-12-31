@@ -3,13 +3,13 @@
     "$schema": "urn:skrot:game:PieceUi",
     "lineage": {
       "author": "Oskar Åsbrink",
-      "createdAt": "2026-12-31T12:00:00.000Z"
+      "createdAt": "2026-12-31T15:00:00.000Z"
     },
     "status": "DRAFT"
   },
   "data": {
-    "id": "controllable_sherman__ui_flight_stick",
-    "entry_id": "FLIGHT_STICK",
-    "file": "ui_stick"
+    "id": "controllable_sherman__ui_throttle",
+    "entry_id": "THROTTLE",
+    "file": "ui_sherman_throttle"
   }
 }

@@ -39,7 +39,7 @@ class InputDragPointer {
             dragged = false;
             for (let i = 0; i < options.length; i++) {
                 const value = leverValue(options[i]);
-                dragStart[options[i].axis] = value === null ? 0 : options[i].invert === true ? 1 - value : value;
+                dragStart[options[i].axis] = value === null ? 0 : options[i].invert === true ? invertValue(options[i], value) : value;
             }
         }
 
@@ -194,7 +194,7 @@ class InputDragPointer {
 
                         let invert = options[i].invert;
                         if (invert === true) {
-                            statusMap['AXIS_'+axis] = 1-inputPos;
+                            statusMap['AXIS_'+axis] = invertValue(options[i], inputPos);
                         } else {
                             statusMap['AXIS_'+axis] = inputPos;
                         }
@@ -366,6 +366,11 @@ class InputDragPointer {
  * Where the drag handle sits for an axis value, in percent of its travel from the axis origin (inverted: from the
  * other end), as translateElement3DPercent takes it.
  */
+/** An inverted axis mirrors the drag within its range (min..max): 0..1 gives 1 - value, -1..1 gives -value. */
+function invertValue(opt, value) {
+    return opt.min + opt.max - value;
+}
+
 function handlePercent(opt, value, inverted) {
     const pct = (MATH.calcFraction(opt.min, opt.max, value) - MATH.calcFraction(opt.min, opt.max, opt.origin)) * 100;
     return inverted ? 100 - pct : pct;

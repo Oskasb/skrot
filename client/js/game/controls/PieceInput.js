@@ -1,4 +1,5 @@
 import {poolFetch} from "../../application/utils/PoolUtils.js";
+import {getFrame} from "../../application/utils/DataUtils.js";
 
 class PieceInput {
     constructor(controllablePiece, id, json) {
@@ -39,10 +40,15 @@ class PieceInput {
         }
 
         // Toggle targets ("toggle": true) flip between 0 and 1 on each press of their sample instead of following it.
+        // Rate targets ("rate": n) move the input by sample * n per second from where it is, and hold it when the
+        // sample is back at 0: a centring stick that turns a turret while held. The input's own range clamps it.
         const toggled = {};
         const wasPressed = {};
         function sampleValue(inputToTarget) {
             let value = statusMap[inputToTarget.sample];
+            if (typeof (inputToTarget.rate) === 'number') {
+                return controllablePiece.getInputState(inputToTarget.target) + (value || 0) * inputToTarget.rate * getFrame().tpf;
+            }
             if (!inputToTarget.toggle) return value;
             const target = inputToTarget.target;
             const pressed = value > 0.5;

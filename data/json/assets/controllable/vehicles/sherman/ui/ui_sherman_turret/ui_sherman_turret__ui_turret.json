@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T15:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_sherman_turret__ui_turret",
+    "entry_id": "UI_TURRET",
+    "ui": "DomThumbstick",
+    "html": "ui_flight_stick",
+    "class": "ui_sherman_turret",
+    "input_targets": [
+      {
+        "sample": "AXIS_X",
+        "target": "INPUT_YAW",
+        "init": 0,
+        "keyAdd": "e",
+        "keySub": "q",
+        "rate": -0.35
+      },
+      {
+        "sample": "AXIS_Y",
+        "target": "INPUT_PITCH",
+        "init": 0,
+        "keyAdd": "s",
+        "keySub": "w",
+        "rate": -0.8
+      }
+    ],
+    "drag": {
+      "axes": [
+        {
+          "axis": "X",
+          "min": -1,
+          "max": 1,
+          "origin": 0,
+          "margin": 0.5,
+          "autoZero": true,
+          "additive": true,
+          "keySpeed": 4
+        },
+        {
+          "axis": "Y",
+          "min": -1,
+          "max": 1,
+          "origin": 0,
+          "margin": 0.5,
+          "autoZero": true,
+          "additive": true,
+          "keySpeed": 4
+        }
+      ],
+      "travel": 50
+    }
+  }
+}

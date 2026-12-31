@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceInput",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T15:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_sherman__inputs_input_cannon",
+    "entry_id": "INPUT_CANNON",
+    "state": {
+      "min": 0,
+      "max": 1,
+      "value": 0,
+      "speed": 40
+    }
+  }
+}

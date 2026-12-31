@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:FlightSchedule",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T16:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "flight_schedule_tank",
+    "autoBrake": {
+      "throttleBelow": 0.15,
+      "gain": 2,
+      "bothWays": true
+    }
+  }
+}

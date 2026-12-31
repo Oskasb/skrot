@@ -26,10 +26,12 @@ import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
 import { bodyTransformToObj3d, getBodyVelocity, setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
+import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { EffectEditor } from '../effects/effectEditor.js';
 import { docPath, fetchDoc, loadIndex } from '../shared/contentClient.js';
 import { LightEditor } from './lightEditor.js';
 import { ShapeEditor } from './shapeEditor.js';
+import { VehicleControls } from './vehicleControls.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.vehicles.state';
@@ -67,6 +69,7 @@ const settings = {
 	showPoints: false,
 	showCollision: false,
 	showBuoyancy: false,
+	showUi: false,
 	shapeKind: 'collision',
 	flight: { speed: 150, altitude: 300, pitch: 4, roll: 0 },
 	water: { speed: 15, turn: 0 },
@@ -324,6 +327,7 @@ let lightEditor = null;
 let shapeEditor = null;
 let effectEditor = null;
 let leaving = false;
+let vehicleControls = null; // the vehicle's own on-screen controls (Show vehicle controls)
 const unsaved = () => [lightEditor, shapeEditor, effectEditor].some((e) => e && e.hasUnsavedChanges());
 
 function buildSidebar() {
@@ -343,6 +347,13 @@ function buildSidebar() {
 		el(id).checked = settings[key];
 		el(id).addEventListener('change', () => { settings[key] = el(id).checked; saveSettings(); });
 	}
+	vehicleControls = new VehicleControls(el('ui-status'), () => el('reset-inputs').click());
+	el('show-ui').checked = settings.showUi;
+	el('show-ui').addEventListener('change', () => {
+		settings.showUi = el('show-ui').checked;
+		saveSettings();
+		vehicleControls.setShown(settings.showUi);
+	});
 	el('view').add(new Option('Orbit', ''));
 	el('view').addEventListener('change', () => setView(el('view').value));
 	showState();
@@ -500,6 +511,7 @@ function vehicleReady(loaded) {
 	body = loaded.getAmmoBody();
 	placePending = true;
 	buildInputs();
+	vehicleControls.attach(loaded).then(() => vehicleControls.setShown(settings.showUi));
 	// The model loads with its gear down while the input says up, and the joints only move when the input changes:
 	// lower it first, then raise it for the states without wheels on the ground.
 	setGear(true);
@@ -646,6 +658,8 @@ function startLoop() {
 			const now = performance.now();
 			updateCamera();
 			updateInfo(now);
+			updateKeyboardFrame(frame.frame);
+			vehicleControls.update(now);
 			if (settings.showPoints) debugDrawControllable(piece);
 			if (shapeEditor) shapeEditor.update(now, settings.tab === 'shapes');
 			if (settings.tab === 'lights' && lightEditor) lightEditor.draw(frame.systemTime);

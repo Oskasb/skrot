@@ -15,7 +15,9 @@ function applyFlightSchedule(controllable, assetStatus, mach) {
     // A piece with a brake control (INPUT_BRAKE) sets STATUS_BRAKE from it; the auto-brake is for the others.
     const autoBrake = schedule['autoBrake'];
     if (autoBrake && !controllable.controlStates['INPUT_BRAKE']) {
-        const throttle = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_THROTTLE);
+        // bothWays: a throttle that also reverses (below 0) releases the brake either way.
+        const rawThrottle = assetStatus.getStatus(ENUMS.InstanceStatus.STATUS_THROTTLE);
+        const throttle = autoBrake.bothWays ? Math.abs(rawThrottle) : rawThrottle;
         if (throttle < autoBrake.throttleBelow) {
             assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_BRAKE, (autoBrake.throttleBelow - throttle)*autoBrake.gain);
         } else {

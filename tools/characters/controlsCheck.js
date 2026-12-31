@@ -31,7 +31,7 @@ async function checkTemplate(config) {
 function checkOpened(input, config) {
 	const frame = document.querySelector(`iframe.${config.class}`);
 	if (!frame || !input.call.isReady()) return { loading: true, text: `ui/${config.html}.html did not finish loading.` };
-	if (getComputedStyle(frame).position === 'static') return { text: `No style places iframe.${config.class}: add it to characters.css.` };
+	if (getComputedStyle(frame).position === 'static') return { text: `No style places iframe.${config.class}: add it to the tool's CSS (characters.css, vehicles.css).` };
 	const box = frame.getBoundingClientRect();
 	const inside = box.width > 0 && box.height > 0 && box.left >= 0 && box.top >= 0
 		&& box.right <= window.innerWidth && box.bottom <= window.innerHeight;

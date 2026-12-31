@@ -47,10 +47,10 @@
                       "type": "object",
                       "properties": {
                         "rate": {
-                          "type": "integer"
+                          "type": "number", "exclusiveMinimum": 0, "description": "Rounds per second while the trigger is held; the gun reloads for 1 / rate seconds after each round."
                         },
                         "velocity": {
-                          "type": "integer"
+                          "type": "number", "description": "Muzzle velocity, m/s."
                         },
                         "bullet": {
                           "type": "object",
@@ -65,7 +65,7 @@
                               "type": "number"
                             },
                             "spread": {
-                              "type": "integer"
+                              "type": "number"
                             },
                             "hit_fx": {
                               "type": "array",

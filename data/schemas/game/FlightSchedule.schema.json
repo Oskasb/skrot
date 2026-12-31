@@ -14,7 +14,8 @@
           "description": "STATUS_BRAKE = (throttleBelow - throttle) * gain while the throttle is below throttleBelow, else 0. Skipped on pieces with an INPUT_BRAKE control (they brake by it).",
           "properties": {
             "throttleBelow": {"type": "number", "minimum": 0, "maximum": 1},
-            "gain": {"type": "number", "minimum": 0}
+            "gain": {"type": "number", "minimum": 0},
+            "bothWays": {"type": "boolean", "description": "For a throttle that also reverses (STATUS_THROTTLE below 0): the brake follows the throttle's size, so it releases in reverse too. Without it a negative throttle brakes harder (a car's stick back)."}
           },
           "required": ["throttleBelow", "gain"],
           "additionalProperties": false

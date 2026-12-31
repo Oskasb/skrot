@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T15:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_sherman_weapons__input_cannon",
+    "entry_id": "INPUT_CANNON",
+    "targets": [
+      {
+        "dynamic": "DYNAMIC_FIRE",
+        "factor": 1,
+        "range": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    ]
+  }
+}
