@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character",
+  "description": "A skinned, animated character (client/js/game/characters/AnimatedCharacter.js): its model, its animations and the named joints things attach to. Edited in tools/characters.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "model": {"type": "string", "$refSchema": "urn:skrot:models:Model"},
+        "animations": {"type": "string", "$refSchema": "urn:skrot:characters:AnimationSet"},
+        "default_clip": {"type": "string", "description": "entry_id of the clip it starts with, and returns to after a clip that plays once without hold."},
+        "joints": {
+          "description": "Attachment joints by name (e.g. HEAD, GRIP_R): a bone and a transform on it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "bone": {"type": "string", "description": "Bone name as three.js has it after loading the glb: spaces become underscores (Bip01_R_Hand)."},
+              "offset": {"$ref": "urn:skrot:shared:Vec3", "description": "Metres, along the bone's axes."},
+              "rot": {"$ref": "urn:skrot:shared:Vec3", "description": "Euler angles in radians, in the bone's axes."},
+              "scale": {"$ref": "urn:skrot:shared:Vec3", "description": "Size of what is attached, 1 = its own size (the skeleton's scale is cancelled)."}
+            },
+            "required": ["bone", "offset", "rot", "scale"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "label", "model", "animations", "default_clip", "joints"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

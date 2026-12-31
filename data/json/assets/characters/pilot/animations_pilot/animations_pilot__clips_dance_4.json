@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T09:54:31.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_pilot__clips_dance_4",
+    "entry_id": "DANCE_4",
+    "group": "dance",
+    "source": "dance_4",
+    "loop": "repeat",
+    "hold": false,
+    "time_scale": 1,
+    "fade": 0.25
+  }
+}

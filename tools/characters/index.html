@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Characters</title>
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./characters.css">
+	<!-- Same runtime as the client; two folders deep like app.html, so the client's relative paths resolve. -->
+	<script src="../../libs/ammo/ammo.wasm.js"></script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./characters.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>Characters</h1>
+		<div id="load-state" class="muted" role="status">Starting…</div>
+	</header>
+
+	<section>
+		<h2>Character</h2>
+		<label class="row"><span>Character</span><select id="character"></select></label>
+		<div id="character-info" class="muted small"></div>
+		<label class="row"><span>Time of day</span><select id="environment"></select></label>
+		<label class="check ch-gap"><input type="checkbox" id="show-skeleton"> Show skeleton</label>
+		<label class="check"><input type="checkbox" id="show-joints"> Show joints <span class="muted small">(red X, green Y, blue Z)</span></label>
+	</section>
+
+	<section>
+		<h2>Playback</h2>
+		<div class="ch-now"><span id="clip-name">–</span><span id="clip-time" class="muted"></span></div>
+		<input type="range" id="scrub" min="0" max="1" step="0.001" value="0" aria-label="Time in the clip">
+		<div class="ch-buttons">
+			<button id="play">Pause</button>
+			<button id="restart">Restart</button>
+		</div>
+		<div id="speed"></div>
+	</section>
+
+	<div class="ch-tabs segmented" id="tabs">
+		<button data-tab="clips">Animations</button>
+		<button data-tab="joints">Joints</button>
+	</div>
+
+	<section data-panel="clips">
+		<div id="clip-list"></div>
+		<div id="clip-editor"></div>
+		<div id="clip-save"></div>
+	</section>
+	<section data-panel="joints" hidden>
+		<div id="joint-list" class="ch-list"></div>
+		<div id="joint-editor"></div>
+		<div id="joint-save"></div>
+	</section>
+</aside>
+</body>
+</html>

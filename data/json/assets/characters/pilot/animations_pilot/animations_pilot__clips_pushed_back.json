@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T09:54:31.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_pilot__clips_pushed_back",
+    "entry_id": "PUSHED_BACK",
+    "group": "reaction",
+    "source": "pushed_back",
+    "loop": "once",
+    "hold": true,
+    "time_scale": 1,
+    "fade": 0.25
+  }
+}

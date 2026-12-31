@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T09:54:31.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_pilot__clips_melee_jump_swing",
+    "entry_id": "MELEE_JUMP_SWING",
+    "group": "melee",
+    "source": "melee_jump_swing",
+    "loop": "once",
+    "hold": false,
+    "time_scale": 1,
+    "fade": 0.25
+  }
+}

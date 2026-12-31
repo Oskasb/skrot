@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T09:54:31.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_pilot__clips_melee_pose_high",
+    "entry_id": "MELEE_POSE_HIGH",
+    "group": "melee",
+    "source": "melee_pose_high",
+    "loop": "once",
+    "hold": true,
+    "time_scale": 1,
+    "fade": 0.25
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationSet",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T09:54:31.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_pilot",
+    "file": "pilot_animations",
+    "bind": "pilot_bind",
+    "clips": [
+      "animations_pilot__clips_idle",
+      "animations_pilot__clips_sit",
+      "animations_pilot__clips_sleep",
+      "animations_pilot__clips_run",
+      "animations_pilot__clips_dance_1",
+      "animations_pilot__clips_dance_2",
+      "animations_pilot__clips_dance_3",
+      "animations_pilot__clips_dance_4",
+      "animations_pilot__clips_melee_backpivot_swing",
+      "animations_pilot__clips_melee_high_swing",
+      "animations_pilot__clips_melee_jump_swing",
+      "animations_pilot__clips_melee_slash_high",
+      "animations_pilot__clips_melee_slash_low",
+      "animations_pilot__clips_melee_stab",
+      "animations_pilot__clips_melee_prep",
+      "animations_pilot__clips_melee_pose_guard",
+      "animations_pilot__clips_melee_pose_high",
+      "animations_pilot__clips_melee_pose_wide",
+      "animations_pilot__clips_melee_pose_pulled",
+      "animations_pilot__clips_melee_pose_crossed",
+      "animations_pilot__clips_pistol_aim",
+      "animations_pilot__clips_pistol_recoil",
+      "animations_pilot__clips_rifle_ready",
+      "animations_pilot__clips_rifle_aim",
+      "animations_pilot__clips_rifle_fire",
+      "animations_pilot__clips_rifle_melee_prep",
+      "animations_pilot__clips_rifle_strike",
+      "animations_pilot__clips_pushed_back"
+    ]
+  }
+}

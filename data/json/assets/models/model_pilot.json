@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T09:54:31.709Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_pilot",
+    "assets": [{"file": "pilot_bind", "material": "material_skrot_opaque_standard"}],
+    "skeleton_file": "pilot_bind",
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

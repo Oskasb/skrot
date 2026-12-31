@@ -54,7 +54,8 @@ class ModelAsset {
             for (let i = 0; i < obj3d.children.length; i++) {
                 let child = obj3d.children[i];
                 if (child.isSkinnedMesh === true) {
-                    child.bind(skeleton, child.matrixWorld)
+                    // The file's own bind matrix: a skinned mesh's node transform does not apply to it (glTF).
+                    child.bind(skeleton, child.bindMatrix)
                     skinnedMeshes.push(child);
                 }
             }

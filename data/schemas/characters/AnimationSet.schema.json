@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Animation Set",
+  "description": "The animation clips of one skeleton. tools/import/build-animations.mjs merges the clips' source files into the set's glb.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "file": {"type": "string", "description": "The built glb (name without .glb): one animation per clip, named by the clip's entry_id."},
+        "bind": {"type": "string", "description": "The glb with the skeleton in its bind pose, which the clips are made for."},
+        "clips": {
+          "type": "array",
+          "items": {"type": "string", "$refSchema": "urn:skrot:characters:AnimationClip"},
+          "uniqueItems": true
+        }
+      },
+      "required": ["id", "file", "bind", "clips"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

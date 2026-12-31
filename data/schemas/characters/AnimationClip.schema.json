@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Animation Clip",
+  "description": "One clip of an animation set: where it comes from and how it plays.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "entry_id": {"type": "string", "description": "The clip's name in game code and in the set's glb."},
+        "group": {"type": "string", "description": "Heading it is listed under in the character tool.", "enum": ["idle", "movement", "dance", "melee", "ranged", "reaction"]},
+        "source": {"type": "string", "description": "The exported glb (name without .glb) the clip is built from."},
+        "loop": {"enum": ["repeat", "pingpong", "once"]},
+        "hold": {"type": "boolean", "description": "loop once: stay on the last frame. Otherwise the character returns to its default clip."},
+        "time_scale": {"type": "number", "exclusiveMinimum": 0, "description": "Playback speed, 1 = as exported."},
+        "fade": {"type": "number", "minimum": 0, "description": "Seconds to blend from the clip before it."}
+      },
+      "required": ["id", "entry_id", "group", "source", "loop", "hold", "time_scale", "fade"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}
