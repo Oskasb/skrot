@@ -174,12 +174,32 @@ class ControlDynamics {
         }
 
 
+        // A change its condition holds back (a gear leg waits for its doors) is tried again every frame until the
+        // condition is met: the control that asked for it may have stopped moving by then.
+        let latest = null;
+        let retrying = false;
+        let closed = false;
+
+        function retryLater() {
+            if (retrying || closed) return;
+            retrying = true;
+            requestAnimationFrame(function() {
+                retrying = false;
+                if (!closed) applyTargetStateChange(latest.value, latest.range);
+            });
+        }
+
         function applyTargetStateChange(targetValue, range) {
+            latest = {value:targetValue, range:range};
 
             if (condition !== null) {
                 let isMet = testControlCondition(condition)
                 if (isMet === false) {
+                    const wanted = typeof (range) === 'object' ? applyRange(targetValue, range.min, range.max) : targetValue;
+                    if (wanted !== condition.value && assetInstance.getControlDynamic(condition.dynamic)) retryLater();
                     targetValue = condition.value;
+                } else if (getFrame().frame === updateFrame) {
+                    retryLater(); // one change per frame (below)
                 }
             }
 
@@ -249,6 +269,7 @@ class ControlDynamics {
         }
 
         function closeEffects() {
+            closed = true;
             for (let i = 0; i < dynEffects.length; i++) {
                 dynEffects[i].call.close();
             }

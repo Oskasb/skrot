@@ -11,8 +11,8 @@ import {activePieces} from "../pieces/ActivePieces.js";
 //   - A vehicle the player controls has a driver (a character piece) in its seat; one without gets a new pilot.
 //   - INPUT_EXIT of the vehicle puts the driver on the ground next to it and gives the player the character. Only on
 //     its wheels and about standing still over the ground or deck; STATUS_CAN_EXIT tells the exit button.
-//   - The parking brake is on in a vehicle nobody sits in, and after that until its throttle is opened (an F-14's
-//     idling engines would move it).
+//   - A vehicle nobody sits in is parked: gear down, brake on. Its parking brake stays on until the next driver opens
+//     the throttle (an F-14's idling engines would move it).
 //   - A character near such a vehicle gets an "Enter" button at the seat (or presses ENTER_KEY).
 
 const SEAT_POINT = 'SEAT_PILOT';
@@ -28,10 +28,10 @@ const CHECK_FRAMES = 10;        // how often that is looked for
 const RELEASED_FRAMES = 3;      // the exit control has to be let go this long after getting in: it follows the key late
 const WALK_CAMERA = 9;          // m; the camera comes at least this close when the player gets out
 
-// What a vehicle that is left has its controls at. Others go to 0; gear, trims and wing sweep stay, and so do inputs
+// What a parked vehicle has its controls at. When it is left the others go to 0; trims and wing sweep stay, and so do inputs
 // that hold their position ("rate" targets of the UI: a tank's turret and gun).
-const LEFT_CONTROLS = {INPUT_BRAKE:1};
-const KEPT_CONTROLS = /GEAR|TRIM|SWEEP/;
+const PARKED_CONTROLS = {INPUT_BRAKE:1, INPUT_GEAR:1};
+const KEPT_CONTROLS = /TRIM|SWEEP/;
 
 const side = new Vector3();
 const forward = new Vector3();
@@ -112,7 +112,7 @@ class VehicleBoarding {
 
         function leaveControls(vehicle) {
             for (const id in vehicle.inputs) {
-                if (!KEPT_CONTROLS.test(id) && !holdsPosition(vehicle, id)) vehicle.restInput(id, LEFT_CONTROLS[id] || 0);
+                if (!KEPT_CONTROLS.test(id) && !holdsPosition(vehicle, id)) vehicle.restInput(id, PARKED_CONTROLS[id] || 0);
             }
         }
 
@@ -177,11 +177,21 @@ class VehicleBoarding {
             if (tempVec.length() > WALK_CAMERA) camera.position.copy(target).add(tempVec.setLength(WALK_CAMERA));
         }
 
-        function updateParkingBrakes(playerPiece) {
+        /** Parks a vehicle that came into the world without a driver, once its controls have loaded. */
+        function parkControls(vehicle) {
+            const ids = Object.keys(PARKED_CONTROLS).filter((id) => vehicle.inputs[id]);
+            if (!ids.every((id) => vehicle.controlStates[id])) return;
+            for (const id of ids) vehicle.restInput(id, PARKED_CONTROLS[id]);
+            vehicle.controlsParked = true;
+        }
+
+        function updateParked(playerPiece) {
             for (const vehicle of activePieces) {
                 if (!vehicle.assetInstance || !seatOf(vehicle)) continue;
-                if (vehicle !== playerPiece && !vehicle.driver) vehicle.parked = true;
-                else if (!vehicle.inputs['INPUT_POWER'] || Math.abs(vehicle.getInputState('INPUT_POWER')) > OPEN_THROTTLE) vehicle.parked = false;
+                if (vehicle !== playerPiece && !vehicle.driver) {
+                    vehicle.parked = true;
+                    if (!vehicle.controlsParked) parkControls(vehicle);
+                } else if (!vehicle.inputs['INPUT_POWER'] || Math.abs(vehicle.getInputState('INPUT_POWER')) > OPEN_THROTTLE) vehicle.parked = false;
                 vehicle.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.PARKING_BRAKE, vehicle.parked ? 1 : 0);
             }
         }
@@ -189,7 +199,7 @@ class VehicleBoarding {
         function update() {
             frame++;
             const piece = player.call.getPlayerControllable();
-            updateParkingBrakes(piece);
+            updateParked(piece);
             const key = isPressed(ENTER_KEY) === true;
             const keyPressed = key && !keyDown;
             keyDown = key;
