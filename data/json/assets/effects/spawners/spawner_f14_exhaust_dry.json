@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleSpawner",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T16:29:51.485Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "spawner_f14_exhaust_dry",
+    "geometry": "geometry_particles_f14_exhaust",
+    "material": "material_particles_8x8_add",
+    "sample_gain": {"velocity_base": 50, "velocity_gain_factor": 30},
+    "gain_response": {"pSizeFrom": [1, 1.42], "pSizeMod": [1, 1.42]},
+    "curves": {"color": "qubeIn", "alpha": "earlyFadeOut", "spread": "halfSin", "drag": "darkBlue"},
+    "params": {
+      "pSprite": [0, 0],
+      "pPosSpread": [0, 0],
+      "pVelSpread": [0, 0],
+      "pVelInherit": [1, 0.4],
+      "pVelVariance": [0, 0],
+      "pLifeTime": [0.05, 0.15],
+      "pSizeFrom": [0.75, 0.75],
+      "pSizeTo": [0.4, 0.5],
+      "pSizeMod": [1, 1],
+      "pIntensity": [0.5, 55],
+      "pScaleExp": [1.2, 1.4],
+      "pEmitRate": [800, 800],
+      "pRotation": [0, 360],
+      "pSpin": [-180, 180],
+      "pBrightness": [0.8, 0.8]
+    }
+  }
+}

@@ -64,7 +64,8 @@ class NodeParticleSpawner {
                 obj3d.position.copy(source.position);
                 obj3d.quaternion.copy(source.quaternion);
                 let vel = point.getVel()
-                obj3d.userData.emitForce = velBase+velToGain*gain;
+                // Above gain 1 (an engine in afterburner) only the gain_response goes on; the speed stays.
+                obj3d.userData.emitForce = velBase+velToGain*Math.min(1, gain);
                 obj3d.userData.emitBrightness = modulation.brightness;
                 obj3d.userData.emitLength = modulation.length;
                 obj3d.userData.emitRate = modulation.rate;

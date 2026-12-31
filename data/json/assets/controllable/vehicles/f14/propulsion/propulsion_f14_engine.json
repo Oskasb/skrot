@@ -13,7 +13,7 @@
       "idleThrust": 0.06,
       "militaryThrust": 72700,
       "exhaust": {
-        "dry": "particles_jet_exhaust_dry",
+        "dry": "particles_f14_exhaust_dry",
         "afterburner": "particles_jet_exhaust_afterburner"
       },
       "idle": {"light": 0.04, "brightness": 0.35, "length": 0.6, "rate": 0.6},

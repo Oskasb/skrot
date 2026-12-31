@@ -69,6 +69,22 @@ const DEG = Math.PI / 180;
 // emitRate (emit rate), all 1 when unset. An engine sets them from its state (PiecePropulsion: dry power,
 // afterburner stages). pEmitterResponse [brightness weight, length weight] sets how much a spawner follows them
 // (smoke less than flame).
+//
+// Gain response. A spawner's gain_response makes its params follow the gain of the effect: { param: [factor at gain 0,
+// factor at gain 1] } multiplies the param (both components), in a straight line that carries on above gain 1 (an
+// engine's dry exhaust in afterburner, PiecePropulsion). GAIN_PARAMS lists the params. A particle keeps the values it was
+// emitted with.
+
+// The params that can follow the gain (gain_response), in the order of the emitter's two gain factor vectors. pEmitRate
+// is applied on the CPU.
+const GAIN_PARAMS = ['pSizeFrom', 'pSizeTo', 'pSizeMod', 'pIntensity', 'pBrightness', 'pLifeTime', 'pPosSpread', 'pVelSpread', 'pEmitRate'];
+
+/** Factor on a param at a gain (1 without a response). */
+function gainFactor(config, key, gain) {
+    const range = config && config.gain_response && config.gain_response[key];
+    if (!Array.isArray(range) || range.length < 2) return 1;
+    return Math.max(0, range[0] + (range[1] - range[0]) * gain);
+}
 
 class ParticleNodes {
     constructor(material, maxInstanceCount, mesh, sharedUniforms) {
@@ -84,9 +100,9 @@ class ParticleNodes {
 
         const emitterCount = 10;
 
-        const positionBuffer = instancedArray( maxInstanceCount, 'vec3' );
-        const velocityBuffer = instancedArray( maxInstanceCount, 'vec3' );
-        const customTimeBuffer = instancedArray( maxInstanceCount, 'vec3' );   // spawn time, lifetime, size growth
+        const positionBuffer = instancedArray( maxInstanceCount, 'vec4' );     // position, end size (pSizeTo)
+        const velocityBuffer = instancedArray( maxInstanceCount, 'vec4' );     // velocity, colour intensity (pIntensity)
+        const customTimeBuffer = instancedArray( maxInstanceCount, 'vec4' );   // spawn time, lifetime, size growth, start size (pSizeFrom)
         const customParamBuffer = instancedArray( maxInstanceCount, 'vec4' );  // rotation, spin, brightness, seed
 
         const ONE = uniform( 1);
@@ -147,8 +163,8 @@ class ParticleNodes {
             const age = particleAge();
             const lifeTimeFraction = min(age.div(lifeTimeTotal), 1);
             const forceFade = max(0, ONE.sub(lifeTimeFraction.pow(4.5)));
-            const sizeFrom     = pSizeFrom.x;
-            const sizeTo       = pSizeTo.x;
+            const sizeFrom     = timeValues.w;
+            const sizeTo       = positionBuffer.element(instanceIndex).w;
             const sizeModulate  = timeValues.z;
             const scaleExp = pScaleExp.x;
             const sizeMod = sizeModulate.mul(lifeTimeFraction.pow(scaleExp));
@@ -176,7 +192,7 @@ class ParticleNodes {
             const forceFade = max(0, ONE.sub(lifeTimeFraction.pow(3)))
             const brightness = customParamBuffer.element(instanceIndex).z;
 
-            const colorIntensity = pIntensity.x;
+            const colorIntensity = velocityBuffer.element(instanceIndex).w;
             const colorCurve    = pCurves.x
             const alphaCurve    = pCurves.y
 
@@ -220,7 +236,7 @@ class ParticleNodes {
             const frictionDrag = max(0, ONE.sub(lifeTimeFraction.mul(pVelInherit.y)))
             const fall = vec3(0, pGravity.x.mul(age).mul(age).mul(0.5), 0);
 
-            return particlePosition.add(velocityOffset.mul(frictionDrag)).add(fall).add(frameVelocity.mul(age))
+            return particlePosition.xyz.add(velocityOffset.mul(frictionDrag)).add(fall).add(frameVelocity.mul(age))
 
         } );
 
@@ -254,6 +270,8 @@ class ParticleNodes {
                 const emitterDirectionV3 = emitterDirections.element( instanceIndex );
                 const emitterVelV4 = emitterVelocities.element( instanceIndex );
                 const emittParamsV4 = emitterParams.element( instanceIndex );
+                const gainA = emitterGainA.element( instanceIndex ); // factors on start size, end size, size growth, intensity
+                const gainB = emitterGainB.element( instanceIndex ); // factors on brightness, lifetime, position spread, velocity spread
                 const emitterPos = emitterPositionV4.xyz
                 const emitterPrev = emitterPrevV4.xyz
 
@@ -273,10 +291,10 @@ class ParticleNodes {
                     const emitFraction = float(i).add(1).div(float(emitCount));
                     const subFrameAge = ONE.sub(emitFraction).mul(tpf);
 
-                    const spread = mix(pPosSpread.x, pPosSpread.y, rand(particleIndex, 1));
+                    const spread = mix(pPosSpread.x, pPosSpread.y, rand(particleIndex, 1)).mul(gainB.z);
                     const posRandom = vec3(rand(particleIndex, 2), rand(particleIndex, 3), rand(particleIndex, 4)).sub( 0.5 ).mul( spread);
 
-                    const spreadVelocity = mix(pVelSpread.x, pVelSpread.y, rand(particleIndex, 5));
+                    const spreadVelocity = mix(pVelSpread.x, pVelSpread.y, rand(particleIndex, 5)).mul(gainB.w);
                     const velRandom = vec3(rand(particleIndex, 6), rand(particleIndex, 7), rand(particleIndex, 8)).sub( 0.5 ).mul( spreadVelocity);
 
                     const varyVelocity = mix(pVelVariance.x, pVelVariance.y, rand(particleIndex, 9));
@@ -287,17 +305,18 @@ class ParticleNodes {
                     const offsetPos = emitterDirectionV3.mul(tpf).negate();
                     const startPos = mix(emitterPrev, emitterPos, emitFraction);
 
-                    positionBuffer.element(particleIndex).assign(startPos.add(offsetPos).add(posRandom))
-                    velocityBuffer.element(particleIndex).assign(emitterVel.mul(inheritVelocity).add(emitterVel.mul(velRandom)))
-                    customTimeBuffer.element(particleIndex).assign(vec3(
+                    positionBuffer.element(particleIndex).assign(vec4(startPos.add(offsetPos).add(posRandom), pSizeTo.x.mul(gainA.y)))
+                    velocityBuffer.element(particleIndex).assign(vec4(emitterVel.mul(inheritVelocity).add(emitterVel.mul(velRandom)), pIntensity.x.mul(gainA.w)))
+                    customTimeBuffer.element(particleIndex).assign(vec4(
                         time.sub(subFrameAge),
-                        mix(pLifeTime.x, pLifeTime.y, rand(particleIndex, 10)).mul(emitLength),
-                        mix(pSizeMod.x, pSizeMod.y, rand(particleIndex, 11)).mul(emitLength)
+                        mix(pLifeTime.x, pLifeTime.y, rand(particleIndex, 10)).mul(emitLength).mul(gainB.y),
+                        mix(pSizeMod.x, pSizeMod.y, rand(particleIndex, 11)).mul(emitLength).mul(gainA.z),
+                        pSizeFrom.x.mul(gainA.x)
                     ))
                     customParamBuffer.element(particleIndex).assign(vec4(
                         mix(pRotation.x, pRotation.y, rand(particleIndex, 12)),
                         mix(pSpin.x, pSpin.y, rand(particleIndex, 13)),
-                        mix(pBrightness.x, pBrightness.y, rand(particleIndex, 14)).mul(emitBrightness),
+                        mix(pBrightness.x, pBrightness.y, rand(particleIndex, 14)).mul(emitBrightness).mul(gainB.x),
                         rand(particleIndex, 15)
                     ))
 
@@ -323,7 +342,7 @@ class ParticleNodes {
             }
             let count = 0;
             if (emission.rate > 0) {
-                const due = st.accumulator + emission.rate * (obj.userData.emitRate ?? 1) * dt;
+                const due = st.accumulator + emission.rate * (obj.userData.emitRate ?? 1) * gainFactor(applyCfg, 'pEmitRate', obj.userData.gain) * dt;
                 const whole = Math.floor(due);
                 st.accumulator = due - whole;
                 count = whole;
@@ -378,6 +397,9 @@ class ParticleNodes {
                     emitterDirections.array[i].set(tempVec.x, tempVec.y, tempVec.z);
                     emitterVelocities.array[i].set(obj.up.x, obj.up.y, obj.up.z, emitCount);
                     emitterParams.array[i].set(applyCount, emitCount, data.emitBrightness ?? 1, data.emitLength ?? 1)
+                    const f = (k) => gainFactor(applyCfg, GAIN_PARAMS[k], gain);
+                    emitterGainA.array[i].set(f(0), f(1), f(2), f(3));
+                    emitterGainB.array[i].set(f(4), f(5), f(6), f(7));
                     applyCount += emitCount
 
                     st.prevPos.copy(obj.position);
@@ -422,6 +444,8 @@ class ParticleNodes {
         let velocities = [];
         let directions = [];
         let params = [];
+        let gainFactorsA = [];
+        let gainFactorsB = [];
 
         for (let i = 0; i < emitterCount; i++) {
             positions.push(new Vector4());
@@ -429,6 +453,8 @@ class ParticleNodes {
             directions.push(new Vector3());
             velocities.push(new Vector4());
             params.push(new Vector4());
+            gainFactorsA.push(new Vector4(1, 1, 1, 1));
+            gainFactorsB.push(new Vector4(1, 1, 1, 1));
         }
 
         const emitterPositions = uniformArray(positions)
@@ -436,6 +462,8 @@ class ParticleNodes {
         const emitterDirections = uniformArray(directions)
         const emitterVelocities = uniformArray(velocities)
         const emitterParams = uniformArray(params)
+        const emitterGainA = uniformArray(gainFactorsA)
+        const emitterGainB = uniformArray(gainFactorsB)
 
 
         let applyCfg = null;
@@ -539,4 +567,4 @@ class ParticleNodes {
     }
 }
 
-export { ParticleNodes, setParticleFrameVelocity }
+export { GAIN_PARAMS, ParticleNodes, setParticleFrameVelocity }

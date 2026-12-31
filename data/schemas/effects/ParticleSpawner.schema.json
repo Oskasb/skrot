@@ -21,6 +21,22 @@
           "required": ["velocity_base", "velocity_gain_factor"],
           "additionalProperties": false
         },
+        "gain_response": {
+          "type": "object",
+          "description": "Params that follow the gain of the effect (an engine's throttle): [factor at gain 0, factor at gain 1] on both components of the param, in a straight line that carries on above gain 1 (an engine's dry exhaust in afterburner: gain is throttle / military). Params left out do not change. Particles keep the values they were emitted with.",
+          "properties": {
+            "pSizeFrom": {"$ref": "#/$defs/gainFactors"},
+            "pSizeTo": {"$ref": "#/$defs/gainFactors"},
+            "pSizeMod": {"$ref": "#/$defs/gainFactors"},
+            "pIntensity": {"$ref": "#/$defs/gainFactors"},
+            "pBrightness": {"$ref": "#/$defs/gainFactors"},
+            "pLifeTime": {"$ref": "#/$defs/gainFactors"},
+            "pPosSpread": {"$ref": "#/$defs/gainFactors"},
+            "pVelSpread": {"$ref": "#/$defs/gainFactors"},
+            "pEmitRate": {"$ref": "#/$defs/gainFactors"}
+          },
+          "additionalProperties": false
+        },
         "curves": {
           "type": "object",
           "properties": {
@@ -78,6 +94,7 @@
     }
   },
   "$defs": {
+    "gainFactors": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
     "pair": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
   },
   "required": ["_meta", "data"],

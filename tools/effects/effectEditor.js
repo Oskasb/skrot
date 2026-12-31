@@ -2,10 +2,11 @@
 //
 //   effects:ParticleEffect    spawners: the spawner documents it runs
 //   effects:ParticleSpawner   geometry + material (the particle pool it draws into), sample_gain (emission speed
-//                             from the gain), curves (colour / alpha rows of the curve texture) and params
+//                             from the gain), gain_response (params that follow the gain), curves (colour / alpha rows of
+//                             the curve texture) and params
 //   effects:ParticleGeometry  max_instance_count, Sprite or Quad, shared_uniforms.gravity
 //
-// sample_gain, curves and params apply to the running particles at once: the client caches one config object per
+// sample_gain, gain_response, curves and params apply to the running particles at once: the client caches one config object per
 // document, so editing it reaches the spawner, and refreshParticleEffectConfig re-applies it to the particle
 // uniforms. A spawner's geometry or material, and the geometry documents, decide which particle pool is built, so
 // they apply after saving and reloading.
@@ -13,6 +14,7 @@
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { jsonAsset } from '../../client/js/application/utils/AssetUtils.js';
 import { refreshParticleEffectConfig } from '../../client/js/3d/three/fx/NodeParticles.js';
+import { GAIN_PARAMS } from '../../client/js/3d/three/fx/ParticleNodes.js';
 import { fetchDoc, filePath, listDocIds, writeContent } from '../shared/contentClient.js';
 import { SpritePicker, showTile } from './spritePicker.js';
 
@@ -295,6 +297,12 @@ class EffectEditor {
 			const dim = (k) => (unused[k] ? 'class="unused" title="Not read by the particle shader"' : set ? '' : 'class="default" title="Default (not in the document yet)"');
 			return `<div class="fx-pair"><span title="${esc(tip)}">${key.slice(1)}</span>${num(`params.${key}.0`, v[0], step, dim(0))}${num(`params.${key}.1`, v[1], step, dim(1))}</div>`;
 		}).join('');
+		const response = GAIN_PARAMS.map((key) => {
+			const set = Array.isArray(d.gain_response?.[key]);
+			const v = set ? d.gain_response[key] : [1, 1];
+			const dim = set ? 'min="0"' : 'min="0" class="default" title="Does not follow the gain"';
+			return `<div class="fx-pair"><span title="Factor on ${key.slice(1)} at gain 0 · at gain 1, in a straight line; above gain 1 (afterburner) it carries on">${key.slice(1)}</span>${num(`gain_response.${key}.0`, v[0], 0.05, dim)}${num(`gain_response.${key}.1`, v[1], 0.05, dim)}</div>`;
+		}).join('');
 		const curves = CURVES.map(([key, tip, unused]) => {
 			const value = d.curves?.[key];
 			const options = value && !CURVE_NAMES.includes(value) ? [value, ...CURVE_NAMES] : CURVE_NAMES;
@@ -313,6 +321,8 @@ class EffectEditor {
 				${params}
 				<div class="fx-subhead">Emission and variation <span class="muted" style="text-transform:none;letter-spacing:0">optional, dimmed = default</span></div>
 				${quality}
+				<div class="fx-subhead">Follows the gain <span class="muted" style="text-transform:none;letter-spacing:0">factor at gain 0 / at gain 1, dimmed = does not follow</span></div>
+				${response}
 				<div class="fx-subhead">Pool (after reload)</div>
 				<div class="fx-pair"><span title="Particle pool (effects:ParticleGeometry)">geometry</span><div style="grid-column: 2 / 4">${select('geometry', d.geometry, this.geometryIds.includes(d.geometry) ? this.geometryIds : [d.geometry, ...this.geometryIds])}</div></div>
 				<div class="fx-pair"><span title="Material (blending, atlas)">material</span><div style="grid-column: 2 / 4">${select('material', d.material, this.materialIds.includes(d.material) ? this.materialIds : [d.material, ...this.materialIds])}</div></div>
@@ -360,6 +370,13 @@ class EffectEditor {
 			}
 			input.classList.remove('default');
 			input.removeAttribute('title');
+		}
+		if (path[0] === 'gain_response') {
+			for (const target of [s.rec.doc.data, s.runtime]) {
+				target.gain_response = target.gain_response || {};
+				if (!Array.isArray(target.gain_response[path[1]])) target.gain_response[path[1]] = [1, 1];
+			}
+			input.parentElement.querySelectorAll('input').forEach((el) => { el.classList.remove('default'); el.removeAttribute('title'); });
 		}
 		set(s.rec.doc.data);
 		if (path[0] === 'curves') {

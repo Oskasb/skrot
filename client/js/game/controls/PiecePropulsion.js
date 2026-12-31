@@ -5,7 +5,8 @@ import { DynamicEffect } from "../../3d/three/assets/DynamicEffect.js";
 // throttle maps to dry power and afterburner stages (EngineEnvelope), and the engine runs its exhaust as two effects
 // on its point (envelope "exhaust"):
 //   - dry: the regular power exhaust, while the engine runs; it follows the dry feedback from idle to military and
-//     holds the military feedback in afterburner
+//     holds the military feedback in afterburner. Its gain is the throttle as a share of military power, so above 1 in
+//     afterburner: a spawner's gain_response (ParticleNodes) can follow a nozzle that opens on through the stages
 //   - afterburner: the flame, only in the afterburner stages, with each stage's feedback
 // Feedback brightness / length / rate scale the effect's particles (NodeParticleSpawner modulation, weighted per
 // spawner by pEmitterResponse).
@@ -53,7 +54,7 @@ class PiecePropulsion {
             this.dryModulation.length = fb.length;
             this.dryModulation.rate = fb.rate;
             this.effects.dry.call.setModulation(this.dryModulation);
-            this.effects.dry.call.applyStateValue(running ? Math.max(0.05, st.dry) : 0);
+            this.effects.dry.call.applyStateValue(running ? Math.max(0.05, st.throttle / this.envelope.military) : 0);
         }
         if (this.effects.flame) {
             if (afterburner) {
