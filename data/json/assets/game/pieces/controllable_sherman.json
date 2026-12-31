@@ -1,10 +1,7 @@
 {
   "_meta": {
     "$schema": "urn:skrot:game:Piece",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2026-12-31T12:00:00.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T12:00:00.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -17,40 +14,26 @@
       "controllable_sherman__ui_steer",
       "controllable_sherman__ui_throttle",
       "controllable_sherman__ui_cannon",
-      "controllable_sherman__ui_camera"
+      "controllable_sherman__ui_camera",
+      "controllable_sherman__ui_exit"
     ],
     "inputs": [
       "controllable_sherman__inputs_input_roll",
       "controllable_sherman__inputs_input_pitch",
       "controllable_sherman__inputs_input_yaw",
       "controllable_sherman__inputs_input_power",
-      "controllable_sherman__inputs_input_cannon"
+      "controllable_sherman__inputs_input_cannon",
+      "controllable_sherman__inputs_input_exit"
     ],
     "controls": [
       "controllable_sherman__controls_controls_drive",
       "controllable_sherman__controls_controls_weapons"
     ],
     "propulsion": [
-      {
-        "point": "ENGINE_A",
-        "file": "propulsion_sherman_engine"
-      },
-      {
-        "point": "ENGINE_B",
-        "file": "propulsion_sherman_reverse"
-      }
+      {"point": "ENGINE_A", "file": "propulsion_sherman_engine"},
+      {"point": "ENGINE_B", "file": "propulsion_sherman_reverse"}
     ],
-    "surfaces": [
-      {
-        "point": "FUSELAGE",
-        "file": "surface_sherman_hull"
-      }
-    ],
-    "hardpoints": [
-      {
-        "point": "HARDPOINT_CANNON",
-        "file": "cannon_sherman_75mm"
-      }
-    ]
+    "surfaces": [{"point": "FUSELAGE", "file": "surface_sherman_hull"}],
+    "hardpoints": [{"point": "HARDPOINT_CANNON", "file": "cannon_sherman_75mm"}]
   }
 }

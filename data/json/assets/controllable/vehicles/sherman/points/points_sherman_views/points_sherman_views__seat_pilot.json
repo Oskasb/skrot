@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T12:22:02.361Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_sherman_views__seat_pilot",
+    "entry_id": "SEAT_PILOT",
+    "pos": [0.65, -0.05, 1.5],
+    "rot": [0, 0, 0]
+  }
+}

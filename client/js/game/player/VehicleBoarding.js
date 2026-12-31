@@ -25,7 +25,8 @@ const CHECK_FRAMES = 10;        // how often that is looked for
 const RELEASED_FRAMES = 3;      // the exit control has to be let go this long after getting in: it follows the key late
 const WALK_CAMERA = 9;          // m; the camera comes at least this close when the player gets out
 
-// What a vehicle that is left has its controls at. Others go to 0; gear, trims and wing sweep stay.
+// What a vehicle that is left has its controls at. Others go to 0; gear, trims and wing sweep stay, and so do inputs
+// that hold their position ("rate" targets of the UI: a tank's turret and gun).
 const LEFT_CONTROLS = {INPUT_BRAKE:1};
 const KEPT_CONTROLS = /GEAR|TRIM|SWEEP/;
 
@@ -102,9 +103,13 @@ class VehicleBoarding {
             }
         }
 
+        function holdsPosition(vehicle, id) {
+            return Object.values(vehicle.ui).some((ui) => (ui.config['input_targets'] || []).some((t) => t.target === id && typeof t.rate === 'number'));
+        }
+
         function leaveControls(vehicle) {
             for (const id in vehicle.inputs) {
-                if (!KEPT_CONTROLS.test(id)) vehicle.restInput(id, LEFT_CONTROLS[id] || 0);
+                if (!KEPT_CONTROLS.test(id) && !holdsPosition(vehicle, id)) vehicle.restInput(id, LEFT_CONTROLS[id] || 0);
             }
         }
 

@@ -54,6 +54,7 @@ iframe.ui_status_flight { top: 0; bottom: auto; right: auto; left: calc(350px + 
 iframe.ui_yaw_pedals { top: auto; bottom: 30em; left: auto; right: 40em; width: 340em; height: 90em; }
 iframe.ui_sweep_wings { top: 130em; left: calc(350px + 40em); width: 60em; height: 120em; }
 iframe.ui_gear { top: 280em; left: calc(350px + 40em); width: 70em; height: 140em; }
+iframe.ui_exit { top: 280em; left: calc(350px + 130em); width: 110em; height: 110em; }
 iframe.ui_cannon { bottom: 80em; left: calc(350px + 40em); width: 140em; height: 140em; }
 iframe.ui_missile { bottom: 80em; left: calc(350px + 190em); width: 140em; height: 140em; }
 iframe.ui_target { bottom: 80em; left: calc(350px + 340em); width: 140em; height: 140em; }
