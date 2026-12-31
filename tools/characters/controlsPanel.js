@@ -5,8 +5,10 @@ import { Vector3 } from 'three';
 import { fetchDoc } from '../shared/contentClient.js';
 import { SaveBar } from '../vehicles/saveBar.js';
 import { TestCourse } from './testCourse.js';
+import { checkTemplate, checkOpened, uncovered } from './controlsCheck.js';
 
 const FALL_LIMIT = 8; // m below the pad: put back
+const UI_LOAD_SECONDS = 5; // a control that takes longer to open is reported
 
 // Movement document: [path, label, min, max, step, rebuilds the capsule]
 const FIELDS = [
@@ -65,6 +67,8 @@ class ControlsPanel {
 		this.rec = null;
 		this.start = new Vector3(0, pad.top, 0);
 		this.infoAt = 0;
+		this.controls = {}; // per control of the piece: { state: 'loading' | 'ok' | 'failed', text, servable }
+		this.opened = 0;
 		// Space jumps: it must not press the sidebar button that was clicked last.
 		document.addEventListener('click', (e) => {
 			const pressed = e.target.closest('button, input[type=checkbox]');
@@ -75,7 +79,7 @@ class ControlsPanel {
 	async load() {
 		this.rec = await fetchDoc(this.instance.character.json.movement);
 		this.root.innerHTML = '<div class="muted small">Stick or W A S D to walk, Jump or space to jump. Walking is relative to the view; drag to turn it.</div>' +
-			'<div class="ch-state small"></div><div class="ch-buttons"><button class="ch-reset">Reset</button></div>' +
+			'<div class="ch-ui small" role="status"></div><div class="ch-state small"></div><div class="ch-buttons"><button class="ch-reset">Reset</button></div>' +
 			'<label class="check"><input type="checkbox"> Show physics</label><div class="ch-fields"></div><div class="ch-save"></div>';
 		this.info = this.root.querySelector('.ch-state');
 		this.root.querySelector('.ch-reset').addEventListener('click', () => this.reset());
@@ -84,6 +88,54 @@ class ControlsPanel {
 		show.addEventListener('change', () => { this.settings.showPhysics = show.checked; this.ui.saveSettings(); });
 		this.saveBar = new SaveBar(this.root.querySelector('.ch-save'), () => this.revert());
 		this.showFields();
+		await this.checkTemplates();
+	}
+
+	/** Only controls whose HTML the server has are opened: a widget without its elements would stop the tool's loop. */
+	async checkTemplates() {
+		for (const id in this.piece.ui) this.controls[id] = { state: 'loading', text: '', servable: false };
+		this.showControls();
+		await Promise.all(Object.entries(this.piece.ui).map(async ([id, input]) => {
+			const problem = await checkTemplate(input.config);
+			this.controls[id] = problem ? { state: 'failed', text: problem, servable: false } : { state: 'loading', text: '', servable: true };
+		}));
+		this.showControls();
+	}
+
+	/** While a control is loading: did it open? */
+	checkControls(now) {
+		const late = now - this.opened > UI_LOAD_SECONDS * 1000;
+		let changed = false;
+		for (const [id, control] of Object.entries(this.controls)) {
+			if (control.state !== 'loading') continue;
+			const input = this.piece.ui[id];
+			const problem = checkOpened(input, input.config);
+			if (problem && problem.loading && !late) continue;
+			control.state = problem ? 'failed' : 'ok';
+			control.text = problem ? problem.text : '';
+			changed = true;
+		}
+		if (changed) this.showControls();
+	}
+
+	showControls() {
+		const box = this.root.querySelector('.ch-ui');
+		box.innerHTML = '';
+		const row = (state, text) => {
+			const line = document.createElement('div');
+			line.className = `ch-ui-${state}`;
+			line.textContent = text;
+			box.append(line);
+		};
+		const name = (id) => id.replace(/^(UI|INPUT)_/, '').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+		for (const [id, { state, text }] of Object.entries(this.controls)) {
+			if (state === 'ok') row('ok', `✓ ${name(id)} loaded`);
+			else if (state === 'loading') row('loading', `… ${name(id)} loading`);
+			else row('failed', `✗ ${name(id)} did not load. ${text}`);
+		}
+		for (const id of uncovered(this.piece, Object.values(this.piece.ui).map((input) => input.config))) {
+			row('failed', `✗ ${name(id)} (${id}) has no control on screen.`);
+		}
 	}
 
 	hasUnsavedChanges() {
@@ -132,12 +184,14 @@ class ControlsPanel {
 		this.course.setOn(on);
 		this.instance.placeAt(this.start, 0);
 		this.instance.setActive(on);
+		this.opened = performance.now();
 		document.body.classList.toggle('ch-driving', on); // shows the piece's stick and buttons
 	}
 
 	/** Every frame while driving, after the physics. */
 	update(now) {
-		for (const id in this.piece.ui) this.piece.ui[id].call.update();
+		for (const id in this.controls) if (this.controls[id].servable) this.piece.ui[id].call.update();
+		this.checkControls(now);
 		this.course.updateMeshes();
 		const { body } = this.instance;
 		if (this.instance.obj3d.position.y < this.pad.top - FALL_LIMIT) this.instance.placeAt(this.start, 0);

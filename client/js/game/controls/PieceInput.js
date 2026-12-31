@@ -135,7 +135,10 @@ class PieceInput {
             }
         }
 
+        this.config = json; // its vehicles:UiElement
+
         this.call = {
+            isReady:() => isActive,
             setInputValue:setInputValue,
             update:update,
             close:close

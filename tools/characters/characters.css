@@ -14,6 +14,10 @@ iframe.ui_character_stick, iframe.ui_character_jump { position: absolute; z-inde
 iframe.ui_character_stick { left: 350px; bottom: 60em; width: 320em; height: 320em; }
 iframe.ui_character_jump { right: 60em; bottom: 100em; width: 160em; height: 160em; }
 body:not(.ch-driving) iframe.ui_character_stick, body:not(.ch-driving) iframe.ui_character_jump { visibility: hidden !important; } /* the client shows them inline */
+.ch-ui { margin-top: 6px; }
+.ch-ui-ok { color: #6ee7a0; }
+.ch-ui-loading { color: var(--muted); }
+.ch-ui-failed { color: #fca5a5; }
 .ch-state { font-variant-numeric: tabular-nums; margin: 6px 0; }
 
 #scrub { width: 100%; accent-color: var(--accent); margin: 4px 0; }
