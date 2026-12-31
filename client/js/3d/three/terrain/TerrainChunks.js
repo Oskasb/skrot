@@ -115,30 +115,78 @@ function decodeChunk(buffer, out, outOffset = 0) {
     return true;
 }
 
+/** Sample coordinates of local (x, z) in a level: the level sample (u, v) and the chunk (cx, cz) holding it. */
+function levelCoords(info, spacing, lx, lz) {
+    const step = spacing * info.step;
+    const u = Math.min(info.samplesX - 1, Math.max(0, lx / step));
+    const v = Math.min(info.samplesZ - 1, Math.max(0, lz / step));
+    return { u, v, cx: Math.min(Math.floor(u / CHUNK_SIZE), info.chunksX - 1), cz: Math.min(Math.floor(v / CHUNK_SIZE), info.chunksZ - 1) };
+}
+
 /**
- * Height (m) at local (x, z) of a chunk pyramid (chunkLevels) with the given spacing, bilinear between samples:
- * from the level when pageOf(level, cx, cz) gives its page (index into pages, PAGE_AREA floats each), else from the
- * coarsest level; 0 when neither is loaded. The terrain shader (TerrainPages pageHeightLocal) does the same.
+ * Height (m) at local (x, z) of a chunk pyramid (chunkLevels) with the given spacing, bilinear between samples. The
+ * page table answers for the chunk of the given level: entryOf(level, cx, cz) is page * MAX_CHUNK_LEVELS + level of the
+ * loaded chunk that stands in for it (itself or an ancestor, TerrainResidency), or -1 (then 0). The terrain shader
+ * (TerrainPages pageHeightLocal) does the same.
  */
-function samplePages(levels, spacing, lx, lz, level, pageOf, pages) {
-    let u = 0, v = 0, cx = 0, cz = 0, page = -1;
-    for (const l of [level, levels.length - 1]) {
-        const info = levels[l];
-        const step = spacing * info.step;
-        u = Math.min(info.samplesX - 1, Math.max(0, lx / step));
-        v = Math.min(info.samplesZ - 1, Math.max(0, lz / step));
-        cx = Math.min(Math.floor(u / CHUNK_SIZE), info.chunksX - 1);
-        cz = Math.min(Math.floor(v / CHUNK_SIZE), info.chunksZ - 1);
-        page = pageOf(l, cx, cz);
-        if (page >= 0) break;
-    }
-    if (page < 0) return 0;
-    const pu = u - cx * CHUNK_SIZE + CHUNK_BORDER, pv = v - cz * CHUNK_SIZE + CHUNK_BORDER;
+function samplePages(levels, spacing, lx, lz, level, entryOf, pages) {
+    const want = levelCoords(levels[level], spacing, lx, lz);
+    const entry = entryOf(level, want.cx, want.cz);
+    if (entry < 0) return 0;
+    const page = Math.floor(entry / MAX_CHUNK_LEVELS);
+    const at = levelCoords(levels[entry - page * MAX_CHUNK_LEVELS], spacing, lx, lz);
+    const pu = at.u - at.cx * CHUNK_SIZE + CHUNK_BORDER, pv = at.v - at.cz * CHUNK_SIZE + CHUNK_BORDER;
     const i0 = Math.floor(pu), j0 = Math.floor(pv), fu = pu - i0, fv = pv - j0;
     const i = page * PAGE_AREA + j0 * PAGE_SIDE + i0;
     const a = pages[i] + (pages[i + 1] - pages[i]) * fu;
     const b = pages[i + PAGE_SIDE] + (pages[i + PAGE_SIDE + 1] - pages[i + PAGE_SIDE]) * fu;
     return a + (b - a) * fv;
+}
+
+// Ground pages: the ground map (R biome, G vegetation, B paved; GROUND_RATIO texels per height cell) cut along the
+// height chunks, so a ground page belongs to the same chunk and page slot as its height page. A ground page holds the
+// chunk's GROUND_CHUNK x GROUND_CHUNK texels of its level and a GROUND_BORDER texel border: page texel (i, j) is level
+// texel (cx * GROUND_CHUNK - GROUND_BORDER + i, ...), clamped; level l takes every 2^l-th map texel (point sampling).
+// The terrain shader filters ground texels as the full map always was: map texel t has its centre at local
+// x = (t - 0.5) * texel size (half a height sample in).
+const GROUND_RATIO = 2;
+const GROUND_CHUNK = CHUNK_SIZE * GROUND_RATIO;
+const GROUND_BORDER = 2;
+const GROUND_PAGE_SIDE = GROUND_CHUNK + 2 * GROUND_BORDER; // 260
+const GROUND_PAGE_BYTES = GROUND_PAGE_SIDE * GROUND_PAGE_SIDE * 4;
+
+/** Cut ground chunk (cx, cz) of a level from an RGBA map (width x height texels) into out (GROUND_PAGE_BYTES). */
+function cutGroundChunk(rgba, width, height, levelInfo, cx, cz, out) {
+    const step = levelInfo.step;
+    const lastX = Math.floor((width - 1) / step), lastZ = Math.floor((height - 1) / step);
+    const x0 = cx * GROUND_CHUNK - GROUND_BORDER, z0 = cz * GROUND_CHUNK - GROUND_BORDER;
+    for (let j = 0; j < GROUND_PAGE_SIDE; j++) {
+        const tz = Math.min(lastZ, Math.max(0, z0 + j)) * step;
+        for (let i = 0; i < GROUND_PAGE_SIDE; i++) {
+            const tx = Math.min(lastX, Math.max(0, x0 + i)) * step;
+            const src = (tz * width + tx) * 4, dst = (j * GROUND_PAGE_SIDE + i) * 4;
+            out[dst] = rgba[src];
+            out[dst + 1] = rgba[src + 1];
+            out[dst + 2] = rgba[src + 2];
+            out[dst + 3] = rgba[src + 3];
+        }
+    }
+    return out;
+}
+
+/**
+ * Continuous ground page coordinate (texels, texel i spanning [i, i + 1)) of a local position along one axis, in chunk c
+ * of a level: what the shader turns into the page UV (divided by GROUND_PAGE_SIDE).
+ */
+function groundPageCoord(local, spacing, level, c) {
+    const texel = spacing / GROUND_RATIO; // m per level 0 ground texel
+    return (local / texel + 0.5) / 2 ** level + 0.5 - c * GROUND_CHUNK + GROUND_BORDER;
+}
+
+/** The height chunks whose ground pages read a ground texel in [x0..x1] x [z0..z1] (all levels). */
+function groundChunksTouching(levels, x0, z0, x1, z1) {
+    const pad = GROUND_BORDER + 1;
+    return chunksTouching(levels, Math.floor((x0 - pad) / GROUND_RATIO), Math.floor((z0 - pad) / GROUND_RATIO), Math.ceil((x1 + pad) / GROUND_RATIO), Math.ceil((z1 + pad) / GROUND_RATIO));
 }
 
 /** File name of a chunk inside its grid's chunk folder. */
@@ -158,5 +206,6 @@ function chunkDescriptor(width, height) {
 
 export {
     CHUNK_SIZE, CHUNK_BORDER, PAGE_SIDE, PAGE_AREA, CHUNK_FORMAT, CHUNK_FILE_BYTES, MAX_CHUNK_LEVELS,
-    chunkLevels, chunkCount, cutChunk, chunksTouching, samplePages, encodeChunk, decodeChunk, chunkFileName, chunkFolder, chunkDescriptor
+    chunkLevels, chunkCount, cutChunk, chunksTouching, levelCoords, samplePages, encodeChunk, decodeChunk,
+    GROUND_RATIO, GROUND_CHUNK, GROUND_BORDER, GROUND_PAGE_SIDE, GROUND_PAGE_BYTES, cutGroundChunk, groundPageCoord, groundChunksTouching, chunkFileName, chunkFolder, chunkDescriptor
 };

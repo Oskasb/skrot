@@ -42,7 +42,9 @@
           "properties": {
             "centerSize": {"description": "Height texels per side of the full-detail centre.", "type": "integer", "minimum": 4},
             "layers": {"description": "Rings around the centre.", "type": "integer", "minimum": 0, "maximum": 5},
-            "pagePool": {"description": "Terrain height pages kept on the GPU (one 128 x 128 chunk each, 69 KB). The coarsest chunks of every terrain load first; chunks that do not fit fall back to them. A 2048 x 2048 terrain has 341 chunks.", "type": "integer", "minimum": 16, "maximum": 4096}
+            "pagePool": {"description": "Terrain pages kept on the GPU: one 128 x 128 height chunk (69 KB) and its 260 x 260 ground tile (270 KB) each. At most 256 (the ground tiles are one texture array).", "type": "integer", "minimum": 16, "maximum": 256},
+            "streamRadius": {"description": "Chunks within this many chunk sides of the camera load, at every level (a level-l chunk is 2^l times larger), so detail falls off with distance. The camera height counts as distance.", "type": "number", "minimum": 0.5, "maximum": 4},
+            "pinnedLevels": {"description": "The coarsest levels of every terrain that load first and never unload (the fallback while finer chunks stream). 2 is 5 chunks per terrain.", "type": "integer", "minimum": 1, "maximum": 8}
           },
           "required": ["centerSize", "layers"],
           "additionalProperties": false

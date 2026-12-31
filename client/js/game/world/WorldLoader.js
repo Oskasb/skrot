@@ -1,14 +1,16 @@
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {setTerrainDatasets, setTerrainInstances} from "../../3d/three/terrain/ComputeTerrain.js";
+import {MAX_TERRAIN_DATASETS} from "../../3d/three/terrain/TerrainInstances.js";
 import {setOceanDoc} from "../../3d/three/water/Ocean.js";
 import {setWorldMapLayers} from "./WorldMapLayers.js";
 import {once} from "../../application/utils/ObjectUtils.js";
 
 // Loads a world (world:World) for the terrain: each distinct terrain dataset (world:Terrain) its instances use, and
-// the instances at their origins. The terrain packs up to 4 datasets (of one size) and draws up to 8 instances.
+// the instances at their origins. The terrain loads up to MAX_TERRAIN_DATASETS datasets (any sizes and spacings) and
+// draws up to 8 instances.
 
 const DEFAULT_WORLD = 'world_main';
-const MAX_DATASETS = 4;
+const MAX_DATASETS = MAX_TERRAIN_DATASETS;
 
 /** Sets the terrain up for a world, then calls onReady(world). Call before ThreeAPI.initComputeTerrain. */
 function loadWorldTerrain(worldId, onReady) {

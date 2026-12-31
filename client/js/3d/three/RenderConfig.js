@@ -14,7 +14,7 @@ const renderConfig = {
     toneMapping: 'ACESFilmic',
     shadows: { enabled: true, mapSize: 1024, cascades: 4, mode: 'practical', maxFar: 2500, near: 1, far: 2400, extent: 1000, bias: -0.0005 },
     bloom: { strength: 0.2, radius: 1, threshold: 0.85 },
-    terrainLod: { centerSize: 60, layers: 4, pagePool: 768 },
+    terrainLod: { centerSize: 60, layers: 4, pagePool: 256, streamRadius: 1.5, pinnedLevels: 2 },
 };
 
 const cameraConfig = {

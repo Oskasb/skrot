@@ -1,5 +1,5 @@
 import {Vector4} from "../../../../../libs/three/Three.Core.js";
-import {floor, select, uniform, uniformArray, vec2, vec3} from "three/tsl";
+import {select, uniformArray, vec3} from "three/tsl";
 
 // The terrain data loaded without a world: a world:TerrainHeights descriptor and a ground map. The game loads these
 // defaults; the terrain tool sets the dataset it edits (setTerrainDataset, before initComputeTerrain).
@@ -13,16 +13,13 @@ let gridSource = false;
 // dataset of the first instance containing it; outside every instance it maps relative to the first, as the single
 // terrain always did. An instance covers its dataset's extent (height grid width x spacing), so datasets of different
 // sizes and spacings can sit side by side.
-// Heights come from the page pool (TerrainPages.js), any size per dataset. The ground maps are still an atlas of
-// ATLAS_COLS x ATLAS_ROWS equal tiles (dataset d at column d % cols, row d / cols), which limits a world to
-// MAX_TERRAIN_DATASETS datasets. Each dataset gets a physics heightfield shape, each instance a static body with it.
+// Heights and ground maps come from the page pool (TerrainPages.js), any size per dataset. Each dataset gets a physics
+// heightfield shape, each instance a static body with it.
 const MAX_TERRAIN_INSTANCES = 8;
-const MAX_TERRAIN_DATASETS = 4; // the 4096 ground maps: a 2 x 2 atlas is 8192 texels, the WebGPU default texture limit
+const MAX_TERRAIN_DATASETS = 8;
 const DEFAULT_EXTENT = 20480; // until the datasets load: the main island
 const terrainInstanceUniforms = uniformArray(Array.from({ length: MAX_TERRAIN_INSTANCES }, () => new Vector4()), 'vec4'); // x, z origin; dataset; w 1 = in use
 const terrainInstanceExtents = uniformArray(new Array(MAX_TERRAIN_INSTANCES).fill(DEFAULT_EXTENT), 'float'); // side (m) of each instance's square
-const ATLAS_COLS = uniform(1);
-const ATLAS_ROWS = uniform(1);
 let terrainInstances = [{ x: 0, z: 0, dataset: 0, extent: DEFAULT_EXTENT }];
 let terrainDatasets = null; // [{ heights, ground }] from setTerrainDatasets; null: the single HEIGHTS_DOC / GROUND_MAP
 
@@ -68,13 +65,6 @@ function setTerrainDatasets(list) {
 
 function datasetList() {
     return terrainDatasets || [{ heights: HEIGHTS_DOC, ground: GROUND_MAP }];
-}
-
-/** TSL: the atlas UV of a dataset UV (u, v in 0..1 over one dataset). */
-function atlasUv(u, v, dataset) {
-    const col = dataset.mod(ATLAS_COLS);
-    const row = floor(dataset.div(ATLAS_COLS));
-    return vec2(u.add(col).div(ATLAS_COLS), v.add(row).div(ATLAS_ROWS));
 }
 
 function getTerrainInstances() {
@@ -127,8 +117,8 @@ function setTerrainDataset(heightsDoc, groundMap) {
 }
 
 export {
-    MAX_TERRAIN_INSTANCES, MAX_TERRAIN_DATASETS, ATLAS_COLS, ATLAS_ROWS,
+    MAX_TERRAIN_INSTANCES, MAX_TERRAIN_DATASETS,
     setTerrainInstances, setTerrainDatasets, setTerrainDataset, setDatasetExtents, setTerrainGridSource, isTerrainGridSource,
     datasetList, getTerrainInstances,
-    atlasUv, worldToTerrainLocal, instanceAt, toTerrainLocal
+    worldToTerrainLocal, instanceAt, toTerrainLocal
 };

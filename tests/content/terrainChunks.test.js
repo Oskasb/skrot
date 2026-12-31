@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-	CHUNK_SIZE, PAGE_AREA, PAGE_SIDE, chunkLevels, chunkCount, cutChunk, chunksTouching, samplePages, encodeChunk, decodeChunk, chunkFileName, chunkFolder
+	CHUNK_SIZE, PAGE_AREA, PAGE_SIDE, MAX_CHUNK_LEVELS, chunkLevels, chunkCount, cutChunk, chunksTouching, samplePages, encodeChunk, decodeChunk, chunkFileName, chunkFolder
 } from '../../client/js/3d/three/terrain/TerrainChunks.js';
 import { heightDescriptors, exportHeightChunks } from '../../tools/content/terrainChunks.js';
 
@@ -31,7 +31,9 @@ function allPages(grid, w, h) {
 			index.set(`${info.level}_${cx}_${cz}`, n++);
 		}
 	}
-	return { levels, pages, pageOf: (l, cx, cz) => (index.has(`${l}_${cx}_${cz}`) ? index.get(`${l}_${cx}_${cz}`) : -1) };
+	const pageOf = (l, cx, cz) => (index.has(`${l}_${cx}_${cz}`) ? index.get(`${l}_${cx}_${cz}`) : -1);
+	// Every chunk loaded: each answers for itself.
+	return { levels, pages, pageOf, entryOf: (l, cx, cz) => pageOf(l, cx, cz) * MAX_CHUNK_LEVELS + l };
 }
 
 function bilinear(grid, w, h, u, v) {
@@ -67,31 +69,31 @@ test('chunk files keep heights within half a quantisation step', () => {
 test('page lookups at level 0 match bilinear filtering of the grid, borders and edges included', () => {
 	for (const [w, h] of [[300, 300], [257, 129], [2048, 2048]]) {
 		const grid = testGrid(w, h);
-		const { levels, pages, pageOf } = allPages(grid, w, h);
+		const { levels, pages, entryOf } = allPages(grid, w, h);
 		const spacing = 2.5;
 		for (let k = 0; k < 4000; k++) {
 			const u = ((k * 7.31) % (w + 4)) - 2, v = ((k * 3.77) % (h + 4)) - 2; // outside the grid too: clamped
-			const got = samplePages(levels, spacing, u * spacing, v * spacing, 0, pageOf, pages);
+			const got = samplePages(levels, spacing, u * spacing, v * spacing, 0, entryOf, pages);
 			const want = bilinear(grid, w, h, u, v);
 			assert.ok(Math.abs(got - want) < 1e-3, `${w}x${h} at ${u}, ${v}: ${got} vs ${want}`);
 		}
 		// Chunk edges: the last cell of a chunk and the first of the next.
 		for (const u of [CHUNK_SIZE - 0.5, CHUNK_SIZE, CHUNK_SIZE + 0.5]) {
 			if (u > w - 1) continue;
-			assert.ok(Math.abs(samplePages(levels, spacing, u * spacing, 10 * spacing, 0, pageOf, pages) - bilinear(grid, w, h, u, 10)) < 1e-3);
+			assert.ok(Math.abs(samplePages(levels, spacing, u * spacing, 10 * spacing, 0, entryOf, pages) - bilinear(grid, w, h, u, 10)) < 1e-3);
 		}
 	}
 });
 
-test('coarse levels sample every 2^l-th texel; a missing chunk falls back to the coarsest level', () => {
+test('coarse levels sample every 2^l-th texel; an entry naming an ancestor samples that level', () => {
 	const w = 600, grid = testGrid(w, w);
-	const { levels, pages, pageOf } = allPages(grid, w, w);
+	const { levels, pages, pageOf, entryOf } = allPages(grid, w, w);
 	// Level 2 at a level-2 sample equals the grid texel there.
-	assert.ok(Math.abs(samplePages(levels, 1, 40, 80, 2, pageOf, pages) - grid[80 * w + 40]) < 1e-4);
+	assert.ok(Math.abs(samplePages(levels, 1, 40, 80, 2, entryOf, pages) - grid[80 * w + 40]) < 1e-4);
 	const coarsest = levels.length - 1;
 	const step = levels[coarsest].step;
-	const none = (l, cx, cz) => (l === coarsest ? pageOf(l, cx, cz) : -1);
-	assert.ok(Math.abs(samplePages(levels, 1, step * 3, step * 5, 0, none, pages) - grid[step * 5 * w + step * 3]) < 1e-4);
+	const top = (l, cx, cz) => pageOf(coarsest, 0, 0) * MAX_CHUNK_LEVELS + coarsest; // every chunk answered by the top
+	assert.ok(Math.abs(samplePages(levels, 1, step * 3, step * 5, 0, top, pages) - grid[step * 5 * w + step * 3]) < 1e-4);
 	assert.equal(samplePages(levels, 1, 10, 10, 0, () => -1, pages), 0);
 });
 

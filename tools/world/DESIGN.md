@@ -73,25 +73,39 @@ What assumes one terrain at (0, 0) today, and the change each needs:
 
 ## Scale per terrain and streaming
 
-Status: steps 1 and 2 are done (chunk export, height pages, scale per terrain). Steps 3 to 6 are not started.
+Status: steps 1 to 4 are done (chunk export, height pages and scale per terrain, streaming, ground pages). Steps 5
+and 6 are not started.
 
 What was built, and where it differs from the proposal below:
 
-- `client/js/3d/three/terrain/TerrainChunks.js`: the pure layout, cut, chunk file format and CPU lookup. Node and the
-  client share it.
+- `client/js/3d/three/terrain/TerrainChunks.js`: the pure layout, cut, chunk file format, CPU lookup and ground page
+  cut. Node and the client share it.
 - `tools/content/terrainChunks.js` with `npm run gen:terrain-chunks` (`--check` reports stale chunks). Saving an
   `.r32` under data/assets through the content API regenerates its chunks; only changed chunks are rewritten.
 - Chunks are one file each (`<heights>.chunks/<level>_<x>_<z>.hchunk`), not packs. The server has no Range
   support, and per-chunk files keep git diffs to the edited chunks.
-- `TerrainPages.js`: a fixed pool of `config_render terrainLod.pagePool` pages (default 768, 53 MB). It loads the
-  coarsest level of every dataset first, then finer levels while pages are left. A chunk that does not fit shows the
-  coarsest level, with a warning.
-- The terrain tool still loads the whole `.r32` (`setTerrainGridSource(true)`) and cuts pages from it, so edits
-  and saves stay exact. A stroke re-cuts only the pages that read the edited texels.
-- The CPU still keeps a full grid per dataset, rebuilt from the level 0 chunks, for terrainAt and physics. Steps 3
-  and 5 remove it.
-- Ground maps are still the 2 x 2 atlas until step 4, so a world still holds at most 4 datasets.
+- `TerrainResidency.js` (pure, tested in node) decides which chunks hold pages:
+  - The coarsest `config_render terrainLod.pinnedLevels` levels of every dataset load first and stay.
+  - Other chunks are wanted within `streamRadius` chunk sides of the camera at every level, nearest first. The
+    camera height counts as distance.
+  - A full pool evicts the least recently wanted page.
+  - The page table maps every chunk to page * 8 + level of the nearest loaded chunk covering it (itself or an
+    ancestor), so a lookup is one table read and never finds a hole.
+- `TerrainPages.js`: the pool of `terrainLod.pagePool` pages (default and maximum 256). Each page has its heights in a
+  storage buffer and its 260 x 260 RGBA ground tile in the same layer of a texture array. 256 is WebGPU's default
+  layer limit, about 88 MB on the GPU. Up to 6 chunks are cut per frame, and uploads are partial (buffer ranges,
+  texture layers, the used part of the table).
+- The ground atlas is gone: each dataset's ground map is scaled to 2 texels per height cell and paged with its
+  heights. A world holds up to 8 datasets of any size and spacing.
+- Pages are cut from the grids the CPU still keeps per dataset (the height grid and ground map, for terrainAt,
+  groundAt and physics). In the game the height grid comes from the level 0 chunk files only; the coarser chunk files
+  are not fetched until step 5. Ground chunk files also come with step 5, when the CPU copies go and pages are
+  fetched instead of cut.
+- The terrain tool still loads the whole `.r32` (`setTerrainGridSource(true)`), so edits and saves stay exact. A
+  stroke re-cuts only the loaded pages that read the edited texels, for heights and ground.
 - Physics heightfields assume square grids (a warning says so).
+- The `1/4096` constants in the ground UV code are pixel offsets into the 8 x 8 ground tile texture atlas, not the
+  ground map; they stay.
 
 
 Goal: each terrain picks its own resolution (a large low-resolution terrain, a small high-resolution one) from data,
