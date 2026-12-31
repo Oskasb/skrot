@@ -5,6 +5,7 @@ import {createStructure} from "./BuildingStructure.js";
 import {MATH} from "../../../application/MATH.js";
 import {inheritAsParent} from "../../../application/utils/ModelUtils.js";
 import {terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {whenDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {registerGroundLodCallback, unregisterGroundLodCallback} from "../../../application/grids/GroundBoundLodBox.js";
 import {Vector2} from "../../../../../libs/three/math/Vector2.js";
 import {gridIndexForPos} from "../../../application/utils/GridUtils.js";
@@ -25,7 +26,8 @@ class SiteBuilding{
             pos:obj3d.position,
             structures:[],
             json:null,
-            physicallyDynamic:false
+            physicallyDynamic:false,
+            closed:false
         }
 
         this.info = info;
@@ -37,6 +39,7 @@ class SiteBuilding{
             }
             obj3d.quaternion.copy(trxObj.quaternion);
             obj3d.scale.copy(trxObj.scale)
+            info.closed = false;
             gridIndexForPos(obj3d.position, info.indexPos, getBaseGridSize())
         }
 
@@ -80,6 +83,24 @@ class SiteBuilding{
             registerGroundLodCallback(info.indexPos, lodUpdated)
         }
 
+        /** Loads the building, one on the ground (posY 0) once its ground has full detail. */
+        function load(fileName, posY) {
+            if (posY !== 0) {
+                jsonAsset(fileName, setJson);
+                return;
+            }
+            whenDetailed([obj3d.position], 0, function() {
+                if (info.closed) return; // the site was left meanwhile
+                obj3d.position.y = terrainAt(obj3d.position);
+                jsonAsset(fileName, setJson);
+            });
+        }
+
+        function closeBuilding() {
+            info.closed = true;
+            clearBuilding();
+        }
+
         function clearBuilding() {
             unregisterGroundLodCallback(info.indexPos, lodUpdated)
             while (info.structures.length) {
@@ -105,6 +126,8 @@ class SiteBuilding{
 
         this.call = {
             setJson:setJson,
+            load:load,
+            closeBuilding:closeBuilding,
             activateDynamicPhysics:activateDynamicPhysics,
             clearBuilding:clearBuilding,
             applyTrx:applyTrx,
@@ -122,7 +145,7 @@ class SiteBuilding{
 function createBuilding(fileName, trxObj, posY) {
     const sBuilding = poolFetch('SiteBuilding')
     sBuilding.call.applyTrx(trxObj, posY);
-    jsonAsset(fileName, sBuilding.call.setJson);
+    sBuilding.call.load(fileName, posY);
     return sBuilding;
 }
 

@@ -4,6 +4,7 @@ import {GroundBoundLodBox} from "./GroundBoundLodBox.js";
 import {MATH} from "../MATH.js";
 import {gridIndexForPos} from "../utils/GridUtils.js";
 import {lodGridCalls} from "./LodGridCalls.js";
+import {addDetailListener, isDetailed} from "../../3d/three/terrain/TerrainStreaming.js";
 
 let tempIndexVec2 = new Vector2();
 
@@ -28,6 +29,7 @@ class GroundBoundLodGrid {
 
         let lastLookAt = new Vector3();
         let lastCamPos = new Vector3();
+        let skipped = false; // a box was left out: its ground has no detail yet
 
         function activateBoxAtIndex(indexPosVec2) {
             for (let i = 0; i < activeLodBoxes.length; i++) {
@@ -35,6 +37,12 @@ class GroundBoundLodGrid {
                 if (box.indexPos.distanceToSquared(indexPosVec2) === 0) {
                     return box;
                 }
+            }
+
+            const side = settings['side_size'];
+            if (!isDetailed((indexPosVec2.x + 0.5) * side, (indexPosVec2.y + 0.5) * side, side * 0.6)) {
+                skipped = true;
+                return;
             }
 
             if (inactiveLodBoxes.length === 0) {
@@ -79,6 +87,7 @@ class GroundBoundLodGrid {
 
         function updateIndexGrid() {
 
+            skipped = false;
             let sideTiles = settings['grid_side_tiles']
             for (let i = 0; i < sideTiles; i++) {
                 for (let j = 0; j < sideTiles; j++) {
@@ -141,6 +150,11 @@ class GroundBoundLodGrid {
             }
         }
 
+        // Update again without camera movement: the left out box may have its ground now.
+        function onDetail() {
+            if (skipped) lastLookAt.set(Infinity, Infinity, Infinity);
+        }
+
         this.call = {
             refresh: refresh
         };
@@ -163,6 +177,7 @@ class GroundBoundLodGrid {
 
             console.log("Ground bound grid settings", settings);
             ThreeAPI.registerPrerenderCallback(update);
+            addDetailListener(onDetail);
         }
 
         jsonAsset(fileName, gridData)

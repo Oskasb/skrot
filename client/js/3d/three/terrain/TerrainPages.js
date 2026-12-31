@@ -3,7 +3,7 @@ import {ceil, clamp, exp2, float, floor, instancedArray, int, max, min, mix, sel
 import {
     CHUNK_BORDER, CHUNK_SIZE, MAX_CHUNK_LEVELS, PAGE_AREA, PAGE_SIDE,
     GROUND_BORDER, GROUND_CHUNK, GROUND_PAGE_BYTES, GROUND_PAGE_SIDE, GROUND_RATIO,
-    chunkCount, chunkFileName, chunkFolder, chunkLevels, chunksTouching, cutChunk, cutGroundChunk, decodeChunk, groundChunksTouching,
+    chunkCount, chunkFileName, chunkLevels, chunksTouching, cutChunk, cutGroundChunk, decodeChunk, groundChunksTouching,
     groundChunkFileName, groundPageCoord, levelCoords as levelCoordsCpu
 } from "./TerrainChunks.js";
 import {PageResidency, wantedChunks} from "./TerrainResidency.js";
@@ -20,9 +20,9 @@ import {beginLoad, currentScope, streamScope} from "../../../application/load/Lo
 // the rest follow the camera (streamPages, each frame): chunks within terrainLod.streamRadius chunk sides of it, level
 // by level, nearest first, a few per frame; a full pool evicts the least recently wanted page.
 //
-// Sources (setPageSource): pages are cut from grids in memory or fetched from chunk files. In the game the heights are
-// cut from the full grid the CPU keeps for terrainAt, the sites and physics (built from the level 0 chunk files,
-// loadChunkGrid), and the ground pages are fetched from the ground chunk files; groundAt reads the loaded ground pages.
+// Sources (setPageSource): pages are cut from grids in memory or fetched from chunk files. In the game they are fetched;
+// the level 0 heights through the grid the CPU keeps for terrainAt, the sites and physics (HeightGrid), so each file
+// loads once. groundAt reads the loaded ground pages.
 // The terrain tool cuts both from the files it edits.
 //
 // Uniforms per dataset: vec4(spacing, levels, extent, width); per dataset and level: vec4(table base, chunks across,
@@ -102,7 +102,7 @@ function getPageDatasets() {
 
 /**
  * Where dataset d's pages come from. Heights: a row-major grid (height = value + heightOffset) to cut, or
- * heightsFolder, the URL of its chunk folder. Ground: RGBA bytes (groundWidth x groundHeight, GROUND_RATIO texels per
+ * heightsFolder, the URL of its chunk folder, with heightGrid, the HeightGrid that loads the level 0 files. Ground: RGBA bytes (groundWidth x groundHeight, GROUND_RATIO texels per
  * height cell) to cut, or groundFolder, the URL of its ground chunk folder, or neither (no ground).
  */
 function setPageSource(d, source) {
@@ -141,7 +141,10 @@ async function chunkData(c, scope) {
     const heights = new Float32Array(PAGE_AREA);
     let ground = null;
     const failed = (part, error) => console.warn('Terrain pages:', part, 'of chunk', c.d, c.level, c.cx, c.cz, 'failed to load:', error.message);
-    if (src.heights) {
+    if (src.heightGrid && c.level === 0) {
+        await src.heightGrid.request(c.cx, c.cz, scope);
+        src.heightGrid.heightPage(c.cx, c.cz, heights);
+    } else if (src.heights) {
         cutChunk(src.heights, ds.width, info, c.cx, c.cz, heights, src.heightOffset);
     } else {
         try {
@@ -343,58 +346,6 @@ function pageStats() {
     return residency ? { used: residency.used(), capacity: residency.capacity, wantedMissing: missing.length } : null;
 }
 
-/**
- * The full-resolution height grid (height - offset, row-major) of a width x height grid from its level 0 chunk files
- * next to the height file URL; then onDone(grid, failed count). A chunk that fails to load reads as sea level.
- */
-function loadChunkGrid(width, height, heightsUrl, offset, onDone) {
-    const folder = chunkFolder(heightsUrl);
-    const level0 = chunkLevels(width, height)[0];
-    const grid = new Float32Array(width * height).fill(-offset);
-    const queue = [];
-    for (let cz = 0; cz < level0.chunksZ; cz++) {
-        for (let cx = 0; cx < level0.chunksX; cx++) queue.push({ cx, cz });
-    }
-    const page = new Float32Array(PAGE_AREA);
-    const scope = currentScope();
-    if (scope) scope.queue(scope.queued + queue.length);
-    let next = 0, active = 0, finished = 0, failed = 0;
-    function settle(c, buffer) {
-        if (decodeChunk(buffer, page)) {
-            for (let m = 0; m <= CHUNK_SIZE; m++) {
-                const z = c.cz * CHUNK_SIZE + m;
-                if (z >= height) break;
-                for (let k = 0; k <= CHUNK_SIZE; k++) {
-                    const x = c.cx * CHUNK_SIZE + k;
-                    if (x >= width) break;
-                    grid[z * width + x] = page[(m + CHUNK_BORDER) * PAGE_SIDE + k + CHUNK_BORDER] - offset;
-                }
-            }
-        } else {
-            failed++;
-        }
-        active--;
-        finished++;
-        if (finished === queue.length) {
-            if (failed) console.error(`Terrain: ${failed} chunk file(s) of ${folder} failed to load (npm run gen:terrain-chunks)`);
-            if (scope) scope.run(() => onDone(grid, failed));
-            else onDone(grid, failed);
-        } else {
-            pump();
-        }
-    }
-    function pump() {
-        while (active < CHUNK_FETCHES && next < queue.length) {
-            const c = queue[next++];
-            active++;
-            fetchBytes(folder + chunkFileName(0, c.cx, c.cz), 'hchunk', scope)
-                .catch(() => null)
-                .then((buffer) => settle(c, buffer));
-        }
-    }
-    pump();
-}
-
 // ------------------------------------------------------------------------------------------------------------ TSL
 
 /** TSL: the level sample (u, v) of local (x, z) in a level of dataset d, and the chunk (cx, cz) holding it. */
@@ -462,5 +413,5 @@ function datasetInfoAt(ds) {
 
 export {
     layoutPages, getPageDatasets, setPageSource, loadPinnedPages, streamPages, updateHeightPages, updateGroundPages,
-    pageGroundAt, pageStats, loadChunkGrid, pageHeightLocal, pageGroundLocal, datasetInfoAt
+    pageGroundAt, pageStats, fetchBytes, pageHeightLocal, pageGroundLocal, datasetInfoAt
 };

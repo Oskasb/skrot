@@ -12,10 +12,12 @@ import {
     setTerrainDataset, setTerrainDatasets, setTerrainGridSource, setTerrainInstances, toTerrainLocal, worldToTerrainLocal
 } from "./TerrainInstances.js";
 import {
-    datasetInfoAt, layoutPages, loadChunkGrid, loadPinnedPages, pageGroundAt, pageGroundLocal, pageHeightLocal,
+    datasetInfoAt, layoutPages, loadPinnedPages, pageGroundAt, pageGroundLocal, pageHeightLocal,
     setPageSource, streamPages, updateGroundPages, updateHeightPages
 } from "./TerrainPages.js";
-import {GROUND_RATIO, groundChunkFolder} from "./TerrainChunks.js";
+import {GROUND_RATIO, chunkFolder, groundChunkFolder} from "./TerrainChunks.js";
+import {createHeightGrid, layoutHeights, streamHeights, whenDetailed} from "./TerrainStreaming.js";
+import {currentScope, waitInScope} from "../../../application/load/LoadTracker.js";
 import {setTerrainPhysics, terrainPhysicsProbe} from "./TerrainPhysics.js";
 import {Box3, DynamicDrawUsage, FrontSide, InstancedMesh, OneMinusSrcColorFactor} from "three";
 import {min, normalLocal, texture, uniform, vec2} from "three/tsl";
@@ -104,12 +106,20 @@ const WORLD_BOX_MAX = uniform(worldBox.max).setName('WORLD_BOX_MAX');
 
 // Ground map (biome R, vegetation G, paved B; 2 texels per height texel): image data, context and texture.
 
+let heightGrids = [];       // per dataset: its HeightGrid when streamed from chunk files
+const FOCUS_RADIUS = 300;  // m around them: past the reach of a physics probe (TerrainPhysics)
+let focusPositions = [];    // where height detail is needed first (setTerrainFocus)
 let heightViews = [];       // per dataset: its grid of stored heights
 let groundViews = [];       // per dataset: its ground map RGBA bytes
 const instanceLocalPos = new Vector3();
 
 let groundImageData = null;
 let groundContext = null;
+
+/** World positions ({x, z}) whose height detail loads first, e.g. where the scenario's pieces stand. Before loading. */
+function setTerrainFocus(positions) {
+    focusPositions = positions;
+}
 
 function getWorldBoxMax() {
     return WORLD_BOX_MAX;
@@ -378,6 +388,7 @@ class ComputeTerrain {
 
                 // Height and ground pages follow the camera.
                 streamPages(camera.position, getTerrainInstances(), performance.now() / 1000);
+                streamHeights(camera.position);
                 // Collision chunks around the camera too (pieces parked in view probe nothing themselves).
                 terrainPhysicsProbe(camera.position);
 
@@ -598,6 +609,8 @@ class ComputeTerrain {
             });
             layoutPages(datasetParams);
             setDatasetExtents(datasetParams.map((p) => p.extent));
+            layoutHeights(datasetParams, getTerrainInstances());
+            heightGrids = [];
             heightViews = [];
             loadedWorldHeights = null;
             let pending = descs.length;
@@ -606,13 +619,14 @@ class ComputeTerrain {
             }
             descs.forEach(function(desc, d) {
                 const p = datasetParams[d];
-                // The game builds the grid from the level 0 chunk files; the terrain tool reads the .r32 it edits.
+                // The game starts from a coarse level of the chunk files and streams the detail in (TerrainStreaming); the
+                // terrain tool reads the .r32 it edits.
                 const url = desc.chunks && !isTerrainGridSource() ? heightFileUrl(desc.heights) : null;
                 if (url) {
-                    loadChunkGrid(p.width, p.height, url, HEIGHT_MIN, function(grid) {
-                        heightViews[d] = grid;
-                        datasetDone();
-                    });
+                    const scope = currentScope();
+                    heightGrids[d] = createHeightGrid(d, chunkFolder(url), HEIGHT_MIN);
+                    heightViews[d] = heightGrids[d].data; // the same array throughout: the detail is written into it
+                    heightGrids[d].loadCoarse(scope).then(waitInScope('coarse heights', datasetDone));
                     return;
                 }
                 loadAsset(desc.heights, 'r32', function(buffer) {
@@ -631,6 +645,12 @@ class ComputeTerrain {
                     datasetDone();
                 });
             });
+            whenDetailed(focusPositions, FOCUS_RADIUS, function() {}); // starts them now, next to the coarse level
+        }
+
+        function heightSource(d) {
+            const grid = heightGrids[d];
+            return grid ? { heightGrid: grid, heightsFolder: grid.folder } : { heights: heightViews[d], heightOffset: HEIGHT_MIN };
         }
 
         // Ground maps, one per dataset.
@@ -663,7 +683,7 @@ class ComputeTerrain {
             images.forEach(function(img, d) {
                 if (img.folder) {
                     groundViews[d] = null;
-                    setPageSource(d, { heights: heightViews[d], heightOffset: HEIGHT_MIN, groundFolder: img.folder });
+                    setPageSource(d, { ...heightSource(d), groundFolder: img.folder });
                     return;
                 }
                 const p = datasetParams[d];
@@ -686,7 +706,7 @@ class ComputeTerrain {
                 } else {
                     canvas.width = canvas.height = 1;
                 }
-                setPageSource(d, { heights: heightViews[d], heightOffset: HEIGHT_MIN, ground: data.data, groundWidth: w, groundHeight: h });
+                setPageSource(d, { ...heightSource(d), ground: data.data, groundWidth: w, groundHeight: h });
             });
             if (!isTerrainGridSource()) {
                 // The game does not edit the ground: only the bytes are kept.
@@ -890,6 +910,8 @@ export {
     commitTerrainHeights,
     exportTerrainHeights,
     setTerrainGridSource,
+    setTerrainFocus,
+    FOCUS_RADIUS,
     getWorldBoxMax,
     customTerrainUv,
     customOceanUv,

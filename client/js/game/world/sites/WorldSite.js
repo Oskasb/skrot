@@ -38,7 +38,7 @@ class WorldSite {
             info.isActive = false;
             while (info.buildings.length) {
                 const siteBuilding = info.buildings.pop();
-                siteBuilding.call.clearBuilding();
+                siteBuilding.call.closeBuilding();
             }
         }
 

@@ -6,6 +6,7 @@ import {getSetting} from "../../../application/utils/StatusUtils.js";
 import {TerrainPlantsSection} from "./TerrainPlantsSection.js";
 import {gridIndexForPos} from "../../../application/utils/GridUtils.js";
 import {ENUMS} from "../../../application/ENUMS.js";
+import {addDetailListener, isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 
 
 class VegetationGrid {
@@ -32,6 +33,8 @@ class VegetationGrid {
         const activeTiles = [];
 
         let json = null;
+        let skipped = false; // a tile was left out: its ground has no detail yet
+        let retests = 0;     // updates to make without camera movement (one adds a tile, the next plants it)
 
         function tileByIndexXY(x, y) {
             for (let i = 0; i < activeTiles.length; i++) {
@@ -70,6 +73,10 @@ class VegetationGrid {
 
                     let indexX = i + indexPos.x - Math.floor(settings.vegTilesSide * 0.5);
                     let indexY = j + indexPos.y - Math.floor(settings.vegTilesSide * 0.5);
+                    if (!isDetailed((indexX + 0.5) * sideSize, (indexY + 0.5) * sideSize, sideSize * 0.7)) {
+                        skipped = true;
+                        continue;
+                    }
                     let tile = tileByIndexXY(indexX, indexY);
                 }
             }
@@ -93,10 +100,12 @@ class VegetationGrid {
             let lookDist = MATH.distanceBetween(pointAheadOfCamera, lastLookAt)
             let camPosDist = MATH.distanceBetween(cam.position, lastCamPos)
 
-            if (lookDist < sideSize * 0.01 && camPosDist < sideSize * 0.01) {
+            if (retests === 0 && lookDist < sideSize * 0.01 && camPosDist < sideSize * 0.01) {
                 //    debugDrawActiveBoxes()
             //    return;1
             } else {
+                if (retests > 0) retests--;
+                skipped = false;
                 lastLookAt.copy(pointAheadOfCamera);
                 lastCamPos.copy(cam.position)
                 gridIndexForPos(pointAheadOfCamera, indexPos, sideSize);
@@ -116,6 +125,10 @@ class VegetationGrid {
             lastCamPos.set(Infinity, Infinity, Infinity);
         }
 
+        function onDetail() {
+            if (skipped) retests = 2;
+        }
+
         this.call = {
             refresh: refresh
         };
@@ -126,6 +139,7 @@ class VegetationGrid {
             settings.densityFactor  = json["density"]
             settings.tileScale = json["tile_scale"]
             ThreeAPI.registerPrerenderCallback(update);
+            addDetailListener(onDetail);
         }
 
 

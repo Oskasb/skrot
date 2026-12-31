@@ -14,6 +14,8 @@ import {CameraDynamicPoint} from "../../player/CameraDynamicPoint.js";
 import {isPressed} from "../../../application/ui/input/KeyboardState.js";
 import {activatePhysicsProbe, debugDrawPhysLodGrid} from "../../../application/physics/PhysicsLodGrid.js";
 import {loadWorldTerrain} from "../WorldLoader.js";
+import {FOCUS_RADIUS, setTerrainFocus} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {whenDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {enterState, openScope} from "../../../application/load/LoadTracker.js";
 
 let minimap = null;
@@ -252,7 +254,15 @@ class GameScenario {
 
                 const terrainScope = openScope('terrain', String(json['terrain']), 'Terrain');
 
+                // The ground the pieces will stand on comes with full detail; the rest follows in the background.
+                const focus = (json['controllables'] || []).filter((cfg) => cfg['pos']).map((cfg) => ({x: cfg['pos'][0], z: cfg['pos'][2]}));
+                setTerrainFocus(focus);
+
                 function terrainReady() {
+                    terrainScope.run(() => whenDetailed(focus, FOCUS_RADIUS, groundReady));
+                }
+
+                function groundReady() {
                     terrainScope.seal();
                     if (minimap === null) {
                         setTimeout(function () {
