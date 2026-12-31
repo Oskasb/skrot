@@ -8,6 +8,6 @@
     "id": "controllable_sherman__ui_throttle",
     "entry_id": "THROTTLE",
     "file": "ui_sherman_throttle",
-    "layout": {"anchor": "bottom_center", "x": 217, "y": 16, "w": 84, "h": 260}
+    "layout": {"anchor": "bottom_right", "x": 291, "y": 30, "w": 84, "h": 260}
   }
 }

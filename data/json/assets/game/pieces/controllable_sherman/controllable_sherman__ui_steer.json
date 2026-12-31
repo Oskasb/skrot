@@ -8,6 +8,6 @@
     "id": "controllable_sherman__ui_steer",
     "entry_id": "STEER",
     "file": "ui_sherman_steer",
-    "layout": {"anchor": "bottom_center", "x": 394, "y": 12, "w": 255, "h": 246}
+    "layout": {"anchor": "bottom_right", "x": 26, "y": 10, "w": 255, "h": 246}
   }
 }
