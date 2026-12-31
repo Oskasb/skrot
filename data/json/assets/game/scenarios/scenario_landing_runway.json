@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-31T23:04:51.983Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_landing_runway",
+    "controllables": [],
+    "terrain": true,
+    "water_fail": {"title": "LANDING FAILED", "countdown": 3}
+  }
+}

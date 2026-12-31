@@ -41,6 +41,14 @@
       },
       {
         "sample": "PRESS",
+        "select": "landing_setup",
+        "label": "RUNWAY LANDING",
+        "call": "OPEN_LANDING_SETUP",
+        "init": false,
+        "momentary": true
+      },
+      {
+        "sample": "PRESS",
         "select": "scenario_launch_j29",
         "label": "J29 WORLD",
         "call": "APPLY_SCENARIO",

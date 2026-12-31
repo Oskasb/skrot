@@ -81,6 +81,10 @@
               "init": {
                 "type": "boolean"
               },
+              "momentary": {
+                "type": "boolean",
+                "description": "The button opens something (DomControlButtonRow): it does not stay pressed, and the row keeps its selection."
+              },
               "keyAdd": {
                 "type": "string"
               }

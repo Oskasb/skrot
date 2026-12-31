@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:LandingSetup",
+    "lineage": {"author": "skrot", "createdAt": "2026-12-31T23:04:51.983Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "landing_setup",
+    "label": "Runway landing",
+    "scenario": "scenario_landing_runway",
+    "touchdown": 300,
+    "runways": [
+      {"label": "Alpha main", "ends": [[770, 1647.5], [4935, 1647.5]], "over": [0, 1]},
+      {"label": "Alpha cross", "ends": [[1217.5, 890], [1217.5, 3520]], "over": [0, 1]},
+      {"label": "City", "ends": [[9692.5, 13120], [9692.5, 15725]], "over": [1]},
+      {"label": "East", "ends": [[16190, 10687.5], [19375, 10687.5]], "over": [1]},
+      {"label": "Island", "ends": [[13792.5, 2580], [13792.5, 5210]], "over": [0]},
+      {"label": "South", "ends": [[1370, 20022.5], [4000, 20022.5]], "over": [0, 1]}
+    ],
+    "planes": [
+      {"label": "F14", "piece": "controllable_f14", "speedKnots": 170, "inputs": {"INPUT_POWER": 0.25, "INPUT_GEAR": 1, "INPUT_BRAKE": 1}, "camera": "CAM_PILOT"},
+      {"label": "J29", "piece": "controllable_j29", "speedKnots": 175, "inputs": {"INPUT_POWER": 0.12, "INPUT_GEAR": 1}, "camera": "CAM_PILOT"},
+      {"label": "J35", "piece": "controllable_j35", "speedKnots": 210, "inputs": {"INPUT_POWER": 0.06, "INPUT_GEAR": 1}, "camera": "CAM_PILOT"},
+      {"label": "B52", "piece": "controllable_b52", "speedKnots": 270, "inputs": {"INPUT_POWER": 0.2}, "camera": "CAM_PILOT"}
+    ],
+    "distances": [2000, 4000, 6000],
+    "glideslopes": [3, 4, 5],
+    "speeds": [
+      {"label": "Normal", "factor": 1},
+      {"label": "Fast", "factor": 1.15}
+    ]
+  }
+}

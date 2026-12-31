@@ -3,16 +3,18 @@ import {getBodyAngularVelocity, getBodyVelocity, transformBody} from "../../../a
 import {MATH} from "../../../application/MATH.js";
 import {getCameraControls} from "../../../Client.js";
 
-// Starts an aircraft on the landing approach to the carrier (the "approach" of a game:ScenarioControllable).
+// Starts an aircraft on the landing approach to the carrier or a runway (the "approach" of a game:ScenarioControllable).
 //
 // It is held on the glideslope at its distance, moving along with the ship, until it can be flown:
 //   1. its controls load and take their places: engines spooled up, gear down
 //   2. it is balanced, so that it flies on down the glideslope with the stick let go: the nose angle for which the lift
 //      carries it, and the pitch trim for which nothing turns the nose. Both are found from what the forces of each
-//      physics step would have done to it, so they fit the aircraft as it is, whatever its surfaces and engines are
+//      physics step would have done to it, so they fit the aircraft as it is, whatever its surfaces and engines are.
+//      With holdSpeed also the throttle for which it keeps its speed, starting from the one in its inputs
 //   3. the player gets it, and it is let go when its controls are on the screen
 
 const TRIM = 'INPUT_TRIM_PITCH';
+const POWER = 'INPUT_POWER';
 const SETTLED = 0.01;           // of an input or dynamic to where it was put
 const BALANCED_LIFT = 0.1;      // m/s2 left across the flight path
 const BALANCED_PITCH = 0.004;   // rad/s2 left on the nose
@@ -20,6 +22,9 @@ const BALANCED_STEPS = 100;     // physics steps (1 s) all that holds. Gear legs
 const NOSE_GAIN = 0.02;         // degrees per step for 1 m/s2
 const NOSE_RANGE = [-5, 15];    // degrees above the flight path
 const TRIM_GAIN = 0.02;         // per step for 1 rad/s2
+const BALANCED_SPEED = 0.15;    // m/s2 left along the flight path, with holdSpeed
+const POWER_GAIN = 0.0015;      // throttle per step for 1 m/s2: slow, the engine follows late
+const POWER_RANGE = [0, 1];
 const MAX_STEPS = 1500;         // for the balance and for the screen each (15 s): then it flies as it is
 const VIEW_DISTANCE = 1;        // m; the camera modes set their own
 
@@ -31,11 +36,11 @@ const across = new Vector3();
 const turn = new Vector3();
 const inverse = new Quaternion();
 
-/** Velocity of the given speed that closes in on the ship along the glideslope. */
-function approachVelocity(aid, ship, speed) {
-    const angle = aid.config.glideslope / 180 * Math.PI;
-    aid.landingDirection(ship.getObj3d(), slope).multiplyScalar(Math.cos(angle)).setY(-Math.sin(angle));
-    shipVelocity.copy(getBodyVelocity(ship.getAmmoBody())).setY(0);
+/** Velocity of the given speed that closes in on the target along the glideslope. */
+function approachVelocity(target, speed) {
+    const angle = target.glideslope / 180 * Math.PI;
+    target.direction(slope).multiplyScalar(Math.cos(angle)).setY(-Math.sin(angle));
+    target.velocity(shipVelocity);
     // |shipVelocity + slope * closing| = speed
     const along = shipVelocity.dot(slope);
     const closing = -along + Math.sqrt(Math.max(0, along * along - shipVelocity.lengthSq() + speed * speed));
@@ -60,14 +65,13 @@ function controlsSettled(piece, inputs) {
 
 /**
  * @param {ControllablePiece} piece  in the scene
- * @param {ControllablePiece} ship  a carrier whose lights (and landing aid) are ready
- * @param {object} approach  {distance, speedKnots, inputs, camera}
+ * @param {object} target  where to land (ApproachTarget.js)
+ * @param {object} approach  {distance, speedKnots, holdSpeed, inputs, camera}
  * @param {function} givePiece  called once, when the player gets the piece
  * @param {function} onReleased  called once, when it flies
- * @param {function} onClosed  called instead when the piece or the ship is closed before that
+ * @param {function} onClosed  called instead when the piece or the target is closed before that
  */
-function startOnApproach(piece, ship, approach, givePiece, onReleased, onClosed) {
-    const aid = ship.lights.landingAid;
+function startOnApproach(piece, target, approach, givePiece, onReleased, onClosed) {
     const speed = approach.speedKnots / MATH.mpsToKnots(1);
     const inputs = Object.assign({}, approach.inputs);
     const held = new Object3D();
@@ -81,8 +85,8 @@ function startOnApproach(piece, ship, approach, givePiece, onReleased, onClosed)
     piece.controlsParked = true; // it flies: no parking brake although nobody sits in it yet (VehicleBoarding)
 
     function place(body) {
-        aid.approachPoint(ship.getObj3d(), approach.distance, 0, 0, held.position);
-        heldVelocity.copy(approachVelocity(aid, ship, speed));
+        target.point(approach.distance, held.position);
+        heldVelocity.copy(approachVelocity(target, speed));
         held.lookAt(ahead.copy(held.position).add(heldVelocity)); // an object's +Z, the nose
         held.rotateX(-noseAngle / 180 * Math.PI);
         transformBody(held, body);
@@ -94,11 +98,13 @@ function startOnApproach(piece, ship, approach, givePiece, onReleased, onClosed)
         body.setAngularVelocity(aux);
     }
 
-    /** Moves nose and trim against what the last step did to the body since place(). True when it did about nothing. */
+    /** Moves nose, trim and throttle against what the last step did to the body since place(). True when it did about nothing. */
     function balance(body) {
         const stepTime = AmmoAPI.getStepTime();
         across.set(0, 1, 0).addScaledVector(heldVelocity, -heldVelocity.y / heldVelocity.lengthSq()).normalize();
-        const lift = getBodyVelocity(body).sub(heldVelocity).dot(across) / stepTime;
+        const change = getBodyVelocity(body).sub(heldVelocity);
+        const lift = change.dot(across) / stepTime;
+        const thrust = approach.holdSpeed ? change.dot(heldVelocity) / heldVelocity.length() / stepTime : 0;
         turn.copy(getBodyAngularVelocity(body)).applyQuaternion(inverse.copy(held.quaternion).invert());
         const pitch = -turn.x / stepTime; // nose up
         noseAngle = MATH.clamp(noseAngle - lift * NOSE_GAIN, NOSE_RANGE[0], NOSE_RANGE[1]);
@@ -106,7 +112,11 @@ function startOnApproach(piece, ship, approach, givePiece, onReleased, onClosed)
             trim = MATH.clamp(trim - pitch * TRIM_GAIN, -1, 1);
             piece.restInput(TRIM, trim);
         }
-        return Math.abs(lift) < BALANCED_LIFT && Math.abs(pitch) < BALANCED_PITCH;
+        if (approach.holdSpeed) {
+            inputs[POWER] = MATH.clamp(inputs[POWER] - thrust * POWER_GAIN, POWER_RANGE[0], POWER_RANGE[1]);
+            piece.restInput(POWER, inputs[POWER]);
+        }
+        return Math.abs(thrust) < BALANCED_SPEED && Math.abs(lift) < BALANCED_LIFT && Math.abs(pitch) < BALANCED_PITCH;
     }
 
     function give() {
@@ -114,14 +124,14 @@ function startOnApproach(piece, ship, approach, givePiece, onReleased, onClosed)
             for (const id in piece.ui) piece.ui[id].call.preselect(approach.camera);
         }
         givePiece();
-        // The camera modes keep the direction it looks in: ahead, to the ship.
+        // The camera modes keep the direction it looks in: ahead, to the target.
         const controls = getCameraControls();
         controls.target.copy(held.position);
         controls.camera.position.copy(held.position).addScaledVector(slope, -VIEW_DISTANCE);
     }
 
     function hold() {
-        if (piece.closed || ship.closed) {
+        if (piece.closed || target.isClosed()) {
             AmmoAPI.unregisterPhysicsStepCallback(hold);
             onClosed();
             return;

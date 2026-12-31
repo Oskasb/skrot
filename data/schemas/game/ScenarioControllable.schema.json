@@ -17,11 +17,24 @@
         "pos": {"$ref": "urn:skrot:shared:Vec3"},
         "rot": {"$ref": "urn:skrot:shared:Vec3"},
         "approach": {
-          "description": "Starts the piece, an aircraft, on the landing approach to the host carrier with the player in it, instead of at pos or point (ApproachStart.js). It is put in balance there, and let go once its controls are ready.",
+          "description": "Starts the piece, an aircraft, on the landing approach to the host carrier, or to a runway, with the player in it, instead of at pos or point (ApproachStart.js). It is put in balance there, and let go once its controls are ready.",
           "type": "object",
           "properties": {
-            "distance": {"description": "Metres before the carrier's landing aid, on its glideslope and the runway's centreline.", "type": "number", "exclusiveMinimum": 0},
+            "distance": {"description": "Metres before the carrier's landing aid (or the runway's touchdown point), on the glideslope and the runway's centreline.", "type": "number", "exclusiveMinimum": 0},
             "speedKnots": {"description": "Airspeed in knots.", "type": "number", "exclusiveMinimum": 0},
+            "holdSpeed": {"description": "Also find the throttle for which it keeps its speed, starting from the INPUT_POWER in inputs.", "type": "boolean"},
+            "runway": {
+              "description": "The runway to land on, instead of the host carrier.",
+              "type": "object",
+              "properties": {
+                "ends": {"$ref": "urn:skrot:game:LandingSetup#/$defs/ends"},
+                "over": {"$ref": "urn:skrot:game:LandingSetup#/$defs/over"},
+                "touchdown": {"$ref": "urn:skrot:game:LandingSetup#/$defs/touchdown"},
+                "glideslope": {"$ref": "urn:skrot:game:LandingSetup#/$defs/glideslope"}
+              },
+              "required": ["ends", "over", "touchdown", "glideslope"],
+              "additionalProperties": false
+            },
             "inputs": {"description": "Values of the piece's inputs by id, e.g. INPUT_POWER, the throttle lever (0.21 shows as 30% on an engine whose military power is at 0.7). The pitch trim is found by the balance.", "type": "object", "additionalProperties": {"type": "number"}},
             "camera": {"description": "The piece's camera selection to start with, e.g. CAM_PILOT.", "type": "string"}
           },

@@ -1,3 +1,4 @@
+import {Vector3} from "../../../../../libs/three/Three.Core.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {DomWorldButtonLayer} from "../../../application/ui/dom/DomWorldButtonLayer.js";
@@ -9,6 +10,8 @@ import {getCarrierControl} from "../../player/CarrierControl.js";
 import {DomThumbstick} from "../../../application/ui/dom/ui/DomThumbstick.js";
 import {activateSites, closeSiteButtons, editSites} from "../sites/SiteSystem.js";
 import {startOnApproach} from "./ApproachStart.js";
+import {carrierTarget, runwayTarget} from "./ApproachTarget.js";
+import {approachGround, runwayApproach} from "./LandingRunway.js";
 import {failOnWater} from "./WaterFail.js";
 import {activePieces} from "../../pieces/ActivePieces.js";
 import {WeaponCannon} from "../../pieces/weapons/WeaponCannon.js";
@@ -45,8 +48,22 @@ function applyParkedStatus(ctrlPiece) {
     status.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1.01);
 }
 
+// The ground a piece starts from: where it stands, or the runway it comes in to and the start of that approach.
+function groundOf(cfg) {
+    if (cfg['pos']) return [{x: cfg['pos'][0], z: cfg['pos'][2]}];
+    const runway = cfg['approach'] && cfg['approach']['runway'];
+    if (!runway) return [];
+    const approach = runwayApproach(runway, runway.over, runway.touchdown);
+    return [0, cfg['approach'].distance].map((distance) => approachGround(approach, distance)).map(([x, z]) => ({x, z}));
+}
+
 class GameScenario {
-    constructor(fileName) {
+    /**
+     * @param {string} fileName  a game:Scenario
+     * @param {object[]} [chosen]  controllables (the data of a game:ScenarioControllable) the player has put together,
+     *   instead of the scenario's own
+     */
+    constructor(fileName, chosen = null) {
 
         let json = null;
         this.json = json;
@@ -161,24 +178,35 @@ class GameScenario {
             getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, () => loadControlable(json))
         }
 
-        // On the landing approach to the carrier, for the player to fly (ApproachStart).
+        // On the landing approach to the carrier or a runway, for the player to fly (ApproachStart).
         function loadApproachControllable(cfg) {
+            let target = null;
             function scenarioPieceLoaded(ctrlPiece) {
                 if (closed) return dropPiece(ctrlPiece);
                 ctrlPiece.addToScene();
-                startOnApproach(ctrlPiece, hostPiece, cfg['approach'], () => givePlayer(ctrlPiece), function() {
+                startOnApproach(ctrlPiece, target, cfg['approach'], () => givePlayer(ctrlPiece), function() {
                     if (json['water_fail'] && !closed) {
-                        stopWaterFail = failOnWater(ctrlPiece, json['water_fail'], () => getGameWorld().call.loadScenario(fileName));
+                        stopWaterFail = failOnWater(ctrlPiece, json['water_fail'], () => getGameWorld().call.loadScenario(fileName, chosen));
                     }
                     loadInBackground();
                 }, () => loadScope.seal());
             }
 
+            function load() {
+                const pos = target.point(cfg['approach'].distance, new Vector3()).toArray();
+                getGameWorld().call.loadGamePiece(cfg['id'], scenarioPieceLoaded, pos, [0, 0, 0], () => loadControlable(json));
+            }
+
+            if (cfg['approach']['runway']) {
+                target = runwayTarget(cfg['approach']['runway']);
+                load();
+                return;
+            }
             // The landing aid gives the place: it comes with the carrier's lights.
             hostPiece.lights.whenReady(() => {
                 if (closed) return loadScope.seal();
-                const pos = hostPiece.lights.landingAid.approachPoint(hostPiece.getObj3d(), cfg['approach'].distance).toArray();
-                loadScope.run(() => getGameWorld().call.loadGamePiece(cfg['id'], scenarioPieceLoaded, pos, [0, 0, 0], () => loadControlable(json)));
+                target = carrierTarget(hostPiece);
+                loadScope.run(load);
             });
         }
 
@@ -228,7 +256,7 @@ class GameScenario {
 
         function onJson(jsn) {
             // The list is used up while loading: the document itself stays whole for the next time.
-            json = {...jsn, controllables: [...(jsn['controllables'] || [])]};
+            json = {...jsn, controllables: [...(chosen || jsn['controllables'] || [])]};
             if (closed) {
                 loadScope.seal();
                 return;
@@ -330,7 +358,7 @@ class GameScenario {
                 const terrainScope = openScope('terrain', String(json['terrain']), 'Terrain');
 
                 // The ground the pieces will stand on comes with full detail; the rest follows in the background.
-                const focus = (json['controllables'] || []).filter((cfg) => cfg['pos']).map((cfg) => ({x: cfg['pos'][0], z: cfg['pos'][2]}));
+                const focus = (json['controllables'] || []).flatMap(groundOf);
                 setTerrainFocus(focus);
 
                 function terrainReady() {

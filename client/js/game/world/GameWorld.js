@@ -1,5 +1,6 @@
 import {poolFetch} from "../../application/utils/PoolUtils.js";
 import {GameScenario, clearScenarios} from "./scenarios/GameScenario.js";
+import {closeLandingSetup} from "../../application/ui/dom/DomLandingSetup.js";
 import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
 
 let pieces = []
@@ -32,16 +33,19 @@ class GameWorld {
 
         }
 
-        function loadScenario(fileName) {
+        /** chosen: controllables instead of the scenario's own (GameScenario). */
+        function loadScenario(fileName, chosen = null) {
+            closeLandingSetup();
             if (activeScenario !== null) {
                 activeScenario.call.close();
             }
             console.log("Load Scenario: ", fileName)
-            activeScenario = new GameScenario(fileName);
+            activeScenario = new GameScenario(fileName, chosen);
         }
 
         /** No scenario: its pieces, UI and timers are gone. The world's terrain stays loaded. */
         function closeScenario() {
+            closeLandingSetup();
             if (activeScenario !== null) activeScenario.call.close();
             activeScenario = null;
             clearScenarios();

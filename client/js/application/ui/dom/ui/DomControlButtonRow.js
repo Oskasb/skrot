@@ -33,6 +33,16 @@ class DomControlButtonRow {
                 let isActive = statusMap[select].active;
                 let pressActive = inputDragPointer.call.getActive();
 
+                // Opens something instead of being chosen: the selection stays as it is.
+                if (selection['momentary']) {
+                    if (pressActive !== isActive) {
+                        statusMap[select].active = pressActive;
+                        inputElement.classList.toggle('button_input_pressed', pressActive);
+                        if (pressActive) selectCalls[selection.call](selection['select']);
+                    }
+                    continue;
+                }
+
                 if (pressActive !== isActive) {
                     if (pressActive) {
                         console.log("DomControlButtonRow", statusMap);
