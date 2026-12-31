@@ -9,11 +9,12 @@ import {evt} from "../../event/evt.js";
 import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig, uiTiming} from "../config/UiConfig.js";
-import {MAP_REFERENCE_SIZE, metresToPercent, stepZoom} from "./MapProjection.js";
+import {MAP_REFERENCE_SIZE, MapImageLayers, metresToPercent, stepZoom} from "./MapProjection.js";
 
 // Zoom range and steps, grid spacing and colours: the Map doc (ui_map, worldmap).
 // TODO: the world extent comes from the terrain heights doc (world:TerrainHeights); the lead wires it there.
 const worldSize = MAP_REFERENCE_SIZE; // metres the map spans at zoom 1 (MapProjection)
+const mapImages = new MapImageLayers(); // the terrains of the loaded world, as on the minimap
 let tempObj = new Object3D();
 let pointerVec3 = new Vector3();
 let tempVec = new Vector3();
@@ -390,6 +391,7 @@ class DomWorldmap {
             mapDiv = htmlElement.call.getChildElement('map_frame')
 
             mapImageDiv = htmlElement.call.getChildElement('map_image')
+            mapImages.reset();
             destinationDiv = htmlElement.call.getChildElement('destination')
             cursorDiv = htmlElement.call.getChildElement('cursor')
             posDiv = htmlElement.call.getChildElement('position')
@@ -443,19 +445,15 @@ class DomWorldmap {
 
                 let cam = ThreeAPI.getCamera()
             //    console.log(minimapDiv);
-                mapImageDiv.style.scale = zoom;
                 mapHeight = worldSize / zoom;
                 mapWidth = worldSize / zoom;
                 statusMap['height'] = mapHeight+'m';
                 statusMap['width'] = mapWidth+'m';
 
-                mapDiv.style.backgroundSize = zoom*100+'%';
                 let zoomOffset = 1 + (1 / zoom);
                 statusMap.offsetX = MATH.decimalify( MATH.percentify(zoomOffset*MATH.decimalify(cursorPos.x, 5)+worldSize*0.5, worldSize, true), 100);;
                 statusMap.offsetY = MATH.decimalify( MATH.percentify(zoomOffset*MATH.decimalify(cursorPos.z, 5)+worldSize*0.5, worldSize, true), 100);;
 
-                let xPcnt = 50 + MATH.percentify(-cursorPos.x, worldSize, true)
-                let zPcnt = 50 + MATH.percentify(-cursorPos.z, worldSize, true)
 
                 statusMap.os_x = (statusMap.offsetX-50)*0.005*worldSize;
                 statusMap.os_z = (statusMap.offsetY-50)*0.005*worldSize;
@@ -464,9 +462,9 @@ class DomWorldmap {
                 offsetXDiv.innerHTML = "x:"+MATH.numberToDigits(cursorPos.x, 0, 2);
                 offsetZDiv.innerHTML = "z:"+MATH.numberToDigits(cursorPos.z, 0, 2);
 
-                mapImageDiv.style.transform = "translate("+xPcnt+"%, "+zPcnt+"%)"; // xPcnt+"%";
-            //    mapImageDiv.style.left = xPcnt+"%";
-            //    mapImageDiv.style.bottom = zPcnt+"%";  // statusMap.offsetX+'%';
+                // One background layer per terrain of the loaded world, placed on the indicators' scale.
+                mapImages.update(mapImageDiv);
+                mapImages.place(mapImageDiv, zoom, cursorPos);
 
                 updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, statusMap.offsetX, statusMap.offsetY, zoom)
             //    setElementClass()
