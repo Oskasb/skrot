@@ -13,7 +13,9 @@
           "piece": "controllable_rocket_18cm",
           "release": 0.3,
           "burn": 1.2,
-          "lifetime": 20
+          "lifetime": 20,
+          "hit_fx": ["particles_explosion_rocket"],
+          "rearm": 5
         }
       }
     ]

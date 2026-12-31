@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceInput",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.419Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_b52__inputs_input_bomb_all",
+    "entry_id": "INPUT_BOMB_ALL",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 40}
+  }
+}

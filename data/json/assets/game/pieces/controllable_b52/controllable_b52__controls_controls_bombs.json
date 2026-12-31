@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceControl",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.419Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_b52__controls_controls_bombs",
+    "entry_id": "CONTROLS_BOMBS",
+    "file": "controls_b52_bombs"
+  }
+}

@@ -79,6 +79,9 @@ class PieceInput {
                 controllablePiece.setInputTargetState(target, sampleValue(inputToTarget));
             }
 
+            // A toggle's button shows whether it is on.
+            if (inputToTarget.toggle) statusMap['toggle_on'] = controllablePiece.getInputState(target) > 0.5;
+
             statusMap['output_'+target] = controllablePiece.getControlStateValue(target);
 
             let dynamicTargets = controllablePiece.getControlStateTargets(target);

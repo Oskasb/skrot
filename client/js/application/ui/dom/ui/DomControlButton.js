@@ -15,6 +15,7 @@ class DomControlButton {
 
         let pressActive = false;
         let enabled = true;
+        let toggleOn = false;
 
         function update() {
 
@@ -27,6 +28,14 @@ class DomControlButton {
                 const page = htmlElement.call.getChildElement('container');
                 if (enabled) removeElementClass(page, 'button_disabled');
                 else addElementClass(page, 'button_disabled');
+            }
+
+            // A toggle (input target "toggle") stays lit while it is on.
+            const isOn = statusMap['toggle_on'] === true;
+            if (toggleOn !== isOn) {
+                toggleOn = isOn;
+                if (isOn) addElementClass(inputElement, 'button_input_active');
+                else removeElementClass(inputElement, 'button_input_active');
             }
 
             let press = statusMap['PRESS'];
@@ -49,6 +58,7 @@ class DomControlButton {
             let surface = htmlElement.call.getChildElement('sampler_surface')
             inputElement = htmlElement.call.getChildElement('input')
             enabled = true;
+            toggleOn = false;
             let opts = [
                 {axis:"PRESS", min:0, max:1, origin: 0, margin:0.5},
             ]

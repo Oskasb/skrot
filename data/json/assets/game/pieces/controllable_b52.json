@@ -19,7 +19,9 @@
       "controllable_b52__ui_brake",
       "controllable_b52__ui_trim_pitch",
       "controllable_b52__ui_trim_yaw",
-      "controllable_b52__ui_exit"
+      "controllable_b52__ui_exit",
+      "controllable_b52__ui_bomb",
+      "controllable_b52__ui_bomb_all"
     ],
     "inputs": [
       "controllable_b52__inputs_input_roll",
@@ -30,14 +32,17 @@
       "controllable_b52__inputs_input_brake",
       "controllable_b52__inputs_input_trim_pitch",
       "controllable_b52__inputs_input_trim_yaw",
-      "controllable_b52__inputs_input_exit"
+      "controllable_b52__inputs_input_exit",
+      "controllable_b52__inputs_input_bomb",
+      "controllable_b52__inputs_input_bomb_all"
     ],
     "controls": [
       "controllable_b52__controls_controls_flight",
       "controllable_b52__controls_controls_gear",
       "controllable_b52__controls_controls_weapons",
       "controllable_b52__controls_controls_brake",
-      "controllable_b52__controls_controls_trim"
+      "controllable_b52__controls_controls_trim",
+      "controllable_b52__controls_controls_bombs"
     ],
     "propulsion": [
       {"point": "ENGINE_A", "file": "propulsion_b52_engine"},
@@ -58,6 +63,58 @@
       {"point": "BRAKE_L", "file": "surface_b52_brake"},
       {"point": "BRAKE_R", "file": "surface_b52_brake"}
     ],
-    "hardpoints": []
+    "hardpoints": [
+      {"point": "HARDPOINT_BOMB_01", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_02", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_03", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_04", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_05", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_06", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_07", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_08", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_09", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_10", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_11", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_12", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_13", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_14", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_15", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_16", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_17", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_18", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_19", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_20", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_21", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_22", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_23", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_24", "file": "bomb_200kg_pylon"},
+      {"point": "HARDPOINT_BOMB_25", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_26", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_27", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_28", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_29", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_30", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_31", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_32", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_33", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_34", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_35", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_36", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_37", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_38", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_39", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_40", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_41", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_42", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_43", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_44", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_45", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_46", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_47", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_48", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_49", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_50", "file": "bomb_200kg_bay"},
+      {"point": "HARDPOINT_BOMB_51", "file": "bomb_200kg_bay"}
+    ]
   }
 }

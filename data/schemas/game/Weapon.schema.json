@@ -134,7 +134,20 @@
                           "type": "number",
                           "exclusiveMinimum": 0,
                           "description": "Seconds (physics time) after release until the missile is removed from the world."
-                        }
+                        },
+                        "hit_fx": {"type": "array", "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}, "description": "One-shot effects where the missile hits: it explodes and is gone, armed after release seconds. Without it the missile only collides."},
+                        "rearm": {"type": "number", "exclusiveMinimum": 0, "description": "Seconds (physics time) after the last missile of the rack left until all of them are loaded again. Without it the rack stays empty."},
+                        "salvo": {
+                          "type": "object",
+                          "description": "Releasing the whole rack in a stream: while the input (a toggle) is on, a press releases every missile left.",
+                          "properties": {
+                            "input": {"type": "string", "description": "Input of the carrier (PieceInput entry_id)."},
+                            "interval": {"type": "number", "exclusiveMinimum": 0, "description": "Seconds (physics time) between two missiles."}
+                          },
+                          "required": ["input", "interval"],
+                          "additionalProperties": false
+                        },
+                        "carried": {"type": "boolean", "default": true, "description": "false: carried in a bay, not drawn on the hardpoint."}
                       },
                       "required": [
                         "piece",

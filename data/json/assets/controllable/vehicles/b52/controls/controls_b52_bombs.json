@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Controls",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.419Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "controls_b52_bombs", "items": ["controls_b52_bombs__input_bomb"]}
+}

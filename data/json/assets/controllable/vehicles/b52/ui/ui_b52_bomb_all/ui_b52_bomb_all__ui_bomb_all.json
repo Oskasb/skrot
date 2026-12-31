@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.419Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_b52_bomb_all__ui_bomb_all",
+    "entry_id": "UI_BOMB_ALL",
+    "ui": "DomControlButton",
+    "html": "ui_control_missile",
+    "class": "ui_missile",
+    "input_targets": [
+      {"sample": "PRESS", "target": "INPUT_BOMB_ALL", "init": 0, "keyAdd": "n", "toggle": true}
+    ]
+  }
+}

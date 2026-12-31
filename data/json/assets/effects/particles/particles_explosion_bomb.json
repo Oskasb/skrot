@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleEffect",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.415Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "particles_explosion_bomb",
+    "spawners": [
+      "spawner_explosion_bomb_fire",
+      "spawner_explosion_bomb_smoke",
+      "spawner_explosion_bomb_sparks"
+    ]
+  }
+}

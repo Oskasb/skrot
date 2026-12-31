@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.418Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_b52__control_dynamics_dynamic_bomb",
+    "entry_id": "DYNAMIC_BOMB",
+    "file": "dynamic_b52_bomb"
+  }
+}

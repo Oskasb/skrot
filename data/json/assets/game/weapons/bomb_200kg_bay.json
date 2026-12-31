@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Weapon",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.416Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "bomb_200kg_bay",
+    "attachments": [
+      {
+        "attach": "WeaponMissile",
+        "options": {
+          "piece": "controllable_bomb_200kg",
+          "release": 1.5,
+          "burn": 0,
+          "lifetime": 90,
+          "hit_fx": ["particles_explosion_bomb"],
+          "salvo": {"input": "INPUT_BOMB_ALL", "interval": 0.1},
+          "carried": false
+        }
+      }
+    ]
+  }
+}

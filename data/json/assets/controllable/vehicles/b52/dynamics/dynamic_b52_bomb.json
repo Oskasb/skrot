@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.418Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_b52_bomb",
+    "dynamic": "BOMB",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 100},
+    "targets": [
+      {
+        "points": [
+          "HARDPOINT_BOMB_01",
+          "HARDPOINT_BOMB_02",
+          "HARDPOINT_BOMB_03",
+          "HARDPOINT_BOMB_04",
+          "HARDPOINT_BOMB_05",
+          "HARDPOINT_BOMB_06",
+          "HARDPOINT_BOMB_07",
+          "HARDPOINT_BOMB_08",
+          "HARDPOINT_BOMB_09",
+          "HARDPOINT_BOMB_10",
+          "HARDPOINT_BOMB_11",
+          "HARDPOINT_BOMB_12",
+          "HARDPOINT_BOMB_13",
+          "HARDPOINT_BOMB_14",
+          "HARDPOINT_BOMB_15",
+          "HARDPOINT_BOMB_16",
+          "HARDPOINT_BOMB_17",
+          "HARDPOINT_BOMB_18",
+          "HARDPOINT_BOMB_19",
+          "HARDPOINT_BOMB_20",
+          "HARDPOINT_BOMB_21",
+          "HARDPOINT_BOMB_22",
+          "HARDPOINT_BOMB_23",
+          "HARDPOINT_BOMB_24",
+          "HARDPOINT_BOMB_25",
+          "HARDPOINT_BOMB_26",
+          "HARDPOINT_BOMB_27",
+          "HARDPOINT_BOMB_28",
+          "HARDPOINT_BOMB_29",
+          "HARDPOINT_BOMB_30",
+          "HARDPOINT_BOMB_31",
+          "HARDPOINT_BOMB_32",
+          "HARDPOINT_BOMB_33",
+          "HARDPOINT_BOMB_34",
+          "HARDPOINT_BOMB_35",
+          "HARDPOINT_BOMB_36",
+          "HARDPOINT_BOMB_37",
+          "HARDPOINT_BOMB_38",
+          "HARDPOINT_BOMB_39",
+          "HARDPOINT_BOMB_40",
+          "HARDPOINT_BOMB_41",
+          "HARDPOINT_BOMB_42",
+          "HARDPOINT_BOMB_43",
+          "HARDPOINT_BOMB_44",
+          "HARDPOINT_BOMB_45",
+          "HARDPOINT_BOMB_46",
+          "HARDPOINT_BOMB_47",
+          "HARDPOINT_BOMB_48",
+          "HARDPOINT_BOMB_49",
+          "HARDPOINT_BOMB_50",
+          "HARDPOINT_BOMB_51"
+        ]
+      }
+    ]
+  }
+}

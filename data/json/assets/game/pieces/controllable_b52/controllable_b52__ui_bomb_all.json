@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.419Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_b52__ui_bomb_all",
+    "entry_id": "BOMB_ALL",
+    "file": "ui_b52_bomb_all",
+    "layout": {"anchor": "bottom_left", "x": 70, "y": 212, "w": 105, "h": 105},
+    "labels": {"title": "Drop all"}
+  }
+}

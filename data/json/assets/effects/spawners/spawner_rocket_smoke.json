@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleSpawner",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.414Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "spawner_rocket_smoke",
+    "geometry": "geometry_particles_rocket_smoke",
+    "material": "material_particles_8x8",
+    "sample_gain": {"velocity_base": 50, "velocity_gain_factor": 30},
+    "curves": {
+      "color": "whiteToGrey",
+      "alpha": "oneToZero",
+      "spread": "quickFadeOut",
+      "drag": "zeroToOne"
+    },
+    "params": {
+      "pSprite": [3, 0],
+      "pPosSpread": [0.1, 0.3],
+      "pVelSpread": [0, 0.02],
+      "pVelInherit": [0.02, 0.5],
+      "pVelVariance": [-0.1, 0.1],
+      "pLifeTime": [1.2, 2.4],
+      "pSizeFrom": [0.35, 0.35],
+      "pSizeTo": [1, 1],
+      "pSizeMod": [0.8, 1.8],
+      "pIntensity": [0.35, 0.4],
+      "pScaleExp": [0.6, 1],
+      "pSpacing": [1, 0],
+      "pEmitRate": [60, 24],
+      "pRotation": [0, 360],
+      "pSpin": [-20, 20],
+      "pBrightness": [0.7, 1]
+    }
+  }
+}

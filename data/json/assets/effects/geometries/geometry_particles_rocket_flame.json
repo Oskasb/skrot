@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleGeometry",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.413Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "geometry_particles_rocket_flame", "max_instance_count": 600, "geometry": "Sprite"}
+}

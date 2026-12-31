@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.419Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_b52_bombs__input_bomb",
+    "entry_id": "INPUT_BOMB",
+    "targets": [{"dynamic": "DYNAMIC_BOMB", "factor": 1}]
+  }
+}

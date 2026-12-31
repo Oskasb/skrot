@@ -8,6 +8,6 @@
     "id": "dynamic_rocket_18cm_engine",
     "dynamic": "ENGINE",
     "state": {"min": 0, "max": 1, "value": 0, "speed": 20},
-    "targets": [{"emitters": [{"point": "ENGINE", "particles": ["particles_jet_exhaust"]}]}]
+    "targets": [{"emitters": [{"point": "ENGINE", "particles": ["particles_rocket_exhaust"]}]}]
   }
 }

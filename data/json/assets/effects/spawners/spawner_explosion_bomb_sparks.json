@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleSpawner",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:51:11.415Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "spawner_explosion_bomb_sparks",
+    "geometry": "geometry_particles_explosion_bomb_sparks",
+    "material": "material_particles_8x8_add",
+    "sample_gain": {"velocity_base": 10, "velocity_gain_factor": 0},
+    "curves": {"color": "hotToCool", "alpha": "oneToZero", "spread": "halfSin", "drag": "zeroToOne"},
+    "params": {
+      "pSprite": [4, 3],
+      "pPosSpread": [0, 2.16],
+      "pVelSpread": [14.4, 32.4],
+      "pVelInherit": [0, 0.4],
+      "pVelVariance": [0, 0],
+      "pLifeTime": [1.14, 2.4699999999999998],
+      "pSizeFrom": [1.26, 0],
+      "pSizeTo": [0.3, 0],
+      "pSizeMod": [0, 0.2],
+      "pIntensity": [4, 1],
+      "pScaleExp": [1, 1],
+      "pGravity": [-9.8, 0],
+      "pBurst": [16, 24],
+      "pRotation": [0, 360],
+      "pSpin": [-300, 300],
+      "pBrightness": [0.8, 1.5]
+    }
+  }
+}

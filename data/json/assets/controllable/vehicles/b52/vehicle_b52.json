@@ -12,7 +12,8 @@
       "vehicle_b52__points_views",
       "vehicle_b52__points_lights",
       "vehicle_b52__points_engines",
-      "vehicle_b52__points_surfaces"
+      "vehicle_b52__points_surfaces",
+      "vehicle_b52__points_bombs"
     ],
     "control_dynamics": [
       "vehicle_b52__control_dynamics_dynamic_rudder",
@@ -29,7 +30,8 @@
       "vehicle_b52__control_dynamics_dynamic_engine_f",
       "vehicle_b52__control_dynamics_dynamic_engine_g",
       "vehicle_b52__control_dynamics_dynamic_engine_h",
-      "vehicle_b52__control_dynamics_dynamic_brake"
+      "vehicle_b52__control_dynamics_dynamic_brake",
+      "vehicle_b52__control_dynamics_dynamic_bomb"
     ]
   }
 }

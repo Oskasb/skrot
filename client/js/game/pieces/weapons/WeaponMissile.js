@@ -3,6 +3,9 @@ import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.j
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {transformBody} from "../../../application/utils/PhysicsUtils.js";
+import {rackFor} from "./MissileRack.js";
+import {missileImpact} from "./MissileImpact.js";
+import {preloadWorldEffects} from "../../../3d/three/assets/WorldEffect.js";
 import {activePieces} from "../ActivePieces.js";
 import {COLLISION_FLAGS} from "../../../application/physics/AmmoConstants.js";
 
@@ -15,9 +18,11 @@ import {COLLISION_FLAGS} from "../../../application/physics/AmmoConstants.js";
 // step callback), so a paused or slowed simulation holds them too. The model on the hardpoint goes once the spawned
 // missile is there.
 //
-// The hardpoints of a piece form its missile rack: a trigger press goes to every missile hardpoint in the same frame,
-// and only the first one still loaded (in the order the trigger lists them) releases its missile. One press, one
-// missile.
+// The hardpoints of a piece with the same missile form a rack (MissileRack): one press, one missile, in the order of
+// the piece's hardpoints; or all of them in a stream (options.salvo), and loaded again once empty (options.rearm).
+//
+// With options.hit_fx the missile explodes on what it hits (MissileImpact), armed after options.release seconds.
+// options.carried false: in a bay, not drawn on the hardpoint.
 
 const CF_NO_CONTACT_RESPONSE = COLLISION_FLAGS.CF_NO_CONTACT_RESPONSE;
 const euler = new Euler();
@@ -28,11 +33,6 @@ const unitScale = new Vector3(1, 1, 1);
 const turn = new Quaternion();
 const bodyQuat = new Quaternion();
 const bodyPos = new Vector3();
-
-function rackOf(piece) {
-    if (!piece.missileRack) piece.missileRack = { pressFrame: -1, released: false };
-    return piece.missileRack;
-}
 
 function setContactResponse(body, on) {
     if (!body) return;
@@ -71,7 +71,10 @@ class WeaponMissile {
             carrier: null,
             piece: null,
             visual: null,
-            loaded: false,
+            state: 'empty', // empty, loading, loaded
+            carried: true,
+            hitFx: null,
+            noseLength: 0,
             triggerActive: false,
             release: 0.6,
             burn: 30,
@@ -98,20 +101,37 @@ class WeaponMissile {
 
         /** Shows the missile's model on the hardpoint (the model named by the missile piece's vehicle). */
         function load() {
+            if (info.state !== 'empty') return;
+            info.state = 'loading';
             jsonAsset(info.piece, function(piece) {
                 jsonAsset(piece.controllable, function(vehicle) {
+                    jsonAsset(vehicle.physical, function(physical) {
+                        info.noseLength = physical.shapes[0].scale[2] / 2 + 0.05;
+                    });
+                    if (!info.carried) {
+                        if (info.state === 'loading') info.state = 'loaded';
+                        return;
+                    }
                     const visual = new Object3D();
                     loadAssetModel(vehicle.model, function(modelObj3d) {
+                        if (info.state !== 'loading') return; // set up again meanwhile
                         info.visual = modelObj3d;
                         mountVisual(modelObj3d);
-                        info.loaded = true;
+                        info.state = 'loaded';
                     }, visual);
                 });
             });
         }
 
+        /** The hardpoint is set up again: takes the carried model off. */
+        function unload() {
+            info.state = 'empty';
+            if (info.visual) removeVisual(info.visual);
+            info.visual = null;
+        }
+
         function launch() {
-            info.loaded = false;
+            info.state = 'empty';
             const visual = info.visual;
             const point = info.point;
             point.getTransformWS(tempObj);
@@ -142,12 +162,15 @@ class WeaponMissile {
 
             function released(flying) {
                 flying.addToScene();
-                removeVisual(visual);
+                if (visual) removeVisual(visual);
                 if (info.visual === visual) info.visual = null;
-                flying.setInputTargetState('INPUT_POWER', 1);
+                const motor = !!flying.inputs['INPUT_POWER']; // a bomb has none
+                if (motor) flying.setInputTargetState('INPUT_POWER', 1);
                 const release = info.release;
                 const burn = info.burn;
                 const lifetime = info.lifetime;
+                const hitFx = info.hitFx;
+                const noseLength = info.noseLength;
                 let age = 0;
                 let colliding = false;
                 let burning = true;
@@ -163,9 +186,10 @@ class WeaponMissile {
                     }
                     if (burning && age >= burn) {
                         burning = false;
-                        flying.setInputTargetState('INPUT_POWER', 0);
+                        if (motor) flying.setInputTargetState('INPUT_POWER', 0);
                     }
-                    if (age >= lifetime) {
+                    const hit = colliding && hitFx !== null && missileImpact(flying, noseLength, hitFx, stepTime);
+                    if (hit || age >= lifetime) {
                         AmmoAPI.unregisterPhysicsStepCallback(flightStep);
                         flying.closeControllablePiece();
                     }
@@ -181,23 +205,24 @@ class WeaponMissile {
             info.release = opts.release ?? 0.6;
             info.burn = opts.burn ?? 30;
             info.lifetime = opts.lifetime ?? 60;
+            info.carried = opts.carried !== false;
+            info.hitFx = opts.hit_fx || null;
+            preloadWorldEffects(info.hitFx);
+            info.rack = rackFor(carrier, opts);
+            info.rack.addSlot({
+                id: dynPoint.id,
+                isLoaded: () => info.state === 'loaded',
+                isEmpty: () => info.state === 'empty',
+                load: load,
+                unload: unload,
+                launch: launch
+            });
             load();
         }
 
         function onAttachmentStateChange(value) {
             const pressed = value >= 1;
-            if (pressed && !info.triggerActive && info.carrier) {
-                const rack = rackOf(info.carrier);
-                const frame = getFrame().frame;
-                if (rack.pressFrame !== frame) {
-                    rack.pressFrame = frame;
-                    rack.released = false;
-                }
-                if (!rack.released && info.loaded) {
-                    rack.released = true;
-                    launch();
-                }
-            }
+            if (pressed && !info.triggerActive && info.rack) info.rack.press(getFrame().frame);
             info.triggerActive = pressed;
         }
 
