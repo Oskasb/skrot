@@ -534,3 +534,98 @@ div.trim_track.trim_auto {
 .button_disabled {
     opacity: 0.35;
 }
+
+/* The carrier's landing aid (DomLandingAid): the ball in its column of cells, between two rows of green datums. */
+div.landing_box {
+    pointer-events: none;
+    position: absolute;
+    left: 0.8em;
+    right: 0.8em;
+    top: 2.9em;
+    bottom: 3.1em;
+    border-radius: 0.3em;
+    background-color: rgba(4, 14, 24, 0.72);
+}
+
+div.landing_column {
+    position: absolute;
+    left: 50%;
+    width: 2.6em;
+    margin-left: -1.3em;
+    top: 0.5em;
+    bottom: 0.5em;
+}
+
+div.landing_cell {
+    position: absolute;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    border: 0.1em solid rgba(255, 200, 90, 0.22);
+}
+
+div.landing_cell_red {
+    border-color: rgba(255, 70, 50, 0.45);
+}
+
+div.landing_ball {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    width: 2.2em;
+    height: 2.2em;
+    margin: -1.1em 0 0 -1.1em;
+    border-radius: 50%;
+    background-color: rgb(255, 205, 80);
+    box-shadow: 0 0 1em rgba(255, 190, 60, 0.95);
+}
+
+div.landing_ball_red {
+    background-color: rgb(255, 70, 45);
+    box-shadow: 0 0 1em rgba(255, 60, 40, 0.95);
+}
+
+/* As tall as the column, so that a top in % is a place among its cells. */
+div.landing_datum_area {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.5em;
+    bottom: 0.5em;
+}
+
+div.landing_datums {
+    position: absolute;
+    left: 0.4em;
+    right: 0.4em;
+    display: flex;
+    justify-content: space-between;
+    height: 0;
+    align-items: center;
+}
+
+div.landing_datum_row {
+    display: flex;
+    gap: 0.35em;
+}
+
+div.landing_datum_row i {
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 50%;
+    background-color: rgb(80, 255, 130);
+    box-shadow: 0 0 0.5em rgba(60, 255, 120, 0.8);
+}
+
+div.landing_wave_off {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.3em;
+    background-color: rgba(255, 30, 20, 0.55);
+    animation: landing_wave_off 0.7s infinite alternate;
+}
+
+@keyframes landing_wave_off {
+    from { opacity: 0.15; }
+    to { opacity: 1; }
+}

@@ -1,5 +1,6 @@
 import {poolFetch} from "../../application/utils/PoolUtils.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
+import {landingView} from "../pieces/LandingView.js";
 
 class PieceInput {
     constructor(controllablePiece, id, json) {
@@ -22,6 +23,14 @@ class PieceInput {
         const autoTrim = json['auto_trim'] || null;
         if (autoTrim) {
             statusMap['auto_trim'] = autoTrim;
+        }
+
+        // Shown only while an input is on (vehicles:UiElement visible_input).
+        function updateVisibility() {
+            const frame = domUiElement.htmlElement && domUiElement.htmlElement.container;
+            if (!frame) return;
+            const visibility = controllablePiece.getInputState(json['visible_input']) > 0.5 ? '' : 'hidden';
+            if (frame.style.visibility !== visibility) frame.style.visibility = visibility;
         }
 
         // Drag surface options (vehicles:UiElement drag); widgets fall back to their DRAG_DEFAULT.
@@ -135,6 +144,9 @@ class PieceInput {
                 statusMap[autoTrim.status] = controllablePiece.getStatus(autoTrim.status) || 0;
                 if (autoTrim.pause_input) statusMap['auto_trim_pause'] = controllablePiece.getInputState(autoTrim.pause_input) || 0;
             }
+
+            if (json['landing_aid']) statusMap['landing'] = landingView(controllablePiece, statusMap['landing']);
+            if (json['visible_input'] && !controllablePiece.showsAllWidgets) updateVisibility();
 
             domUiElement.call.update();
 

@@ -64,6 +64,7 @@ const inputValues = {};
 const stubPiece = {
 	propulsion: {},
 	assetInstance: null,
+	showsAllWidgets: true, // also those of an input that is off (visible_input)
 	getInputState: (id) => inputValues[id] || 0,
 	setInputTargetState: (id, value) => { inputValues[id] = value; },
 	getControlStateValue: (id) => inputValues[id] || 0,

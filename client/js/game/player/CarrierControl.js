@@ -7,6 +7,7 @@ import {MATH} from "../../application/MATH.js";
 import {evt} from "../../application/event/evt.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {ArrestingGear} from "../pieces/ArrestingGear.js";
+import {getLandingShip, landingEye, setLandingShip} from "../pieces/LandingView.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
 
 // The carrier's thrust: its piece's carrierPropulsion doc (vehicles:Propulsion) applies force as the impulse of every
@@ -42,6 +43,12 @@ class CarrierControl {
             });
         } else {
             console.warn('Carrier piece has no carrierPropulsion: using the default thrust');
+        }
+
+        // The landing aid's ball is for the aircraft the player flies.
+        setLandingShip(cvn);
+        function playerLandingEye() {
+            return landingEye(getGamePlayer().call.getPlayerControllable());
         }
 
         let arrestingGear = null;
@@ -112,11 +119,13 @@ class CarrierControl {
             AmmoAPI.unregisterPhysicsStepCallback(updatePhys);
             MATH.splice(carrierControls, control);
             if (arrestingGear) arrestingGear.close();
+            if (getLandingShip() === cvn) setLandingShip(null);
             cvn.closeControllablePiece();
         }
 
         function updatePhys() {
             cvn.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.RADAR_SPIN, getFrame().gameTime)
+            if (cvn.lights) cvn.lights.getLandingEye = playerLandingEye;
             let obj3d = cvn.getObj3d();
             let body = obj3d.userData.body;
             // The carrier faces +Z like every vehicle: it is pushed forward, at the bow below the waterline.

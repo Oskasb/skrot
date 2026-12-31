@@ -405,6 +405,18 @@ iframe.ui_hook {
     color: #ecffdc;
 }
 
+/* The carrier's landing aid: left of the minimap. */
+iframe.ui_landing_aid {
+    z-index: 100000;
+    top: 32em;
+    right: 280em;
+    width: 130em;
+    height: 240em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 /* Get out of the vehicle: right of the gear lever. */
 iframe.ui_exit {
     z-index: 100000;

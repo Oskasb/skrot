@@ -135,6 +135,8 @@
           }
         },
         "enabled_status": {"$ref": "urn:skrot:enums:ControllableStatus", "description": "DomControlButton: dimmed while this status of the piece is 0."},
+        "visible_input": {"type": "string", "description": "The widget is shown only while this input of the piece is on (above 0.5), e.g. INPUT_HOOK."},
+        "landing_aid": {"type": "boolean", "description": "DomLandingAid: the carrier's landing aid as the pilot of the piece sees it is given to the widget."},
         "feedback": {
           "type": "array",
           "items": {

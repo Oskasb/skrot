@@ -4,7 +4,7 @@
 // the slices, or too far to the side, there is no ball.
 //
 // solve() is plain geometry for any point in the world, for game logic (score, hints, an autopilot, wave-off rules).
-// The lamps show what the camera sees. The aid is stabilised: heights are measured against the horizon, so the
+// The lamps show what the pilot of the landing aircraft sees (LandingView.js), or the camera without one. The aid is stabilised: heights are measured against the horizon, so the
 // ship's pitch and roll do not move the beam, only the place of the lens.
 //
 // Config: landingAid of a LightTexture document. Ship axes: +Z bow, +X port, +Y up. Angles are in degrees.
@@ -40,7 +40,7 @@ class LandingAid {
 		this.lineAhead = new Vector3().fromArray(line[line.length - 1].at).sub(this.lineStart).setY(0).normalize();
 
 		this.waveOff = false;
-		this.state = this.createState(); // what the camera sees, renewed by updateLamps
+		this.state = this.createState(); // what the lamps show, renewed by updateLamps
 	}
 
 	/**
@@ -56,7 +56,7 @@ class LandingAid {
 	}
 
 	createState() {
-		return { distance: 0, angle: 0, error: 0, ball: 0, azimuth: 0, lineup: 0, visible: false, brightness: 0, waveOff: false };
+		return { distance: 0, angle: 0, error: 0, ball: 0, azimuth: 0, lineup: 0, beam: 0, visible: false, brightness: 0, waveOff: false };
 	}
 
 	/** True: the red wave-off lights flash, and the ball and datums go dark. */
@@ -74,13 +74,14 @@ class LandingAid {
 	 * @param {Object3D} shipObj3d
 	 * @param {Vector3} eye  world position, e.g. of the approaching aircraft
 	 * @param {object} [out]  a state to fill (createState), to save garbage
-	 * @returns {{distance, angle, error, ball, azimuth, lineup, visible, brightness, waveOff}}
+	 * @returns {{distance, angle, error, ball, azimuth, lineup, beam, visible, brightness, waveOff}}
 	 *   distance   metres to go along the landing direction to the lens; negative once past it
 	 *   angle      degrees above the horizon, seen from the lens
 	 *   error      degrees above (+) or below (-) the glideslope
 	 *   ball       cells above (+) or below (-) the datums
 	 *   azimuth    degrees to the right (+) or left (-) of the beam's middle, seen by the pilot
 	 *   lineup     metres to the right (+) or left (-) of the runway's centreline, seen by the pilot
+	 *   beam       0..1, how well the point is inside the beam sideways; 0 beside or past it
 	 *   visible    the ball can be seen from there (it is dark during a wave-off all the same)
 	 *   brightness 0..1, fading at the sides of the beam
 	 */
@@ -102,6 +103,7 @@ class LandingAid {
 		out.lineup = rightOf(toEye.copy(eye).sub(start));
 
 		const inBeam = out.distance > 0 ? MATH.clamp((azimuth - Math.abs(out.azimuth)) / AZIMUTH_FADE, 0, 1) : 0;
+		out.beam = inBeam;
 		const cell = this.centre - out.ball;
 		out.visible = inBeam > 0 && cell > -1 && cell < this.cells.length;
 		out.brightness = out.visible ? inBeam : 0;

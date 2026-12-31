@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T18:23:51.901Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_f14_landing_aid__ui_landing_aid",
+    "entry_id": "UI_LANDING_AID",
+    "ui": "DomLandingAid",
+    "html": "ui_landing_aid",
+    "class": "ui_landing_aid",
+    "input_targets": [],
+    "landing_aid": true,
+    "visible_input": "INPUT_HOOK"
+  }
+}

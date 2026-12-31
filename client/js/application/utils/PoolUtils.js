@@ -19,6 +19,7 @@ import {DomYawPedals} from "../ui/dom/ui/DomYawPedals.js";
 import {DomSweep} from "../ui/dom/ui/DomSweep.js";
 import {DomGear} from "../ui/dom/ui/DomGear.js";
 import {DomHook} from "../ui/dom/ui/DomHook.js";
+import {DomLandingAid} from "../ui/dom/ui/DomLandingAid.js";
 import {DomPower} from "../ui/dom/ui/DomPower.js";
 import {DomBrake} from "../ui/dom/ui/DomBrake.js";
 import {DomTrim} from "../ui/dom/ui/DomTrim.js";
@@ -71,6 +72,7 @@ function initPools() {
     registerPool(DomSweep)
     registerPool(DomGear)
     registerPool(DomHook)
+    registerPool(DomLandingAid)
     registerPool(DomPower)
     registerPool(DomBrake)
     registerPool(DomTrim)

@@ -6,7 +6,8 @@
 //     takes one over
 //   - lamp groups of the document do the same without a module: a curve over a cycle time at a level, and a chase
 //     that runs the curve along the vehicle, lamp by lamp, by where each lamp is (runway lights)
-//   - the optical landing aid (LandingAid.js) lights the cell of its ball that the camera should see
+//   - the optical landing aid (LandingAid.js) lights the cell of its ball that the landing pilot should see, or
+//     the camera while nobody lands (getLandingEye)
 //   - drivers: lamps following the vehicle's state, the current value of a control dynamic (gear, doors, brakes)
 //     or an engine's lamp level from its envelope (dry power, afterburner stages), times gain plus bias, with optional flicker; a lamp lit by several sources shows the brightest
 //   - lamp overrides (a lamp test, a tool toggling a lamp) win over the systems and drivers
@@ -200,7 +201,10 @@ class PieceLightTexture {
 				target.set(lamp.id, Math.max(target.get(lamp.id) || 0, lit));
 			}
 		}
-		if (aid) aid.updateLamps(this.piece.getObj3d(), window.ThreeAPI.getCamera().position, target);
+		if (aid) {
+			const eye = this.getLandingEye && this.getLandingEye();
+			aid.updateLamps(this.piece.getObj3d(), eye || window.ThreeAPI.getCamera().position, target);
+		}
 	}
 
 	start() {
