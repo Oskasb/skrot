@@ -1,5 +1,5 @@
 import {Object3D, Quaternion, Vector3} from "../../../../libs/three/Three.Core.js";
-import {applyActivationProbe, bodyTransformToObj3d, getBodyVelocity} from "../../application/utils/PhysicsUtils.js";
+import {applyActivationProbe, getBodyVelocity} from "../../application/utils/PhysicsUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {evt} from "../../application/event/evt.js";
 import {MATH} from "../../application/MATH.js";
@@ -41,6 +41,18 @@ const SURFACE_AERO_DEFAULTS = {
     torqueBoost: {input: 1000, speed: 200} // TORQUE_BOOST setting: mass * (input * boost + speed * |v|/√2)
 };
 
+/**
+ * The body as physics has it now. Its motion state (bodyTransformToObj3d, for drawing) is a step behind, and forces from
+ * an attitude that old feed a swing instead of damping it.
+ */
+function bodyNow(body, obj3d) {
+    const transform = body.getWorldTransform();
+    const p = transform.getOrigin();
+    const q = transform.getRotation();
+    obj3d.position.set(p.x(), p.y(), p.z());
+    obj3d.quaternion.set(q.x(), q.y(), q.z(), q.w());
+}
+
 function surfaceAero(surface, key) {
     const value = surface.json[key];
     return typeof value === 'number' ? value : SURFACE_AERO_DEFAULTS[key];
@@ -65,8 +77,8 @@ class ControllableForceProcessor {
             tempVec1.set(0, 0, -force);
 
             point.updateDynamicPoint();
-            // point.call.getLocalTransform(pointTransform);
-            MATH.transformToLocalSpace(point.getObj3d(), frameTransform, pointTransform)
+            // Against the drawn model the point follows, not the body, which is ahead of it (see PieceSurface).
+            MATH.transformToLocalSpace(point.getObj3d(), controllablePiece.getObj3d(), pointTransform)
             tempVec1.applyQuaternion(pointTransform.quaternion)
             MATH.addToTorqueVec(tempVec1, pointTransform.position, torqueSum)
 
@@ -138,7 +150,7 @@ class ControllableForceProcessor {
             let surfaces = controllablePiece.surfaces;
             let velocity = getBodyVelocity(body);
 
-            bodyTransformToObj3d(body, frameTransform);
+            bodyNow(body, frameTransform);
             updatePropulsion(body);
 
             tempForwardVec3.copy(velocity).normalize();
@@ -220,12 +232,10 @@ class ControllableForceProcessor {
                         let aoaX = surface.getStatus(ENUMS.SurfaceStatus.AOA_X)
                         let surfaceArea = surface.scale.x * surface.scale.z;
                         const aeroLift = surfaceAero(surface, 'liftFactor') * MATH.curveLift(aoaX) * speedSq * surfaceArea * airDensity;
+                        // This step's lift as it is. Averaged with the last step's, as it was, it lags the motion it
+                        // answers, and at speed that feeds a pitch swing (a light missile tumbled).
                         liftY = aeroLift + addUpForce * 5 //*  surfaceArea * 0.1 // * surfaceArea // *0.5;
 
-                        liftY = liftY*0.5 + surface.getStatus(ENUMS.SurfaceStatus.LIFT_Y)*0.5
-
-                        // From this step's lift, not the smoothed one: that still holds lift from the last speed, and when
-                        // water stops the piece within a step, dividing it by the new speed gives a near endless drag.
                         let inducedForcesSQ = aeroLift*aeroLift;
                         if (speedSq > 0.0001) { // 0/0 at standstill would turn every force into NaN
                             inducedDrag += inducedForcesSQ / (surfaceAero(surface, 'inducedDrag') * airDensity * speedSq * surface.scale.x * 3.14)
@@ -237,7 +247,6 @@ class ControllableForceProcessor {
                         let aoaY = surface.getStatus(ENUMS.SurfaceStatus.AOA_Y)
                         let surfaceArea = surface.scale.y * surface.scale.z;
                         liftX = MATH.curveYaw(aoaY) * speedSq * surfaceArea * airDensity // *0.5;
-                        liftX = liftX*0.5 + surface.getStatus(ENUMS.SurfaceStatus.LIFT_X)*0.5
                         let inducedForcesSQ = liftX*liftX;
                     //    inducedDrag += inducedForcesSQ / (5.5 * airDensity * speedSq * surface.scale.y * 3.14)
                     //    baseDrag += surface.scale.x*surface.scale.y * speedSq * airDensity * 0.05;

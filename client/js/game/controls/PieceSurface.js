@@ -37,7 +37,10 @@ class PieceSurface {
 
     updateSurfacePointStatus(point, frameTransform) {
 
-        MATH.transformToLocalSpace(point.getObj3d(), frameTransform, this.trxLocalObj)
+        // Where the surface sits on the vehicle. The point follows the drawn model, which moves once per frame, so it is
+        // measured against the model too: against the body (frameTransform), which moves every physics step, the surface
+        // would trail metres behind at speed and its angle would lag, which made fast aircraft swing in pitch.
+        MATH.transformToLocalSpace(point.getObj3d(), this.controllablePiece.getObj3d(), this.trxLocalObj)
         const pos = this.trxLocalObj.position;
     //    this.quat.copy(this.trxLocalObj.quaternion);
         this.quat.copy(this.trxLocalObj.quaternion)
