@@ -175,6 +175,12 @@ class PieceInput {
             }
         }
 
+        /** The selection (its "select") a row of buttons opens with, instead of its "init" one. */
+        function preselect(select) {
+            if (!selections.some((entry) => entry.select === select)) return;
+            statusMap['selections'] = selections.map((entry) => Object.assign({}, entry, {init: entry.select === select}));
+        }
+
         function setInputValue(value) {
             for (let i = 0; i < inputTargets.length; i++) {
                 updateInputStatus(inputTargets[i], value);
@@ -189,6 +195,7 @@ class PieceInput {
             getFrame:() => (domUiElement && domUiElement.htmlElement && domUiElement.htmlElement.container) || null,
             setInputValue:setInputValue,
             restInput:restInput,
+            preselect:preselect,
             update:update,
             open:open,
             close:close

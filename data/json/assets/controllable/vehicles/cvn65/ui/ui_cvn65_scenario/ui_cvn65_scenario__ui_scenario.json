@@ -34,6 +34,13 @@
       },
       {
         "sample": "PRESS",
+        "select": "scenario_landing_f14",
+        "label": "F14 LANDING",
+        "call": "APPLY_SCENARIO",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
         "select": "scenario_launch_j29",
         "label": "J29 WORLD",
         "call": "APPLY_SCENARIO",

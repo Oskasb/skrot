@@ -8,6 +8,7 @@ import {ENUMS} from "../../../application/ENUMS.js";
 import {getCarrierControl} from "../../player/CarrierControl.js";
 import {DomThumbstick} from "../../../application/ui/dom/ui/DomThumbstick.js";
 import {activateSites, closeSiteButtons, editSites} from "../sites/SiteSystem.js";
+import {startOnApproach} from "./ApproachStart.js";
 import {activePieces} from "../../pieces/ActivePieces.js";
 import {WeaponCannon} from "../../pieces/weapons/WeaponCannon.js";
 import {DomControlButton} from "../../../application/ui/dom/ui/DomControlButton.js";
@@ -158,6 +159,22 @@ class GameScenario {
             getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, () => loadControlable(json))
         }
 
+        // On the landing approach to the carrier, for the player to fly (ApproachStart).
+        function loadApproachControllable(cfg) {
+            function scenarioPieceLoaded(ctrlPiece) {
+                if (closed) return dropPiece(ctrlPiece);
+                ctrlPiece.addToScene();
+                startOnApproach(ctrlPiece, hostPiece, cfg['approach'], () => givePlayer(ctrlPiece), loadInBackground, () => loadScope.seal());
+            }
+
+            // The landing aid gives the place: it comes with the carrier's lights.
+            hostPiece.lights.whenReady(() => {
+                if (closed) return loadScope.seal();
+                const pos = hostPiece.lights.landingAid.approachPoint(hostPiece.getObj3d(), cfg['approach'].distance).toArray();
+                loadScope.run(() => getGameWorld().call.loadGamePiece(cfg['id'], scenarioPieceLoaded, pos, [0, 0, 0], () => loadControlable(json)));
+            });
+        }
+
         // The scenario was closed while the piece was loading.
         function dropPiece(ctrlPiece) {
             ctrlPiece.closeControllablePiece();
@@ -183,6 +200,8 @@ class GameScenario {
                 announcePieces();
                 if (cfg['point']) {
                     loadCarrierControllable(cfg)
+                } else if (cfg['approach']) {
+                    loadApproachControllable(cfg)
                 } else if (cfg['pos']) {
                     loadWorldControllable(cfg)
                 } else {

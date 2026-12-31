@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T17:15:23.277Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_landing_f14",
+    "controllables": [
+      "scenario_landing_f14__controllables_controllable_f14"
+    ]
+  }
+}

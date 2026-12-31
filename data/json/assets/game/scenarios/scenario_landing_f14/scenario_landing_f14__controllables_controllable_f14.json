@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-31T17:15:23.277Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_landing_f14__controllables_controllable_f14",
+    "entry_id": "controllable_f14",
+    "auto_launch": true,
+    "approach": {
+      "distance": 3000,
+      "speedKnots": 250,
+      "inputs": {
+        "INPUT_POWER": 0.21,
+        "INPUT_GEAR": 1
+      },
+      "dynamics": {
+        "DYNAMIC_HOOK": 1
+      },
+      "camera": "CAM_PILOT"
+    }
+  }
+}

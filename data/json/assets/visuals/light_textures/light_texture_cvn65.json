@@ -109,7 +109,7 @@
         "curve": "constantOne",
         "cycle": 1,
         "level": 0.45,
-        "hold": {"distance": 250, "max": 5, "together": "landing_aid"},
+        "hold": {"distance": 250, "max": 12, "together": "landing_aid"},
         "lamps": [
           "ball_1",
           "ball_2",
@@ -129,7 +129,7 @@
         "curve": "constantOne",
         "cycle": 1,
         "level": 0.35,
-        "hold": {"distance": 250, "max": 5, "together": "landing_aid"},
+        "hold": {"distance": 250, "max": 12, "together": "landing_aid"},
         "lamps": [
           "datum_1",
           "datum_2",
@@ -149,7 +149,7 @@
         "curve": "zeroOneZero",
         "cycle": 0.67,
         "level": 0,
-        "hold": {"distance": 250, "max": 5, "together": "landing_aid"},
+        "hold": {"distance": 250, "max": 12, "together": "landing_aid"},
         "lamps": [
           "waveoff_1",
           "waveoff_2",
