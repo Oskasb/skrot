@@ -9,28 +9,23 @@
     "geometry": "geometry_particles_jet_exhaust",
     "material": "material_particles_8x8_add",
     "sample_gain": {"velocity_base": 50, "velocity_gain_factor": 30},
-    "curves": {
-      "color": "hotToCool",
-      "alpha": "earlyFadeOut",
-      "spread": "halfSin",
-      "drag": "darkBlue"
-    },
+    "curves": {"color": "qubeIn", "alpha": "earlyFadeOut", "spread": "halfSin", "drag": "darkBlue"},
     "params": {
-      "pSprite": [3, 4],
-      "pPosSpread": [0.15, 0.3],
-      "pVelSpread": [0, 0.08],
-      "pVelInherit": [0.9, 0.25],
-      "pVelVariance": [-0.1, 0.1],
-      "pLifeTime": [0.09, 0.13],
+      "pSprite": [0, 0],
+      "pPosSpread": [0, 0],
+      "pVelSpread": [0, 0],
+      "pVelInherit": [1, 0.4],
+      "pVelVariance": [0, 0],
+      "pLifeTime": [0.05, 0.15],
       "pSizeFrom": [0.75, 0.75],
-      "pSizeTo": [0.35, 1.8],
-      "pSizeMod": [1, 4],
-      "pIntensity": [2, 55],
+      "pSizeTo": [0.4, 0.5],
+      "pSizeMod": [1, 1],
+      "pIntensity": [0.5, 55],
       "pScaleExp": [1.2, 1.4],
-      "pEmitRate": [800, 22],
+      "pEmitRate": [800, 800],
       "pRotation": [0, 360],
       "pSpin": [-180, 180],
-      "pBrightness": [0.75, 1.05]
+      "pBrightness": [0.8, 0.8]
     }
   }
 }

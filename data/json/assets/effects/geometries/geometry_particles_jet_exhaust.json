@@ -4,5 +4,5 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-30T14:23:16.490Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "geometry_particles_jet_exhaust", "max_instance_count": 500, "geometry": "Sprite"}
+  "data": {"id": "geometry_particles_jet_exhaust", "max_instance_count": 1500, "geometry": "Sprite"}
 }
