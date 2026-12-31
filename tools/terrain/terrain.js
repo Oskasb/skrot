@@ -26,7 +26,7 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
-import { getTerrainEditAccess, setTerrainDataset } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
+import { getTerrainEditAccess, setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
 import { docPath, fetchDoc, filePath, listDocIds, loadIndex, writeContent } from '../shared/contentClient.js';
 import { TerrainBrush } from './terrainBrush.js';
 import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
@@ -45,6 +45,8 @@ import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from 
 let ROADS_DOC = 'terrain_roads_w01_20';
 let ROADS_DOC_PATH = 'data/json/assets/world/terrain/terrain_roads_w01_20.json'; // when the index does not list it yet
 const DEFAULT_WORLD = 'world_main';
+// The tool edits the whole height grid: the terrain loads it from the .r32 (the game streams the chunk files cut from it).
+setTerrainGridSource(true);
 const selection = { world: null, instance: null, terrain: null };
 
 /** The world instance to edit (URL #world=&instance=, default the world's first) and its dataset's documents. */
@@ -723,9 +725,9 @@ async function saveAll(auto = false) {
 				const heights = access.exportHeights();
 				let min = Infinity, max = -Infinity;
 				for (let i = 0; i < heights.length; i++) { if (heights[i] < min) min = heights[i]; if (heights[i] > max) max = heights[i]; }
-				await postAsset(path, new Uint8Array(heights.buffer));
+				await postAsset(path, new Uint8Array(heights.buffer)); // the server also cuts the chunk files again
 				layers.markSaved('heights');
-				const doc = desc.doc;
+				const doc = (await fetchDoc(access.heightsDoc)).doc; // as the chunk export left it (its chunks field)
 				const range = [Math.round(min * 10) / 10, Math.round(max * 10) / 10];
 				if (JSON.stringify(doc.data.range) !== JSON.stringify(range)) {
 					doc.data.range = range;

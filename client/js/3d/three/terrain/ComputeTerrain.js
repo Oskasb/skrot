@@ -1,15 +1,20 @@
 
-import {loadImageAsset} from "../../../application/utils/DataUtils.js";
-import {CanvasTexture, Mesh, Object3D, Texture, Vector3} from "../../../../../libs/three/Three.Core.js";
+import {getConfigs, loadImageAsset} from "../../../application/utils/DataUtils.js";
+import {assetFileUrl} from "../../../application/utils/LoaderUtils.js";
+import {CanvasTexture, Mesh, Object3D, Vector3} from "../../../../../libs/three/Three.Core.js";
 
 import {floor, Fn, If, instancedArray, instanceIndex, max, positionGeometry, positionLocal, time, transformNormalToView, varyingProperty, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
 import {jsonAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {GROUND_TILES, loadGroundAtlas} from "./GroundAtlas.js";
 import {renderConfig} from "../RenderConfig.js";
 import {
-    ATLAS_COLS, ATLAS_ROWS, atlasUv, datasetList, getTerrainInstances, setTerrainDataset, setTerrainDatasets,
-    setTerrainInstances, terrainInstanceExtent, toTerrainLocal, worldToTerrainLocal
+    ATLAS_COLS, ATLAS_ROWS, atlasUv, datasetList, getTerrainInstances, instanceAt, isTerrainGridSource, setDatasetExtents,
+    setTerrainDataset, setTerrainDatasets, setTerrainGridSource, setTerrainInstances, toTerrainLocal, worldToTerrainLocal
 } from "./TerrainInstances.js";
+import {
+    assembleGrid, assignPages, datasetInfoAt, fillPagesFromGrid, layoutPages, loadPagesFromChunks, pageHeightLocal,
+    updatePagesFromGrid, uploadPages
+} from "./TerrainPages.js";
 import {Box3, DynamicDrawUsage, FrontSide, InstancedMesh, OneMinusSrcColorFactor} from "three";
 import {min, normalLocal, texture, uniform, vec2} from "three/tsl";
 import "../../../application/event/evt.js";
@@ -20,10 +25,7 @@ import Color4 from "../../../../../libs/three/renderers/common/Color4.js";
 import {getGroundDataAt} from "./TerrainFunctions.js";
 
 
-let heightCanvas = document.createElement('canvas');
 let groundDataCanvas = document.createElement('canvas');
-let heightmapContext;
-let heightData;
 const terrainParams = {}
 let terrainScale = new Vector3(1, 1, 1);
 terrainParams.tx_width = null;
@@ -32,22 +34,21 @@ terrainParams.unitScale = 1;
 terrainParams.minHeight = 0;
 terrainParams.maxHeight = 1;
 
-let heightArray = null;
-let sourceHeights = null; // stored heights (world - HEIGHT_MIN) from the terrain height grid
+let heightArray = null;    // dataset 0's grid of stored heights (world - HEIGHT_MIN): what the terrain tool edits
 let loadedWorldHeights = null; // the grid as loaded, so saving writes untouched texels back bit for bit
 let groundDataArray = null;
-let width;
-let height;
 let terrainGeometry;
 let terrainMaterial;
 let tilesMaterial;
 let tile32mesh;
 let shadowMesh;
 let terrainMesh;
-let TILE_SIZE = 10; // world:TerrainHeights spacing (m between height texels), set when the heights load
-let TILES_X;
-let TILES_Y;
-let BOUND_VERTS;
+// m between the vertices of the centre tiles: the height spacing of the terrain under the camera (each ring 3x more).
+let VERTEX_SPACING = 10;
+// m: the ground tile textures repeat on this scale, whatever the height spacing of the terrain.
+const GROUND_TEXTURE_UNIT = 10;
+// Per dataset: { id, width, height, spacing, extent } from its world:TerrainHeights descriptor.
+let datasetParams = [];
 
 const GEO_SEGS_XY = 64;
 let SECTIONS_XY;
@@ -56,16 +57,25 @@ const factorR = 0.1;
 const factorG = 1;
 const factorB = 10;
 
-// Height texture encoding (an internal GPU format: the datasets store float metres in .r32 files).
+// Heights: the terrain stores world - HEIGHT_MIN on the CPU (physics, the terrain tool). HEIGHT_DIFF is the range the
+// old RGB height texture held; the ambient occlusion and shoreline below were tuned on its channel steps.
 const HEIGHT_MIN = -200;
 const clrRng = 255;
 const HEIGHT_DIFF = clrRng*factorR+clrRng*factorG+clrRng*factorB
 const HEIGHT_MAX = HEIGHT_DIFF+HEIGHT_MIN;
 
-// A height texel as a multiple of the B channel step (encodeTerrainHeight weights r, g, b by factorR, factorG, factorB).
-function heightSampleSum(s) {
-    return s.r.mul(factorR / factorB).add(s.g.mul(factorG / factorB)).add(s.b);
+/** TSL: a height (m) in units of the old height texture's B channel step (255 * factorB m) above HEIGHT_MIN. */
+function encodedHeight(h) {
+    return h.sub(HEIGHT_MIN).div(clrRng * factorB);
 }
+
+// Ground detail layers repeat every this many metres (900 and 7900 times across the 20 480 m main island).
+const DETAIL_PERIOD = 20480 / 900;
+const CRACKS_PERIOD = 20480 / 7900;
+// Fragment normals: three height lookups this many height samples around the fragment; heights count this share of
+// their metres (the slope the old height texture gave on the 10 m main island, softer than the true one).
+const NORMAL_SHIFT_SAMPLES = 0.35;
+const NORMAL_HEIGHT_SCALE = 0.2625;
 
 
 // Live tile rings: config_render terrainLod (read when the terrain is created).
@@ -84,22 +94,15 @@ const tileIndex = uniform(0)
 const ONE = uniform(1);
 const ZERO = uniform(0);
 const HALF_TILE_SIZE = uniform(GEO_SEGS_XY / 2);
-const MAP_TEXELS_SIDE = uniform(2048); // world:TerrainHeights width, set at load
-const HALF_TEXEL_UV = ONE.div(MAP_TEXELS_SIDE.mul(2)); // half a height texel: heights sample their texel centres
 const worldBox = new Box3();
 const CAMERA_POS = uniform(new Vector3()).setName('CAMERA_POS');
 const camLookPoint = new Vector3();
 const WORLD_BOX_MAX = uniform(worldBox.max).setName('WORLD_BOX_MAX');
 
 
-let heightTx = texture(new Texture());
-// Edit access (tools/terrain): the GPU height buffer and the height texture, kept at module level.
-let terrainHeightBuffer = null;
-let terrainHeightTexture = null;
 // Ground map (biome R, vegetation G, paved B; 2 texels per height texel): image data, context and texture.
 
-const DATASET_TEXELS = uniform(0); // height texels per dataset (side * side)
-let heightViews = [];       // per dataset: its part of heightArray
+let heightViews = [];       // per dataset: its grid of stored heights
 let groundViews = [];       // per dataset: its ground map RGBA bytes
 const instanceLocalPos = new Vector3();
 
@@ -112,10 +115,15 @@ function getWorldBoxMax() {
     return WORLD_BOX_MAX;
 }
 
-/** TSL vec3(u, v, dataset) of a world x / z: the UV within its dataset (at height texel centres) and the dataset. */
+/**
+ * TSL vec3(u, v, dataset) of a world x / z: the UV within its dataset's ground map and the dataset. The map's texels sit
+ * on the height samples' centres (half a sample in), as the height texture's did.
+ */
 function datasetUvAt(worldX, worldZ) {
     const local = worldToTerrainLocal(worldX, worldZ);
-    return vec3(local.x.div(WORLD_BOX_MAX.x.add(TILE_SIZE)).add(HALF_TEXEL_UV), local.y.div(WORLD_BOX_MAX.z.add(TILE_SIZE)).add(HALF_TEXEL_UV), local.z);
+    const info = datasetInfoAt(local.z); // spacing, levels, extent, width
+    const halfTexel = ONE.div(info.w.mul(2));
+    return vec3(local.x.div(info.z).add(halfTexel), local.y.div(info.z).add(halfTexel), local.z);
 }
 
 /** TSL: the atlas UV of a world x / z. */
@@ -128,24 +136,18 @@ function terrainGlobalUv() {
     return atlasUvAt(positionLocal.x, positionLocal.z);
 }
 
-/** vec3(u, v, dataset): the UV within the dataset under the fragment (for tiling layers and normals). */
-function terrainDatasetUv() {
-    return datasetUvAt(positionLocal.x, positionLocal.z);
-}
-
 /**
- * World terrain height (m) at a world x / z, from the height texture (TSL; for shaders that need the ground under
- * them, such as the ocean's water depth). Same mapping as terrainGlobalUv.
+ * World terrain height (m) at a world x / z, from the height pages (TSL; for shaders that need the ground under them,
+ * such as the ocean's water depth). Bilinear between the height samples of the instance there.
  */
 function terrainHeightAtNode(worldX, worldZ) {
-    const s = heightTx.sample(atlasUvAt(worldX, worldZ));
-    // encodeTerrainHeight: stored = 255 * (factorR r + factorG g + factorB b), world = stored + HEIGHT_MIN
-    return heightSampleSum(s).mul(clrRng * factorB).add(HEIGHT_MIN);
+    const local = worldToTerrainLocal(worldX, worldZ);
+    return pageHeightLocal(local.x, local.y, local.z, 0);
 }
 
 function customOceanUv() {
 
-    const tileSize = ZERO.add(TILE_SIZE);
+    const tileSize = ZERO.add(GROUND_TEXTURE_UNIT);
     const tileFraction = tileSize.div(GROUND_TILES).mul(4);
 
     const pxScale = ONE.div(4096).mul(4)
@@ -170,8 +172,7 @@ function customOceanUv() {
 
     const txXy = vec2(posXLoc.div(scalePxInverse).mod(modBy).div(scaleDiv).add(pxScale), posZLoc.div(scalePxInverse).mod(modBy).div(scaleDiv)).div(scaleTile).add(pxScale);
 
-    const heightSample = heightTx.sample(atlasUvAt(posXLoc, posZLoc));
-    const rgbSum = heightSampleSum(heightSample)
+    const rgbSum = encodedHeight(terrainHeightAtNode(posXLoc, posZLoc));
   //  const shoreline =  max(0, min(1, height.pow(4)));
     const shoreline = max(0, floor(rgbSum.mul(99).add(foam)));
 //
@@ -187,7 +188,7 @@ function customOceanUv() {
 }
 function customTerrainUv() {
 
-    const tileSize = ZERO.add(TILE_SIZE);
+    const tileSize = ZERO.add(GROUND_TEXTURE_UNIT);
 
     const scaleFactor = 4;
 
@@ -235,25 +236,16 @@ function customTerrainUv() {
 }
 
 function customTerrainVnormal() {
-    const globalUv = terrainDatasetUv();
-    const ds = globalUv.z;
+    const local = worldToTerrainLocal(positionLocal.x, positionLocal.z);
+    const ds = local.z;
+    const e = datasetInfoAt(ds).x.mul(NORMAL_SHIFT_SAMPLES); // m
+    const h0 = pageHeightLocal(local.x.add(e), local.y.add(e), ds).mul(NORMAL_HEIGHT_SCALE);
+    const h1 = pageHeightLocal(local.x.sub(e), local.y.add(e), ds).mul(NORMAL_HEIGHT_SCALE);
+    const h2 = pageHeightLocal(local.x.add(e), local.y.sub(e), ds).mul(NORMAL_HEIGHT_SCALE);
 
-    const shift = ONE.div(MAP_TEXELS_SIDE).mul(0.35);
-    const shiftScaled = shift.mul(255).mul(0.75);
-    const nmUv0 = vec2(globalUv.x.add(shift), globalUv.y.add(shift));
-    const nmUv1 = vec2(globalUv.x.sub(shift), globalUv.y.add(shift));
-    const nmUv2 = vec2(globalUv.x.add(shift), globalUv.y.sub(shift));
-    const triPoint0 = heightTx.sample(atlasUv(nmUv0.x, nmUv0.y, ds));
-    const triPoint1 = heightTx.sample(atlasUv(nmUv1.x, nmUv1.y, ds));
-    const triPoint2 = heightTx.sample(atlasUv(nmUv2.x, nmUv2.y, ds));
-
-    const rgbSum0 = heightSampleSum(triPoint0)
-    const rgbSum1 = heightSampleSum(triPoint1)
-    const rgbSum2 = heightSampleSum(triPoint2)
-
-    const point0 = vec3( nmUv0.x, rgbSum0.mul(shiftScaled), nmUv0.y);
-    const point1 = vec3( nmUv1.x, rgbSum1.mul(shiftScaled), nmUv1.y);
-    const point2 = vec3( nmUv2.x, rgbSum2.mul(shiftScaled), nmUv2.y);
+    const point0 = vec3(e, h0, e);
+    const point1 = vec3(e.negate(), h1, e);
+    const point2 = vec3(e, h2, e.negate());
 
     const tangent = point2.sub(point0);
     const biTangent = point1.sub(point0);
@@ -271,7 +263,6 @@ class ComputeTerrain {
         let positionBuffer;
         let scaleBuffer;
         let renderer = store.renderer;
-        const scaleFactor = centerSize*TILE_SIZE;
         const gridCenter = uniform(camPos, 'vec3');
         let tileGeo;
 
@@ -328,15 +319,20 @@ class ComputeTerrain {
             let camera = ThreeAPI.getCamera();
             if (camera) {
 
-                camLookPoint.set(0, 0, -(TILE_SIZE*centerSize*0.8));
+                camLookPoint.set(0, 0, -(VERTEX_SPACING*centerSize*0.8));
                 camLookPoint.applyQuaternion(camera.quaternion);
                 camLookPoint.add(camera.position);
 
-                let x= Math.floor(camLookPoint.x / TILE_SIZE) * TILE_SIZE;
-                let z = Math.floor(camLookPoint.z / TILE_SIZE) * TILE_SIZE;
+                // The centre tiles take the height spacing of the terrain under the look point.
+                const under = datasetParams[instanceAt(camLookPoint).dataset] || datasetParams[0];
+                if (under) VERTEX_SPACING = under.spacing;
+                const scaleFactor = centerSize*VERTEX_SPACING;
+
+                let x= Math.floor(camLookPoint.x / VERTEX_SPACING) * VERTEX_SPACING;
+                let z = Math.floor(camLookPoint.z / VERTEX_SPACING) * VERTEX_SPACING;
 
                 dummy.position.set(x, HEIGHT_MIN, z);
-                dummy.scale.set(TILE_SIZE, 1, TILE_SIZE);
+                dummy.scale.set(VERTEX_SPACING, 1, VERTEX_SPACING);
 
 
                 let tileCount = 0;
@@ -360,15 +356,15 @@ class ComputeTerrain {
                         let tileZ = z;
 
                         if (lodScale !== 1) {
-                            tileX = Math.floor(camLookPoint.x / (TILE_SIZE*lodScale)) * (TILE_SIZE*lodScale);
-                            tileZ = Math.floor(camLookPoint.z / (TILE_SIZE*lodScale)) * (TILE_SIZE*lodScale);
+                            tileX = Math.floor(camLookPoint.x / (VERTEX_SPACING*lodScale)) * (VERTEX_SPACING*lodScale);
+                            tileZ = Math.floor(camLookPoint.z / (VERTEX_SPACING*lodScale)) * (VERTEX_SPACING*lodScale);
                         }
 
                         let tx = tileX + scaleFactor*gridOffsets[i][0]*lodScale;
                         let tz = tileZ + scaleFactor*gridOffsets[i][1]*lodScale
 
                         dummy.position.set(tx, HEIGHT_MIN, tz);
-                        dummy.scale.set(TILE_SIZE*lodScale, 1, TILE_SIZE*lodScale);
+                        dummy.scale.set(VERTEX_SPACING*lodScale, 1, VERTEX_SPACING*lodScale);
 
                         let visible = aaBoxTestVisibility(dummy.position, dummy.scale.x*centerSize, HEIGHT_MAX, dummy.scale.z*centerSize)
 
@@ -390,9 +386,9 @@ class ComputeTerrain {
                     }
                 }
 
-                if (camPos.x !== x*TILE_SIZE || camPos.z !== z*TILE_SIZE) {
-                    camPos.x = x*TILE_SIZE;
-                    camPos.z = z*TILE_SIZE;
+                if (camPos.x !== x*VERTEX_SPACING || camPos.z !== z*VERTEX_SPACING) {
+                    camPos.x = x*VERTEX_SPACING;
+                    camPos.z = z*VERTEX_SPACING;
                     CAMERA_POS.value.copy(camPos);
                 }
 
@@ -414,25 +410,15 @@ class ComputeTerrain {
 
         function setupTerrain(tiles32geo) {
 
-            heightTx.value = heightCanvasTx;
-            heightTx.needsUpdate = true;
             terrainTx = texture(terrainCanvasTx);
 
-            BOUND_VERTS = width * height; // one dataset
-            TILES_X = Math.sqrt(BOUND_VERTS) -1;
-            TILES_Y = Math.sqrt(BOUND_VERTS) -1;
-            SECTIONS_XY = TILES_X / GEO_SEGS_XY;
-
-            const CENTER_SIZE = uniform(centerSize);
-            const MAP_BOUNDS = uniform(TILES_X * TILE_SIZE);
-
-            MAP_TEXELS_SIDE.value = TILES_X+1
-            const TOTAL_TEXELS = uniform(BOUND_VERTS);
-
+            // Dataset 0 is the terrain the CPU-side parameters describe (the terrain tool's dataset, the fog scale).
+            const first = datasetParams[0];
+            SECTIONS_XY = (first.width - 1) / GEO_SEGS_XY;
             worldBox.min.set(0, HEIGHT_MIN, 0);
-            worldBox.max.set(MAP_BOUNDS.value, HEIGHT_MAX, MAP_BOUNDS.value);
-            terrainParams.unitScale = TILE_SIZE;
-            terrainParams.tx_width = MAP_TEXELS_SIDE.value;
+            worldBox.max.set((first.width - 1) * first.spacing, HEIGHT_MAX, (first.height - 1) * first.spacing);
+            terrainParams.unitScale = first.spacing;
+            terrainParams.tx_width = first.width;
             terrainParams.groundTxWidth = terrainCanvasTx.image.width / ATLAS_COLS.value; // one ground map
             terrainParams.minHeight = HEIGHT_MIN;
             terrainParams.maxHeight = HEIGHT_MAX;
@@ -484,31 +470,22 @@ class ComputeTerrain {
                     const gridPos = floor(positionGeometry);
                     const localPos = gridPos.mul(scale);
                     const tileCenterPos = positionBuffer.element(instanceIndex);
-                    const localFlip = vec3(localPos.x.mul(1), 0, localPos.z);
-                    const pxWorldX = floor(localFlip.x.div(TILE_SIZE)).add(tileCenterPos.x.div(TILE_SIZE)) // .add(camPos.x))
-                    const pxWorldY = floor(localFlip.z.div(TILE_SIZE)).add(tileCenterPos.z.div(TILE_SIZE)) // .div(1))
-                    // The texel of the terrain instance under the vertex (half a texel in, so a shared edge picks one).
-                    const texelLocal = worldToTerrainLocal(pxWorldX.mul(TILE_SIZE).add(TILE_SIZE * 0.5), pxWorldY.mul(TILE_SIZE).add(TILE_SIZE * 0.5));
-                    const pxX = floor(texelLocal.x.div(TILE_SIZE));
-                    const pxY = floor(texelLocal.y.div(TILE_SIZE));
-                    const texelX = min(MAP_TEXELS_SIDE, max(0, pxX));
-                    const texelY = min(MAP_TEXELS_SIDE, max(0, pxY)).mul(MAP_TEXELS_SIDE); // floor(MAP_TEXELS_SIDE.sub(tileCenterPos.z.div(TEXEL_SIZE)));
-                    const idx = texelY.add(texelX).add(texelLocal.z.mul(DATASET_TEXELS));
-                    const height = heightBuffer.element(idx);
-                    return vec3(localPos.x.add(tileCenterPos.x), height.add(tileCenterPos.y), localPos.z.add(tileCenterPos.z));
+                    const worldX = localPos.x.add(tileCenterPos.x);
+                    const worldZ = localPos.z.add(tileCenterPos.z);
+                    // The terrain instance under the vertex and its height there (pages, bilinear between samples).
+                    const local = worldToTerrainLocal(worldX, worldZ);
+                    return vec3(worldX, pageHeightLocal(local.x, local.y, local.z, 0), worldZ);
                 } )();
 
                 function detailsLayer() {
-                    return detailTx.sample(terrainDatasetUv().xy.mul(900).mod(1))
+                    return detailTx.sample(vec2(positionLocal.x, positionLocal.z).div(DETAIL_PERIOD).mod(1))
                 }
                 function cracksLayer() {
-                    return cracksTx.sample(terrainDatasetUv().xy.mul(7900).mod(1))
+                    return cracksTx.sample(vec2(positionLocal.x, positionLocal.z).div(CRACKS_PERIOD).mod(1))
                 }
 
                 tilesMaterial.aoNode = Fn( () => {
-                    const globalUv = terrainGlobalUv();
-                    const heightSample = heightTx.sample(globalUv);
-                    const rgbSum = heightSampleSum(heightSample)
+                    const rgbSum = encodedHeight(terrainHeightAtNode(positionLocal.x, positionLocal.z));
                     const height = rgbSum.mul(11);
                     const shoreline =  max(0, min(1, height.pow(4)));
 
@@ -540,61 +517,39 @@ class ComputeTerrain {
                 tile32mesh.castShadow = false;
                 tile32mesh.receiveShadow = false;
 
-                heightArray = new Float32Array(sourceHeights);
-                const datasetTexels = width * height;
-                DATASET_TEXELS.value = datasetTexels;
-                heightViews = [];
-                for (let d = 0; d < heightArray.length / datasetTexels; d++) {
-                    heightViews.push(heightArray.subarray(d * datasetTexels, (d + 1) * datasetTexels));
-                }
+                heightArray = heightViews[0];
 
                 let minh = HEIGHT_MAX;
                 let maxh = HEIGHT_MIN;
-
-                for (let i = 0; i < heightArray.length; i++) {
-                    let sourceHeight = sourceHeights[i];
-                    if (sourceHeight < minh) {
-                        minh = sourceHeight;
-                    }
-                    if (sourceHeight > maxh) {
-                        maxh = sourceHeight;
+                for (const view of heightViews) {
+                    for (let i = 0; i < view.length; i++) {
+                        if (view[i] < minh) minh = view[i];
+                        if (view[i] > maxh) maxh = view[i];
                     }
                 }
 
                 let maxProp = (HEIGHT_MAX+HEIGHT_MIN) / maxh
                 console.log("ActualMinMAx", minh, maxh, maxProp);
-           //     AmmoAPI.buildPhysicalTerrain(ammoData, MAP_BOUNDS.value, MAP_BOUNDS.value/2, MAP_BOUNDS.value/2, HEIGHT_MIN, HEIGHT_MAX)
 
-                terrainInstanceExtent.value = MAP_BOUNDS.value + TILE_SIZE;
                 // One static body per terrain instance, with its dataset's heightfield shape (made once per dataset).
                 for (const inst of getTerrainInstances()) {
-                    const data = heightViews[inst.dataset] || heightViews[0];
-                    AmmoAPI.buildPhysicalTerrain(data, MAP_BOUNDS.value, inst.x + MAP_BOUNDS.value/2, inst.z + MAP_BOUNDS.value/2, HEIGHT_MIN, HEIGHT_MAX, maxProp, 'terrain_dataset_' + inst.dataset)
+                    const d = heightViews[inst.dataset] ? inst.dataset : 0;
+                    const side = (datasetParams[d].width - 1) * datasetParams[d].spacing;
+                    AmmoAPI.buildPhysicalTerrain(heightViews[d], side, inst.x + side/2, inst.z + side/2, HEIGHT_MIN, HEIGHT_MAX, maxProp, 'terrain_dataset_' + d)
                 }
-
-
-                const heightBuffer = instancedArray( heightArray ).setName( 'Height' );
-                terrainHeightBuffer = heightBuffer;
 
 
                 function setupShadowTerrain(shadowGeo) {
 
                     let shadowMaterial = new MeshLambertNodeMaterial();
-                    const SHADOW_TILE_SIZE = TILE_SIZE *  (102 / 32)
                     shadowMaterial.positionNode = Fn( () => {
                         const scale = scaleBuffer.element(instanceIndex);
-                        const localPos = positionLocal.mul(scale);
+                        const localPos = floor(positionLocal).mul(scale);
                         const farness = positionLocal.x.abs().add(positionLocal.z.abs()).mul(0.005);
                         const tileCenterPos = positionBuffer.element(instanceIndex);
-                        const pxWorldX = floor(localPos.x.div(TILE_SIZE)).add(tileCenterPos.x.div(TILE_SIZE)) // .add(camPos.x))
-                        const pxWorldY = floor(localPos.z.div(TILE_SIZE)).add(tileCenterPos.z.div(TILE_SIZE)) // .div(1))
-                        const texelLocal = worldToTerrainLocal(pxWorldX.mul(TILE_SIZE).add(TILE_SIZE * 0.5), pxWorldY.mul(TILE_SIZE).add(TILE_SIZE * 0.5));
-                        const pxX = floor(texelLocal.x.div(TILE_SIZE));
-                        const pxY = floor(texelLocal.y.div(TILE_SIZE));
-                        const texelX = min(MAP_TEXELS_SIDE, max(0, pxX));
-                        const texelY = min(MAP_TEXELS_SIDE, max(0, pxY)).mul(MAP_TEXELS_SIDE); // floor(MAP_TEXELS_SIDE.sub(tileCenterPos.z.div(TEXEL_SIZE)));
-                        const idx = texelY.add(texelX).add(texelLocal.z.mul(DATASET_TEXELS));
-                        const height = heightBuffer.element(idx).add(0.05);
+                        const local = worldToTerrainLocal(localPos.x.add(tileCenterPos.x), localPos.z.add(tileCenterPos.z));
+                        // The mesh sits at the centre tile's y (HEIGHT_MIN): heights relative to that.
+                        const height = pageHeightLocal(local.x, local.y, local.z, 0).sub(HEIGHT_MIN).add(0.05);
                         return vec3(floor(positionLocal.x), height.add(farness), floor(positionLocal.z));
                     } )();
 
@@ -644,56 +599,96 @@ class ComputeTerrain {
 
         }
 
-        let heightCanvasTx;
         let terrainCanvasTx;
-
         let terrainDetailTx;
         let terrainCracksTx;
 
+        // Heights: each dataset's world:TerrainHeights descriptor, then its heights into the page pool (TerrainPages):
+        // from its chunk files where the descriptor has them, else (and in the terrain tool, which edits the grid) from
+        // the whole .r32 grid, cut into pages here. The CPU keeps each dataset's full grid of stored heights
+        // (world - HEIGHT_MIN) for terrainAt and the physics heightfields. Then the ground maps.
+        function loadHeights() {
+            const list = datasetList();
+            const descs = [];
+            let pending = list.length;
+            list.forEach(function(entry, d) {
+                let descDone = false;
+                jsonAsset(entry.heights, function(desc) {
+                    if (descDone) return; // jsonAsset calls again when the doc changes on disk
+                    descDone = true;
+                    descs[d] = desc;
+                    if (--pending === 0) descriptorsLoaded(list, descs);
+                });
+            });
+        }
 
-        // Heights: world:TerrainHeights -> raw little-endian Float32 world heights (m). The GPU height texture
-        // (normals, ambient occlusion, ocean shoreline) keeps the RGB encoding its shaders decode; it is built here.
-        // Every dataset: [{ desc, world: Float32Array, groundImg }]. All must match the first dataset's size; one that
-        // does not is loaded as open sea (with an error).
-        function heightsLoaded(loaded) {
-            const count = loaded.length;
-            width = loaded[0].desc.width;
-            height = loaded[0].desc.height;
-            TILE_SIZE = loaded[0].desc.spacing || TILE_SIZE;
+        function descriptorsLoaded(list, descs) {
+            datasetParams = descs.map(function(desc) {
+                const spacing = desc.spacing || 10;
+                if (desc.width !== desc.height) console.warn("Terrain heights:", desc.id, "is not square; its physics heightfield will be wrong");
+                return { id: desc.id, width: desc.width, height: desc.height, spacing, extent: desc.width * spacing };
+            });
+            layoutPages(datasetParams);
+            setDatasetExtents(datasetParams.map((p) => p.extent));
+            const assigned = assignPages();
+            heightViews = [];
+            loadedWorldHeights = null;
+            let pending = descs.length;
+            function datasetDone() {
+                if (--pending > 0) return;
+                uploadPages();
+                loadGrounds(list);
+            }
+            descs.forEach(function(desc, d) {
+                const url = desc.chunks && !isTerrainGridSource() ? heightFileUrl(desc.heights) : null;
+                if (url) {
+                    loadPagesFromChunks(assigned, d, url, function() {
+                        heightViews[d] = assembleGrid(d, HEIGHT_MIN);
+                        datasetDone();
+                    });
+                    return;
+                }
+                loadAsset(desc.heights, 'r32', function(buffer) {
+                    const p = datasetParams[d];
+                    const world = new Float32Array(buffer);
+                    const texels = p.width * p.height;
+                    const fits = world.length === texels;
+                    if (!fits) {
+                        console.error("Terrain heights:", desc.id, "has", world.length, "values, not", p.width, "x", p.height, "- loaded as sea");
+                    }
+                    const stored = new Float32Array(texels);
+                    for (let i = 0; i < texels; i++) {
+                        stored[i] = (fits ? (world[i] || 0) : 0) - HEIGHT_MIN;
+                    }
+                    if (d === 0 && fits) loadedWorldHeights = world;
+                    heightViews[d] = stored;
+                    fillPagesFromGrid(assigned, d, stored, HEIGHT_MIN);
+                    datasetDone();
+                });
+            });
+        }
+
+        // Ground maps: an atlas laid out by dataset (each map drawn at the first map's size).
+        function loadGrounds(list) {
+            const images = [];
+            let pending = list.length;
+            list.forEach(function(entry, d) {
+                loadImageAsset(entry.ground, function(img) {
+                    if (images[d]) return;
+                    images[d] = img;
+                    if (--pending === 0) groundsLoaded(images);
+                });
+            });
+        }
+
+        function groundsLoaded(images) {
+            const count = images.length;
             const cols = Math.ceil(Math.sqrt(count));
             const rows = Math.ceil(count / cols);
             ATLAS_COLS.value = cols;
             ATLAS_ROWS.value = rows;
-            loadedWorldHeights = loaded[0].world;
-            const texels = width * height;
-            sourceHeights = new Float32Array(texels * count);
-            heightCanvas.width = width * cols;
-            heightCanvas.height = height * rows;
-            heightmapContext = heightCanvas.getContext('2d', { willReadFrequently: true } )
-            for (let d = 0; d < count; d++) {
-                const { desc, world } = loaded[d];
-                const fits = desc.width === width && desc.height === height && (desc.spacing || TILE_SIZE) === TILE_SIZE && world.length === texels;
-                if (!fits) {
-                    console.error("Terrain heights: dataset", desc.id, "is", desc.width, "x", desc.height, "spacing", desc.spacing, "(", world.length, "values ), not", width, "x", height, "spacing", TILE_SIZE, "- loaded as sea");
-                }
-                const image = heightmapContext.createImageData(width, height);
-                for (let i = 0; i < texels; i++) {
-                    const stored = (fits ? (world[i] || 0) : 0) - HEIGHT_MIN;
-                    sourceHeights[d * texels + i] = stored;
-                    writeHeightTexel(image.data, i * 4, stored);
-                }
-                heightmapContext.putImageData(image, (d % cols) * width, Math.floor(d / cols) * height);
-            }
-            heightData = heightmapContext.getImageData(0, 0, heightCanvas.width, heightCanvas.height).data;
 
-            let tx = new CanvasTexture(heightCanvas);
-            heightCanvasTx = tx;
-            terrainHeightTexture = tx;
-            tx.generateMipmaps = false;
-            tx.flipY = false;
-
-            // Ground maps: an atlas laid out as the heights (each map drawn at the first map's size).
-            const first = loaded[0].groundImg;
+            const first = images[0];
             const gdwidth = first.width;
             const gdheight = first.height;
             groundDataCanvas.width = gdwidth * cols;
@@ -702,7 +697,7 @@ class ComputeTerrain {
             groundViews = [];
             for (let d = 0; d < count; d++) {
                 const x = (d % cols) * gdwidth, z = Math.floor(d / cols) * gdheight;
-                gdContext.drawImage(loaded[d].groundImg, x, z, gdwidth, gdheight);
+                gdContext.drawImage(images[d], x, z, gdwidth, gdheight);
             }
             groundContext = gdContext;
             groundImageData = gdContext.getImageData(0, 0, groundDataCanvas.width, groundDataCanvas.height);
@@ -719,36 +714,13 @@ class ComputeTerrain {
             gtx.flipY = false;
 
             loadAsset('unit_grid_64', 'glb', setupTerrain)
-            console.log("Heightmap image", tx, heightData);
-
         }
 
 
         function cracksLoaded(img) {
             terrainCracksTx = new CanvasTexture(img);
         //    terrainCracksTx.generateMipmaps = false;
-            // Each dataset in turn: its height descriptor, height grid and ground map.
-            const list = datasetList();
-            const loaded = [];
-            function loadNext() {
-                if (loaded.length === list.length) {
-                    heightsLoaded(loaded);
-                    return;
-                }
-                const entry = list[loaded.length];
-                let descDone = false;
-                jsonAsset(entry.heights, function(desc) {
-                    if (descDone) return; // jsonAsset calls again when the doc changes on disk
-                    descDone = true;
-                    loadAsset(desc.heights, 'r32', function(buffer) {
-                        loadImageAsset(entry.ground, function(img) {
-                            loaded.push({ desc, world: new Float32Array(buffer), groundImg: img });
-                            loadNext();
-                        });
-                    });
-                });
-            }
-            loadNext();
+            loadHeights();
         }
 
         function detailLoaded(img) {
@@ -765,6 +737,13 @@ class ComputeTerrain {
 }
 
 
+/** Full URL of a height grid file (.r32) from the content index; its chunk folder sits next to it. */
+function heightFileUrl(heightsId) {
+    const files = getConfigs().files['r32'];
+    const cfg = files && files[heightsId];
+    return cfg ? assetFileUrl(cfg.url) : null;
+}
+
 /** The CPU height array: of one dataset when given its index, else of all of them (one dataset: the same). */
 function getHeightmapData(dataset) {
     if (dataset !== undefined && heightViews[dataset]) {
@@ -779,76 +758,23 @@ function getGroundDataArray() {
 
 // ---------------------------------------------------------------------------------------------- editing
 //
-// The heightmap image stores a height per texel as R * factorR + G * factorG + B * factorB (0 .. 2805.5); the world
-// height is that plus HEIGHT_MIN. A texel at column x, row z sits at world (x, z) * TILE_SIZE, index z * side + x.
-// heightArray (CPU, terrainAt), the GPU height buffer (vertex positions) and the height texture (normals, ambient
-// occlusion, ocean shoreline) all hold it; an edit changes heightArray and commits a region to the other two.
-
-/** RGB bytes for a stored height (0.1 precision), as the heightmap image encodes it. */
-function encodeTerrainHeight(height, out) {
-    let h = Math.min(HEIGHT_DIFF, Math.max(0, height));
-    let b = Math.min(255, Math.floor(h / factorB));
-    h -= b * factorB;
-    let g = Math.min(255, Math.floor(h / factorG));
-    h -= g * factorG;
-    let r = Math.min(255, Math.round(h / factorR));
-    out[0] = r;
-    out[1] = g;
-    out[2] = b;
-    return out;
-}
-
-const encoded = [0, 0, 0];
-
-/** Encode a stored height into RGBA bytes at data[offset] (alpha 255). */
-function writeHeightTexel(data, offset, height) {
-    encodeTerrainHeight(height, encoded);
-    data[offset] = encoded[0];
-    data[offset + 1] = encoded[1];
-    data[offset + 2] = encoded[2];
-    data[offset + 3] = 255;
-}
+// heightArray holds dataset 0's stored heights (world - HEIGHT_MIN), texel (x, z) at local (x, z) * spacing, index
+// z * side + x. terrainAt and physics read it; the terrain draws from the height pages. An edit changes heightArray and
+// commits a region: the pages that read it are cut again from the grid.
 
 /**
- * Commit heightArray changes in the texel rectangle [x0..x1] x [z0..z1] to the GPU height buffer and the height
- * texture. The texture upload is the whole image (about 16 MB for 2048 x 2048), so a caller painting every frame
- * can pass uploadTexture = false and upload with a later call. Returns false if the terrain has not loaded.
+ * Commit heightArray changes in the texel rectangle [x0..x1] x [z0..z1] to the height pages (only the pages that read
+ * those texels are cut again and uploaded). Returns false if the terrain has not loaded.
  */
-function commitTerrainHeights(x0, z0, x1, z1, uploadTexture = true) {
-    if (heightArray === null || terrainHeightBuffer === null) {
+function commitTerrainHeights(x0, z0, x1, z1) {
+    if (heightArray === null || !tile32mesh) {
         return false;
     }
     const side = terrainParams.tx_width;
     x0 = Math.max(0, Math.floor(x0)); z0 = Math.max(0, Math.floor(z0));
     x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(side - 1, Math.ceil(z1));
-    if (x1 < x0 || z1 < z0) {
-        return true;
-    }
-
-    // GPU buffer: the rows touched (one contiguous range).
-    const attribute = terrainHeightBuffer.value;
-    if (typeof attribute.addUpdateRange === 'function') {
-        attribute.addUpdateRange(z0 * side, (z1 - z0 + 1) * side);
-    }
-    attribute.needsUpdate = true;
-
-    // Height texture: re-encode the rectangle into the image pixels.
-    const w = x1 - x0 + 1;
-    const h = z1 - z0 + 1;
-    const region = heightmapContext.createImageData(w, h);
-    for (let z = z0; z <= z1; z++) {
-        for (let x = x0; x <= x1; x++) {
-            const i = z * side + x;
-            writeHeightTexel(region.data, ((z - z0) * w + (x - x0)) * 4, heightArray[i]);
-            writeHeightTexel(heightData, i * 4, heightArray[i]);
-        }
-    }
-    heightmapContext.putImageData(region, x0, z0);
-    if (terrainHeightTexture.image !== heightCanvas) {
-        terrainHeightTexture.image = heightCanvas;
-    }
-    if (uploadTexture) {
-        terrainHeightTexture.needsUpdate = true;
+    if (x1 >= x0 && z1 >= z0) {
+        updatePagesFromGrid(0, heightArray, HEIGHT_MIN, x0, z0, x1, z1);
     }
     return true;
 }
@@ -900,7 +826,7 @@ function commitGroundData(x0, z0, x1, z1, uploadTexture = true) {
 
 /** What a terrain editor needs, or null before the terrain has loaded. */
 function getTerrainEditAccess() {
-    if (heightArray === null || terrainHeightBuffer === null) {
+    if (heightArray === null || !tile32mesh) {
         return null;
     }
     return {
@@ -937,7 +863,9 @@ function terrainAt(pos, normalStore) {
         return pos.y;
     }
     const dataset = toTerrainLocal(pos, instanceLocalPos);
-    return TerrainFunctions.getHeightAt(instanceLocalPos, heightViews[dataset] || heightArray, terrainParams.unitScale, terrainParams.tx_width, terrainParams.tx_width - 1, normalStore, terrainScale, worldBox.min);
+    const d = heightViews[dataset] ? dataset : 0;
+    const p = datasetParams[d];
+    return TerrainFunctions.getHeightAt(instanceLocalPos, heightViews[d], p.spacing, p.width, p.width - 1, normalStore, terrainScale, worldBox.min);
 }
 
 function groundAt(pos, dataStore) {
@@ -950,11 +878,13 @@ function groundAt(pos, dataStore) {
     }
     // Read the texel the terrain shader shows at pos: it samples ground texel i over [(i - 1), i] * texelSize (see
     // terrainGlobalUv), one texel on from floor(x / texelSize), which getGroundDataAt reads.
-    const texelSize = terrainParams.unitScale * terrainParams.tx_width / terrainParams.groundTxWidth;
     const dataset = toTerrainLocal(pos, instanceLocalPos);
-    groundLookupPos.set(instanceLocalPos.x + texelSize, pos.y, instanceLocalPos.z + texelSize);
+    const d = groundViews[dataset] && datasetParams[dataset] ? dataset : 0;
+    const p = datasetParams[d];
     const groundWidth = terrainParams.groundTxWidth;
-    TerrainFunctions.getGroundDataAt(groundLookupPos, groundViews[dataset] || groundDataArray, terrainParams.unitScale, groundWidth, groundWidth - 1, dataStore, groundWidth / terrainParams.tx_width);
+    const texelSize = p.spacing * p.width / groundWidth;
+    groundLookupPos.set(instanceLocalPos.x + texelSize, pos.y, instanceLocalPos.z + texelSize);
+    TerrainFunctions.getGroundDataAt(groundLookupPos, groundViews[d], p.spacing, groundWidth, groundWidth - 1, dataStore, groundWidth / p.width);
     return dataStore;
 }
 
@@ -970,7 +900,7 @@ export {
     getTerrainInstances,
     commitTerrainHeights,
     exportTerrainHeights,
-    encodeTerrainHeight,
+    setTerrainGridSource,
     getWorldBoxMax,
     customTerrainUv,
     customOceanUv,

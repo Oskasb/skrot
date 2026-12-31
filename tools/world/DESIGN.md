@@ -70,3 +70,124 @@ What assumes one terrain at (0, 0) today, and the change each needs:
 8. **Terrain tool**: edits one dataset at a time, chosen from the world (it already works in local coordinates once its
    hard-coded `terrain_roads_w01_20` / `terrain_heights_w01_20` names come from the selected world:Terrain).
 9. **Scenarios** keep global positions; `"terrain": true` becomes the world to load.
+
+## Scale per terrain and streaming
+
+Status: steps 1 and 2 are done (chunk export, height pages, scale per terrain). Steps 3 to 6 are not started.
+
+What was built, and where it differs from the proposal below:
+
+- `client/js/3d/three/terrain/TerrainChunks.js`: the pure layout, cut, chunk file format and CPU lookup. Node and the
+  client share it.
+- `tools/content/terrainChunks.js` with `npm run gen:terrain-chunks` (`--check` reports stale chunks). Saving an
+  `.r32` under data/assets through the content API regenerates its chunks; only changed chunks are rewritten.
+- Chunks are one file each (`<heights>.chunks/<level>_<x>_<z>.hchunk`), not packs. The server has no Range
+  support, and per-chunk files keep git diffs to the edited chunks.
+- `TerrainPages.js`: a fixed pool of `config_render terrainLod.pagePool` pages (default 768, 53 MB). It loads the
+  coarsest level of every dataset first, then finer levels while pages are left. A chunk that does not fit shows the
+  coarsest level, with a warning.
+- The terrain tool still loads the whole `.r32` (`setTerrainGridSource(true)`) and cuts pages from it, so edits
+  and saves stay exact. A stroke re-cuts only the pages that read the edited texels.
+- The CPU still keeps a full grid per dataset, rebuilt from the level 0 chunks, for terrainAt and physics. Steps 3
+  and 5 remove it.
+- Ground maps are still the 2 x 2 atlas until step 4, so a world still holds at most 4 datasets.
+- Physics heightfields assume square grids (a warning says so).
+
+
+Goal: each terrain picks its own resolution (a large low-resolution terrain, a small high-resolution one) from data,
+and the world streams in chunks so memory and bandwidth stay bounded however many terrains it has.
+
+### What locks the scale today
+
+`world:TerrainHeights` already has `width`, `height` and `spacing` per dataset. The runtime ignores them after the
+first dataset:
+
+- `ComputeTerrain.heightsLoaded` takes `TILE_SIZE`, `width` and `height` from dataset 0. Any dataset that differs is
+  loaded as sea (with an error).
+- The height and ground textures are a 2 x 2 atlas of equal tiles (`atlasUv`). One `MAP_TEXELS_SIDE` and
+  `DATASET_TEXELS` serve every dataset, and `terrainInstanceExtent` is one uniform for all instances.
+- The tile vertex shader snaps to a `TILE_SIZE` grid and reads exactly one texel (`heightBuffer[z * side + x]`), so
+  vertex spacing equals height spacing.
+- The ground map is fixed at 2 texels per height texel. The UV maths hard-codes `1/4096`.
+- The CPU queries (`terrainAt` and `groundAt`) use one global `terrainParams.unitScale` and `tx_width`.
+- `MAP_REFERENCE_SIZE` (20 480 m) sets the zoom scale of the minimap and world map.
+
+### What a terrain costs today (one 2048^2 / 4096^2 dataset, all loaded at start)
+
+| copy | size |
+|---|---|
+| `.r32` download, Float32 source, height array, GPU height buffer | 4 x 16 MB |
+| RGB-encoded height canvas, its ImageData, GPU height texture | 3 x 16 MB |
+| ground PNG download (9.6 MB), decoded canvas, ImageData, GPU texture | 3 x 64 MB |
+| Ammo heightfield copy | 16 MB |
+| world map PNG | 32 MB |
+
+That is roughly 350 MB per dataset, and it grows linearly with the number of datasets. There is also a hard limit of
+4 datasets, from the 8192-texel atlas.
+
+### Proposal: chunk pyramid + page pool
+
+**Data (offline, a pipeline step).** The `.r32` grid and the ground PNG stay the editable source. They are what the
+terrain tool edits. An export step cuts each dataset into a quadtree pyramid of fixed-size chunks:
+
+- **Height chunks:** 128 x 128 texels, plus a 1-texel border so bilinear filtering and normals need no neighbour.
+  Stored as 16-bit, scaled to the chunk's min and max, which gives centimetre steps. About 33 KB raw per chunk.
+- **Levels:** level 0 is the full resolution. Each coarser level halves the resolution, down to one chunk for the
+  whole terrain. A 2048^2 grid gives 16^2 + 8^2 + 4^2 + 2^2 + 1 = 341 chunks.
+- **Ground chunks:** 256 x 256 per level-0 height chunk (the same 2:1 ratio), with the same pyramid.
+- **Map image:** the same pyramid, or the coarsest ground level plus a palette.
+- **Descriptor:** `world:TerrainHeights` gets `chunks: { size, levels, format, path }`. Width, height and spacing stay
+  per dataset, and that is the scale control. `spacing: 40` with 2048^2 is an 82 km low-res terrain; `spacing: 2.5`
+  with 1024^2 is a 2.5 km high-res one. No instance-level scale: roads, runways and sites are authored in the
+  terrain's local metres, so the scale belongs to the dataset.
+
+**Runtime.**
+
+- **Page pool.** A fixed GPU pool of pages, for example 256 height pages of 130^2 floats (about 17 MB) and a ground
+  texture array of 256 x 256^2 layers (64 MB, or fewer layers). The atlas goes away, so datasets of any size and
+  spacing coexist, and the 4-dataset limit goes with it.
+- **Page table.** A small storage buffer, per terrain instance per level, maps chunk to page slot. A missing chunk
+  falls back to the nearest resident coarser level, so there are never holes, only blur until the chunk arrives.
+- **Instance data.** Per instance: `origin`, `extent`, `spacing`, the base of its page table and its level count.
+  `worldToTerrainLocal` uses each instance's own extent.
+- **Vertex heights.** The tiles sample heights bilinearly at the vertex's world position in that terrain's page,
+  instead of reading one texel. Vertex density then no longer has to equal data density. Ring 0 uses the spacing of
+  the terrain under the camera. Coarser terrains are oversampled, which is harmless.
+- **Shading.** Normals, AO, the shoreline and the ocean depth read the same pages. The RGB-encoded height canvas goes
+  away.
+- **Streaming policy:**
+  - The coarsest one or two levels of every terrain in the world are always resident. That is a few hundred KB per
+    terrain, so the whole archipelago is visible from the first frame.
+  - Around the camera, chunks are requested by distance. The level is chosen so that texels per pixel stay about 1.
+    The rings follow the existing tile LOD layers.
+  - Loads go through a small concurrent fetch queue. Eviction is least recently used.
+- **CPU queries.** `terrainAt` and `groundAt` read CPU copies of the resident chunks (finest resident level). Only
+  the chunks near the camera and the active pieces are kept.
+- **Physics.** A heightfield per level-0 chunk (130^2), created around the active pieces through the existing
+  `PhysicsLodGrid` and dropped when they leave. This replaces one 2048^2 heightfield per instance.
+
+**Budget.** It is fixed by the pool size, not by the world: about 100 MB on the GPU and a similar amount on the CPU,
+for any number of terrains. Startup downloads the coarse levels plus the ring around the spawn point, a few MB,
+instead of about 60 MB per dataset.
+
+**Seams.** Terrains in an archipelago are separated by sea, so neighbouring terrains of different spacing never share
+an edge. Within one terrain, chunk borders share the border texel, and coarse fallbacks only blur. Touching terrains
+of different spacing would need skirts; that is left out unless wanted.
+
+### Order of work
+
+1. **Exporter.** A node script cuts `.r32` and the ground PNG into the chunk pyramid. Add the descriptor field and
+   the schema change. The terrain tool runs it on save.
+2. **Height pages.** Page pool, page table and per-instance uniforms. The tiles, normals, AO and ocean switch from
+   the atlas to bilinear page lookups. Load all levels at first (no eviction) so this step only changes the lookup.
+   **Per-terrain scale works after this step.**
+3. **Streaming.** Distance-based requests, the fetch queue and LRU eviction. The coarse levels are always resident.
+4. **Ground pages.** The same treatment for the ground map. The `1/4096` constants go.
+5. **Physics chunks** via `PhysicsLodGrid`. CPU queries read resident chunks.
+6. **Maps.** The minimap and world map take their extent from the world bounds and use the map tiles.
+   `MAP_REFERENCE_SIZE` becomes a zoom constant only.
+
+A shortcut exists if scale is needed before streaming: in the current design, give each dataset its own offset, side
+and spacing in the flat height buffer, sample bilinearly, and resample the ground maps to one size at load. That is
+about a third of step 2's work, but memory stays at about 350 MB per dataset, and the shortcut is thrown away when
+pages land.
