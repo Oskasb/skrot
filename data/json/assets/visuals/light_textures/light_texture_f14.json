@@ -28,7 +28,11 @@
       {"lamp": "engine_r", "engine": "ENGINE_R", "flicker": 0.12},
       {"lamp": "hot_trig", "dynamic": "DYNAMIC_CANNON", "flicker": 0.3},
       {"lamp": "seam_lock", "dynamic": "DYNAMIC_MISSILE"},
-      {"lamp": "msl_prep_on", "dynamic": "DYNAMIC_TARGET_SELECT"}
+      {"lamp": "msl_prep_on", "dynamic": "DYNAMIC_TARGET_SELECT"},
+      {"lamp": "aoa_ind_top", "landing": "high"},
+      {"lamp": "aoa_ind_mid", "landing": "on"},
+      {"lamp": "aoa_ind_low", "landing": "low"},
+      {"lamp": "wave_off", "landing": "wave_off"}
     ],
     "lamps": [
       {"id": "formation", "rect": [44, 286, 39, 12]},

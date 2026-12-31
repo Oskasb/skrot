@@ -9,7 +9,8 @@
 //   - the optical landing aid (LandingAid.js) lights the cell of its ball that the landing pilot should see, or
 //     the camera while nobody lands (getLandingEye)
 //   - drivers: lamps following the vehicle's state, the current value of a control dynamic (gear, doors, brakes)
-//     or an engine's lamp level from its envelope (dry power, afterburner stages), times gain plus bias, with optional flicker; a lamp lit by several sources shows the brightest
+//     an engine's lamp level from its envelope (dry power, afterburner stages) or the ball of the carrier landed on
+//     (LandingView.js), times gain plus bias, with optional flicker; a lamp lit by several sources shows the brightest
 //   - lamp overrides (a lamp test, a tool toggling a lamp) win over the systems and drivers
 //   - the screens are drawn while the camera is near enough to see them (SCREEN_DISTANCE)
 //   - flight values for the screens come from the piece's body: pitch, roll, heading, altitude, speed, climb, aoa
@@ -23,6 +24,7 @@ import { getBodyVelocity } from '../../application/utils/PhysicsUtils.js';
 import { MATH } from '../../application/MATH.js';
 import { LightTexture } from '../../3d/three/textures/LightTexture.js';
 import { LandingAid } from './LandingAid.js';
+import { landingLamp, landingView } from './LandingView.js';
 import {once} from "../../application/utils/ObjectUtils.js";
 
 const SCREEN_DISTANCE = 150; // metres
@@ -31,8 +33,7 @@ const invQuat = new Quaternion();
 
 /**
  * Lamps are small: far away they would shrink below a pixel. From their group's hold distance on they keep the size
- * they have there on the screen (at most "max" times their real size), each around its own middle or, with "together",
- * around the middle of all lamps with that name, so that a landing aid stays readable as a whole.
+ * they have there on the screen (at most "max" times their real size), each around its own middle.
  *
  * Returns a copy of the geometry with the lamp's middle and its hold per vertex. The lamp of a vertex is the one whose
  * rectangle its UV is in.
@@ -42,7 +43,7 @@ function holdGeometry(source, config, groups) {
 	const uv = geometry.attributes.uv, position = geometry.attributes.position;
 	const holdOf = new Map();
 	for (const group of groups) if (group.hold) for (const lamp of group.lamps) holdOf.set(lamp.id, group.hold);
-	const boxes = new Map(); // lamp id or "together" name -> [min, max] in the mesh's own axes
+	const boxes = new Map(); // lamp id -> [min, max] in the mesh's own axes
 	const keys = new Array(uv.count).fill(null);
 	const p = new Vector3();
 	for (let i = 0; i < uv.count; i++) {
@@ -50,7 +51,7 @@ function holdGeometry(source, config, groups) {
 		const lamp = config.lamps.find(({ rect }) => x >= rect[0] && y >= rect[1] && x < rect[0] + rect[2] && y < rect[1] + rect[3]);
 		const hold = lamp && holdOf.get(lamp.id);
 		if (!hold) continue;
-		const key = hold.together ? `together:${hold.together}` : lamp.id;
+		const key = lamp.id;
 		keys[i] = { key, hold };
 		p.fromBufferAttribute(position, i);
 		if (!boxes.has(key)) boxes.set(key, [p.clone(), p.clone()]);
@@ -110,6 +111,7 @@ class PieceLightTexture {
 		if (this.closed) return;
 		this.config = { ...config, id: config.id || this.id };
 		this.setupGroups();
+		this.landingDrivers = (config.drivers || []).some((driver) => driver.landing);
 		let pending = 1 + (config.systems || []).length;
 		const done = () => { if (--pending === 0) this.start(); };
 
@@ -276,6 +278,12 @@ class PieceLightTexture {
 		this.overrides.clear();
 	}
 
+	/** What a lamp driver follows, or null while it is missing. */
+	readDriver(driver) {
+		if (driver.landing) return landingLamp(this.piece, driver.landing, this.landing);
+		return driver.engine ? this.readEngine(driver.engine) : this.readDynamic(driver.dynamic);
+	}
+
 	/** Lamp level of an engine of the piece (its envelope state), or null while it is missing. */
 	readEngine(point) {
 		const engine = this.piece.propulsion && this.piece.propulsion[point];
@@ -328,8 +336,9 @@ class PieceLightTexture {
 			if (system.feedback) target.set(system.feedback.id, MATH.clamp(system.master * (system.feedback.gain ?? 1), 0, 1));
 		}
 		this.updateGroups(time, target);
+		if (this.landingDrivers) this.landing = landingView(this.piece, this.landing);
 		for (const driver of this.config.drivers || []) {
-			const value = driver.engine ? this.readEngine(driver.engine) : this.readDynamic(driver.dynamic);
+			const value = this.readDriver(driver);
 			if (value === null) continue;
 			let lit = MATH.clamp(value * (driver.gain ?? 1) + (driver.bias ?? 0), 0, 1);
 			if (driver.flicker) lit *= 1 - driver.flicker * Math.random();

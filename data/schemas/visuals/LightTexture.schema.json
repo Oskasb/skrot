@@ -35,19 +35,20 @@
         },
         "drivers": {
           "type": "array",
-          "description": "Lamps that follow the vehicle's state: the current value of a control dynamic (gear, doors, brakes; 0..1 as animated) or an engine's lamp level from its envelope (dry power, afterburner stages), times gain plus bias, clamped to 0..1. A lamp driven by several sources (systems, drivers) shows the brightest.",
+          "description": "Lamps that follow the vehicle's state: the current value of a control dynamic (gear, doors, brakes; 0..1 as animated) or an engine's lamp level from its envelope (dry power, afterburner stages) or the ball of the carrier landed on, times gain plus bias, clamped to 0..1. A lamp driven by several sources (systems, drivers) shows the brightest.",
           "items": {
             "type": "object",
             "properties": {
               "lamp": {"type": "string", "description": "Lamp id."},
               "dynamic": {"type": "string", "pattern": "^DYNAMIC_", "description": "Control dynamic of the vehicle, e.g. DYNAMIC_GEAR_R."},
               "engine": {"type": "string", "description": "Propulsion point of the vehicle, e.g. ENGINE_L: the lamp follows the engine state's light level."},
+              "landing": {"enum": ["high", "on", "low", "wave_off"], "description": "With the hook down: where the ball of the carrier's landing aid is for the pilot (two lamps together in between), or flashing during a wave-off."},
               "gain": {"type": "number", "default": 1},
               "bias": {"type": "number", "default": 0},
               "flicker": {"type": "number", "minimum": 0, "maximum": 1, "default": 0, "description": "Random dimming each frame, as a share of the brightness (flames)."}
             },
             "required": ["lamp"],
-            "oneOf": [{"required": ["dynamic"]}, {"required": ["engine"]}],
+            "oneOf": [{"required": ["dynamic"]}, {"required": ["engine"]}, {"required": ["landing"]}],
             "additionalProperties": false
           }
         },
@@ -78,8 +79,7 @@
                 "description": "Lamps farther away than distance (metres) keep the size on the screen they have there, up to max times their real size.",
                 "properties": {
                   "distance": {"type": "number", "exclusiveMinimum": 0},
-                  "max": {"type": "number", "minimum": 1},
-                  "together": {"type": "string", "description": "Lamps of all groups with this name grow around their common middle, so the pattern stays readable."}
+                  "max": {"type": "number", "minimum": 1}
                 },
                 "required": ["distance", "max"],
                 "additionalProperties": false

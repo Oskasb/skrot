@@ -6,6 +6,7 @@ import {getAssetBoneByName} from "../../application/utils/AssetUtils.js";
 import {bodyTransformToObj3d} from "../../application/utils/PhysicsUtils.js";
 import {velocityAt} from "../../application/physics/MovingGroundWheels.js";
 import {activePieces} from "./ActivePieces.js";
+import {DECK_LIFT, hookIsDown} from "./LandingView.js";
 
 // The arresting wires of a carrier (vehicles:ArrestingGear, named by the piece's "arrestingGear"). An aircraft with a
 // HOOK_TIP point and a DYNAMIC_HOOK catches a wire when the tip of its lowered hook comes over it low enough, on the
@@ -17,8 +18,6 @@ import {activePieces} from "./ActivePieces.js";
 
 const HOOK_POINT = 'HOOK_TIP';
 const HOOK_DYNAMIC = 'DYNAMIC_HOOK';
-const DECK_LIFT = 'DECK';        // the deck's part in the hook dynamic, beside the lever's
-const HOOK_DOWN = 0.5;          // of the pilot's lever, from which the hook can catch and below which it lets go
 const NEAR = 400;               // m from the ship, where hooks are followed
 const MAX_BRAKING = 45;         // m/s2
 const TAKE_UP = 5;              // m of run-out until it brakes fully
@@ -119,7 +118,7 @@ class ArrestingGear {
         }
 
         function isDown(hook) {
-            return hook.dynamic.call.getContributionWithout(DECK_LIFT) > HOOK_DOWN;
+            return hookIsDown(hook.piece);
         }
 
         /** The hook does not go through the deck: it trails on it, held up as far as the deck needs. */
