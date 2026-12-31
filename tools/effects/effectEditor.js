@@ -14,6 +14,7 @@ import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { jsonAsset } from '../../client/js/application/utils/AssetUtils.js';
 import { refreshParticleEffectConfig } from '../../client/js/3d/three/fx/NodeParticles.js';
 import { fetchDoc, filePath, listDocIds, writeContent } from '../shared/contentClient.js';
+import { SpritePicker, showTile } from './spritePicker.js';
 
 // What the particle shader (ParticleNodes.js) does with each value; `unused` marks components it never reads.
 const PARAMS = [
@@ -78,18 +79,23 @@ function loadCurveImage(path) {
 	return curveImages.get(path);
 }
 
-/** The data texture image a spawner's material samples its curves from. */
-async function curveImageFor(materialId) {
+/** Path of the image in a material's texture slot, or null. */
+async function materialImagePath(materialId, slotName) {
 	try {
 		const material = await fetchDoc(materialId);
-		const slot = (material.doc.data.textures || []).find((t) => t.slot === 'alphaMap');
+		const slot = (material.doc.data.textures || []).find((t) => t.slot === slotName);
 		if (!slot) return null;
 		const tx = await fetchDoc(slot.tx);
-		const path = filePath(tx.doc.data.file);
-		return path ? { path, data: await loadCurveImage(path) } : null;
+		return filePath(tx.doc.data.file);
 	} catch (e) {
 		return null;
 	}
+}
+
+/** The data texture image a spawner's material samples its curves from. */
+async function curveImageFor(materialId) {
+	const path = await materialImagePath(materialId, 'alphaMap');
+	return path ? { path, data: await loadCurveImage(path) } : null;
 }
 
 function drawCurveStrip(canvas, image, curveName, channel) {
@@ -142,7 +148,7 @@ class EffectEditor {
 		for (const id of spawnerIds) {
 			const rec = await fetchDoc(id);
 			const geometry = await fetchDoc(rec.doc.data.geometry).catch(() => null);
-			this.spawners.push({ rec, geometry, runtime: await runtimeConfig(id), curveImage: await curveImageFor(rec.doc.data.material) });
+			this.spawners.push({ rec, geometry, runtime: await runtimeConfig(id), curveImage: await curveImageFor(rec.doc.data.material), atlas: await materialImagePath(rec.doc.data.material, 'map') });
 		}
 		this.geometryIds = await listDocIds((id) => id.startsWith('geometry_particles_'));
 		this.materialIds = await listDocIds((id) => id.startsWith('material_particles_'));
@@ -218,7 +224,57 @@ class EffectEditor {
 		});
 		this.root.querySelectorAll('[data-edit]').forEach((input) => input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => this.onEdit(input)));
 		this.root.querySelectorAll('canvas.fx-curve-strip').forEach((canvas) => this.drawStrip(canvas));
+		this.picker = new SpritePicker(this.root);
+		this.root.querySelectorAll('.fx-sprite').forEach((button) => {
+			button.addEventListener('click', () => this.openPicker(+button.dataset.s));
+			this.showSprite(+button.dataset.s);
+		});
 		this.updateSaveState();
+	}
+
+	// ------------------------------------------------------------------------------------------ sprite tile
+
+	/** The atlas tiles a spawner's particles take: { x, y, columns, rows }. */
+	spriteOf(i) {
+		const params = this.spawners[i].rec.doc.data.params || {};
+		const [x, y] = params.pSprite || [0, 0];
+		const [columns, rows] = (params.pSpriteVar || DEFAULTS.pSpriteVar).map((v) => Math.max(1, Math.floor(v)));
+		return { x, y, columns, rows };
+	}
+
+	/** The button under Sprite, and the picker when it is open, show the current tile. */
+	showSprite(i) {
+		const { atlas } = this.spawners[i];
+		const { x, y, columns, rows } = this.spriteOf(i);
+		const button = this.root.querySelector(`.fx-sprite[data-s="${i}"]`);
+		showTile(button.querySelector('.fx-tile'), atlas && `/${atlas}`, x, y);
+		button.querySelector('.fx-tile-label').textContent = columns * rows > 1 ? `${columns} × ${rows} tiles at random…` : 'Choose tile…';
+		button.disabled = !atlas;
+		if (this.picker.isOpen) this.picker.show();
+	}
+
+	openPicker(i) {
+		const s = this.spawners[i];
+		this.picker.open({
+			title: s.rec.id.replace('spawner_', ''),
+			url: `/${s.atlas}`,
+			value: () => this.spriteOf(i),
+			onPick: ({ x, y, columns, rows }) => {
+				const now = this.spriteOf(i);
+				this.enter(i, 'pSprite', [x, y]);
+				// A single tile leaves a document without pSpriteVar as it is.
+				if (columns !== now.columns || rows !== now.rows) this.enter(i, 'pSpriteVar', [columns, rows]);
+			},
+		});
+	}
+
+	/** Puts a pair into its number fields, as if typed. */
+	enter(i, key, pair) {
+		pair.forEach((v, k) => {
+			const input = this.root.querySelector(`[data-edit="params.${key}.${k}"][data-s="${i}"]`);
+			input.value = v;
+			this.onEdit(input);
+		});
 	}
 
 	spawnerPanel(s, i) {
@@ -230,7 +286,8 @@ class EffectEditor {
 
 		const params = PARAMS.map(([key, tip, unusedY, step]) => {
 			const v = d.params?.[key] || [0, 0];
-			return `<div class="fx-pair"><span title="${esc(tip)}">${key.slice(1)}</span>${num(`params.${key}.0`, v[0], step)}${num(`params.${key}.1`, v[1], step, unusedY[1] ? 'class="unused" title="Not read by the particle shader"' : '')}</div>`;
+			return `<div class="fx-pair"><span title="${esc(tip)}">${key.slice(1)}</span>${num(`params.${key}.0`, v[0], step)}${num(`params.${key}.1`, v[1], step, unusedY[1] ? 'class="unused" title="Not read by the particle shader"' : '')}</div>${key === 'pSprite' ? `
+				<div class="fx-pair"><span></span><button class="fx-sprite" data-s="${i}" title="Pick from the atlas"><span class="fx-tile"></span><span class="fx-tile-label"></span></button></div>` : ''}`;
 		}).join('');
 		const quality = QUALITY_PARAMS.map(([key, tip, unused, step, def]) => {
 			const set = Array.isArray(d.params?.[key]);
@@ -309,6 +366,7 @@ class EffectEditor {
 			const strip = input.parentElement.querySelector('canvas.fx-curve-strip');
 			if (strip) this.drawStrip(strip);
 		}
+		if (path[1] === 'pSprite' || path[1] === 'pSpriteVar') this.showSprite(+input.dataset.s);
 		const structural = path[0] === 'geometry' || path[0] === 'material';
 		if (!structural) {
 			set(s.runtime);
