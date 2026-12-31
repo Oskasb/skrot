@@ -6,7 +6,8 @@
 //   ground  on a flat concrete pad, on its wheels (or hull). Hold drives it, or keeps it parked at speed 0
 //
 // Editors: lights and cockpit screens (lightEditor.js), collision shapes, buoyancy and splash points (shapeEditor.js),
-// particle effects (the effects tool's EffectEditor). Everything applies live and is saved to the content documents.
+// dynamic points (pointEditor.js), particle effects (the effects tool's EffectEditor). Everything applies live and is
+// saved to the content documents.
 //
 // Vehicles face +Z with the left wing at +X and up at +Y.
 
@@ -30,6 +31,7 @@ import { updateKeyboardFrame } from '../../client/js/application/ui/input/Keyboa
 import { EffectEditor } from '../effects/effectEditor.js';
 import { docPath, fetchDoc, loadIndex } from '../shared/contentClient.js';
 import { LightEditor } from './lightEditor.js';
+import { PointEditor } from './pointEditor.js';
 import { ShapeEditor } from './shapeEditor.js';
 import { VehicleControls } from './vehicleControls.js';
 
@@ -195,7 +197,7 @@ function stateStep(dt) {
 		return;
 	}
 
-	if (settings.freeze || (shapeEditor && shapeEditor.editing)) {
+	if (settings.freeze || [shapeEditor, pointEditor].some((e) => e && e.editing)) {
 		if (!frozenAt) frozenAt = { pos: pose.position.clone(), quat: pose.quaternion.clone() };
 		setBodyPose(frozenAt.pos, frozenAt.quat);
 		setVelocity(0, 0, 0);
@@ -325,10 +327,11 @@ function showTab(tab) {
 let lights = null;
 let lightEditor = null;
 let shapeEditor = null;
+let pointEditor = null;
 let effectEditor = null;
 let leaving = false;
 let vehicleControls = null; // the vehicle's own on-screen controls (Show vehicle controls)
-const unsaved = () => [lightEditor, shapeEditor, effectEditor].some((e) => e && e.hasUnsavedChanges());
+const unsaved = () => [lightEditor, shapeEditor, pointEditor, effectEditor].some((e) => e && e.hasUnsavedChanges());
 
 function buildSidebar() {
 	document.querySelectorAll('#state button').forEach((b) => b.addEventListener('click', () => setState(b.dataset.state)));
@@ -474,10 +477,17 @@ function startLights() {
 	});
 }
 
+/** The 3D view, for the editors with a gizmo. */
+const editorView = () => ({ camera: store.camera, dom: store.renderer.domElement, setOrbit: (on) => { controls.enabled = on && !atViewPoint(); } });
+
 function startShapes() {
-	const view = { camera: store.camera, dom: store.renderer.domElement, setOrbit: (on) => { controls.enabled = on && !atViewPoint(); } };
-	const editor = new ShapeEditor(el('shapes'), piece, bounds, view, settings);
+	const editor = new ShapeEditor(el('shapes'), piece, bounds, editorView(), settings);
 	editor.load().then(() => { shapeEditor = editor; }, (e) => { el('shapes').textContent = `Could not load the shapes: ${e.message}`; });
+}
+
+function startPoints() {
+	const editor = new PointEditor(el('points'), piece, bounds, editorView());
+	editor.load().then(() => { pointEditor = editor; }, (e) => { el('points').textContent = `Could not load the points: ${e.message}`; });
 }
 
 function loadVehicle() {
@@ -518,6 +528,7 @@ function vehicleReady(loaded) {
 	setTimeout(() => setGear(settings.state === 'ground'), 3000);
 	startLights();
 	startShapes();
+	startPoints();
 	startEffects().catch((e) => { el('effect-editor').textContent = `Could not list the effects: ${e.message}`; });
 	const size = bounds.getSize(new Vector3());
 	frameVehicle(size.length());
@@ -662,6 +673,7 @@ function startLoop() {
 			vehicleControls.update(now);
 			if (settings.showPoints) debugDrawControllable(piece);
 			if (shapeEditor) shapeEditor.update(now, settings.tab === 'shapes');
+			if (pointEditor) pointEditor.update(settings.tab === 'points');
 			if (settings.tab === 'lights' && lightEditor) lightEditor.draw(frame.systemTime);
 		} else {
 			controls.update();
@@ -729,7 +741,7 @@ window.vehicleTool = {
 	get piece() { return piece; },
 	get body() { return body; },
 	get lights() { return lights; },
-	get editors() { return { lights: lightEditor, shapes: shapeEditor, effects: effectEditor }; },
+	get editors() { return { lights: lightEditor, shapes: shapeEditor, points: pointEditor, effects: effectEditor }; },
 	get camera() { return store.camera; },
 	get controls() { return controls; },
 };

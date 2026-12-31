@@ -39,6 +39,13 @@
 .sp-list tr:hover td { background: rgba(255, 255, 255, 0.06); }
 .sp-list button { padding: 0; width: 100%; background: none; border: 0; text-align: right; font-size: inherit; }
 
+/* Dynamic points: the shape list with names first, in a box of its own so the fields below stay in reach */
+.pt-scroll { max-height: 260px; overflow-y: auto; margin: 6px 0; }
+.pt-list { margin: 0; }
+.pt-list th { text-align: left; text-transform: capitalize; padding-top: 6px; }
+.pt-list td:first-child, .pt-list td:first-child button { text-align: left; }
+.pt-list td:nth-child(2) { text-align: right; white-space: nowrap; }
+
 /* Vehicle controls (Show vehicle controls): the client widgets of html/css/base.css, which tool pages do not load.
  Same places and sizes (em: the client scale on body), with anything placed from the left moved clear of the sidebar.
  Generated from base.css; rerun the copy when a widget is added there. */

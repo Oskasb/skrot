@@ -38,6 +38,7 @@
 		<label class="row ve-gap"><span>Time of day</span><select id="environment"></select></label>
 		<label class="check"><input type="checkbox" id="show-collision"> Show collision shapes</label>
 		<label class="check"><input type="checkbox" id="show-buoyancy"> Show buoyancy shapes</label>
+		<label class="check"><input type="checkbox" id="show-points"> Show dynamic points</label>
 		<label class="check" title="The vehicle's own on-screen controls, as in the game. They drive the inputs instead of the sliders in Controls."><input type="checkbox" id="show-ui"> Show vehicle controls</label>
 		<div id="ui-status" class="muted small" role="status"></div>
 	</section>
@@ -62,12 +63,14 @@
 	<div class="ve-tabs segmented" id="tabs">
 		<button data-tab="lights">Lights</button>
 		<button data-tab="shapes">Shapes</button>
+		<button data-tab="points">Points</button>
 		<button data-tab="effects">Effects</button>
 		<button data-tab="controls">Controls</button>
 	</div>
 
 	<section data-panel="lights"><div id="lights"><div class="muted small">Loading…</div></div></section>
 	<section data-panel="shapes"><div id="shapes"><div class="muted small">Loading…</div></div></section>
+	<section data-panel="points"><div id="points"><div class="muted small">Loading…</div></div></section>
 	<section data-panel="effects">
 		<label class="row"><span>Effect</span><select id="effect"></select></label>
 		<div class="muted small">Particle effects this vehicle uses. The water effects are shared by every vehicle.</div>
@@ -76,7 +79,6 @@
 	<section data-panel="controls">
 		<div id="inputs"></div>
 		<button id="reset-inputs" class="wide">Center controls</button>
-		<label class="check"><input type="checkbox" id="show-points"> Show dynamic points</label>
 	</section>
 </aside>
 </body>
