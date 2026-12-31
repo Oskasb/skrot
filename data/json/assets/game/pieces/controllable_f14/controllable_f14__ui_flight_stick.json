@@ -8,6 +8,14 @@
     "id": "controllable_f14__ui_flight_stick",
     "entry_id": "FLIGHT_STICK",
     "file": "ui_f14_stick",
-    "layout": {"anchor": "bottom_right", "x": 11, "y": 88, "w": 360, "h": 361}
+    "layout": {"anchor": "bottom_right", "x": 91, "y": 164, "w": 270, "h": 270},
+    "styles": {
+      "#container > div:nth-of-type(1)": {
+        "left": "1.0px",
+        "top": "1.0px",
+        "right": "1.0px",
+        "bottom": "1.0px"
+      }
+    }
   }
 }

@@ -8,6 +8,6 @@
     "id": "controllable_f14__ui_trim_pitch",
     "entry_id": "TRIM_PITCH",
     "file": "ui_f14_trim_pitch",
-    "layout": {"anchor": "bottom_right", "x": 6, "y": 175, "w": 70, "h": 206}
+    "layout": {"anchor": "bottom_right", "x": 12, "y": 177, "w": 70, "h": 206}
   }
 }

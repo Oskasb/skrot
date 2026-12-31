@@ -8,6 +8,6 @@
     "id": "controllable_f14__ui_cannon",
     "entry_id": "CANNON",
     "file": "ui_f14_cannon",
-    "layout": {"anchor": "bottom_left", "x": 30, "y": 48, "w": 125, "h": 124}
+    "layout": {"anchor": "bottom_left", "x": 30, "y": 19, "w": 150, "h": 150}
   }
 }
