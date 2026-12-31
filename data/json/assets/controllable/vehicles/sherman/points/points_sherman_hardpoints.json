@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_sherman_hardpoints",
+    "items": [
+      "points_sherman_hardpoints__hardpoint_cannon"
+    ]
+  }
+}

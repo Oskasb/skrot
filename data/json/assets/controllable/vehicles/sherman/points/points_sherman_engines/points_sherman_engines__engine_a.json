@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_sherman_engines__engine_a",
+    "entry_id": "ENGINE_A",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      3.142,
+      0,
+      0
+    ]
+  }
+}

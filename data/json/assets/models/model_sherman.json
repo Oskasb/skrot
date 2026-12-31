@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_sherman",
+    "assets": [
+      {
+        "file": "sherman_rig",
+        "material": "material_sherman_body"
+      },
+      {
+        "file": "sherman_tracks",
+        "material": "material_sherman_track"
+      }
+    ],
+    "skeleton_file": "sherman_rig",
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  }
+}

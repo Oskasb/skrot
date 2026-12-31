@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Surface",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "surface_sherman_hull",
+    "root": true,
+    "size": [
+      3,
+      1.4,
+      5
+    ]
+  }
+}

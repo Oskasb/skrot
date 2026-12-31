@@ -1,0 +1,46 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:materials:Material",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_sherman_body",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      {
+        "slot": "map",
+        "tx": "texture_sherman_diff"
+      },
+      {
+        "slot": "normalMap",
+        "tx": "texture_sherman_norm"
+      },
+      {
+        "slot": "metalnessMap",
+        "tx": "texture_sherman_metal"
+      },
+      {
+        "slot": "roughnessMap",
+        "tx": "texture_sherman_rough"
+      }
+    ],
+    "settings": {
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "metalness": 0.8,
+      "roughness": 1,
+      "envMapIntensity": 1
+    },
+    "shadows": {
+      "cast": true,
+      "receive": false
+    }
+  }
+}

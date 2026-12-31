@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_sherman__control_dynamics_dynamic_turret",
+    "entry_id": "DYNAMIC_TURRET",
+    "file": "dynamic_sherman_turret"
+  }
+}

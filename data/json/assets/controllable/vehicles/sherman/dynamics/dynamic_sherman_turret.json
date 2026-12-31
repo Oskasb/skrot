@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_sherman_turret",
+    "dynamic": "TURRET_YAW",
+    "state": {
+      "min": -1,
+      "max": 1,
+      "value": 0,
+      "speed": 0.25
+    },
+    "targets": [
+      {
+        "joints": [
+          {
+            "bone": "turret",
+            "call": "setBoneRotation",
+            "args": [
+              "rotateY"
+            ],
+            "factor": 3.14159
+          }
+        ]
+      }
+    ]
+  }
+}

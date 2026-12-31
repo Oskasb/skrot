@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Vehicle",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_sherman",
+    "model": "model_sherman",
+    "physical": "physical_sherman",
+    "points": [
+      "vehicle_sherman__points_views",
+      "vehicle_sherman__points_engines",
+      "vehicle_sherman__points_surfaces",
+      "vehicle_sherman__points_hardpoints"
+    ],
+    "control_dynamics": [
+      "vehicle_sherman__control_dynamics_dynamic_steer",
+      "vehicle_sherman__control_dynamics_dynamic_engine_a",
+      "vehicle_sherman__control_dynamics_dynamic_engine_b",
+      "vehicle_sherman__control_dynamics_dynamic_turret",
+      "vehicle_sherman__control_dynamics_dynamic_cannon"
+    ]
+  }
+}

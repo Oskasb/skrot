@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_sherman__ui_yaw_pedals",
+    "entry_id": "YAW_PEDALS",
+    "file": "ui_pedals"
+  }
+}

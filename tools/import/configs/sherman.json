@@ -1,0 +1,28 @@
+{
+  "_comment": "Sherman from war_base (client/assets/models/tank). Run from the repo root: node tools/import/obj-to-glb.mjs tools/import/configs/sherman.json --src <war_base>/client/assets/models/tank. Source is Y-up with the nose at -Z; the offset puts the body origin at mid hull (source x 0, y 0.9, z 0.4). Pivots: turret yaw and cannon pitch from war_base's attachment points.",
+  "transform": {"rotateY180": true, "offset": [0, -0.9, -0.4]},
+  "outputs": [
+    {
+      "file": "data/assets/models/vehicles/sherman/sherman_rig.glb",
+      "armature": "Armature",
+      "meshName": "sherman",
+      "bones": [
+        {"name": "sherman_root", "pos": [0, 0.9, 0.4]},
+        {"name": "turret", "parent": "sherman_root", "pos": [0, 2.02, 0.30]},
+        {"name": "cannon", "parent": "turret", "pos": [0, 2.47, -0.55]}
+      ],
+      "meshes": [
+        {"name": "hull", "obj": "sherman_hull.obj", "bone": "sherman_root"},
+        {"name": "turret", "obj": "sherman_turret.obj", "bone": "turret"},
+        {"name": "cannon", "obj": "sherman_cannon.obj", "bone": "cannon"}
+      ]
+    },
+    {
+      "file": "data/assets/models/vehicles/sherman/sherman_tracks.glb",
+      "meshes": [
+        {"name": "track_l", "obj": "sherman_track_l.obj"},
+        {"name": "track_r", "obj": "sherman_track_r.obj"}
+      ]
+    }
+  ]
+}

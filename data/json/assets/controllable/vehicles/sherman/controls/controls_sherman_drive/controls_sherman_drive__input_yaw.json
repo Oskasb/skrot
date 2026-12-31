@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_sherman_drive__input_yaw",
+    "entry_id": "INPUT_YAW",
+    "targets": [
+      {
+        "dynamic": "DYNAMIC_TURRET",
+        "factor": 1
+      }
+    ]
+  }
+}

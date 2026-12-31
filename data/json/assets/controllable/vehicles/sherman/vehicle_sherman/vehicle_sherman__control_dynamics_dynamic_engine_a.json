@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2026-12-31T12:00:00.000Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_sherman__control_dynamics_dynamic_engine_a",
+    "entry_id": "DYNAMIC_ENGINE_A",
+    "file": "dynamic_sherman_engine_a"
+  }
+}
