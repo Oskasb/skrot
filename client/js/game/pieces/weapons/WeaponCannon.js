@@ -1,4 +1,10 @@
 import {fireBullet} from "./ActiveBullet.js";
+import {activateWorldEffects, preloadWorldEffects} from "../../../3d/three/assets/WorldEffect.js";
+import {Object3D} from "three/webgpu";
+
+// The muzzle effect's emitter: placed at the muzzle, its up is the emit velocity (barrel forward * muzzle force plus
+// the muzzle's own velocity), as a running spawner sets it (NodeParticleSpawner). The point's own up is not that.
+const muzzleObj3d = new Object3D();
 
 
 
@@ -22,6 +28,11 @@ class WeaponCannon {
             info.rate = opts.rate;
             info.velocity = opts.velocity;
             info.bullet = opts.bullet;
+            info.muzzleFx = opts.muzzle_fx || null;
+            info.muzzleForce = typeof opts.muzzle_force === 'number' ? opts.muzzle_force : 1250;
+            // Loaded now, so the first round shows its muzzle flash and the first hit its effect.
+            preloadWorldEffects(info.muzzleFx);
+            preloadWorldEffects(info.bullet && info.bullet.hit_fx);
         }
 
         // Fires rate rounds per second while the trigger is held: at most one per physics step, the remainder carried to
@@ -40,6 +51,14 @@ class WeaponCannon {
             info.cooldownRemaining = Math.max(info.cooldownRemaining + 1 / info.rate, 0);
             const vel = info.dynamicPoint.getVel()
             fireBullet(info.dynamicPoint.getObj3d(), vel, info.velocity, info.bullet)
+            // A one-shot effect at the muzzle for each round (muzzle flash and smoke).
+            if (info.muzzleFx) {
+                const muzzle = info.dynamicPoint.getObj3d();
+                muzzleObj3d.position.copy(muzzle.position);
+                muzzleObj3d.quaternion.copy(muzzle.quaternion);
+                muzzleObj3d.up.set(0, 0, info.muzzleForce).applyQuaternion(muzzle.quaternion).add(vel);
+                activateWorldEffects(muzzleObj3d, info.muzzleFx);
+            }
         }
 
         function onAttachmentStateChange(value) {

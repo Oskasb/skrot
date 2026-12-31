@@ -52,6 +52,8 @@
                         "velocity": {
                           "type": "number", "description": "Muzzle velocity, m/s."
                         },
+                        "muzzle_fx": {"type": "array", "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}, "description": "One-shot effects at the muzzle (the hardpoint) for each round fired: flash and smoke."},
+                        "muzzle_force": {"type": "number", "minimum": 0, "default": 1250, "description": "Emit force of the muzzle effects along the barrel, as a spawner sample_gain velocity_base (default 1250, the cannon muzzle spawners)."},
                         "bullet": {
                           "type": "object",
                           "properties": {

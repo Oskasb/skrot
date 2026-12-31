@@ -1,5 +1,7 @@
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
+import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {activateParticleEffectConfig} from "../fx/NodeParticles.js";
 
 class WorldEffect {
     constructor() {
@@ -39,6 +41,21 @@ class WorldEffect {
 
 }
 
+// A world effect emits once and lets go of its emitter on the next frame, so an effect whose documents are still
+// loading when it is first used shows nothing. Preloading its particle effects and spawners (and their particle
+// geometry and material) makes the first one show: loaded documents call back at once (JsonAsset.subscribe).
+function preloadWorldEffects(list) {
+    if (!list) return;
+    for (let i = 0; i < list.length; i++) {
+        jsonAsset(list[i], function(effect) {
+            const spawners = effect['spawners'] || [];
+            for (let j = 0; j < spawners.length; j++) {
+                jsonAsset(spawners[j], activateParticleEffectConfig);
+            }
+        });
+    }
+}
+
 function activateWorldEffects(trxObj3d, list) {
 
     let fx = poolFetch('WorldEffect');
@@ -47,4 +64,5 @@ function activateWorldEffects(trxObj3d, list) {
 }
 
 export { WorldEffect,
-    activateWorldEffects}
+    activateWorldEffects,
+    preloadWorldEffects}

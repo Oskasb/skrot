@@ -15,6 +15,10 @@
         "options": {
           "rate": 0.25,
           "velocity": 320,
+          "muzzle_fx": [
+            "particles_muzzle_cannon"
+          ],
+          "muzzle_force": 1250,
           "bullet": {
             "mass": 6.8,
             "duration": 8,
