@@ -4,5 +4,18 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-21T13:02:23.000Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "points_j29_hardpoints", "items": ["points_j29_hardpoints__hardpoint_cannon"]}
+  "data": {
+    "id": "points_j29_hardpoints",
+    "items": [
+      "points_j29_hardpoints__hardpoint_cannon",
+      "points_j29_hardpoints__hardpoint_rocket_1",
+      "points_j29_hardpoints__hardpoint_rocket_2",
+      "points_j29_hardpoints__hardpoint_rocket_3",
+      "points_j29_hardpoints__hardpoint_rocket_4",
+      "points_j29_hardpoints__hardpoint_rocket_5",
+      "points_j29_hardpoints__hardpoint_rocket_6",
+      "points_j29_hardpoints__hardpoint_rocket_7",
+      "points_j29_hardpoints__hardpoint_rocket_8"
+    ]
+  }
 }

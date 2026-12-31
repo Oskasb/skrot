@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehiclePoint",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.388Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_rocket_18cm__points_surfaces",
+    "entry_id": "SURFACES",
+    "file": "points_rocket_18cm_surfaces"
+  }
+}

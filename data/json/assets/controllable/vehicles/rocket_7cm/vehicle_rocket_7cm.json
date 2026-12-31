@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Vehicle",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_rocket_7cm",
+    "model": "model_rocket_7cm",
+    "physical": "physical_rocket_7cm",
+    "points": ["vehicle_rocket_7cm__points_surfaces", "vehicle_rocket_7cm__points_engine"],
+    "control_dynamics": ["vehicle_rocket_7cm__control_dynamics_dynamic_engine"]
+  }
+}

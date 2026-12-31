@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceControl",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.391Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j29__controls_controls_rockets",
+    "entry_id": "CONTROLS_ROCKETS",
+    "file": "controls_j29_rockets"
+  }
+}

@@ -15,6 +15,7 @@
       "controllable_j29__ui_gear",
       "controllable_j29__ui_power",
       "controllable_j29__ui_cannon",
+      "controllable_j29__ui_rocket",
       "controllable_j29__ui_camera",
       "controllable_j29__ui_status",
       "controllable_j29__ui_brake",
@@ -32,14 +33,16 @@
       "controllable_j29__inputs_input_brake",
       "controllable_j29__inputs_input_trim_pitch",
       "controllable_j29__inputs_input_trim_yaw",
-      "controllable_j29__inputs_input_exit"
+      "controllable_j29__inputs_input_exit",
+      "controllable_j29__inputs_input_rocket"
     ],
     "controls": [
       "controllable_j29__controls_controls_flight",
       "controllable_j29__controls_controls_gear",
       "controllable_j29__controls_controls_weapons",
       "controllable_j29__controls_controls_brake",
-      "controllable_j29__controls_controls_trim"
+      "controllable_j29__controls_controls_trim",
+      "controllable_j29__controls_controls_rockets"
     ],
     "propulsion": [{"point": "ENGINE_A", "file": "propulsion_j29_engine"}],
     "surfaces": [
@@ -51,6 +54,16 @@
       {"point": "BRAKE_L", "file": "surface_j29_brake"},
       {"point": "BRAKE_R", "file": "surface_j29_brake"}
     ],
-    "hardpoints": [{"point": "HARDPOINT_CANNON", "file": "cannon_vulcan"}]
+    "hardpoints": [
+      {"point": "HARDPOINT_CANNON", "file": "cannon_vulcan"},
+      {"point": "HARDPOINT_ROCKET_1", "file": "missile_rocket_18cm"},
+      {"point": "HARDPOINT_ROCKET_2", "file": "missile_rocket_18cm"},
+      {"point": "HARDPOINT_ROCKET_3", "file": "missile_rocket_18cm"},
+      {"point": "HARDPOINT_ROCKET_4", "file": "missile_rocket_18cm"},
+      {"point": "HARDPOINT_ROCKET_5", "file": "missile_rocket_18cm"},
+      {"point": "HARDPOINT_ROCKET_6", "file": "missile_rocket_18cm"},
+      {"point": "HARDPOINT_ROCKET_7", "file": "missile_rocket_18cm"},
+      {"point": "HARDPOINT_ROCKET_8", "file": "missile_rocket_18cm"}
+    ]
   }
 }

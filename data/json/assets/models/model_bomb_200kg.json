@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_bomb_200kg",
+    "assets": [{"file": "bomb_200kg", "material": "material_aim54"}],
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

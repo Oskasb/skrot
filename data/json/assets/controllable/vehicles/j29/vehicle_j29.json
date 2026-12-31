@@ -38,7 +38,8 @@
       "vehicle_j29__control_dynamics_dynamic_doors_nose",
       "vehicle_j29__control_dynamics_dynamic_doors_l",
       "vehicle_j29__control_dynamics_dynamic_doors_r",
-      "vehicle_j29__control_dynamics_dynamic_cannon"
+      "vehicle_j29__control_dynamics_dynamic_cannon",
+      "vehicle_j29__control_dynamics_dynamic_rocket"
     ]
   }
 }

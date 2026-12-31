@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Vehicle",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_bomb_200kg",
+    "model": "model_bomb_200kg",
+    "physical": "physical_bomb_200kg",
+    "points": ["vehicle_bomb_200kg__points_surfaces"],
+    "control_dynamics": []
+  }
+}

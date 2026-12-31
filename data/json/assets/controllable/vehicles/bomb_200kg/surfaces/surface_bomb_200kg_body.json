@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Surface",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "surface_bomb_200kg_body", "root": true, "size": [0.2, 0.2, 1.7]}
+}

@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:physics:PhysicalBody",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physical_rocket_7cm",
+    "buoyancy_force": 40,
+    "buoyancy": [{"pos": [0, 0, 0.495], "size": 0.038}, {"pos": [0, 0, -0.495], "size": 0.038}],
+    "shapes": [
+      {
+        "shape": "compound",
+        "scale": [0.2, 0.2, 1.5],
+        "rot": [0, 0, 0],
+        "pos": [0, 0, 0],
+        "convex": false,
+        "mass": 7,
+        "friction": 0.5,
+        "children": [
+          {"shape": "box", "scale": [0.076, 0.076, 1.44], "rot": [0, 0, 0], "pos": [0, 0, 0]}
+        ]
+      }
+    ]
+  }
+}

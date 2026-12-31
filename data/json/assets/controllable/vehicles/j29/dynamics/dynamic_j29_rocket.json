@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Dynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "dynamic_j29_rocket",
+    "dynamic": "ROCKET",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 100},
+    "targets": [
+      {
+        "points": [
+          "HARDPOINT_ROCKET_1",
+          "HARDPOINT_ROCKET_2",
+          "HARDPOINT_ROCKET_3",
+          "HARDPOINT_ROCKET_4",
+          "HARDPOINT_ROCKET_5",
+          "HARDPOINT_ROCKET_6",
+          "HARDPOINT_ROCKET_7",
+          "HARDPOINT_ROCKET_8"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_rocket_7cm_surfaces__fin_l",
+    "entry_id": "FIN_L",
+    "pos": [0.08, 0, -0.71],
+    "rot": [0, 0, 0],
+    "mirror": "FIN_R"
+  }
+}

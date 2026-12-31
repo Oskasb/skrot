@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.391Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_j29_rockets__input_rocket",
+    "entry_id": "INPUT_ROCKET",
+    "targets": [{"dynamic": "DYNAMIC_ROCKET", "factor": 1}]
+  }
+}

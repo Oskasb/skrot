@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_rocket_18cm",
+    "label": "18 cm rocket",
+    "controllable": "vehicle_rocket_18cm",
+    "ui": [],
+    "inputs": ["controllable_rocket_18cm__inputs_input_power"],
+    "controls": ["controllable_rocket_18cm__controls_controls_motor"],
+    "propulsion": [{"point": "ENGINE", "file": "propulsion_rocket_18cm_motor"}],
+    "surfaces": [
+      {"point": "FUSELAGE", "file": "surface_rocket_18cm_body"},
+      {"point": "FIN_L", "file": "surface_rocket_18cm_fin"},
+      {"point": "FIN_TOP", "file": "surface_rocket_18cm_fin_vertical"},
+      {"point": "FIN_BOTTOM", "file": "surface_rocket_18cm_fin_vertical"}
+    ]
+  }
+}

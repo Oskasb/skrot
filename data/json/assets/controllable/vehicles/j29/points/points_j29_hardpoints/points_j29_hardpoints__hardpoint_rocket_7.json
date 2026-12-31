@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_j29_hardpoints__hardpoint_rocket_7",
+    "entry_id": "HARDPOINT_ROCKET_7",
+    "pos": [2.3, -0.09, 0.1],
+    "rot": [0, 0, 0]
+  }
+}

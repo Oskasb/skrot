@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehicleControlDynamic",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_rocket_18cm__control_dynamics_dynamic_engine",
+    "entry_id": "DYNAMIC_ENGINE",
+    "file": "dynamic_rocket_18cm_engine"
+  }
+}

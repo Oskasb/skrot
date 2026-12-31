@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_rocket_7cm_surfaces",
+    "items": [
+      "points_rocket_7cm_surfaces__fuselage",
+      "points_rocket_7cm_surfaces__fin_l",
+      "points_rocket_7cm_surfaces__fin_top",
+      "points_rocket_7cm_surfaces__fin_bottom"
+    ]
+  }
+}

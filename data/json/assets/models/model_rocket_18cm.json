@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.387Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_rocket_18cm",
+    "assets": [{"file": "rocket_18cm", "material": "material_aim54"}],
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

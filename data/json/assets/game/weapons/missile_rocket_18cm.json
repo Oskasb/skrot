@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Weapon",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "missile_rocket_18cm",
+    "attachments": [
+      {
+        "attach": "WeaponMissile",
+        "options": {
+          "piece": "controllable_rocket_18cm",
+          "release": 0.3,
+          "burn": 1.2,
+          "lifetime": 20
+        }
+      }
+    ]
+  }
+}

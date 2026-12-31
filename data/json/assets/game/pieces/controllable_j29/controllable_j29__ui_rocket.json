@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.391Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j29__ui_rocket",
+    "entry_id": "ROCKET",
+    "file": "ui_j29_rocket",
+    "layout": {"anchor": "bottom_left", "x": 53, "y": 212, "w": 140, "h": 140},
+    "labels": {"title": "Rocket"}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_rocket_7cm",
+    "label": "7 cm rocket",
+    "controllable": "vehicle_rocket_7cm",
+    "ui": [],
+    "inputs": ["controllable_rocket_7cm__inputs_input_power"],
+    "controls": ["controllable_rocket_7cm__controls_controls_motor"],
+    "propulsion": [{"point": "ENGINE", "file": "propulsion_rocket_7cm_motor"}],
+    "surfaces": [
+      {"point": "FUSELAGE", "file": "surface_rocket_7cm_body"},
+      {"point": "FIN_L", "file": "surface_rocket_7cm_fin"},
+      {"point": "FIN_TOP", "file": "surface_rocket_7cm_fin_vertical"},
+      {"point": "FIN_BOTTOM", "file": "surface_rocket_7cm_fin_vertical"}
+    ]
+  }
+}

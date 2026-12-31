@@ -1,8 +1,8 @@
-import {Euler, Matrix4, Object3D, Vector3} from "three";
+import {Euler, Matrix4, Object3D, Quaternion, Vector3} from "three";
 import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.js";
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
-import {setBodyVelocity, transformBody} from "../../../application/utils/PhysicsUtils.js";
+import {transformBody} from "../../../application/utils/PhysicsUtils.js";
 import {activePieces} from "../ActivePieces.js";
 import {COLLISION_FLAGS} from "../../../application/physics/AmmoConstants.js";
 
@@ -25,6 +25,9 @@ const tempObj = new Object3D();
 const pointMatrix = new Matrix4();
 const localMatrix = new Matrix4();
 const unitScale = new Vector3(1, 1, 1);
+const turn = new Quaternion();
+const bodyQuat = new Quaternion();
+const bodyPos = new Vector3();
 
 function rackOf(piece) {
     if (!piece.missileRack) piece.missileRack = { pressFrame: -1, released: false };
@@ -35,6 +38,29 @@ function setContactResponse(body, on) {
     if (!body) return;
     const flags = body.getCollisionFlags();
     body.setCollisionFlags(on ? (flags & ~CF_NO_CONTACT_RESPONSE) : (flags | CF_NO_CONTACT_RESPONSE));
+}
+
+/**
+ * Moves a transform given on the carrier's drawn model to the same place on its physics body. The body is up to a frame
+ * ahead (metres, at speed), and a missile placed on the drawn model would jump back by that.
+ */
+function toLiveBody(carrier, obj3d) {
+    const drawn = carrier.getObj3d();
+    const transform = carrier.getAmmoBody().getWorldTransform();
+    const origin = transform.getOrigin();
+    const rotation = transform.getRotation();
+    turn.copy(drawn.quaternion).invert().premultiply(bodyQuat.set(rotation.x(), rotation.y(), rotation.z(), rotation.w()));
+    obj3d.position.sub(drawn.position).applyQuaternion(turn);
+    obj3d.position.add(bodyPos.set(origin.x(), origin.y(), origin.z()));
+    obj3d.quaternion.premultiply(turn);
+}
+
+/** The hardpoint's velocity as it is (PhysicsUtils' setBodyVelocity doubles it, for the catapult). */
+function setVelocity(body, vel) {
+    const linear = body.getLinearVelocity();
+    linear.setValue(vel.x, vel.y, vel.z);
+    body.activate();
+    body.setLinearVelocity(linear);
 }
 
 class WeaponMissile {
@@ -99,8 +125,15 @@ class WeaponMissile {
                     const body = flying.getAmmoBody();
                     if (!body) { requestAnimationFrame(placed); return; }
                     point.getTransformWS(tempObj);
+                    const drawnPos = tempObj.position.clone();
+                    const drawnQuat = tempObj.quaternion.clone();
+                    toLiveBody(info.carrier, tempObj);
                     transformBody(tempObj, body);
-                    setBodyVelocity(body, point.getVel());
+                    // The drawn model too: it follows the body only from the next step on.
+                    const flyingObj3d = flying.getObj3d();
+                    flyingObj3d.position.copy(drawnPos);
+                    flyingObj3d.quaternion.copy(drawnQuat);
+                    setVelocity(body, point.getVel());
                     setContactResponse(body, false);
                     released(flying);
                 };

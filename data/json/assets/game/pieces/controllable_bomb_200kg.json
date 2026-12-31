@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Piece",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.390Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_bomb_200kg",
+    "label": "200 kg bomb",
+    "controllable": "vehicle_bomb_200kg",
+    "ui": [],
+    "inputs": [],
+    "controls": [],
+    "surfaces": [
+      {"point": "FUSELAGE", "file": "surface_bomb_200kg_body"},
+      {"point": "FIN_L", "file": "surface_bomb_200kg_fin"},
+      {"point": "FIN_TOP", "file": "surface_bomb_200kg_fin_vertical"},
+      {"point": "FIN_BOTTOM", "file": "surface_bomb_200kg_fin_vertical"}
+    ]
+  }
+}

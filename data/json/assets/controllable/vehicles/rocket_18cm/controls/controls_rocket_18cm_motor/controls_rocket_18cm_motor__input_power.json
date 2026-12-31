@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T17:17:41.389Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controls_rocket_18cm_motor__input_power",
+    "entry_id": "INPUT_POWER",
+    "targets": [{"dynamic": "DYNAMIC_ENGINE", "factor": 1}]
+  }
+}
