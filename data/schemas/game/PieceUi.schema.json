@@ -83,8 +83,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "pattern": "^[^{};<>]+$",
-            "description": "A CSS selector inside the widget's page: #id, [data-label=\"slot\"], or a path from an element with an id (#row_container > div:nth-of-type(2))."
+            "pattern": "^[^{};<]+$",
+            "description": "A CSS selector inside the widget's page: #id, [data-label=\"slot\"], or a path from an element with an id (#row_container > div:nth-of-type(2)). Child combinators (>) are allowed; { } ; and < are not."
           },
           "additionalProperties": {
             "$ref": "#/$defs/style"
