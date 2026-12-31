@@ -2,6 +2,7 @@ import {poolFetch} from "../../utils/PoolUtils.js";
 import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, removeElementClass} from "./DomUtils.js";
 import {DomSettings} from "./DomSettings.js";
+import {resetGame} from "../../../Client.js";
 import {isFullscreen, needsFullscreenButton, onFullscreenChange, toggleFullscreen} from "../MobileKiosk.js";
 
 class DomWorldHud {
@@ -27,19 +28,29 @@ class DomWorldHud {
         }
 
 
+        function closeSettings() {
+            const settings = statusMap.settings;
+            statusMap.settings = null;
+            if (settings) settings.closeDomSettings();
+        }
+
+        function reset() {
+            if (resetGame()) closeSettings();
+        }
+
         let toggleSettings = function() {
 
             if (statusMap.settings) {
-                statusMap.settings.closeDomSettings();
-                statusMap.settings = null;
+                closeSettings();
             } else {
 
                 function settingsClosed() {
+                    closeSettings(); // the menu's own close button
                     removeElementClass(buttonDivs.settingsDiv, 'bar_button_active')
                 }
 
                 statusMap.settings = new DomSettings()
-                statusMap.settings.initDomSettings(settingsClosed)
+                statusMap.settings.initDomSettings(settingsClosed, reset)
                 addElementClass(buttonDivs.settingsDiv, 'bar_button_active')
             }
 

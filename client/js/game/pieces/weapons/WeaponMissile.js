@@ -3,6 +3,7 @@ import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.j
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {setBodyVelocity, transformBody} from "../../../application/utils/PhysicsUtils.js";
+import {activePieces} from "../ActivePieces.js";
 import {COLLISION_FLAGS} from "../../../application/physics/AmmoConstants.js";
 
 // A missile on a hardpoint (Weapon attachment "WeaponMissile"). While loaded the missile is only its model, a child of
@@ -94,6 +95,7 @@ class WeaponMissile {
                 // The physics body comes after the piece: wait for it, then place it and move it with the hardpoint
                 // as it is now (it moved on while the missile loaded).
                 const placed = function() {
+                    if (!activePieces.includes(info.carrier)) { flying.closeControllablePiece(); return; }
                     const body = flying.getAmmoBody();
                     if (!body) { requestAnimationFrame(placed); return; }
                     point.getTransformWS(tempObj);
@@ -117,6 +119,10 @@ class WeaponMissile {
                 let colliding = false;
                 let burning = true;
                 function flightStep(stepTime) {
+                    if (flying.closed) {
+                        AmmoAPI.unregisterPhysicsStepCallback(flightStep);
+                        return;
+                    }
                     age += stepTime;
                     if (!colliding && age >= release) {
                         colliding = true;

@@ -174,6 +174,7 @@ class AssetInstance {
         function detachFromPoint() {
         //    console.log("detachFromPoint", obj3d.userData.attachedToPoint.getVel())
 
+            if (!obj3d.userData.body || !obj3d.userData.attachedToPoint) return; // closed on the way
             setBodyVelocity(obj3d.userData.body, obj3d.userData.attachedToPoint.getVel())
             obj3d.userData.attachedToPoint = null;
         }

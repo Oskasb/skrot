@@ -11,6 +11,9 @@ let tempIndexVec2 = new Vector2();
 let baseGridSize = 350;
 let lodLevels = 8;
 
+// Updates after a move: the view the boxes are tested with is a frame behind, so after a jump the first test is wrong.
+const SETTLE_UPDATES = 3;
+
 class GroundBoundLodGrid {
     constructor(fileName) {
 
@@ -29,6 +32,7 @@ class GroundBoundLodGrid {
 
         let lastLookAt = new Vector3();
         let lastCamPos = new Vector3();
+        let settle = 0;      // updates left to make without camera movement
         let skipped = false; // a box was left out: its ground has no detail yet
 
         function activateBoxAtIndex(indexPosVec2) {
@@ -123,10 +127,13 @@ class GroundBoundLodGrid {
 
             if (lookDist < sideSize * 0.5 && camPosDist < sideSize * 0.5) {
             //    debugDrawActiveBoxes()
-                return;
+                if (settle === 0) return;
+                settle--;
+            } else {
+                settle = SETTLE_UPDATES;
+                lastLookAt.copy(pointAheadOfCamera);
+                lastCamPos.copy(cam.position)
             }
-            lastLookAt.copy(pointAheadOfCamera);
-            lastCamPos.copy(cam.position)
 
             gridIndexForPos(pointAheadOfCamera, indexPos, settings['side_size']);
             updateIndexGrid()

@@ -100,11 +100,13 @@ class VegetationGrid {
             let lookDist = MATH.distanceBetween(pointAheadOfCamera, lastLookAt)
             let camPosDist = MATH.distanceBetween(cam.position, lastCamPos)
 
-            if (retests === 0 && lookDist < sideSize * 0.01 && camPosDist < sideSize * 0.01) {
+            const moved = lookDist >= sideSize * 0.01 || camPosDist >= sideSize * 0.01;
+            if (retests === 0 && !moved) {
                 //    debugDrawActiveBoxes()
             //    return;1
             } else {
-                if (retests > 0) retests--;
+                // After a move too: the view the tiles are tested with is a frame behind.
+                retests = moved ? 3 : retests - 1;
                 skipped = false;
                 lastLookAt.copy(pointAheadOfCamera);
                 lastCamPos.copy(cam.position)

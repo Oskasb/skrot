@@ -208,7 +208,7 @@ class DomWorldmap {
             htmlElement.closeHtmlElement()
         }
 
-        let closeMapCb = function() {
+        let closeMapCb = this.close = function() {
             console.log("Close worldmap...")
             ThreeAPI.unregisterPrerenderCallback(update);
             closeCb()

@@ -989,6 +989,23 @@ div.settings_panel {
     border-width: 0.2em;
 }
 
+div.settings_reset {
+    margin: 0.6em 0.3em 0.3em 0.3em;
+    padding: 0.5em;
+    font-size: 0.8em;
+    text-align: center;
+    color: #ffe2c4;
+    border: 0.12em solid rgba(255, 170, 90, 0.8);
+    border-radius: 0.4em;
+    background-color: rgba(90, 40, 10, 0.6);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+div.settings_reset:active {
+    background-color: rgba(200, 100, 40, 0.7);
+}
+
 div.left_bar {
     z-index: 50;
     font-size: 1em;

@@ -9,7 +9,9 @@ const sites = [];
 
 const siteButtonLayer = new DomWorldButtonLayer();
 
+/** Creates the sites of the world, once: their buildings come and go with the camera. */
 function activateSites() {
+    if (sites.length) return;
 
     listJsonFilesByFirstSubstring('site', '_', siteList, 'json')
     console.log("Activate world sites ", siteList);
@@ -32,7 +34,18 @@ function editSites() {
     siteButtonLayer.call.getSettings().maxDistance = 20000;
 }
 
+function closeSiteButtons() {
+    siteButtonLayer.call.close();
+}
+
+/** Takes all buildings away; the camera brings them back as they were built. */
+function resetSites() {
+    for (const site of sites) site.deactivate();
+}
+
 export {
+    closeSiteButtons,
+    resetSites,
     activateSites,
     editSites
 }

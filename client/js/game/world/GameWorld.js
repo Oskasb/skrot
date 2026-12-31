@@ -1,5 +1,5 @@
 import {poolFetch} from "../../application/utils/PoolUtils.js";
-import {GameScenario} from "./scenarios/GameScenario.js";
+import {GameScenario, clearScenarios} from "./scenarios/GameScenario.js";
 import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
 
 let pieces = []
@@ -40,7 +40,15 @@ class GameWorld {
             activeScenario = new GameScenario(fileName);
         }
 
+        /** No scenario: its pieces, UI and timers are gone. The world's terrain stays loaded. */
+        function closeScenario() {
+            if (activeScenario !== null) activeScenario.call.close();
+            activeScenario = null;
+            clearScenarios();
+        }
+
         this.call = {
+            closeScenario:closeScenario,
             loadScenario:loadScenario,
             loadGamePiece:loadGamePiece,
             update:update

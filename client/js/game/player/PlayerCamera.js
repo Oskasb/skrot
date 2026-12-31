@@ -10,6 +10,7 @@ import "../../Client.js";
 const lowFreqSpatialCallbacks = [];
 const lowResPoint = [0, 0, 0];
 const tempVec = new Vector3()
+const START_OFFSET = new Vector3(-33, 11, -40); // of the camera from what it looks at
 
 class PlayerCamera {
     constructor(camera, renderer, player) {
@@ -48,12 +49,24 @@ class PlayerCamera {
 
         }
 
-        function initCamera() {
-            camera.position.set( 1369, 52, 3525 );
-            orbitControls.target.set( 1402, 41 , 3565);
+        /** The view the application starts with, at a position: no mode selected, following the player. */
+        orbitControls.resetView = function(position) {
+            camFunction = null;
+            selectedPoint = null;
+            params = null;
+            currentControllable = null;
+            camera.up.set(0, 1, 0);
+            orbitControls.minDistance = 0;
+            orbitControls.maxDistance = Infinity;
+            orbitControls.target.copy(position);
+            camera.position.copy(position).add(START_OFFSET);
             ThreeAPI.getCameraCursor().getPos().copy(orbitControls.target)
             player.call.getObj3d().position.copy(orbitControls.target)
             orbitControls.update();
+        }
+
+        function initCamera() {
+            orbitControls.resetView(tempVec.set(1402, 41, 3565));
             ThreeAPI.registerPrerenderCallback(updateCamera);
         }
 

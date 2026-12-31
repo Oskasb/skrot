@@ -221,7 +221,9 @@ class DomMinimap {
             zoom : mapConfig().minimap.zoom.init
         }
 
+        let worldmap = null;
         let closeMapCb = function() {
+            worldmap = null;
             htmlElement.showHtmlElement()
             console.log("Close Minimap...")
         }
@@ -236,7 +238,7 @@ class DomMinimap {
 
         let openWorldMap = function() {
             htmlElement.hideHtmlElement()
-            new DomWorldmap(closeMapCb);
+            worldmap = new DomWorldmap(closeMapCb);
         }
 
         let readyCb = function() {
@@ -345,6 +347,18 @@ class DomMinimap {
         }
 
         ThreeAPI.registerPrerenderCallback(update);
+
+        /** Removes the map; the indicators go with its element. */
+        this.close = function() {
+            if (worldmap) worldmap.close();
+            ThreeAPI.unregisterPrerenderCallback(update);
+            htmlElement.closeHtmlElement();
+            mapImages.reset();
+            playerIndicator = cameraIndicator = null;
+            lastScale = 0;
+            actorIndicators.length = tenMeterIndicators.length = 0;
+            while (pathIndicators.length) poolReturn(pathIndicators.pop().pos);
+        };
 
     }
 

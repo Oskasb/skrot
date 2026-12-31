@@ -7,7 +7,8 @@ import {DomMinimap} from "../../../application/ui/dom/DomMinimap.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {getCarrierControl} from "../../player/CarrierControl.js";
 import {DomThumbstick} from "../../../application/ui/dom/ui/DomThumbstick.js";
-import {activateSites, editSites} from "../sites/SiteSystem.js";
+import {activateSites, closeSiteButtons, editSites} from "../sites/SiteSystem.js";
+import {activePieces} from "../../pieces/ActivePieces.js";
 import {WeaponCannon} from "../../pieces/weapons/WeaponCannon.js";
 import {DomControlButton} from "../../../application/ui/dom/ui/DomControlButton.js";
 import {CameraDynamicPoint} from "../../player/CameraDynamicPoint.js";
@@ -24,7 +25,7 @@ let latestScope = null;
 // The edit-mode cannon of a scenario without edit_weapon.
 const DEFAULT_EDIT_WEAPON = 'cannon_vulcan';
 
-// Pieces of a closed scenario that the player was still in: closed when the next one has given the player another.
+// The piece the player was still in when its scenario closed: closed when the next one has given the player another.
 const leftBehind = [];
 
 function givePlayer(ctrlPiece) {
@@ -49,7 +50,9 @@ class GameScenario {
         this.json = json;
         const pieces = [];
         const scenarioUi = {};
-        const hostControllable = getGamePlayer().call.getPlayerControllable();
+        const hostPiece = getCarrierControl().piece;
+        const hostControllable = getGamePlayer().call.getPlayerControllable() || hostPiece;
+        let stopEditing = null;
 
         // What the scenario loads: its terrain, then its pieces one after the other. Timers go back into the scope.
         const name = fileName.replace('scenario_', '').replace(/^./, (c) => c.toUpperCase());
@@ -72,6 +75,7 @@ class GameScenario {
 
             const ctrl = getCarrierControl();
             setTimeout(function() {
+                if (ctrlPiece.closed) return;
                 const point = ctrlPiece.assetInstance.call.getObj3d().userData.attachedToPoint;
                 ctrl.call.activateCatapultPoint(point, ctrlPiece)
             }, 5000)
@@ -86,7 +90,7 @@ class GameScenario {
 
             const id = cfg['id'];
             const pointId = cfg['point'];
-            const point = hostControllable.getDynamicPoint(pointId);
+            const point = hostPiece.getDynamicPoint(pointId);
             const status = cfg['status'];
             const ctrl = getCarrierControl();
 
@@ -109,6 +113,7 @@ class GameScenario {
                     loadScope.seal();
 
                     setTimeout(function() {
+                        if (ctrlPiece.closed) return;
                         ctrl.call.activateCatapultPoint(point, ctrlPiece)
                     }, 8000)
 
@@ -196,7 +201,12 @@ class GameScenario {
         }
 
         function onJson(jsn) {
-            json = jsn;
+            // The list is used up while loading: the document itself stays whole for the next time.
+            json = {...jsn, controllables: [...(jsn['controllables'] || [])]};
+            if (closed) {
+                loadScope.seal();
+                return;
+            }
             announcePieces();
 
             if (json['keep_ui'] !== true) {
@@ -225,7 +235,13 @@ class GameScenario {
 
                     const csMap = {};
 
+                    let updateTrigger = null;
+
                     function cannonUiReady() {
+                        if (closed) {
+                            setTimeout(scenarioUi.trigger.call.closeElement, 0); // handed over just now
+                            return;
+                        }
                         let keydown = false;
                         function update() {
 
@@ -247,6 +263,7 @@ class GameScenario {
                         //    debugDrawPhysLodGrid()
 
                         }
+                        updateTrigger = update;
                         ThreeAPI.registerPrerenderCallback(update);
                     }
 
@@ -254,7 +271,19 @@ class GameScenario {
 
 
 
+                stopEditing = function() {
+                    if (updateTrigger) ThreeAPI.unregisterPrerenderCallback(updateTrigger);
+                    if (editCannon !== null) editCannon.call.onAttachmentStateChange(0);
+                    scenarioUi.trigger.call.closeElement();
+                    scenarioUi.thumbstick.call.closeElement();
+                    closeSiteButtons();
+                };
+
                 function stickReady() {
+                    if (closed) {
+                        setTimeout(scenarioUi.thumbstick.call.closeElement, 0);
+                        return;
+                    }
                     getGamePlayer().call.releasePlayerActiveControllable();
                     editSites()
                 }
@@ -284,9 +313,13 @@ class GameScenario {
 
                 function groundReady() {
                     terrainScope.seal();
+                    if (closed) {
+                        loadScope.seal();
+                        return;
+                    }
                     if (minimap === null) {
                         setTimeout(function () {
-                            minimap = new DomMinimap();
+                            if (!closed && minimap === null) minimap = new DomMinimap();
                         }, 2000)
                     }
                     loadScope.run(activateSites)
@@ -302,11 +335,18 @@ class GameScenario {
             }
         }
 
+        // Everything but the carrier goes: also what came with the pieces (drivers, missiles in flight). The piece the
+        // player is in, and its driver with it, only when the player has another.
         function close() {
             closed = true;
-            while (pieces.length) {
-                const piece = pieces.pop();
-                if (piece === getGamePlayer().call.getPlayerControllable()) leftBehind.push(piece);
+            if (latestScope === loadScope) latestScope = null;
+            if (stopEditing) stopEditing();
+            buttonLayer.call.close();
+            pieces.length = 0;
+            const playerPiece = getGamePlayer().call.getPlayerControllable();
+            for (const piece of [...activePieces]) {
+                if (piece === hostPiece || (playerPiece && piece === playerPiece.driver)) continue;
+                if (piece === playerPiece) leftBehind.push(piece);
                 else piece.closeControllablePiece();
             }
         }
@@ -322,4 +362,11 @@ class GameScenario {
 
 }
 
-export { GameScenario }
+/** What outlives a scenario: the minimap and the piece the player was left in. */
+function clearScenarios() {
+    while (leftBehind.length) leftBehind.pop().closeControllablePiece();
+    if (minimap !== null) minimap.close();
+    minimap = null;
+}
+
+export { GameScenario, clearScenarios }

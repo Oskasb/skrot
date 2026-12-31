@@ -19,9 +19,11 @@ import {GamePlayer} from "./game/player/GamePlayer.js";
 import {PlayerCamera} from "./game/player/PlayerCamera.js";
 import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
 import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/RenderConfig.js";
-import {CarrierControl} from "./game/player/CarrierControl.js";
+import {CarrierControl, getCarrierControl} from "./game/player/CarrierControl.js";
 import {VehicleBoarding} from "./game/player/VehicleBoarding.js";
 import {keepPiecesOnGround} from "./game/pieces/PieceGround.js";
+import {resetSites} from "./game/world/sites/SiteSystem.js";
+import {activePieces} from "./game/pieces/ActivePieces.js";
 import {loadDoc} from "./application/load/ConfigDocs.js";
 import {enterState, loadReport, openScope, setLoadStorage} from "./application/load/LoadTracker.js";
 
@@ -72,28 +74,53 @@ function loadTick() {
 
 let tickTO;
 
+// The carrier of the start: its scenario selection is the start screen.
+let startHost = null;
+let hostReady = false;
+
+function spawnHost(host) {
+    startHost = host;
+    enterState('Loading the carrier');
+    getGameWorld().call.loadGamePiece(host.id, function(boat) {
+        boat.addToScene();
+        new CarrierControl(boat).call.playerControl(true);
+        hostReady = true;
+        enterState('Ready');
+    }, host.pos, host.rot || HOST_DEFAULT.rot);
+}
+
+/**
+ * Back to the scenario selection without loading the page again: every piece, scenario and building state goes, and a
+ * new carrier comes as at the start. Settings, loaded files and the terrain stay. False while the carrier still loads.
+ */
+function resetGame() {
+    if (!hostReady) return false;
+    hostReady = false;
+    enterState('Resetting');
+    player.call.releasePlayerActiveControllable();
+    gameWorld.call.closeScenario();
+    const carrier = getCarrierControl();
+    for (const piece of [...activePieces]) {
+        if (piece !== carrier.piece) piece.closeControllablePiece();
+    }
+    carrier.call.close();
+    resetSites();
+    const position = player.getPos().fromArray(startHost.pos);
+    player.getQuat().identity();
+    orbitControls.resetView(position);
+    spawnHost(startHost);
+    return true;
+}
+
 function startGameWorld() {
     removeDivElement(document.getElementById('load_splash'));
     clearTimeout(tickTO);
     startScope.seal();
-    enterState('Loading the carrier');
     new DomWorldHud();
     setGameWorld(gameWorld);
     gameWorld.initGameWorld();
     new VehicleBoarding(player);
     keepPiecesOnGround();
-
-    function cvn(boat) {
-        console.log("CVN ", boat);
-        boat.addToScene();
-        let ctrl = new CarrierControl(boat);
-        ctrl.call.playerControl(true)
-        enterState('Ready');
-    }
-
-    function spawnHost(host) {
-        getGameWorld().call.loadGamePiece(host.id, cvn, host.pos, host.rot || HOST_DEFAULT.rot)
-    }
 
     let spawned = false; // the doc callback runs again on every reload
     loadDoc(START_SCENARIO, function(scenario) {
@@ -218,5 +245,6 @@ class Client{
 export {
     Client,
     getGamePlayer,
-    getCameraControls
+    getCameraControls,
+    resetGame
 }

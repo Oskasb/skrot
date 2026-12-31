@@ -38,6 +38,7 @@ function buildPages() {
 }
 
 let settingContainers = [];
+let onReset = null;
 
 let activePage = null;
 
@@ -108,6 +109,10 @@ function onReady() {
         attachPageSelectionButton(pages[i], leftTopBar, i);
     }
     activatePage(pages[0])
+
+    const resetButton = htmlElement.call.getChildElement('button_reset');
+    if (onReset) addClickFunction(resetButton, onReset);
+    else resetButton.style.display = 'none';
 }
 
 function update() {
@@ -130,7 +135,9 @@ class DomSettings {
         console.log("Settings StatusMap", statusMap)
     }
 
-    initDomSettings(closeCb) {
+    /** resetCb: called by the Reset button of the menu; without it there is none. */
+    initDomSettings(closeCb, resetCb = null) {
+        onReset = resetCb;
         if (htmlElement !== null) {
             console.log("DomSettings not properly closed before opening...", this);
         }

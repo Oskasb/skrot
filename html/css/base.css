@@ -622,7 +622,7 @@ iframe.settings_frame {
     height: inherit;
     position: absolute;
     border: none;
-    z-index: 100;
+    z-index: 100002; /* over the controls */
     color: #ecffdc;
 }
 

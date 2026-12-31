@@ -35,6 +35,7 @@ class ControllablePiece {
         this.forceProcessor = new ControllableForceProcessor(this);
         this.statusProcessor = null;
         this.lights = null;
+        this.closed = false;
     }
 
     getLabel() {
@@ -356,8 +357,13 @@ class ControllablePiece {
         }
     }
 
-    /** Removes the piece from the world: its force and status updates, physics body, effects and visual (UI: detachUi). */
+    /** Removes the piece from the world: UI, triggers, force and status updates, physics body, effects and visual. */
     closeControllablePiece() {
+        if (this.closed) return;
+        this.closed = true;
+        this.detachUi();
+        // A trigger held now would keep its gun firing.
+        for (const point of (this.assetInstance && this.assetInstance.dynamicPoints) || []) point.call.setPointStateValue(0);
         MATH.splice(activePieces, this);
         if (this.driver) {
             this.driver.closeControllablePiece(); // the character in its seat (VehicleBoarding)

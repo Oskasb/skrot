@@ -28,6 +28,8 @@ const splashEvt ={
 class CarrierControl {
     constructor(cvn) {
         carrierControls.push(this);
+        this.piece = cvn;
+        const control = this;
         this.cvnId = cvn.getStatus(ENUMS.ControllableStatus.CONTROLLABLE_ID);
 
         const thrust = {force: CARRIER_THRUST_DEFAULT.force, forcePoint: CARRIER_THRUST_DEFAULT.forcePoint};
@@ -88,7 +90,15 @@ class CarrierControl {
             setWaveOff:setWaveOff,
             playerControl:playerControl,
             setInstanceStatus:setInstanceStatus,
-            activateCatapultPoint:activateCatapultPoint
+            activateCatapultPoint:activateCatapultPoint,
+            close:close
+        }
+
+        /** Takes the carrier out of the world. */
+        function close() {
+            AmmoAPI.unregisterPhysicsStepCallback(updatePhys);
+            MATH.splice(carrierControls, control);
+            cvn.closeControllablePiece();
         }
 
         function updatePhys() {

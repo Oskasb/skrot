@@ -64,6 +64,8 @@ class WorldSite {
             registerLowFrequencySpatialCallback(onLowResSpatialUpdate)
         }
 
+        this.deactivate = deactivateSite;
+
         jsonAsset(fileName, setJson)
 
     }
