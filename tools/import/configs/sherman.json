@@ -18,11 +18,13 @@
       ]
     },
     {
-      "file": "data/assets/models/vehicles/sherman/sherman_tracks.glb",
-      "meshes": [
-        {"name": "track_l", "obj": "sherman_track_l.obj"},
-        {"name": "track_r", "obj": "sherman_track_r.obj"}
-      ]
+      "_comment": "One glb per track: an unskinned asset shows only its first mesh, and each track scrolls its own texture (uv_scroll on its mesh name).",
+      "file": "data/assets/models/vehicles/sherman/sherman_track_l.glb",
+      "meshes": [{"name": "track_l", "obj": "sherman_track_l.obj"}]
+    },
+    {
+      "file": "data/assets/models/vehicles/sherman/sherman_track_r.glb",
+      "meshes": [{"name": "track_r", "obj": "sherman_track_r.obj"}]
     }
   ]
 }

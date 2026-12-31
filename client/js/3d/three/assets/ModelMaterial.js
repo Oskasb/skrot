@@ -9,6 +9,24 @@ import {MeshBasicNodeMaterial, MeshPhongNodeMaterial} from "../../../../../libs/
 import {MeshBasicMaterial, MeshLambertMaterial} from "three";
 import {customSpriteUv8x8} from "../fx/NodeParticleGeometry.js";
 import {customNodes} from "./MaterialNodes.js";
+import {uniform, uv, vec2} from "three/tsl";
+
+// UV scroll per mesh: each mesh drawn with a scroll material shifts its uvs by its own userData.uvScrollU / uvScrollV
+// (set by a dynamic's uv_scroll target, e.g. a tank track by its wheel rotation). One shared material for every
+// instance: the uniforms read the mesh being drawn (object update), 0 where a mesh has none.
+const uvScrollU = uniform(0).onObjectUpdate(({object}) => object.userData.uvScrollU || 0);
+const uvScrollV = uniform(0).onObjectUpdate(({object}) => object.userData.uvScrollV || 0);
+
+class MeshScrollUvStandardNodeMaterial extends MeshStandardNodeMaterial {
+    setup( builder ) {
+        builder.setContext( { ...builder.context,
+            getUV: ( /*reqNode*/ ) => {
+                return uv().add(vec2(uvScrollU, uvScrollV));
+            }
+        } );
+        return super.setup( builder );
+    }
+}
 
 class MeshSpecialTerrainNodeMaterial extends MeshStandardNodeMaterial {
     setup( builder ) {
@@ -125,6 +143,7 @@ materials['TiledSpriteNodeMaterial8x8'] = TiledSpriteNodeMaterial8x8;
 materials['SpriteNodeMaterial'] = SpriteNodeMaterial;
 materials['MeshPhongNodeMaterial'] = MeshPhongNodeMaterial;
 materials['TiledLambertNodeMaterial8x8'] = TiledLambertNodeMaterial8x8;
+materials['MeshScrollUvStandardNodeMaterial'] = MeshScrollUvStandardNodeMaterial;
 
 class ModelMaterial {
     constructor() {

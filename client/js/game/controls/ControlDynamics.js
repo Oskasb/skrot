@@ -97,6 +97,26 @@ class ControlDynamics {
                     applyCalls.push(applyPointCall);
                 }
             }
+
+            // Scrolls a mesh's texture by the state (a scroll material reads the mesh's userData.uvScrollU / V): a tank
+            // track by its wheel rotation. The state may grow without bound (an unwrapped wheel angle), so the offset
+            // is wrapped to 0..1 here, where it is still double precision.
+            if (targets['uv_scroll']) {
+                let scrolls = targets['uv_scroll'];
+                for (let i = 0; i < scrolls.length; i++) {
+                    const meshName = scrolls[i]['mesh'];
+                    const key = scrolls[i]['axis'] === 'u' ? 'uvScrollU' : 'uvScrollV';
+                    const factor = scrolls[i]['factor'];
+                    let mesh = null;
+                    function applyUvScroll() {
+                        if (mesh === null) mesh = assetInstance.getObj3d().getObjectByName(meshName) || null;
+                        if (mesh === null) return; // its model has not loaded yet
+                        const offset = (state.value * factor) % 1;
+                        mesh.userData[key] = offset < 0 ? offset + 1 : offset;
+                    }
+                    applyCalls.push(applyUvScroll);
+                }
+            }
         }
 
 

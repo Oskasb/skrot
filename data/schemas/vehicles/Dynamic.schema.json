@@ -119,6 +119,20 @@
                   "type": "string"
                 }
               },
+              "uv_scroll": {
+                "type": "array",
+                "description": "Scrolls the texture of a mesh of the model by the state: offset = state * factor, wrapped to 0..1. The mesh's material must be a scroll material (MeshScrollUvStandardNodeMaterial). E.g. a tank track sampling its wheel's rotation.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mesh": {"type": "string", "description": "Name of the mesh node in the model's glb."},
+                    "axis": {"type": "string", "enum": ["u", "v"], "description": "Texture axis to scroll."},
+                    "factor": {"type": "number", "description": "Texture repeats per unit of state; the sign sets the direction."}
+                  },
+                  "required": ["mesh", "axis", "factor"],
+                  "additionalProperties": false
+                }
+              },
               "emitters": {
                 "type": "array",
                 "items": {

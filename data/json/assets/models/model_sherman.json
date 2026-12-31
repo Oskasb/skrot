@@ -15,7 +15,11 @@
         "material": "material_sherman_body"
       },
       {
-        "file": "sherman_tracks",
+        "file": "sherman_track_l",
+        "material": "material_sherman_track"
+      },
+      {
+        "file": "sherman_track_r",
         "material": "material_sherman_track"
       }
     ],

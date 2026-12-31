@@ -9,7 +9,7 @@
   },
   "data": {
     "id": "material_sherman_track",
-    "material": "MeshStandardMaterial",
+    "material": "MeshScrollUvStandardNodeMaterial",
     "textures": [
       {
         "slot": "map",
