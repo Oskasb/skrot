@@ -111,9 +111,10 @@ class AnimatedCharacter {
 
     /**
      * Cross fade to a clip, over its own fade time or the given one. A clip that plays once starts over when it is
-     * played again; a looping one just carries on.
+     * played again; a looping one just carries on. In step: starts as far into the clip as the one before was, for two
+     * gaits that have the same foot down at the same part of the clip.
      */
-    play(id, fade) {
+    play(id, fade, inStep) {
         const action = this.actions[id];
         if (!action) {
             console.warn("No such clip", id);
@@ -128,6 +129,7 @@ class AnimatedCharacter {
         this.applyClipSettings(id);
         action.setEffectiveWeight(1);
         action.play();
+        if (inStep && previous) action.time = previous.time / previous.getClip().duration * action.getClip().duration;
         if (previous && previous !== action) {
             if (seconds > 0) {
                 previous.fadeOut(seconds);

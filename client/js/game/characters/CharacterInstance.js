@@ -24,6 +24,7 @@ const VIEW_HEIGHT = 0.85;             // of the body height
 const AIR_SECONDS = 0.15;             // shorter hops keep the ground animation
 const SEAT_BONE = 'Bip01_Pelvis';     // the bone that is at the seat point
 const HEAD_CLEARANCE = 1;             // m; a camera closer to its head sits in it: not drawn then
+const GAIT_MARGIN = 0.2;              // m/s; walk and run change over this much past run_from
 const MOVING_SPEED = 0.25;            // m/s; slower counts as standing
 
 const move = new Vector3();
@@ -45,6 +46,7 @@ class CharacterInstance {
         this.heading = 0;        // rad about Y, 0 faces +Z
         this.wantedHeading = 0;
         this.jumpHeld = false;
+        this.jumps = 0;          // of the body that have been animated
         this.viewPoint = this.createViewPoint();
 
         this.stepPhysics = this.stepPhysics.bind(this);
@@ -235,16 +237,20 @@ class CharacterInstance {
     }
 
     animate(tpf) {
-        const {idle, move:moveClip, move_speed, air} = this.movement.animation;
+        const {idle, walk, walk_speed, run_from, move:moveClip, move_speed, air} = this.movement.animation;
         const {character, body} = this;
         const speed = body.getGroundSpeed();
-        if (body.airTime > AIR_SECONDS) {
+        const jumped = body.jumps !== this.jumps;
+        this.jumps = body.jumps;
+        if (jumped || body.jumping || body.airTime > AIR_SECONDS) {
             // Without a clip for it, the legs almost stop where they are.
-            character.play(air || character.current);
+            if (air && (jumped || character.current !== air)) character.play(air);
             character.setRate(air ? 1 : 0.1);
         } else if (speed > MOVING_SPEED) {
-            character.play(moveClip);
-            character.setRate(speed / move_speed);
+            const running = character.current === moveClip;
+            const walks = walk && speed < run_from + (running ? -GAIT_MARGIN : GAIT_MARGIN);
+            character.play(walks ? walk : moveClip, undefined, character.current === (walks ? moveClip : walk));
+            character.setRate(speed / (walks ? walk_speed : move_speed));
         } else {
             character.play(idle);
             character.setRate(1);

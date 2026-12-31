@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T12:41:26.146Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_pilot__clips_walk",
+    "entry_id": "WALK",
+    "group": "movement",
+    "source": "walk",
+    "loop": "repeat",
+    "hold": false,
+    "time_scale": 1,
+    "fade": 0.25
+  }
+}

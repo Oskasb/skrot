@@ -17,6 +17,15 @@
     },
     "air": {"acceleration": 6, "jump_height": 0.9, "coyote_time": 0.1, "jump_buffer": 0.12},
     "turn_speed": 720,
-    "animation": {"idle": "IDLE", "move": "RUN", "move_speed": 5.3, "seat": "PILOT_SIT"}
+    "animation": {
+      "idle": "IDLE",
+      "walk": "WALK",
+      "walk_speed": 2.1,
+      "run_from": 3,
+      "move": "RUN",
+      "move_speed": 5.3,
+      "air": "JUMP",
+      "seat": "PILOT_SIT"
+    }
   }
 }

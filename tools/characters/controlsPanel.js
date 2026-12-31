@@ -36,6 +36,8 @@ const FIELDS = [
 		['body.mass', 'Mass (kg)', 20, 300, 1, true],
 	]],
 	['Animation', [
+		['animation.walk_speed', 'Walk clip matches (m/s)', 0.5, 6, 0.1],
+		['animation.run_from', 'Runs from (m/s)', 0.5, 8, 0.1],
 		['animation.move_speed', 'Run clip matches (m/s)', 0.5, 12, 0.1],
 	]],
 ];

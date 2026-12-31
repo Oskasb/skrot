@@ -50,12 +50,16 @@
           "description": "Clips (entry_id) of the character's animation set.",
           "properties": {
             "idle": {"type": "string"},
+            "walk": {"type": "string", "description": "For slow movement, below run_from. Omitted: the move clip."},
+            "walk_speed": {"type": "number", "exclusiveMinimum": 0, "description": "As move_speed, for the walk clip."},
+            "run_from": {"type": "number", "exclusiveMinimum": 0, "description": "Metres per second from which the move clip plays instead of the walk clip."},
             "move": {"type": "string"},
             "move_speed": {"type": "number", "exclusiveMinimum": 0, "description": "Metres per second at which the move clip's feet do not slide; it is sped up or slowed down for other speeds."},
             "seat": {"type": "string", "description": "In a vehicle's seat, with the hips at its SEAT_PILOT point. Omitted: idle."},
-            "air": {"type": "string", "description": "Omitted: the clip it left the ground with, almost stopped."}
+            "air": {"type": "string", "description": "Jumping and falling; starts at the push-off. Omitted: the clip it left the ground with, almost stopped."}
           },
           "required": ["idle", "move", "move_speed"],
+          "dependentRequired": {"walk": ["walk_speed", "run_from"]},
           "additionalProperties": false
         }
       },

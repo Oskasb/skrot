@@ -53,6 +53,7 @@ class CharacterBody {
             spin:0                           // rad/s about the vertical
         };
         this.airTime = 0;
+        this.jumps = 0;            // made so far
         this.takeoff = 0;
         this.jumpWanted = 0;
         this.active = false;
@@ -257,6 +258,7 @@ class CharacterBody {
             change.y = Math.sqrt(2 * -gravity * air.jump_height) - relative.y;
             this.jumpWanted = 0;
             this.takeoff = TAKEOFF_SECONDS;
+            this.jumps++;
             this.airTime = air.coyote_time + dt; // one jump per contact
             ground.contact = false;
         } else if (ground.contact) {
@@ -381,6 +383,11 @@ class CharacterBody {
         this.body.setLinearVelocity(this.bt.vec);
         this.velocity.copy(velocity);
         this.ground.velocity.copy(velocity);
+    }
+
+    /** Just jumped: going up and off the ground, or about to be. */
+    get jumping() {
+        return this.takeoff > 0;
     }
 
     isSteep() {
