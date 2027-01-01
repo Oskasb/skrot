@@ -1,5 +1,6 @@
 import {ExpandingPool} from '../../../application/utils/ExpandingPool.js';
 import {InstancedModel} from './InstancedModel.js';
+import {loadThreeAsset} from "../ThreeContext.js";
 
 
 class ThreeAsset  {
@@ -23,7 +24,7 @@ class ThreeAsset  {
             _this.finaliseAsset(asset, cb)
         };
 
-        ThreeAPI.loadThreeAsset(this.datakey, assetId, assetLoaded);
+        loadThreeAsset(this.datakey, assetId, assetLoaded);
 
     };
 

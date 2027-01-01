@@ -26,6 +26,10 @@ import { KINDS, PropModel, forgetData, listProps, listChildren, listProxies } fr
 import { planesId, updateTreePictures } from './treePlanePictures.js';
 import { generateLod, SCREEN_SIZE } from './lodGenerate.js';
 import { PropView } from './propView.js';
+import { applyPostrenderUpdates, initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
+import {
+	addToScene, getRenderer, getSetup, updateCamera, updateSceneMatrixWorld
+} from '../../client/js/3d/three/ThreeContext.js';
 
 const STATE_KEY = 'skrot.props.state';
 
@@ -287,7 +291,7 @@ async function makePictures(always) {
 	setStatus('Making the pictures...');
 	$('lod-generate').disabled = $('lod-add').disabled = true;
 	try {
-		const { id, count } = await updateTreePictures(window.ThreeAPI.getRenderer(), batch);
+		const { id, count } = await updateTreePictures(getRenderer(), batch);
 		setStatus(`Saved ${id}: pictures of ${count} trees.`, 'ok');
 		return true;
 	} catch (e) {
@@ -635,15 +639,15 @@ function editSize(i, v) {
 // ---------------------------------------------------------------------------------------------- scene
 
 function initScene() {
-	store = window.ThreeAPI.initThreeScene($('viewport'), 1, true);
+	store = initThreeScene($('viewport'), 1, true);
 	const { scene, camera, renderer } = store;
 	scene.background = new Color(0x1b2433);
 	const hemi = new HemisphereLight(0xdde6ff, 0x30343c, 2.2);
 	const sun = new DirectionalLight(0xffffff, 2.5);
 	sun.position.set(-60, 120, 40);
-	window.ThreeAPI.addToScene(hemi);
-	window.ThreeAPI.addToScene(sun);
-	window.ThreeAPI.addToScene(new GridHelper(400, 80, 0x5b6b85, 0x2c3647));
+	addToScene(hemi);
+	addToScene(sun);
+	addToScene(new GridHelper(400, 80, 0x5b6b85, 0x2c3647));
 	new DebugLines();
 
 	const cam = settings.camera;
@@ -658,8 +662,8 @@ function initScene() {
 	gizmo = new TransformControls(camera, renderer.domElement);
 	gizmo.setMode(settings.gizmo);
 	gizmo.setSize(0.9);
-	window.ThreeAPI.addToScene(gizmo.getHelper());
-	window.ThreeAPI.addToScene(proxy);
+	addToScene(gizmo.getHelper());
+	addToScene(proxy);
 	gizmo.addEventListener('dragging-changed', (e) => {
 		controls.enabled = !e.value;
 		if (e.value) {
@@ -727,7 +731,7 @@ function startLoop() {
 		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.1);
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
@@ -744,13 +748,11 @@ function startLoop() {
 			saveSettings();
 		}
 
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateAnimationMixers(frame.tpf);
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }

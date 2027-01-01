@@ -11,6 +11,7 @@ import {evt} from "../../../application/event/evt.js";
 import {minLodLevelByBoxSize} from "../lod/GroundBoundLodGrid.js";
 import {lodLevelFor} from "../lod/PropLod.js";
 import {ProxyShapes} from "../lod/ProxyShapes.js";
+import {getCameraCursor} from "../../../3d/three/ThreeContext.js";
 
 const tempObj3d = new Object3D();
 
@@ -102,7 +103,7 @@ class BuildingStructure{
 
         function debugDraqBStruct(color) {
             info.box.color = color || 'CYAN'
-            evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:obj3d.position, to:ThreeAPI.getCameraCursor().getPos(), color:'GREEN'});
+            evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:obj3d.position, to:getCameraCursor().getPos(), color:'GREEN'});
             evt.dispatch(ENUMS.Event.DEBUG_DRAW_AABOX, info.box)
         }
 

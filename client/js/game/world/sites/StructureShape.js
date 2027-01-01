@@ -13,8 +13,8 @@ import {
 } from "../../../application/physics/PhysicsLodGrid.js";
 import {Vector2} from "../../../../../libs/three/math/Vector2.js";
 import "../../../application/event/evt.js";
-import {debugDrawToPos} from "../../../application/utils/DebugUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 const MOVED = [0.05, 0.02];     // m, rad from where it was built: less is only its body settling
 const OUT_OF_PLACE = [0.5, 0.1]; // the same: more shows from afar, so a simpler version does not fit (PropLod)
@@ -97,12 +97,12 @@ class StructureShape{
             info.startTime = getFrame().gameTime;
             info.parent.call.noteDisturbed(struct, true);
             AmmoAPI.requestBodyActivation(info.body);
-            ThreeAPI.registerPrerenderCallback(update);
+            registerPrerenderCallback(update);
         }
 
         function deactivatePhysicsSimulation() {
             info.dynamicActive = false;
-            ThreeAPI.unregisterPrerenderCallback(update);
+            unregisterPrerenderCallback(update);
             if (info.body !== null) {
                 AmmoAPI.requestBodyDeactivation(info.body);
             }
@@ -179,12 +179,10 @@ class StructureShape{
                 if (info.body === null) {
                     if (info.activating === false) {
                         info.activating = true;
-                    //    debugDrawToPos(obj3d.position, 'GREEN')
                         bodyForObj3dByParams(obj3d, bodyParams, attachBody)
                     }
                 }
             } else {
-             //   debugDrawToPos(obj3d.position, 'RED')
                 detachBody()
             }
         }

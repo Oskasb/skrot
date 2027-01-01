@@ -2,6 +2,8 @@ import {Quaternion, Vector3} from "../../../../libs/three/Three.Core.js";
 import {getAssetBoneByName} from "../../application/utils/AssetUtils.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {MATH} from "../../application/MATH.js";
+import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
+import {getCamera} from "../../3d/three/ThreeContext.js";
 
 // The moving parts of a cockpit: gauge needles, gyros, stick, pedals and levers (game:Instruments, a Piece doc's
 // instruments). Each entry turns or moves one bone of the piece's model by one value, through a curve that follows the
@@ -71,7 +73,7 @@ class PieceInstruments {
         flight.roll = Math.atan2(left.y, up.y) / DEG;               // right wing down
         flight.heading = Math.atan2(forward.x, -forward.z) / DEG;   // clockwise from north (-Z)
         flight.altitude = obj3d.position.y;
-        const ground = ThreeAPI.terrainAt(obj3d.position); // the position's own height where there is no terrain
+        const ground = terrainAt(obj3d.position); // the position's own height where there is no terrain
         flight.radar_altitude = Math.max(0, obj3d.position.y - (ground === obj3d.position.y ? 0 : Math.max(0, ground)));
 
         const engine = Object.values(this.piece.propulsion)[0];
@@ -101,7 +103,7 @@ class PieceInstruments {
 
     /** Called every frame, once the piece's transform is set. */
     update() {
-        const near = ThreeAPI.getCamera().position.distanceTo(this.piece.getObj3d().position) < DRAW_DISTANCE;
+        const near = getCamera().position.distanceTo(this.piece.getObj3d().position) < DRAW_DISTANCE;
         if (!near) {
             this.started = false;
             return;

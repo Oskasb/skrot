@@ -3,6 +3,8 @@ import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {isDev} from "../../utils/UrlParams.js";
 import {MATH} from "../../MATH.js";
 import {addClickFunction, createIframeElement, removeDivElement, rootFontSize} from "./DomUtils.js";
+import {getCamera, getCameraCursor, testPosIsVisible, toScreenPosition} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../utils/FrameCallbacks.js";
 
 let tempVec = new Vector3();
 let frustumFactor = 0.828;
@@ -29,7 +31,7 @@ class DomWorldButtonLayer {
             worldElements = wElements;
             closed = false;
             MATH.emptyArray(visibleElements);
-            ThreeAPI.registerPrerenderCallback(update)
+            registerPrerenderCallback(update)
         }
 
         function buttonIframeLoaded(iframe) {
@@ -50,7 +52,7 @@ class DomWorldButtonLayer {
 
             MATH.emptyArray(visibleElements);
 
-                let camCursorDist = MATH.distanceBetween(ThreeAPI.getCameraCursor().getPos(), ThreeAPI.getCamera().position)
+                let camCursorDist = MATH.distanceBetween(getCameraCursor().getPos(), getCamera().position)
 
             if (!worldElements) {
                 return;
@@ -58,9 +60,9 @@ class DomWorldButtonLayer {
 
             for (let i = 0; i < worldElements.length; i++) {
                     let pos = worldElements[i].getPos();
-                    let distance = MATH.distanceBetween(ThreeAPI.getCameraCursor().getPos(), pos)
+                    let distance = MATH.distanceBetween(getCameraCursor().getPos(), pos)
                     if (distance < settings.maxDistance + camCursorDist * 0.5) {
-                        if (ThreeAPI.testPosIsVisible(pos)) {
+                        if (testPosIsVisible(pos)) {
                             visibleElements.push(worldElements[i]);
                         }
                     }
@@ -102,14 +104,14 @@ class DomWorldButtonLayer {
                         }
                     }
 
-                    ThreeAPI.toScreenPosition(pos, tempVec);
+                    toScreenPosition(pos, tempVec);
                     let posX = tempVec.x*(100/frustumFactor)
                     let posY = -tempVec.y*(100/frustumFactor)
                     div.style.top = 50 + posY*1+"%";
                     div.style.left = 50 + posX*1+"%";
 
                     if (isDev()) {
-                        evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:pos, color:'YELLOW'});
+                        evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:pos, color:'YELLOW'});
                         tempVec.x = pos.x;
                         tempVec.z = pos.z;
                         tempVec.y = 0;
@@ -123,7 +125,7 @@ class DomWorldButtonLayer {
         const btnLayer = this;
 
         let close = function() {
-            ThreeAPI.unregisterPrerenderCallback(update)
+            unregisterPrerenderCallback(update)
             closed = true;
             while (buttonDivs.length) {
                 removeDivElement(buttonDivs.pop());

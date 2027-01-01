@@ -7,6 +7,8 @@ import {lodGridCalls} from "./LodGridCalls.js";
 import {setForestGrid} from "../woods/ForestLayout.js";
 import {replantForest, startForestPhysics} from "../woods/ForestPhysics.js";
 import {addDetailListener, isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
+import {getCamera} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 let tempIndexVec2 = new Vector2();
 
@@ -35,7 +37,7 @@ class GroundBoundLodGrid {
         let inactiveLodBoxes = [];
 
         let deactivateBoxes = [];
-        let cam = ThreeAPI.getCamera();
+        let cam = getCamera();
 
         let lastLookAt = new Vector3();
         let lastCamPos = new Vector3();
@@ -211,7 +213,7 @@ class GroundBoundLodGrid {
             setForestGrid(settings['side_size'], settings['config_file']);
             startForestPhysics();
             console.log("Ground bound grid settings", settings);
-            ThreeAPI.registerPrerenderCallback(update);
+            registerPrerenderCallback(update);
             addDetailListener(onDetail);
         }
 

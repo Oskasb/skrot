@@ -8,6 +8,8 @@ import {getFrame} from "../../application/utils/DataUtils.js";
 import {activatePhysicsProbe} from "../../application/physics/PhysicsLodGrid.js";
 import {AnimatedCharacter} from "./AnimatedCharacter.js";
 import {CharacterBody} from "./CharacterBody.js";
+import {addToScene, getCamera, removeFromScene} from "../../3d/three/ThreeContext.js";
+import {addPostrenderCallback, unregisterPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 // A walking character as the asset instance of a ControllablePiece (game:Piece with "character"), next to AssetInstance
 // for vehicles: the animated model, its CharacterBody, and what turns the piece's inputs into movement and animation.
@@ -56,8 +58,8 @@ class CharacterInstance {
 
         this.call = {
             getObj3d:() => this.obj3d,
-            addToScene:() => ThreeAPI.addToScene(this.obj3d),
-            removeFromScene:() => ThreeAPI.removeFromScene(this.obj3d),
+            addToScene:() => addToScene(this.obj3d),
+            removeFromScene:() => removeFromScene(this.obj3d),
             setPos:(pos) => this.placeAt(pos, this.heading),
             getPointById:(id) => id === VIEW_POINT ? this.viewPoint : null,
             closeInstance:() => this.close()
@@ -113,10 +115,10 @@ class CharacterInstance {
         this.body.setActive(on);
         if (on) {
             AmmoAPI.registerPhysicsStepCallback(this.stepPhysics);
-            ThreeAPI.addPostrenderCallback(this.updateFrame);
+            addPostrenderCallback(this.updateFrame);
         } else {
             AmmoAPI.unregisterPhysicsStepCallback(this.stepPhysics);
-            ThreeAPI.unregisterPostrenderCallback(this.updateFrame);
+            unregisterPostrenderCallback(this.updateFrame);
             this.character.setRate(1);
         }
     }
@@ -140,7 +142,7 @@ class CharacterInstance {
         obj3d.position.divideScalar(vehicleScale);
         obj3d.scale.setScalar(1 / vehicleScale);
         vehicleInstance.getObj3d().add(obj3d);
-        if (!this.seated) ThreeAPI.addPostrenderCallback(this.updateSeated);
+        if (!this.seated) addPostrenderCallback(this.updateSeated);
         this.seated = true;
     }
 
@@ -157,7 +159,7 @@ class CharacterInstance {
     leaveSeat() {
         if (!this.seated) return;
         this.seated = false;
-        ThreeAPI.unregisterPostrenderCallback(this.updateSeated);
+        unregisterPostrenderCallback(this.updateSeated);
         this.obj3d.removeFromParent();
         this.obj3d.scale.setScalar(1);
         this.obj3d.visible = true;
@@ -166,7 +168,7 @@ class CharacterInstance {
     updateSeated() {
         this.character.update(getFrame().tpf);
         this.character.bones['Bip01_Head'].getWorldPosition(move);
-        this.obj3d.visible = move.distanceTo(ThreeAPI.getCamera().position) > HEAD_CLEARANCE;
+        this.obj3d.visible = move.distanceTo(getCamera().position) > HEAD_CLEARANCE;
     }
 
     close() {
@@ -202,9 +204,9 @@ class CharacterInstance {
         activatePhysicsProbe(this.obj3d.position); // wakes the bodies of the world around it
 
         // The stick is relative to the view: up on the stick is away from the camera.
-        ThreeAPI.getCamera().getWorldDirection(forward);
+        getCamera().getWorldDirection(forward);
         forward.y = 0;
-        if (forward.lengthSq() < 0.0001) forward.set(0, 1, 0).applyQuaternion(ThreeAPI.getCamera().quaternion).setY(0);
+        if (forward.lengthSq() < 0.0001) forward.set(0, 1, 0).applyQuaternion(getCamera().quaternion).setY(0);
         forward.normalize();
         const x = this.inputValue('INPUT_MOVE_X'), y = this.inputValue('INPUT_MOVE_Y');
         move.set(-forward.z * x - forward.x * y, 0, forward.x * x - forward.z * y);

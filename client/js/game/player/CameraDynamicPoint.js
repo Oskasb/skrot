@@ -1,5 +1,6 @@
 import {Vector3} from "three/webgpu";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
+import {getCamera} from "../../3d/three/ThreeContext.js";
 
 const tempVec = new Vector3()
 
@@ -14,8 +15,8 @@ class CameraDynamicPoint {
     }
 
     getObj3d() {
-        this.obj3d.position.copy(ThreeAPI.getCamera().position);
-        this.obj3d.quaternion.copy(ThreeAPI.getCamera().quaternion);
+        this.obj3d.position.copy(getCamera().position);
+        this.obj3d.quaternion.copy(getCamera().quaternion);
         this.obj3d.rotateX(Math.PI)
         tempVec.set(-2, 1, 0)
         tempVec.applyQuaternion(this.obj3d.quaternion);

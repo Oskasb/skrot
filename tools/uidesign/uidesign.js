@@ -20,6 +20,8 @@ import { fetchDoc, loadIndex } from '../shared/contentClient.js';
 import { checkTemplate } from '../characters/controlsCheck.js';
 import { SaveBar } from '../vehicles/saveBar.js';
 import { DetailsEditor } from './detailsEditor.js';
+import { setCamera } from '../../client/js/3d/three/ThreeContext.js';
+import { runPrerenderCallbacks } from '../../client/js/application/utils/FrameCallbacks.js';
 
 const STATE_KEY = 'skrot.uidesign.state';
 const MIN_SIZE = 10; // em
@@ -40,16 +42,8 @@ let leaving = false;
 
 // ---------------------------------------------------------------------------------------------- the client UI layer
 
-// Widgets only need the prerender loop and a camera (the flight status reads its roll) from ThreeAPI: no renderer here.
-const prerender = [];
-window.ThreeAPI = {
-	addPrerenderCallback(cb) { if (!prerender.includes(cb)) prerender.push(cb); },
-	registerPrerenderCallback(cb) { if (!prerender.includes(cb)) prerender.push(cb); },
-	unregisterPrerenderCallback(cb) { const i = prerender.indexOf(cb); if (i !== -1) prerender.splice(i, 1); },
-	getCamera() { return camera; },
-	updateWindowParameters() {}, // GameScreen tells the renderer the window size: there is none
-};
-const camera = new Object3D();
+// Widgets only need the frame callbacks and a camera (the flight status reads its roll): no renderer here.
+setCamera(new Object3D());
 
 // Button rows call the game (load a scenario, move the camera, change the time of day): here a press only says so.
 for (const call of Object.keys(selectCalls)) {
@@ -477,7 +471,7 @@ function startLoop() {
 		frame.gameTime = frame.systemTime;
 		updateKeyboardFrame(frame.frame);
 		for (const w of widgets) if (w.input) w.input.call.update();
-		for (const cb of prerender.slice()) cb(frame.tpf);
+		runPrerenderCallbacks(frame.tpf);
 		updateBoxes();
 		if (frame.frame % 30 === 0) showStageInfo();
 		if (selected && frame.frame % 10 === 0) showSelected();

@@ -1,6 +1,8 @@
 import {ENUMS} from "../../../application/ENUMS.js";
 import {getSetting} from "../../../application/utils/StatusUtils.js";
 import {screenSize} from "./PropLod.js";
+import {getCamera} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // Looks at the buildings and trees near the camera, so each can choose its version (PropLod): every building once a
 // frame, and the trees, of which there are thousands, in turns.
@@ -40,7 +42,7 @@ const eye = {
 };
 
 function update() {
-    const camera = ThreeAPI.getCamera();
+    const camera = getCamera();
     eye.position = camera.position;
     eye.fov = camera.fov / camera.zoom;
     eye.time = performance.now() / 1000;
@@ -66,7 +68,7 @@ function addLodPropInTurns(prop) {
 }
 
 function start() {
-    if (!isRunning) ThreeAPI.registerPrerenderCallback(update);
+    if (!isRunning) registerPrerenderCallback(update);
     isRunning = true;
 }
 

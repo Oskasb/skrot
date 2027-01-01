@@ -1,6 +1,7 @@
 import {Vector3} from "three";
 import {rayTest} from "../../../application/utils/PhysicsUtils.js";
 import {getPhysicsWorldConfig} from "../../../application/physics/PhysicsConfig.js";
+import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 
 // How shells, bombs and rockets fall, and where they will hit. The flying shell (ActiveBullet) and its prediction take
 // the same step, so they agree.
@@ -70,7 +71,7 @@ function predictImpact(position, velocity, flight, step, impact) {
         let landed = false;
         if (toGround >= GROUND_SPACING || position.y < 0) {
             toGround = 0;
-            const ground = Math.max(0, ThreeAPI.terrainAt(position));
+            const ground = Math.max(0, terrainAt(position));
             if (position.y < ground) {
                 // Between the last look and this one: where the straight line meets the ground here.
                 const drop = groundFrom.y - position.y;

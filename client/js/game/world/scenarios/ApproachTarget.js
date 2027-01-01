@@ -1,6 +1,7 @@
 import {Vector3} from "../../../../../libs/three/Three.Core.js";
 import {getBodyVelocity} from "../../../application/utils/PhysicsUtils.js";
 import {approachGround, glideHeight, runwayApproach} from "../../../application/utils/LandingRunway.js";
+import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 
 // What ApproachStart puts an aircraft on the approach to: a carrier, which moves, or a runway on land.
 //
@@ -25,7 +26,7 @@ function carrierTarget(ship) {
 /** @param {object} runway  {ends, over, touchdown, glideslope}, see game:ScenarioControllable. Needs the terrain. */
 function runwayTarget(runway) {
     const approach = runwayApproach(runway, runway.over, runway.touchdown);
-    const height = ThreeAPI.terrainAt(new Vector3(approach.aim[0], 0, approach.aim[1]));
+    const height = terrainAt(new Vector3(approach.aim[0], 0, approach.aim[1]));
     return {
         glideslope: runway.glideslope,
         isClosed: () => false,

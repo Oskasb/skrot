@@ -3,6 +3,7 @@ import {Mesh, PlaneGeometry, Sprite} from "three";
 import {ParticleNodes} from "./ParticleNodes.js";
 import {ClampToEdgeWrapping, OneFactor, OneMinusSrcAlphaFactor, SRGBColorSpace} from "../../../../../libs/three/constants.js";
 import {TiledLambertNodeMaterial8x8, TiledSpriteNodeMaterial8x8} from "../assets/ModelMaterial.js";
+import {addToScene} from "../ThreeContext.js";
 
 let quadMesh = new PlaneGeometry(1, 1, 1, 1)
 
@@ -111,7 +112,7 @@ class NodeParticleGeometry {
             } else {
                 geoMatEffects[matName] = new geometries[key](material)
                 geoMatEffects[matName].matrixWorldAutoUpdate = false;
-                ThreeAPI.addToScene(geoMatEffects[matName])
+                addToScene(geoMatEffects[matName])
             }
 
             geoMatEffects[matName].material.particleNodes = new ParticleNodes(material, ceiling, geoMatEffects[matName], geoSharedUnifs)

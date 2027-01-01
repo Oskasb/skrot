@@ -1,3 +1,5 @@
+import {ThreeTextureMaker} from "../ThreeTextureMaker.js";
+import {getScene, loadThreeAsset} from "../ThreeContext.js";
 
 let blendCanvasCtxToTexture = function(ctx, texture) {
 
@@ -33,7 +35,7 @@ class ThreeTexture {
                     canvas.height = asset.bitmap.height;
                     canvas.dataReady = true;
 
-                _this.texture = ThreeAPI.newCanvasTexture(canvas);
+                _this.texture = new ThreeTextureMaker().createCanvasTexture(canvas);
                 _this.texture.originalBitmap = asset.bitmap;
                 _this.texture.canvas = canvas;
                 _this.texture.ctx = canvas.getContext('2d')
@@ -43,7 +45,7 @@ class ThreeTexture {
                 _this.texture.combine = THREE.MixOperation;
 
                 _this.texture.mapping = THREE.EquirectangularReflectionMapping;
-                ThreeAPI.getScene().environemt = _this.texture;
+                getScene().environemt = _this.texture;
                 let applySkyGradient = function(ctx) {
                     blendCanvasCtxToTexture(ctx, _this.texture)
                 }
@@ -68,10 +70,10 @@ class ThreeTexture {
                 this.config[key] = asset.config[key];
             }
 
-            ThreeAPI.loadThreeAsset('FILES_IMAGES_', config.img, imgLoaded);
+            loadThreeAsset('FILES_IMAGES_', config.img, imgLoaded);
         }.bind(this);
 
-        ThreeAPI.loadThreeAsset('TEXTURE_SETTINGS_', config.settings, txSettingsLoaded);
+        loadThreeAsset('TEXTURE_SETTINGS_', config.settings, txSettingsLoaded);
 
     };
 

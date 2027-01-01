@@ -113,6 +113,7 @@ function CAM_WORLD(targetPos, orbitControls) {
 }
 
 function CAM_POINT(controllable, orbitControls, pointName, params) {
+    if (!controllable) return; // the scenario changed while its camera was being set
     const tpf = getFrame().tpf;
     const point = controllable.getDynamicPoint(pointName);
     point.updateDynamicPoint()

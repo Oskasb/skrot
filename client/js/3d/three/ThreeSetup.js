@@ -7,6 +7,12 @@ import {ENUMS} from "../../application/ENUMS.js";
 import {pipelineAPI} from "../../application/utils/DataUtils.js";
 import {cameraConfig, renderConfig, toneMappingFor} from "./RenderConfig.js";
 import {buildPipelinesInBackground} from "./BackgroundPipelines.js";
+import {
+    runCameraCallbacks, runClearCallbacks, runPostrenderCallbacks, runPrerenderCallbacks
+} from "../../application/utils/FrameCallbacks.js";
+
+const forward = new Vector3();
+const toTarget = new Vector3();
 
 class ThreeSetup {
 
@@ -15,18 +21,12 @@ class ThreeSetup {
         this.scene = null;
         this.camera = null;
         this.renderer = null;
-        this.reflectionScene = null;
 
         this.addedObjects = 0;
 
         this.initTime = 0;
 
         this.postProcesses = [];
-        this.prerenderCallbacks = [];
-        this.prerenderIndex = -1; // of the callback that runs now
-        this.cameraCallbacks = []; // run once the frame's camera is final, right before it renders
-        this.postrenderCallbacks = [];
-        this.onClearCallbacks = [];
         this.tpf = 0;
         this.lastTime = 0;
         this.idle = 0;
@@ -49,9 +49,7 @@ class ThreeSetup {
     }
 
     callClear() {
-        for (let i = 0; i < this.onClearCallbacks.length; i++) {
-            this.onClearCallbacks[i](this.tpf);
-        }
+        runClearCallbacks(this.tpf);
     }
 
     callPrerender(frame) {
@@ -70,15 +68,10 @@ class ThreeSetup {
 
         this.avgTpf = this.tpf*0.2 + this.avgTpf*0.8;
 
-        // Callbacks remove themselves and others while this runs (removePrerenderCallback): none may be skipped by it.
-        for (this.prerenderIndex = 0; this.prerenderIndex < this.prerenderCallbacks.length; this.prerenderIndex++) {
-            this.prerenderCallbacks[this.prerenderIndex](this.avgTpf);
-        }
-        this.prerenderIndex = -1;
-
+        runPrerenderCallbacks(this.avgTpf);
 
         if (this.camera) {
-            for (let i = 0; i < this.cameraCallbacks.length; i++) this.cameraCallbacks[i](this.camera);
+            runCameraCallbacks(this.camera);
             this.callRender(this.scene, this.camera);
         }
 
@@ -110,9 +103,7 @@ class ThreeSetup {
 
 
     //    PipelineAPI.setCategoryKeyValue('STATUS', 'TIME_ANIM_RENDER', this.renderEnd - this.renderStart);
-        for (let i = 0; i < this.postrenderCallbacks.length; i++) {
-            this.postrenderCallbacks[i](this.avgTpf);
-        }
+        runPostrenderCallbacks(this.avgTpf);
 
     };
 
@@ -157,41 +148,6 @@ class ThreeSetup {
         return store;
     };
 
-    addPrerenderCallback(callback) {
-        if (this.prerenderCallbacks.indexOf(callback) === -1) {
-            this.prerenderCallbacks.push(callback);
-        }
-    };
-
-    /** callback(camera) each frame after every prerender callback: what it draws fits the camera of that very frame. */
-    addCameraCallback(callback) {
-        if (this.cameraCallbacks.indexOf(callback) === -1) this.cameraCallbacks.push(callback);
-    }
-
-    addPostrenderCallback(callback) {
-        if (this.postrenderCallbacks.indexOf(callback) === -1) {
-            this.postrenderCallbacks.push(callback);
-        }
-    };
-
-    // Removes only this callback (this used to splice from its index to the end, dropping every later callback).
-    removePostrenderCallback(callback) {
-        MATH.splice(this.postrenderCallbacks, callback);
-    };
-
-    addOnClearCallback(callback) {
-
-        if (this.onClearCallbacks.indexOf(callback) === -1) {
-            this.onClearCallbacks.push(callback);
-        }
-
-    }
-
-    // Removes only this callback (same fix as removePostrenderCallback).
-    removeOnClearCallback(callback) {
-        MATH.splice(this.onClearCallbacks, callback);
-    };
-
     pointIsVisible(vec3) {
         return this.frustum.containsPoint(vec3)
     }
@@ -206,18 +162,18 @@ class ThreeSetup {
 
     toScreenPosition(vec3, store) {
 
-        ThreeAPI.tempVec3.set(0, 0, 1);
-        ThreeAPI.tempVec3.applyQuaternion(this.camera.quaternion);
-        ThreeAPI.tempVec3b.copy(vec3);
-        ThreeAPI.tempVec3b.sub(this.camera.position);
-        ThreeAPI.tempVec3b.normalize();
+        forward.set(0, 0, 1);
+        forward.applyQuaternion(this.camera.quaternion);
+        toTarget.copy(vec3);
+        toTarget.sub(this.camera.position);
+        toTarget.normalize();
 
 
-        let angle = ThreeAPI.tempVec3.dot(ThreeAPI.tempVec3b);
+        let angle = forward.dot(toTarget);
 
 
         if (!store) {
-            store = ThreeAPI.tempVec3;
+            store = forward;
         }
 
         this.tempObj.position.copy(vec3);
@@ -337,23 +293,6 @@ class ThreeSetup {
             this.camera.updateProjectionMatrix();
         }
     };
-
-    attachPrerenderCallback(callback) {
-        if (this.prerenderCallbacks.indexOf(callback) !== -1) {
-            console.log("Callback already installed");
-            return;
-        }
-        this.prerenderCallbacks.push(callback);
-    };
-
-
-    removePrerenderCallback(callback) {
-        const index = this.prerenderCallbacks.indexOf(callback);
-        if (index === -1) return;
-        this.prerenderCallbacks.splice(index, 1);
-        if (index <= this.prerenderIndex) this.prerenderIndex--;
-    };
-
 
     getSceneChildrenCount() {
         return this.scene.children.length;

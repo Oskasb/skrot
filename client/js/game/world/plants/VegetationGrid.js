@@ -7,6 +7,8 @@ import {TerrainPlantsSection} from "./TerrainPlantsSection.js";
 import {gridIndexForPos} from "../../../application/utils/GridUtils.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {addDetailListener, isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
+import {getCamera} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 
 class VegetationGrid {
@@ -18,7 +20,7 @@ class VegetationGrid {
         const activeLodBoxes = [];
         const inactiveLodBoxes = [];
         const deactivateBoxes = [];
-        const cam = ThreeAPI.getCamera();
+        const cam = getCamera();
         const lastLookAt = new Vector3();
         const lastCamPos = new Vector3();
 
@@ -140,7 +142,7 @@ class VegetationGrid {
             settings.vegTilesSide = json["side_tiles"]
             settings.densityFactor  = json["density"]
             settings.tileScale = json["tile_scale"]
-            ThreeAPI.registerPrerenderCallback(update);
+            registerPrerenderCallback(update);
             addDetailListener(onDetail);
         }
 

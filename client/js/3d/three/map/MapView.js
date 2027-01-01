@@ -7,6 +7,7 @@ import {CanvasTarget, NodeMaterial} from "../../../../../libs/three/Three.WebGPU
 import {abs, acos, attribute, clamp, dot, float, Fn, If, length, max, mix, smoothstep, texture, uniform, varying, vec2, vec4} from "../../../../../libs/three/Three.TSL.js";
 import {acquireMapTiles, releaseMapTiles, TILE_SIZE} from "./MapTiles.js";
 import {tileLevel, tilesInView} from "./MapTileGrid.js";
+import {getRenderer} from "../ThreeContext.js";
 
 // A map drawn with the game's own WebGPU renderer into a canvas of its own (CanvasTarget): one GPU device, no second
 // renderer. Two instanced draws, the image tiles and the marks (lines, arrows, labels), straight to the canvas: no
@@ -129,7 +130,7 @@ function quadMaterial(vertexNode, fragmentNode) {
 
 /** Whether the game's renderer can draw maps (WebGPU, not its WebGL fallback). */
 function canDrawMaps() {
-    const renderer = ThreeAPI.getRenderer();
+    const renderer = getRenderer();
     return !!renderer && renderer.initialized && renderer.backend.isWebGPUBackend === true;
 }
 
@@ -148,7 +149,7 @@ class MapView {
     constructor(element, options) {
         this.element = element;
         this.options = options;
-        this.renderer = ThreeAPI.getRenderer();
+        this.renderer = getRenderer();
         this.tiles = acquireMapTiles(this.renderer);
         this.canvas = element.ownerDocument.createElement('canvas');
         this.canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;';

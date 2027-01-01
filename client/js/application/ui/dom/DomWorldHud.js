@@ -4,6 +4,7 @@ import {addClickFunction, addElementClass, removeElementClass} from "./DomUtils.
 import {DomSettings} from "./DomSettings.js";
 import {resetGame} from "../../utils/GameUtils.js";
 import {isFullscreen, needsFullscreenButton, onFullscreenChange, toggleFullscreen} from "../MobileKiosk.js";
+import {registerPrerenderCallback} from "../../utils/FrameCallbacks.js";
 
 class DomWorldHud {
     constructor() {
@@ -24,7 +25,7 @@ class DomWorldHud {
 
 
         function close() {
-        //    ThreeAPI.unregisterPrerenderCallback(update);
+        //    unregisterPrerenderCallback(update);
         }
 
 
@@ -82,7 +83,7 @@ class DomWorldHud {
             setupFullscreenButton();
             buttonDivs.settingsDiv = rightBarElement.call.getChildElement('button_settings');
             addClickFunction(buttonDivs.settingsDiv, toggleSettings)
-            ThreeAPI.registerPrerenderCallback(update);
+            registerPrerenderCallback(update);
         }
 
 

@@ -1,3 +1,4 @@
+
 let cache = {};
 let poolList = [];
 let poolKeys = [];
@@ -58,7 +59,7 @@ class ExpandingPool {
                 mostAdd:0
             };
             setTimeout(function() {
-                ThreeAPI.addPrerenderCallback(updatePoolTracking)
+                addPrerenderCallback(updatePoolTracking)
             }, 5000);
 
         }

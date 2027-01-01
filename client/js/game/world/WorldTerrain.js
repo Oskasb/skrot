@@ -1,5 +1,7 @@
 import {VegetationGrid} from "./plants/VegetationGrid.js";
 import {GroundBoundLodGrid} from "./lod/GroundBoundLodGrid.js";
+import {initComputeTerrain} from "../../3d/three/ThreeAPI.js";
+import {worldSystems} from "../../3d/three/ThreeContext.js";
 
 let started = false;
 
@@ -13,12 +15,10 @@ function initWorldTerrain(onReady) {
         return;
     }
     started = true;
-    const three = window.ThreeAPI;
-    three.initComputeTerrain(function() {
-        const systems = three.worldSystems;
-        systems.vegetation = new VegetationGrid('vegetation_w20');
-        systems.vegetationNear = new VegetationGrid('vegetation_w20_near');
-        systems.groundLodGrid = new GroundBoundLodGrid('ground_lod_grid')
+    initComputeTerrain(function() {
+        worldSystems.vegetation = new VegetationGrid('vegetation_w20');
+        worldSystems.vegetationNear = new VegetationGrid('vegetation_w20_near');
+        worldSystems.groundLodGrid = new GroundBoundLodGrid('ground_lod_grid')
         setTimeout(onReady, 100)
     });
 }

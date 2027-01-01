@@ -4,6 +4,7 @@ import {activateWorldEffects} from "../../../3d/three/assets/WorldEffect.js";
 import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {blastForest} from "../../world/woods/ForestPhysics.js";
+import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 
 // Finds what a flying missile hits, a step ahead of its nose, and sets off its explosion there (Weapon option hit_fx).
 // The ray starts at the nose, outside the missile's own body, and reaches past this step's travel, so neither a fast
@@ -64,7 +65,7 @@ function missileImpact(missile, noseLength, hitFx, pressure, stepTime) {
     }
 
     // Already below the ground: dropped from so low that it got there before it could hit anything.
-    const ground = ThreeAPI.terrainAt(position);
+    const ground = terrainAt(position);
     if (position.y < ground) {
         hitPos.copy(position).setY(ground);
         explode(hitPos, hitFx, pressure);

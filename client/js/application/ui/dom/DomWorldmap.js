@@ -13,6 +13,11 @@ import {getGamePlayer} from "../../utils/GameUtils.js";
 import {GpuWorldmap} from "./GpuMaps.js";
 import {mapsUseGpu} from "./MapRenderer.js";
 import {MAP_REFERENCE_SIZE, MapImageLayers, metresToPercent, stepZoom, worldZoomMin} from "./MapProjection.js";
+import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
+import {getCamera, getCameraCursor} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../utils/FrameCallbacks.js";
+
+const tempVec3 = new Vector3();
 
 // Zoom range and steps, grid spacing and colours: the Map doc (ui_map, worldmap).
 const worldSize = MAP_REFERENCE_SIZE; // metres the map spans at zoom 1 (MapProjection)
@@ -81,11 +86,11 @@ function alignDivToZ(div, posZ, zoom) {
 
 
 function worldPosDiv(worldPos, cursorPos, div, zoom) {
-    ThreeAPI.tempVec3.copy(worldPos).sub(cursorPos)
-    ThreeAPI.tempVec3.multiplyScalar(zoom)
+    tempVec3.copy(worldPos).sub(cursorPos)
+    tempVec3.multiplyScalar(zoom)
 //    positionDiv(cameraDiv, tempVec, zoom);
-    alignDivToX(div, ThreeAPI.tempVec3.x+worldSize*0.5, 1)
-    alignDivToZ(div, ThreeAPI.tempVec3.z, 1)
+    alignDivToX(div, tempVec3.x+worldSize*0.5, 1)
+    alignDivToZ(div, tempVec3.z, 1)
 }
 
 
@@ -218,7 +223,7 @@ class DomWorldmap {
 
         let closeMapCb = this.close = function() {
             console.log("Close worldmap...")
-            ThreeAPI.unregisterPrerenderCallback(update);
+            unregisterPrerenderCallback(update);
             closeCb()
             setTimeout(remove, uiTiming().closeAfterHideSeconds*1000);
         }
@@ -273,9 +278,9 @@ class DomWorldmap {
             let z = MATH.decimalify(MATH.calcFraction(0, totHeight, pointerY)*worldSize - worldSize*0.5, 10);
             statusMap['x'] = "x:"+x;
             statusMap['z'] = "z:"+z ;
-            ThreeAPI.tempVec3.set(x, 0, z)
-            ThreeAPI.tempVec3.y = MATH.decimalify(ThreeAPI.terrainAt(ThreeAPI.tempVec3), 10);
-            statusMap['y'] = "y:"+ThreeAPI.tempVec3.y;
+            tempVec3.set(x, 0, z)
+            tempVec3.y = MATH.decimalify(terrainAt(tempVec3), 10);
+            statusMap['y'] = "y:"+tempVec3.y;
 
         }
 
@@ -290,10 +295,10 @@ class DomWorldmap {
             if (selectedActor) {
             //    selectedActor.setStatusKey(ENUMS.ActorStatus.SELECTED_TARGET, "");
             //    selectedActor.setStatusKey(ENUMS.ActorStatus.SELECTED_ADVENTURE, "");
-                ThreeAPI.getCameraCursor().getPos().copy(ThreeAPI.getCameraCursor().getLookAroundPoint())
+                getCameraCursor().getPos().copy(getCameraCursor().getLookAroundPoint())
                 setTimeout(function() {
-                    ThreeAPI.getCameraCursor().getPos().copy(ThreeAPI.getCameraCursor().getLookAroundPoint())
-                    evt.dispatch(ENUMS.Event.ENTER_PORTAL, {"world_level":getPlayerStatus(ENUMS.PlayerStatus.PLAYER_WORLD_LEVEL), pos:ThreeAPI.getCameraCursor().getLookAroundPoint(), prevent_transition:true})
+                    getCameraCursor().getPos().copy(getCameraCursor().getLookAroundPoint())
+                    evt.dispatch(ENUMS.Event.ENTER_PORTAL, {"world_level":getPlayerStatus(ENUMS.PlayerStatus.PLAYER_WORLD_LEVEL), pos:getCameraCursor().getLookAroundPoint(), prevent_transition:true})
                 }, 100);
 
                 // selectedActor.setSpatialPosition()
@@ -303,15 +308,15 @@ class DomWorldmap {
 
         let mapClick = function(e) {
             elemECoords(e);
-            console.log("Map Click", ThreeAPI.tempVec3, e)
-            pointerVec3.copy(ThreeAPI.tempVec3); // a tap comes without a pointer move before it
+            console.log("Map Click", tempVec3, e)
+            pointerVec3.copy(tempVec3); // a tap comes without a pointer move before it
             positionDiv(destinationDiv, pointerVec3, statusMap.zoom);
 
 
             tempVec.copy(pointerVec3);
             tempVec.multiplyScalar(1/statusMap.zoom)
             tempVec.add(mapCenter)
-            tempVec.y = ThreeAPI.terrainAt(tempVec);
+            tempVec.y = terrainAt(tempVec);
             statusMap.dstX = tempVec.x;
             statusMap.dstY = tempVec.y;
             statusMap.dstZ = tempVec.z;
@@ -348,7 +353,7 @@ class DomWorldmap {
         let mapHover = function(e) {
         //    console.log("Map Hover",dragListen, e)
             elemECoords(e);
-            pointerVec3.copy(ThreeAPI.tempVec3);
+            pointerVec3.copy(tempVec3);
 
             if (dragListen === true) {
 
@@ -372,8 +377,8 @@ class DomWorldmap {
             frameDragY = 0;
             lastDragX = 0
             lastDragY = 0;
-            startDragX = ThreeAPI.tempVec3.x;
-            startDragY = ThreeAPI.tempVec3.z;
+            startDragX = tempVec3.x;
+            startDragY = tempVec3.z;
             destinationDiv.style.transition = "font-size 0.1s ease-in";
             destinationDiv.style.fontSize = "2em";
             dragListen = true;
@@ -382,8 +387,8 @@ class DomWorldmap {
 
         let mapPressEnd = function(e) {
             elemECoords(e);
-            startDragX = ThreeAPI.tempVec3.x;
-            startDragY = ThreeAPI.tempVec3.y;
+            startDragX = tempVec3.x;
+            startDragY = tempVec3.y;
             dragListen = false;
         }
 
@@ -432,8 +437,8 @@ class DomWorldmap {
             addClickFunction(zoomInDiv, zoomIn)
             addClickFunction(zoomOutDiv, zoomOut)
 
-            ThreeAPI.unregisterPrerenderCallback(update);
-            ThreeAPI.registerPrerenderCallback(update);
+            unregisterPrerenderCallback(update);
+            registerPrerenderCallback(update);
         }
 
         let rebuild = htmlElement.initHtmlElement('worldmap', closeMapCb, statusMap, 'world_map', readyCb);
@@ -461,7 +466,7 @@ class DomWorldmap {
             if (mapDiv) {
                 let worldLevel = "20"; // TODO: map level from world:World (see defaultWorldLevel)
 
-                let cam = ThreeAPI.getCamera()
+                let cam = getCamera()
             //    console.log(minimapDiv);
                 mapHeight = worldSize / zoom;
                 mapWidth = worldSize / zoom;

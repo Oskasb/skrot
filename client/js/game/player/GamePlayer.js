@@ -8,6 +8,7 @@ import {bodyTransformToObj3d} from "../../application/utils/PhysicsUtils.js";
 import {getSetting} from "../../application/utils/StatusUtils.js";
 import {DomInspectAerodynamics} from "../../application/ui/dom/inspect/DomInspectAerodynamics.js";
 import {Vector3} from "three/webgpu";
+import {addPrerenderCallback, unregisterPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 let viewAerodynamics = false;
 const tempVec = new Vector3();
@@ -29,13 +30,13 @@ class GamePlayer {
             status.setStatusKey(ENUMS.PlayerStatus.CONTROLLABLE_ID, ctrlPiece.getStatus(ENUMS.ControllableStatus.CONTROLLABLE_ID));
             playerControllable = ctrlPiece;
             ctrlPiece.attachUi();
-            ThreeAPI.threeSetup.addPrerenderCallback(updatePlayer)
+            addPrerenderCallback(updatePlayer)
         }
 
         function releasePlayerActiveControllable() {
             status.setStatusKey(ENUMS.PlayerStatus.CONTROLLABLE_ID, "");
             playerControllable = null;
-            ThreeAPI.threeSetup.removePrerenderCallback(updatePlayer);
+            unregisterPrerenderCallback(updatePlayer);
         }
 
         /** Moves the player from the piece they control to another one that is in the world. */

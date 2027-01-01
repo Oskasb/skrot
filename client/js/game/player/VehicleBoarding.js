@@ -4,6 +4,8 @@ import {getGameWorld} from "../../application/utils/GameUtils.js";
 import {isPressed} from "../../application/ui/input/KeyboardState.js";
 import {DomWorldButtonLayer} from "../../application/ui/dom/DomWorldButtonLayer.js";
 import {activePieces} from "../pieces/ActivePieces.js";
+import {getCamera, getCameraCursor} from "../../3d/three/ThreeContext.js";
+import {addPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 // Getting in and out of vehicles. A vehicle can be boarded when it has a SEAT_PILOT point (vehicles:Point; where the
 // driver's hips are, facing the point's +Z).
@@ -172,7 +174,7 @@ class VehicleBoarding {
 
         /** Vehicles are watched from far away: bring the camera to the character. */
         function approachCamera() {
-            const camera = ThreeAPI.getCamera(), target = ThreeAPI.getCameraCursor().getPos();
+            const camera = getCamera(), target = getCameraCursor().getPos();
             tempVec.subVectors(camera.position, target);
             if (tempVec.length() > WALK_CAMERA) camera.position.copy(target).add(tempVec.setLength(WALK_CAMERA));
         }
@@ -237,7 +239,7 @@ class VehicleBoarding {
             }
         }
 
-        ThreeAPI.addPrerenderCallback(update);
+        addPrerenderCallback(update);
 
         this.call = {enter, exit, getEnterButtons:() => enterButtons};
     }

@@ -4,6 +4,7 @@
 import { BoxGeometry, Euler, Mesh, MeshStandardNodeMaterial, Quaternion, Vector3 } from 'three';
 import { getPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { ACTIVATION_STATE, COLLISION_FLAGS } from '../../client/js/application/physics/AmmoConstants.js';
+import { addToScene } from '../../client/js/3d/three/ThreeContext.js';
 
 const RAD = Math.PI / 180;
 const COLORS = { fixed: 0x8b9096, steep: 0xa8716a, crate: 0xb08a4f, platform: 0x4f8fa8 };
@@ -76,7 +77,7 @@ class TestCourse {
 			built.mesh = new Mesh(new BoxGeometry(...item.size), material);
 			built.mesh.castShadow = built.mesh.receiveShadow = true;
 			built.mesh.visible = false;
-			window.ThreeAPI.addToScene(built.mesh);
+			addToScene(built.mesh);
 		}
 		return built;
 	}

@@ -4,6 +4,7 @@ import {
 } from "../DomUtils.js";
 import {InputDragPointer} from "../pointer/InputDragPointer.js";
 import {selectCalls} from "../Selections.js";
+import {unregisterPrerenderCallback} from "../../../utils/FrameCallbacks.js";
 
 class DomControlButtonRow {
     constructor() {
@@ -118,7 +119,7 @@ class DomControlButtonRow {
 
         function closeElement() {
             htmlElement.closeHtmlElement()
-            ThreeAPI.unregisterPrerenderCallback(update);
+            unregisterPrerenderCallback(update);
         }
 
         this.call = {

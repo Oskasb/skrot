@@ -1,6 +1,7 @@
 import {NearestFilter, RenderPipeline} from "../../../../../libs/three/Three.WebGPU.js";
 import {emissive, metalness, mrt, output, pass, normalView} from "../../../../../libs/three/Three.TSL.js";
 import {bloom} from "../../../../../libs/jsm/tsl/display/BloomNode.js";
+import {addPostProcess} from "../ThreeContext.js";
 
 class ThreeBloom{
     constructor() {
@@ -42,7 +43,7 @@ class ThreeBloom{
 
 
             postBloomProcessing.outputNode = outputPass.add(bloomAll)
-            ThreeAPI.addPostProcess(postBloomProcessing)
+            addPostProcess(postBloomProcessing)
         }
 
 

@@ -1,11 +1,14 @@
 import {Vector3} from "../../../../../../libs/three/math/Vector3.js";
+import {Vector4} from "../../../../../../libs/three/math/Vector4.js";
 import {borrowBox} from "../../../../application/utils/ModelUtils.js";
 import {poolFetch, poolReturn} from "../../../../application/utils/PoolUtils.js";
+import {groundAt, terrainAt} from "../TerrainData.js";
+import {getCameraCursor} from "../../ThreeContext.js";
 
 let index = 0;
 let boxColor = {x:1, y:1, z:1}
 
-let groundHeightData = [0, 0, 0, 0];
+const plantGround = new Vector4(); // the ground map where the plant stands; z: paved
 
 let tempVec = new Vector3(1, 1, 1)
 let minExt = new Vector3();
@@ -66,7 +69,7 @@ let processTerrainCandidates = function(plantsList, configs, pos, normalY) {
     }
 
 
-    ThreeAPI.groundAt(pos, groundColor);
+    groundAt(pos, groundColor);
     processGroundCandidates(groundColor)
 
 };
@@ -75,16 +78,17 @@ let determinePlantConfig = function(patch, plant, min, max, seed, retries) {
     retries++
     tempPos.x = MATH.sillyRandomBetween(min.x, max.x, seed+3);
     tempPos.z = MATH.sillyRandomBetween(min.z, max.z, seed+4);
-    tempPos.y = ThreeAPI.terrainAt(tempPos, plant.normal, groundHeightData)
+    tempPos.y = terrainAt(tempPos, plant.normal)
+    groundAt(tempPos, plantGround);
     processTerrainCandidates(patch.plantsList, patch.plantsConfig.plants, tempPos, plant.normal.y)
 
     let config = MATH.getSillyRandomArrayEntry(groundCandiates, seed)
 
     if (!config) {
-    //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:tempPos, color:'YELLOW', drawFrames:5});
+    //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:tempPos, color:'YELLOW', drawFrames:5});
 
         if (retries > 2) {
-    //        evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:tempPos, color:'YELLOW', drawFrames:5});
+    //        evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:tempPos, color:'YELLOW', drawFrames:5});
 
             return patch.plantsConfig.plants["rock_small"];
         }
@@ -116,7 +120,7 @@ function addPlantsToPatch(patch, plantCount, lodTile) {
 
         let size = MATH.sillyRandomBetween(config['size_min'], config['size_max'], seed+2);
 
-        let groundShade = 1 - groundHeightData[2]*1;
+        let groundShade = 1 - plantGround.z;
         rgba.r *=groundShade;
         rgba.g *=groundShade;
         rgba.b *=groundShade;
@@ -159,13 +163,13 @@ class VegetationPatch {
         this.plantsConfig = plantsConfig;
         this.plantsList = plantsList;
 
-        //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:this.position, color:'YELLOW', drawFrames:10});
+        //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:this.position, color:'YELLOW', drawFrames:10});
     }
 
     setPatchPosition(posVec3) {
         this.position.copy(posVec3)
 
-    //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:this.position, color:'YELLOW', drawFrames:10});
+    //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:this.position, color:'YELLOW', drawFrames:10});
     }
 
     applyGridVisibility(lodTile, updateFrame, preUpdateTime) {
@@ -193,7 +197,7 @@ class VegetationPatch {
                 removePlantsFromPatch(this, plantCount)
             }
         if (this.debug) {
-            evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:this.position, color:'GREEN', drawFrames:2});
+            evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:this.position, color:'GREEN', drawFrames:2});
             debugDrawPatch(this, lodTile);
         }
 

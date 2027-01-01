@@ -22,6 +22,8 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { activateWorldEffects } from '../../client/js/3d/three/assets/WorldEffect.js';
 import { listDocIds } from '../shared/contentClient.js';
 import { EffectEditor } from './effectEditor.js';
+import { applyPostrenderUpdates, initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
+import { addToScene, getSetup, updateCamera, updateSceneMatrixWorld } from '../../client/js/3d/three/ThreeContext.js';
 
 const STATE_KEY = 'skrot.effects.state';
 const BASE = new Vector3(0, 0, 0);
@@ -343,12 +345,12 @@ function applyBackground() {
 }
 
 function initScene() {
-	store = window.ThreeAPI.initThreeScene(document.getElementById('viewport'), 1, true);
+	store = initThreeScene(document.getElementById('viewport'), 1, true);
 	const { camera, renderer } = store;
 	applyBackground();
 	grid = new GridHelper(400, 40, 0x9aa7bd, 0x55617a);
 	grid.position.copy(BASE).y -= 20;
-	window.ThreeAPI.addToScene(grid);
+	addToScene(grid);
 	new DebugLines();
 
 	camera.position.set(30, BASE.y + 12, -40);
@@ -376,7 +378,7 @@ function startLoop() {
 		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.1);
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
@@ -412,13 +414,11 @@ function startLoop() {
 				`Emitter ${v.toFixed(1)} m/s (${(v * 3.6).toFixed(0)} km/h) · ${anchor.distanceTo(BASE).toFixed(0)} m from start`;
 		}
 
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateAnimationMixers(frame.tpf);
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }

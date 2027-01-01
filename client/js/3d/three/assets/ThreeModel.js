@@ -1,6 +1,7 @@
 import {ExpandingPool} from '../../../application/utils/ExpandingPool.js';
 import {InstanceSpatial} from './InstanceSpatial.js';
 import {PARK_POSITIONS} from "../../../application/physics/AmmoConstants.js";
+import {hideModel, loadThreeAsset} from "../ThreeContext.js";
 
 class ThreeModel {
     constructor(id, config, callback) {
@@ -45,12 +46,12 @@ class ThreeModel {
             for (let key in asset.settings) {
                 settings[key] = asset.settings[key];
             }
-            ThreeAPI.loadThreeAsset('MATERIALS_', config.material, materialLoaded);
+            loadThreeAsset('MATERIALS_', config.material, materialLoaded);
         }.bind(this);
 
         let modelFilesLoaded = function(src, asset) {
         //    console.log("modelFilesLoaded")
-            ThreeAPI.loadThreeAsset('MODEL_SETTINGS_', config.settings, modelSettingsLoaded);
+            loadThreeAsset('MODEL_SETTINGS_', config.settings, modelSettingsLoaded);
         }.bind(this);
 
         this.loadModelFiles(config, modelFilesLoaded)
@@ -141,7 +142,7 @@ class ThreeModel {
                     this.animationKeys.push(ENUMS.Animations[key]);
 
                     rqs++;
-                    ThreeAPI.loadThreeAsset('FILES_GLB_', id, animLoaded);
+                    loadThreeAsset('FILES_GLB_', id, animLoaded);
                 }
             }
             rds++;
@@ -149,11 +150,11 @@ class ThreeModel {
 
         if (config['rig']) {
             rqs++;
-            ThreeAPI.loadThreeAsset('RIGS_', config['rig'], loadRig);
+            loadThreeAsset('RIGS_', config['rig'], loadRig);
         }
 
    //     console.log("loadThreeAsset", config.model)
-        ThreeAPI.loadThreeAsset('FILES_GLB_', config.model, fileLoaded);
+        loadThreeAsset('FILES_GLB_', config.model, fileLoaded);
         rqs++;
         loadCheck();
 
@@ -180,7 +181,7 @@ class ThreeModel {
             }
         } else {
             //    this.model.returnCloneToPool(spatial);
-            ThreeAPI.hideModel(spatial.obj3d);
+            hideModel(spatial.obj3d);
         }
 
     };

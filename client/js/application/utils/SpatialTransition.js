@@ -1,5 +1,6 @@
 import { Vector3 } from "../../../../libs/three/math/Vector3.js";
 import {MATH} from "../MATH.js";
+import {addPrerenderCallback, unregisterPrerenderCallback} from "./FrameCallbacks.js";
 
 let tempVec3 = new Vector3();
 
@@ -54,7 +55,7 @@ class SpatialTransition {
         }
 
         if (this.onArriveCallbacks.length === 0) {
-            ThreeAPI.addPrerenderCallback(this.callbacks.onGameUpdate);
+            addPrerenderCallback(this.callbacks.onGameUpdate);
         }
         this.elapsedTime = 0;
         this.startTime = 0;
@@ -92,7 +93,7 @@ class SpatialTransition {
             MATH.callAll(this.onArriveCallbacks, this.moveVec3, this);
             MATH.emptyArray(this.onArriveCallbacks);
             MATH.emptyArray(this.onFrameUpdateCallbacks);
-            ThreeAPI.unregisterPrerenderCallback(this.callbacks.onGameUpdate);
+            unregisterPrerenderCallback(this.callbacks.onGameUpdate);
         }
     }
 
@@ -100,7 +101,7 @@ class SpatialTransition {
         MATH.callAll(this.onArriveCallbacks, this.moveVec3, this);
         MATH.emptyArray(this.onArriveCallbacks);
         MATH.emptyArray(this.onFrameUpdateCallbacks);
-        ThreeAPI.unregisterPrerenderCallback(this.callbacks.onGameUpdate);
+        unregisterPrerenderCallback(this.callbacks.onGameUpdate);
     }
 
     applyFrameToMovement(tpf) {

@@ -6,6 +6,7 @@ import {Object3D} from "../../../../../../libs/three/core/Object3D.js";
 import {Vector3} from "../../../../../../libs/three/math/Vector3.js";
 import {MATH} from "../../../MATH.js";
 import {Quaternion} from "../../../../../../libs/three/math/Quaternion.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../utils/FrameCallbacks.js";
 
 // ref:  https://www.mecaflux.com/en/portance.htm
 
@@ -124,7 +125,7 @@ class DomInspectAerodynamics {
 
 
             if (getSetting(ENUMS.Settings.SHOW_FLIGHT_FORCES) === 0) {
-                ThreeAPI.unregisterPrerenderCallback(update);
+                unregisterPrerenderCallback(update);
                 htmlElement.closeHtmlElement();
             }
         }
@@ -309,7 +310,7 @@ class DomInspectAerodynamics {
                 addForceLines(key, elements[origXKey], elements[origYKey])
             }
 
-            ThreeAPI.registerPrerenderCallback(update);
+            registerPrerenderCallback(update);
         }
 
         const htmlElement = poolFetch('HtmlElement');

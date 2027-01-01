@@ -3,6 +3,8 @@ import {ENUMS} from "../../application/ENUMS.js";
 import {Object3D, Vector3} from "../../../../libs/three/Three.Core.js";
 import {evt} from "../../application/event/evt.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
+import {terrainAt} from "../three/terrain/TerrainData.js";
+import {cameraLookAt, copyCameraLookAt, getCamera, setCameraPos} from "../three/ThreeContext.js";
 
 
 let cameraStatus = {}
@@ -59,7 +61,7 @@ let setFocusObj3d = function(obj3d) {
 let debugDrawCursor = function() {
     evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, {pos:cursorObj3d.position, color:'CYAN', size:0.5})
     calcVec.copy(cursorObj3d.position);
-    calcVec.y = ThreeAPI.terrainAt(calcVec, tempVec3);
+    calcVec.y = terrainAt(calcVec, tempVec3);
     evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, {pos:calcVec, color:'GREEN', size:0.5})
     tempVec3.add(calcVec);
     evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:calcVec, to:tempVec3, color:'YELLOW'});
@@ -118,7 +120,7 @@ class CameraSpatialCursor {
                 }
            //     console.log("isFirstPressFrame", pointerOne, pointerTwo)
                 notifyCameraStatus(ENUMS.CameraStatus.POINTER_ACTION, null, true)
-                camPosVec.copy(ThreeAPI.getCamera().position);
+                camPosVec.copy(getCamera().position);
                 dragToVec3.copy( cursorObj3d.position)
             }
 
@@ -254,10 +256,10 @@ class CameraSpatialCursor {
         let tpf = getFrame().avgTpf
 
         tempVec3.set(0, 1, 0);
-        ThreeAPI.getCamera().up.lerp(tempVec3, tpf);
-        ThreeAPI.copyCameraLookAt(tempVec3);
-        tempVec3.y = ThreeAPI.camera.position.y;
-        tempVec3.sub(ThreeAPI.camera.position);
+        getCamera().up.lerp(tempVec3, tpf);
+        copyCameraLookAt(tempVec3);
+        tempVec3.y = getCamera().position.y;
+        tempVec3.sub(getCamera().position);
 
         tempVec3.y = cursorObj3d.position.y;
         tempVec3.normalize();
@@ -279,13 +281,13 @@ class CameraSpatialCursor {
                 let selectedActor = GameAPI.getGamePieceSystem().getSelectedGameActor();
                 camLookAtVec.copy(cursorObj3d.position)
                 let forward = selectedActor.getForward();
-                let distance = MATH.clamp(MATH.distanceBetween(cursorObj3d.position, ThreeAPI.camera.position), 6, 20)
+                let distance = MATH.clamp(MATH.distanceBetween(cursorObj3d.position, getCamera().position), 6, 20)
                 forward.multiplyScalar(0.5 + MATH.curveSqrt(distance * 0.5 + selectedActor.getStatus(ENUMS.ActorStatus.STATUS_SPEED) * 4))
                 camLookAtVec.add(forward);
-                cursorObj3d.lookAt(ThreeAPI.camera.position)
+                cursorObj3d.lookAt(getCamera().position)
                 camTargetPos.copy(cursorObj3d.position)
                 tempVec3.set(0, 0, distance);
-                tempVec3.applyQuaternion(ThreeAPI.camera.quaternion);
+                tempVec3.applyQuaternion(getCamera().quaternion);
 
                 camTargetPos.add(tempVec3)
                 camTargetPos.y += (distance * (4 - tempVec3.y) * (tpf + Math.abs(selectedActor.getStatus(ENUMS.ActorStatus.STATUS_CLIMB_RATE))));
@@ -294,13 +296,13 @@ class CameraSpatialCursor {
 
                 tempVec3.set(0, 1, 0);
                 tempVec3.applyQuaternion(actorQuat);
-                ThreeAPI.getCamera().up.lerp(tempVec3, tpf - 0.2 * tpf * Math.abs(selectedActor.getControl(ENUMS.Controls.CONTROL_ROLL)));
+                getCamera().up.lerp(tempVec3, tpf - 0.2 * tpf * Math.abs(selectedActor.getControl(ENUMS.Controls.CONTROL_ROLL)));
 
             }
 
 
-        ThreeAPI.setCameraPos(camPosVec.x, camPosVec.y, camPosVec.z)
-        ThreeAPI.cameraLookAt(camLookAtVec.x, camLookAtVec.y, camLookAtVec.z)
+        setCameraPos(camPosVec.x, camPosVec.y, camPosVec.z)
+        cameraLookAt(camLookAtVec.x, camLookAtVec.y, camLookAtVec.z)
     //    debugDrawCursor();
     }
 

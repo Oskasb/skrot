@@ -1,5 +1,6 @@
 import {LineRenderer} from "./LineRenderer.js";
 import {Vector3} from "../../../../../libs/three/Three.Core.js";
+import {addToScene, getScene} from "../../../3d/three/ThreeContext.js";
 
 
 let tempVec = new Vector3();
@@ -155,7 +156,7 @@ class LineRenderSystem {
 		if (!this.isActive) {
 		for (let i = 0; i < this._lineRenderers.length; i++) {
 			let lineRenderer = this._lineRenderers[i];
-			ThreeAPI.addToScene( lineRenderer.line );
+			addToScene( lineRenderer.line );
 		}
 		this.isActive = true;
 	}}
@@ -164,9 +165,9 @@ class LineRenderSystem {
 		for (let i = 0; i < this._lineRenderers.length; i++) {
 			let lineRenderer = this._lineRenderers[i];
 			if (!lineRenderer._numRenderingLines) {
-				ThreeAPI.getScene().remove( lineRenderer.line );
+				getScene().remove( lineRenderer.line );
 			} else {
-				ThreeAPI.addToScene( lineRenderer.line );
+				addToScene( lineRenderer.line );
 			}
 			lineRenderer._clear();
 		}

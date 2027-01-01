@@ -57,8 +57,8 @@ What assumes one terrain at (0, 0) today, and the change each needs:
 2. **Physics**: the Ammo heightfield buffer and shape are module singletons (`AmmoTerrain.js`), and the body is
    placed at the map centre. One heightfield body per instance, centred at `origin + extent / 2`; bodies of distant
    terrains can be created on approach.
-3. **Height and ground queries** (`terrainAt`, `groundAt`, `terrainHeightAtNode`, and the legacy `ThreeAPI.terrainAt`
-   path): a dispatcher finds the instance covering (x, z), subtracts its origin and queries that terrain; outside every
+3. **Height and ground queries** (`terrainAt`, `groundAt`, `terrainHeightAtNode`, all in
+   `TerrainData.js`): a dispatcher finds the instance covering (x, z), subtracts its origin and queries that terrain; outside every
    terrain it answers ocean floor. Every caller (plants, forests, sites, camera, cursors, physics probes) goes through
    it.
 4. **Ocean depth and shore foam** sample the terrain height texture; with several terrains they sample the terrain

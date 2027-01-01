@@ -31,6 +31,13 @@ import { LightEditor } from './lightEditor.js';
 import { PointEditor } from './pointEditor.js';
 import { ShapeEditor } from './shapeEditor.js';
 import { VehicleControls } from './vehicleControls.js';
+import {
+	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+} from '../../client/js/3d/three/ThreeAPI.js';
+import {
+	addToScene, getEnvironment, getSetup, updateCamera as updateRenderCamera, updateSceneMatrixWorld
+} from '../../client/js/3d/three/ThreeContext.js';
+import { addPostrenderCallback } from '../../client/js/application/utils/FrameCallbacks.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.vehicles.state';
@@ -256,8 +263,8 @@ function usePad(on) {
 		mesh.receiveShadow = true;
 		const grid = new GridHelper(PAD.size, PAD.size / 10, 0x50545a, 0x62666b);
 		grid.position.y = PAD.top + 0.02;
-		window.ThreeAPI.addToScene(mesh);
-		window.ThreeAPI.addToScene(grid);
+		addToScene(mesh);
+		addToScene(grid);
 		pad = { body: padBody, mesh, grid, active: false };
 	}
 	if (pad.active !== on) {
@@ -406,7 +413,7 @@ function setGear(down) {
 
 function buildEnvironments() {
 	const select = el('environment');
-	const status = window.ThreeAPI.getEnvironment().getStatusMap();
+	const status = getEnvironment().getStatusMap();
 	if (!status.configIds || !status.configIds.length) { // the list loads on its own
 		setTimeout(buildEnvironments, 100);
 		return;
@@ -615,7 +622,7 @@ function updateCamera() {
 // ---------------------------------------------------------------------------------------------- scene and loop
 
 function initScene() {
-	store = window.ThreeAPI.initThreeScene(el('viewport'), 1, true);
+	store = initThreeScene(el('viewport'), 1, true);
 	const { camera, renderer } = store;
 	new DebugLines();
 	camera.position.set(28, settings.flight.altitude + 10, 26);
@@ -645,7 +652,7 @@ function updateInfo(now) {
 function startLoop() {
 	const timer = new Timer();
 	const frame = getFrame();
-	window.ThreeAPI.addPostrenderCallback(() => { renders++; });
+	addPostrenderCallback(() => { renders++; });
 
 	function tick() {
 		requestAnimationFrame(tick);
@@ -653,7 +660,7 @@ function startLoop() {
 		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.1);
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
@@ -676,13 +683,11 @@ function startLoop() {
 			controls.update();
 		}
 
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateRenderCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateAnimationMixers(frame.tpf);
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }
@@ -715,7 +720,7 @@ startEngine({
 		initScene();
 		startLoop();
 		setLoadState('Loading sky and ocean…');
-		window.ThreeAPI.initEnvironment(store, () => {
+		initEnvironment(store, () => {
 			buildEnvironments();
 			loadVehicle();
 		});

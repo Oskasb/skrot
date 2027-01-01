@@ -8,6 +8,7 @@ import {groundAt, terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {MATH} from "../../../application/MATH.js";
 import {getSetting} from "../../../application/utils/StatusUtils.js";
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
+import {getCamera} from "../../../3d/three/ThreeContext.js";
 
 const tempVec = new Vector3();
 const tempVec2 = new Vector3();
@@ -144,7 +145,7 @@ class TerrainPlantsSection {
 
             }
 
-            const cam = ThreeAPI.getCamera();
+            const cam = getCamera();
 
             center.y = height;
 
@@ -152,7 +153,7 @@ class TerrainPlantsSection {
             let camDistance = MATH.distanceBetween(cam.position, center);
 
             if (camDistance > maxDistance) {
-            //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:center, to:ThreeAPI.getCameraCursor().getPos(), color:'BLACK'})
+            //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:center, to:getCameraCursor().getPos(), color:'BLACK'})
                 removeSector()
                 return false;
             }
@@ -166,14 +167,14 @@ class TerrainPlantsSection {
             box.setFromCenterAndSize(center, tempVec);
 
 
-            let isVisible = true // ThreeAPI.testBoxIsVisible(box);
+            let isVisible = true // testBoxIsVisible(box);
 
             if (isVisible) {
         //        evt.dispatch(ENUMS.Event.DEBUG_DRAW_AABOX, {min:box.min, max:box.max, color:'GREEN'})
             } else {
                 removeSector()
                 plantTargetCount = 0;
-            //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:center, to:ThreeAPI.getCameraCursor().getPos(), color:'RED'})
+            //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:center, to:getCameraCursor().getPos(), color:'RED'})
             }
 
             if (plantTargetCount !== activePlants.length) {

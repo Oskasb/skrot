@@ -7,6 +7,7 @@ import {evt} from "../../../application/event/evt.js";
 import {MATH} from "../../../application/MATH.js";
 import {lodGridCalls} from "./LodGridCalls.js";
 import {getSetting} from "../../../application/utils/StatusUtils.js";
+import {getCameraCursor, testBoxIsVisible} from "../../../3d/three/ThreeContext.js";
 
 const NEAR = 1 / 9; // part of the range within which everything is shown, at a neutral Lod Bias
 
@@ -72,16 +73,16 @@ class GroundBoundLodBox {
                 console.log("Bad color", lodBox.lodLevel, lodLevelDebugColors);
             }
 
-            let from = ThreeAPI.getCameraCursor().getPos();
+            let from = getCameraCursor().getPos();
             evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:from, to:lodBox.center, color:drawBox.color})
             evt.dispatch(ENUMS.Event.DEBUG_DRAW_AABOX, drawBox)
         }
 
-   //     ThreeAPI.registerPrerenderCallback(debugDrawLodBox)
+   //     registerPrerenderCallback(debugDrawLodBox)
 
         let deactivateLodBox = function() {
             let center = centerByIndexPos(lodBox.indexPos, lodBox.sideSize);
-            let from = ThreeAPI.getCameraCursor().getPos();
+            let from = getCameraCursor().getPos();
         //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:from, to:center, color:'RED'})
             lodBox.lodLevel = 0;
             lodBox.callLodUpdate()
@@ -121,7 +122,7 @@ class GroundBoundLodBox {
 
     testLodBoxVisibility(camPos) {
 
-        let isVisible = ThreeAPI.testBoxIsVisible(this.box);
+        let isVisible = testBoxIsVisible(this.box);
 
         if (isVisible) {
 

@@ -24,6 +24,8 @@ import {initWorldTerrain} from "../WorldTerrain.js";
 import {FOCUS_RADIUS, setTerrainFocus} from "../../../3d/three/terrain/TerrainLoader.js";
 import {whenDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {enterState, openScope} from "../../../application/load/LoadTracker.js";
+import {getCamera} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 let minimap = null;
 let latestScope = null;
@@ -319,7 +321,7 @@ class GameScenario {
 
                         }
                         updateTrigger = update;
-                        ThreeAPI.registerPrerenderCallback(update);
+                        registerPrerenderCallback(update);
                     }
 
                     scenarioUi.trigger.call.initElement(csMap, 'ui/ui_control_cannon', 'ui_cannon', cannonUiReady)
@@ -327,7 +329,7 @@ class GameScenario {
 
 
                 stopEditing = function() {
-                    if (updateTrigger) ThreeAPI.unregisterPrerenderCallback(updateTrigger);
+                    if (updateTrigger) unregisterPrerenderCallback(updateTrigger);
                     if (editCannon !== null) editCannon.call.onAttachmentStateChange(0);
                     scenarioUi.trigger.call.closeElement();
                     scenarioUi.thumbstick.call.closeElement();
@@ -346,7 +348,7 @@ class GameScenario {
 
 
                 const sMap = {
-                    camera:ThreeAPI.getCamera(),
+                    camera:getCamera(),
                     controls:getCameraControls(),
                     player:getGamePlayer()
                 };

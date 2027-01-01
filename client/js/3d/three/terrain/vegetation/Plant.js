@@ -1,5 +1,6 @@
 import {Object3D} from "../../../../../../libs/three/core/Object3D.js";
 import {Vector3} from "../../../../../../libs/three/math/Vector3.js";
+import {getScene} from "../../ThreeContext.js";
 
 
 let endTime = 0;
@@ -111,8 +112,8 @@ class Plant {
                 MATH.splice(instances , instance);
             }
 
-            ThreeAPI.getScene().remove(instance.spatial.obj3d)
-        //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:this.obj3d.position, color:'GREEN'});
+            getScene().remove(instance.spatial.obj3d)
+        //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:this.obj3d.position, color:'GREEN'});
             this.callbacks.setInstance(instance)
             this.applyInstanceAttributes(instance, nearness);
             this.obj3d.scale.set(100, 100, 100)
@@ -133,7 +134,7 @@ class Plant {
 
         this.geoInstance.setAttribXYZW('lifecycle', this.startTime, attackTime, endTime+decayTime, decayTime)
         this.callbacks.setInstance(null);
-    //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:this.obj3d.position, color:'RED'});
+    //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:this.obj3d.position, color:'RED'});
         //    this.bufferElement.endLifecycleNow();
         //    MATH.callAll(this.callbacks.deactivatePlant, this);
     };

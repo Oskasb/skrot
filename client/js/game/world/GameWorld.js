@@ -4,6 +4,7 @@ import {restoreSites} from "./sites/SiteSystem.js";
 import {restoreForest} from "./woods/ForestPhysics.js";
 import {closeLandingSetup} from "../../application/ui/dom/DomLandingSetup.js";
 import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
+import {addPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 let pieces = []
 
@@ -65,7 +66,7 @@ class GameWorld {
     }
 
     initGameWorld() {
-        ThreeAPI.addPostrenderCallback(this.call.update);
+        addPostrenderCallback(this.call.update);
     }
 
 }

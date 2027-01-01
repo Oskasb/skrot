@@ -26,6 +26,7 @@ import { LightTexture } from '../../3d/three/textures/LightTexture.js';
 import { LandingAid } from './LandingAid.js';
 import { landingLamp, landingView } from './LandingView.js';
 import {once} from "../../application/utils/ObjectUtils.js";
+import {getCamera} from "../../3d/three/ThreeContext.js";
 
 const SCREEN_DISTANCE = 150; // metres
 const fwd = new Vector3(), up = new Vector3(), right = new Vector3(), vel = new Vector3(), local = new Vector3();
@@ -205,7 +206,7 @@ class PieceLightTexture {
 		}
 		if (aid) {
 			const eye = this.getLandingEye && this.getLandingEye();
-			aid.updateLamps(this.piece.getObj3d(), eye || window.ThreeAPI.getCamera().position, target);
+			aid.updateLamps(this.piece.getObj3d(), eye || getCamera().position, target);
 		}
 	}
 
@@ -346,7 +347,7 @@ class PieceLightTexture {
 		}
 		for (const [id, value] of this.overrides) target.set(id, value);
 		for (const [id, value] of target) lt.setLamp(id, value);
-		const near = window.ThreeAPI.getCamera().position.distanceTo(this.piece.getObj3d().position) < SCREEN_DISTANCE;
+		const near = getCamera().position.distanceTo(this.piece.getObj3d().position) < SCREEN_DISTANCE;
 		if (near) lt.setValues(this.readFlightValues());
 		lt.update(renderer, time, near);
 	}

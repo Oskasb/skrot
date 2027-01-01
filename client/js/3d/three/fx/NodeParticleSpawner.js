@@ -1,6 +1,7 @@
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {activateParticleEffectConfig, updateEmitterGain} from "./NodeParticles.js";
 import {Object3D, Vector3} from "three/webgpu";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 const tempVec = new Vector3();
 const tempVec2 = new Vector3()
@@ -86,11 +87,11 @@ class NodeParticleSpawner {
 
             if (value !== 0) {
                 if (isActive === false) {
-                    ThreeAPI.registerPrerenderCallback(update);
+                    registerPrerenderCallback(update);
                     isActive = true
                 }
             } else if (isActive === true) {
-                ThreeAPI.unregisterPrerenderCallback(update);
+                unregisterPrerenderCallback(update);
                 isActive = false;
                 // ParticleNodes drops an emitter once its gain is 0; without this it kept emitting from the
                 // point's last position after the spawner was turned off.

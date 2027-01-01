@@ -6,6 +6,7 @@ import {terrainAt} from "../../../../3d/three/terrain/TerrainData.js";
 import {Vector3} from "../../../../../../libs/three/Three.Core.js";
 import {widgetShell} from "./WidgetShell.js";
 import "../../input/KeyboardState.js";
+import {registerPrerenderCallback} from "../../../utils/FrameCallbacks.js";
 
 
 // Drag options: the UiElement "drag" block of a piece's stick, else these. Keys: the UiElement input target's
@@ -70,7 +71,7 @@ class DomThumbstick {
             moveRange = drag.travel;
             inputDragPointer.call.activateDragSurface(surface, inputElement, statusMap, drag.axes)
             // A piece's stick is updated by its PieceInput.
-            if (statusMap.camera) ThreeAPI.registerPrerenderCallback(update);
+            if (statusMap.camera) registerPrerenderCallback(update);
         }
 
         const {initElement, closeElement} = widgetShell(this, {

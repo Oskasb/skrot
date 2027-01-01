@@ -5,6 +5,7 @@ import {
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
 import {widgetShell} from "./WidgetShell.js";
+import {getCamera} from "../../../../3d/three/ThreeContext.js";
 
 
 class DomStatusFlight {
@@ -55,7 +56,7 @@ class DomStatusFlight {
             translateElement3DPercent(dynamicPitchR, -12, dynPitchR,  0);
 */
 
-            let camRoll = MATH.rollAttitudeFromQuaternion(ThreeAPI.getCamera().quaternion);
+            let camRoll = MATH.rollAttitudeFromQuaternion(getCamera().quaternion);
             horizonGrad.style.rotate = camRoll+'rad';
 
             let pitch = statusMap['STATUS_PITCH']*50 / 3.15 + 50

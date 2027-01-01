@@ -3,6 +3,9 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {Vector3} from "../../../../../libs/three/Three.Core.js";
 import {evt} from "../../event/evt.js";
 import {ENUMS} from "../../ENUMS.js";
+import {
+    addOnClearCallback, addPrerenderCallback, removeOnClearCallback, unregisterPrerenderCallback
+} from "../../utils/FrameCallbacks.js";
 
 class DebugLines {
     constructor() {
@@ -16,7 +19,7 @@ class DebugLines {
 
         let updateFrame = function() {
             this.lineDenderSystem.render()
-            ThreeAPI.threeSetup.removeOnClearCallback(postRenderCall);
+            removeOnClearCallback(postRenderCall);
             frameRender = false
         }.bind(this);
 
@@ -27,7 +30,7 @@ class DebugLines {
         let renderCall = function() {
             if (frameRender === false) {
                 this.lineDenderSystem.activate();
-                ThreeAPI.threeSetup.addOnClearCallback(postRenderCall);
+                addOnClearCallback(postRenderCall);
                 frameRender = true;
             }
         }.bind(this)
@@ -59,11 +62,11 @@ class DebugLines {
                         poolReturn(from);
                         poolReturn(to);
                         poolReturn(colorVec3);
-                        ThreeAPI.unregisterPrerenderCallback(durableDraw);
+                        unregisterPrerenderCallback(durableDraw);
                     }
                 }
 
-                ThreeAPI.addPrerenderCallback(durableDraw)
+                addPrerenderCallback(durableDraw)
             }
 
             lineDenderSystem.drawLine(event.from, event.to, color)

@@ -10,6 +10,9 @@ import {ArrestingGear} from "../pieces/ArrestingGear.js";
 import {getLandingShip, landingEye, setLandingShip} from "../pieces/LandingView.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
 
+const tempVec3 = new Vector3();
+const tempVec3b = new Vector3();
+
 // The carrier's thrust: its piece's carrierPropulsion doc (vehicles:Propulsion) applies force as the impulse of every
 // physics step at forcePoint (body frame, at the bow below the waterline). These defaults equal propulsion_cvn65.
 const CARRIER_THRUST_DEFAULT = {force: 9999999, forcePoint: [0, -4, 140]};
@@ -129,15 +132,15 @@ class CarrierControl {
             let obj3d = cvn.getObj3d();
             let body = obj3d.userData.body;
             // The carrier faces +Z like every vehicle: it is pushed forward, at the bow below the waterline.
-            ThreeAPI.tempVec3.set(0, 0, thrust.force);
-            ThreeAPI.tempVec3.applyQuaternion(obj3d.quaternion);
-            ThreeAPI.tempVec3b.set(thrust.forcePoint[0], thrust.forcePoint[1], thrust.forcePoint[2]);
-            ThreeAPI.tempVec3b.applyQuaternion(obj3d.quaternion);
-            //    ThreeAPI.tempVec3b.add(obj3d.position)
-            AmmoAPI.applyForceAtPointToBody(ThreeAPI.tempVec3, ThreeAPI.tempVec3b, body)
+            tempVec3.set(0, 0, thrust.force);
+            tempVec3.applyQuaternion(obj3d.quaternion);
+            tempVec3b.set(thrust.forcePoint[0], thrust.forcePoint[1], thrust.forcePoint[2]);
+            tempVec3b.applyQuaternion(obj3d.quaternion);
+            //    tempVec3b.add(obj3d.position)
+            AmmoAPI.applyForceAtPointToBody(tempVec3, tempVec3b, body)
 
             if (Math.random() < 0.2) {
-                splashEvt.pos.copy(ThreeAPI.tempVec3b);
+                splashEvt.pos.copy(tempVec3b);
                 splashEvt.pos.y = 0;
                 splashEvt.pos.applyQuaternion(obj3d.quaternion);
                 splashEvt.normal.set(0, 10, -100);

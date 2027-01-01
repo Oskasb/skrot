@@ -10,6 +10,7 @@ import {ENUMS} from "../../../application/ENUMS.js";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
 import {stepShell} from "./Ballistics.js";
 import {explode} from "./MissileImpact.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 const tempVec = new Vector3();
 const defaultHitFx = ["particles_hit_cannon"]
@@ -150,12 +151,12 @@ class ActiveBullet {
 
             obj3d.position.copy(sourceObj3d.position);
             AmmoAPI.registerPhysicsStepCallback(updatePhysicalBullet);
-            ThreeAPI.registerPrerenderCallback(updateVisualBullet);
+            registerPrerenderCallback(updateVisualBullet);
         }
 
         function closeBullet() {
             AmmoAPI.unregisterPhysicsStepCallback(updatePhysicalBullet);
-            ThreeAPI.unregisterPrerenderCallback(updateVisualBullet);
+            unregisterPrerenderCallback(updateVisualBullet);
             if (info.geometryInstance !== null) {
                 info.geometryInstance.call.closeGeoInstance();
             }

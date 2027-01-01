@@ -2,6 +2,8 @@ import {BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Line, Mesh, Ve
 import {LineBasicNodeMaterial, MeshBasicNodeMaterial} from "three/webgpu";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
 import {createImpact} from "./Ballistics.js";
+import {addToScene, getCamera} from "../../../3d/three/ThreeContext.js";
+import {addPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // The bomb sight: while the player's piece has INPUT_SIGHT on, a crosshair stands in the world where each of its weapons
 // would hit if it was fired now, with the path there. Every gun (a turret counts as one) has its own; a missile rack has
@@ -83,7 +85,7 @@ class WeaponSight {
         }
         const marks = [];
         this.marks = marks;
-        ThreeAPI.addToScene(group);
+        addToScene(group);
 
         function markAt(i) {
             if (!marks[i]) {
@@ -97,7 +99,7 @@ class WeaponSight {
             let used = 0;
             const piece = player.call.getPlayerControllable();
             if (piece && !piece.closed && piece.getAmmoBody() && piece.inputs[SIGHT_INPUT] && piece.getInputState(SIGHT_INPUT) > 0.5) {
-                const camera = ThreeAPI.getCamera();
+                const camera = getCamera();
                 for (const id in piece.hardpoints) {
                     for (const weapon of piece.hardpoints[id].call.getAttachments()) {
                         const mark = markAt(used);
@@ -113,7 +115,7 @@ class WeaponSight {
             for (let i = used; i < marks.length; i++) marks[i].hide();
         }
 
-        ThreeAPI.addPrerenderCallback(update);
+        addPrerenderCallback(update);
     }
 }
 

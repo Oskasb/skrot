@@ -4,6 +4,7 @@ import {Mesh} from "../../../../../libs/three/objects/Mesh.js";
 import {InstancedBufferAttribute} from "../../../../../libs/three/core/InstancedBufferAttribute.js";
 import {Sphere} from "../../../../../libs/three/math/Sphere.js";
 import {Box3} from "../../../../../libs/three/math/Box3.js";
+import {attachObjectToCamera, hideModel, showModel} from "../ThreeContext.js";
 
 let activeGeometries = 0;
 let countTotal = 0;
@@ -254,7 +255,7 @@ class InstanceBuffer {
     };
 
     dispose = function() {
-        ThreeAPI.hideModel(this.mesh);
+        hideModel(this.mesh);
         this.geometry.dispose();
     };
 
@@ -281,7 +282,7 @@ class InstanceBuffer {
 
     removeFromScene() {
         activeGeometries--
-        ThreeAPI.hideModel(this.mesh);
+        hideModel(this.mesh);
     };
 
     addToScene() {
@@ -294,10 +295,10 @@ class InstanceBuffer {
 
         //    console.log("Screen Space Mesh:", this.mesh.geometry.drawRange, this.mesh);
 
-            ThreeAPI.attachObjectToCamera(offset);
+            attachObjectToCamera(offset);
 
         } else {
-            ThreeAPI.showModel(this.mesh);
+            showModel(this.mesh);
         }
     };
 

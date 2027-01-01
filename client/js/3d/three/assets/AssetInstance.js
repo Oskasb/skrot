@@ -11,6 +11,10 @@ import {
     getBodyAngularVelocity,
     getBodyVelocity, setBodyVelocity
 } from "../../../application/utils/PhysicsUtils.js";
+import {addToScene as addObjectToScene, removeFromScene as removeObjectFromScene} from "../ThreeContext.js";
+import {Vector3} from "../../../../../libs/three/Three.Core.js";
+
+const tempVec3 = new Vector3();
 
 
 class AssetInstance {
@@ -147,11 +151,11 @@ class AssetInstance {
 
         function addToScene() {
             MATH.testVec3ForNaN (obj3d.position)
-            ThreeAPI.addToScene(obj3d);
+            addObjectToScene(obj3d);
         }
 
         function removeFromScene() {
-            ThreeAPI.removeFromScene(obj3d);
+            removeObjectFromScene(obj3d);
         }
 
         function closeInstance() {
@@ -198,8 +202,8 @@ class AssetInstance {
     getAssetBodyVelocity() {
         let body = this.call.getObj3d().userData.body;
         if (!body) {
-            ThreeAPI.tempVec3.set(0, 0, 0)
-            return ThreeAPI.tempVec3;
+            tempVec3.set(0, 0, 0)
+            return tempVec3;
         }
         return getBodyVelocity(body);
     }
@@ -214,8 +218,8 @@ class AssetInstance {
     getAssetBodyAngularVelocity() {
         let body = this.call.getObj3d().userData.body;
         if (!body) {
-            ThreeAPI.tempVec3.set(0, 0, 0)
-            return ThreeAPI.tempVec3;
+            tempVec3.set(0, 0, 0)
+            return tempVec3;
         }
         return getBodyAngularVelocity(body);
     }

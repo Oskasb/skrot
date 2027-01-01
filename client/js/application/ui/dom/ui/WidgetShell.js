@@ -1,4 +1,5 @@
 import {poolFetch} from "../../../utils/PoolUtils.js";
+import {unregisterPrerenderCallback} from "../../../utils/FrameCallbacks.js";
 
 /**
  * The shell every vehicle UI widget repeated: initElement(statusMap, url, styleClass, onReady) opens its pooled
@@ -23,7 +24,7 @@ function widgetShell(owner, {bind, setup, update}) {
 
     function closeElement() {
         if (htmlElement) htmlElement.closeHtmlElement();
-        if (update) ThreeAPI.unregisterPrerenderCallback(update);
+        if (update) unregisterPrerenderCallback(update);
     }
 
     return {initElement, closeElement};

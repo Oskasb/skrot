@@ -1,4 +1,5 @@
 import {MATH} from "../MATH.js";
+import {addPrerenderCallback, unregisterPrerenderCallback} from "./FrameCallbacks.js";
 
 class ScalarTransition {
     constructor() {
@@ -45,7 +46,7 @@ class ScalarTransition {
         this.startTime = 0;
         this.targetTime = overTime;
         if (this.onArriveCallbacks.length === 0) {
-            ThreeAPI.addPrerenderCallback(this.call.update);
+            addPrerenderCallback(this.call.update);
         }
         if (typeof(callback) === 'function') {
             this.onArriveCallbacks.push(callback);
@@ -83,7 +84,7 @@ class ScalarTransition {
             this.onArriveCallbacks.pop()(this.frameValue, this)
         }
         MATH.emptyArray(this.onFrameUpdateCallbacks);
-        ThreeAPI.unregisterPrerenderCallback(this.call.update);
+        unregisterPrerenderCallback(this.call.update);
     }
 
 

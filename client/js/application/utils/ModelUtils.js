@@ -20,19 +20,6 @@ function inheritAsParent(childObj, parentObj) {
 
 }
 
-function aaBoxTestVisibility(center, sizeX, sizeY, sizeZ) {
-    tempBox.min.x = center.x - sizeX*0.5;
-    tempBox.min.y = center.y;
-    tempBox.min.z = center.z - sizeZ*0.5;
-
-    tempBox.max.x = center.x + sizeX*0.5;
-    tempBox.max.y = center.y + sizeY;
-    tempBox.max.z = center.z + sizeZ*0.5;
-
-    return ThreeAPI.testBoxIsVisible(tempBox);
-}
-
-
 function borrowBox() {
     return tempBox;
 }
@@ -71,6 +58,5 @@ export {
     getGroupMesh,
     getObj3dScaleKey,
     borrowBox,
-    aaBoxTestVisibility,
     inheritAsParent
 }

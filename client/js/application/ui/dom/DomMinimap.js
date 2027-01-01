@@ -12,6 +12,8 @@ import {mapConfig} from "../config/UiConfig.js";
 import {GpuMinimap} from "./GpuMaps.js";
 import {mapsUseGpu} from "./MapRenderer.js";
 import {MapImageLayers, metresToPercent, stepZoom} from "./MapProjection.js";
+import {getCamera, getCameraCursor} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../utils/FrameCallbacks.js";
 
 // Zoom range and steps, indicator constants and colours: the Map doc (ui_map, minimap).
 
@@ -120,7 +122,7 @@ function indicateCameraFrustum(htmlElement, minimapDiv, statusMap, centerPos) {
         cameraIndicator = createDivElement(minimapDiv, 'indicator_camera', '', 'camera')
     }
 
-    let cam = ThreeAPI.getCamera()
+    let cam = getCamera()
     let camCfg = mapConfig().minimap.camera;
     let zoom = statusMap.zoom;
     let zoomFactor = metresToPercent(zoom);
@@ -307,7 +309,7 @@ class DomMinimap {
         }
 
         htmlElement.initHtmlElement('minimap', null, statusMap, 'minimap', readyCb);
-        let centerPos = ThreeAPI.getCameraCursor().getLookAroundPoint()
+        let centerPos = getCameraCursor().getLookAroundPoint()
 
         let frameTravelDistance = 0;
         let travelTime = 0;
@@ -331,7 +333,7 @@ class DomMinimap {
                 if (mapsUseGpu() !== (gpuMap !== null)) applyMapRenderer(); // the setting changed
 
                 if (gpuMap) {
-                    if (!worldmap) gpuMap.update(ThreeAPI.getCameraCursor().getPos(), statusMap.zoom);
+                    if (!worldmap) gpuMap.update(getCameraCursor().getPos(), statusMap.zoom);
                     return;
                 }
 
@@ -343,7 +345,7 @@ class DomMinimap {
                     mapUpdated = false;
                 }
 
-                centerPos = ThreeAPI.getCameraCursor().getPos()
+                centerPos = getCameraCursor().getPos()
 
 
                 statusMap.x = centerPos.x;
@@ -380,14 +382,14 @@ class DomMinimap {
 
         }
 
-        ThreeAPI.registerPrerenderCallback(update);
+        registerPrerenderCallback(update);
 
         /** Removes the map; the indicators go with its element. */
         this.close = function() {
             if (worldmap) worldmap.close();
             if (gpuMap) gpuMap.close();
             gpuMap = null;
-            ThreeAPI.unregisterPrerenderCallback(update);
+            unregisterPrerenderCallback(update);
             htmlElement.closeHtmlElement();
             mapImages.reset();
             playerIndicator = cameraIndicator = null;

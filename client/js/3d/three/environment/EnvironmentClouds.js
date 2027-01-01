@@ -9,6 +9,8 @@ import { BufferCapacity } from '../BufferCapacity.js';
 import { cloudShapes } from './CloudShapes.js';
 import { cloudsAround } from './CloudField.js';
 import { DIRECTIONS, FILL, HEIGHTS, ROWS, makeCloudPictures, pictureRow, puffCoordinate, puffSurface } from './CloudPictures.js';
+import {getSetup} from "../ThreeContext.js";
+import {addCameraCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // The clouds (world:Clouds), all in one draw call however many there are. A cloud is a single plane with a picture of
 // it, from the direction it is seen from (CloudPictures.js); near the camera its puffs are drawn one by one instead, and
@@ -272,7 +274,7 @@ class EnvironmentClouds {
             }
             if (!params) return;
             if (mesh === null) {
-                if (!ThreeAPI.getSetup().rendererReady) return;
+                if (!getSetup().rendererReady) return;
                 build();
             }
             const wind = params.wind;
@@ -287,7 +289,7 @@ class EnvironmentClouds {
         }
 
         show(null);
-        ThreeAPI.getSetup().addCameraCallback(update);
+        addCameraCallback(update);
 
         this.call = {
             show: show,

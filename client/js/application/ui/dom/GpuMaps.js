@@ -6,6 +6,7 @@ import {getWorldMapVersion} from "../../utils/WorldMapLayers.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {mapConfig} from "../config/UiConfig.js";
 import {MAP_REFERENCE_SIZE, mapTileLayers} from "./MapProjection.js";
+import {getCamera} from "../../../3d/three/ThreeContext.js";
 
 // The minimap and the world map drawn with WebGPU (MapView), in place of the CSS images, grid and indicators. Same
 // scale as the CSS maps (MapProjection), settings in the Map doc (ui_map: gpu).
@@ -87,7 +88,7 @@ class GpuMap {
 
     /** What the camera sees, as wide as its real field of view. size: length of the cone in canvas pixels. */
     drawCamera(size) {
-        const camera = ThreeAPI.getCamera(), cfg = mapConfig().minimap.camera, view = this.view;
+        const camera = getCamera(), cfg = mapConfig().minimap.camera, view = this.view;
         const dir = mapDirection(camera.quaternion, -1);
         if (!dir) return;
         const edge = cssColor(cfg.edgeColor), inner = cssColor(cfg.centerColor);

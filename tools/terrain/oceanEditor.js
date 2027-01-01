@@ -4,6 +4,7 @@
 // entry (swap()). The terrain tool saves the document with its other files when it differs from disk.
 
 import { fetchDoc } from '../shared/contentClient.js';
+import { worldSystems } from '../../client/js/3d/three/ThreeContext.js';
 
 // The controls, in the document's groups (data/schemas/world/Ocean.schema.json).
 const FIELDS = [
@@ -84,7 +85,7 @@ class OceanEditor {
 	}
 
 	get ocean() {
-		return window.ThreeAPI && window.ThreeAPI.worldSystems && window.ThreeAPI.worldSystems.ocean;
+		return worldSystems.ocean;
 	}
 
 	get dirty() {

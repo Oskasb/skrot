@@ -36,6 +36,12 @@ import { SITE_DEFAULTS } from './sites.js';
 import { OceanEditor } from './oceanEditor.js';
 import { WorldMapUpdate } from './worldMapUpdate.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
+import {
+	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+} from '../../client/js/3d/three/ThreeAPI.js';
+import {
+	getEnvironment, getScene, getSetup, updateCamera, updateSceneMatrixWorld, worldSystems
+} from '../../client/js/3d/three/ThreeContext.js';
 
 // The terrain edited: the world:Terrain dataset of a world instance (resolveTerrain, from #world=&instance=; a hash,
 // since the static server serves paths without query strings). Its roads
@@ -163,7 +169,7 @@ function batchMesh(name) {
 
 const saved = {}; // scene properties put back when a switch turns on again
 function sceneProperty(key, on) {
-	const scene = window.ThreeAPI.getScene();
+	const scene = getScene();
 	if (!on) {
 		if (scene[key] !== null && scene[key] !== undefined) saved[key] = scene[key];
 		scene[key] = null;
@@ -172,8 +178,8 @@ function sceneProperty(key, on) {
 	}
 }
 
-const world = () => window.ThreeAPI.getEnvironment()?.world;
-const systems = () => window.ThreeAPI.worldSystems || {};
+const world = () => getEnvironment()?.world;
+const systems = () => worldSystems;
 const terrainMeshes = () => getTerrainEditAccess()?.meshes || {};
 const setVisible = (obj, on) => { if (obj) obj.visible = on; };
 
@@ -200,7 +206,7 @@ function isOn(key) {
 
 /** Re-applied regularly: several parts appear later (streamed, loaded) or are rebuilt on hot reload. */
 function applyToggles() {
-	if (!window.ThreeAPI.getScene()) return;
+	if (!getScene()) return;
 	for (const t of TOGGLES) if (t.key) t.apply(isOn(t.key));
 }
 
@@ -1409,7 +1415,7 @@ function setLoadState(text) {
 }
 
 function initScene() {
-	store = window.ThreeAPI.initThreeScene(document.getElementById('viewport'), 1, true);
+	store = initThreeScene(document.getElementById('viewport'), 1, true);
 	const { camera, renderer } = store;
 	new DebugLines();
 	const cam = settings.camera;
@@ -1451,7 +1457,7 @@ function startLoop() {
 		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.1);
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
@@ -1496,13 +1502,11 @@ function startLoop() {
 			saveSettings();
 		}
 
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateAnimationMixers(frame.tpf);
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }
@@ -1586,7 +1590,7 @@ startEngine({
 		initScene();
 		startLoop();
 		setLoadState('Loading environment…');
-		window.ThreeAPI.initEnvironment(store, () => {
+		initEnvironment(store, () => {
 			setLoadState('Loading terrain…');
 			oceanEditor = new OceanEditor({ onEdit: (before) => pushHistory(oceanEditor, before), onChange: updateUndoButtons });
 			oceanEditor.build(document.getElementById('ocean-controls'));

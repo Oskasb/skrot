@@ -3,6 +3,8 @@ import {getSetting, getSettingsTable, setSetting} from "../../utils/StatusUtils.
 import {settingByKey} from "../../utils/SettingsTable.js";
 import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, clearDivArray, createDivElement, removeElementClass} from "./DomUtils.js";
+import {getEnvironment} from "../../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../utils/FrameCallbacks.js";
 
 let htmlElement = null;
 let statusMap = {};
@@ -10,7 +12,7 @@ let pages = [];
 
 /** The index of the last environment there is (the environment tool can add some). */
 function lastEnvironment(fallback) {
-    let ids = ThreeAPI.getEnvironment().getStatusMap().configIds;
+    let ids = getEnvironment().getStatusMap().configIds;
     return ids ? ids.length - 1 : fallback;
 }
 
@@ -150,7 +152,7 @@ class DomSettings {
         htmlElement = poolFetch('HtmlElement')
         htmlElement.initHtmlElement('settings', closeCb, statusMap, 'settings_frame', onReady);
     //    this.htmlElement.hideOtherRootElements();
-        ThreeAPI.registerPrerenderCallback(update);
+        registerPrerenderCallback(update);
     }
 
     closeDomSettings() {
@@ -158,7 +160,7 @@ class DomSettings {
         htmlElement.closeHtmlElement();
         poolReturn(htmlElement);
         htmlElement = null;
-        ThreeAPI.unregisterPrerenderCallback(update);
+        unregisterPrerenderCallback(update);
     }
 
 }

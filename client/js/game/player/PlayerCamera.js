@@ -4,6 +4,8 @@ import {evt} from "../../application/event/evt.js";
 import {cameraFunctions} from "../../3d/camera/CameraFunctions.js";
 import {Vector3} from "three/webgpu";
 import {MATH} from "../../application/MATH.js";
+import {getCameraCursor} from "../../3d/three/ThreeContext.js";
+import {registerPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 
 const lowFreqSpatialCallbacks = [];
@@ -38,7 +40,7 @@ class PlayerCamera {
             } else {
                 cameraFunctions['CAM_WORLD'](player.call.getObj3d().position, orbitControls)
             }
-            ThreeAPI.getCameraCursor().getPos().copy(orbitControls.target)
+            getCameraCursor().getPos().copy(orbitControls.target)
 
             if (MATH.distanceBetween(camera.position, distanceTraveledTestVec3) > 100) {
                 distanceTraveledTestVec3.copy(camera.position)
@@ -59,14 +61,14 @@ class PlayerCamera {
             orbitControls.maxDistance = Infinity;
             orbitControls.target.copy(position);
             camera.position.copy(position).add(START_OFFSET);
-            ThreeAPI.getCameraCursor().getPos().copy(orbitControls.target)
+            getCameraCursor().getPos().copy(orbitControls.target)
             player.call.getObj3d().position.copy(orbitControls.target)
             orbitControls.update();
         }
 
         function initCamera() {
             orbitControls.resetView(tempVec.set(1402, 41, 3565));
-            ThreeAPI.registerPrerenderCallback(updateCamera);
+            registerPrerenderCallback(updateCamera);
         }
 
         function setCameraSelection(mode) {

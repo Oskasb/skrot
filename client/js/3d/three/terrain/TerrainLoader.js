@@ -28,6 +28,7 @@ let onLoaded = null;
 // from its chunk files where the descriptor has them, else (and in the terrain tool, which edits the grid) from
 // the whole .r32 grid, cut into pages here. The CPU keeps each dataset's full grid of stored heights
 // (world - HEIGHT_MIN) for terrainAt and the physics heightfields. Then the ground maps.
+
 /** Loads the datasets (setTerrainDatasets), then calls onReady(): all of the terrain can be drawn then, coarsely where far. */
 function loadTerrainData(onReady) {
     onLoaded = onReady;

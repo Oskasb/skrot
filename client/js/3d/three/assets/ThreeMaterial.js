@@ -1,5 +1,6 @@
 import {PipelineObject} from '../../../application/load/PipelineObject.js';
 import {AddOperation} from "../../../../../libs/three/constants.js";
+import {getGlobalUniforms, loadThreeAsset} from "../ThreeContext.js";
 
 let blendCanvasCtxToTexture = function(ctx, texture) {
 
@@ -67,7 +68,7 @@ class ThreeMaterial {
 
         let txReady = function() {
            //     console.log("Material txReady", this);
-            ThreeAPI.loadThreeAsset('MATERIAL_SETTINGS_', config.settings, materialSettingsLoaded);
+            loadThreeAsset('MATERIAL_SETTINGS_', config.settings, materialSettingsLoaded);
         }.bind(this);
 
         this.setupTextureMap(config, txReady);
@@ -108,7 +109,7 @@ class ThreeMaterial {
                 let key = config.textures[i].key;
                 this.textureMap[id] = key;
         //        console.log("Request texture:", id)
-                ThreeAPI.loadThreeAsset('TEXTURES_', config.textures[i].id, textureAssetLoaded);
+                loadThreeAsset('TEXTURES_', config.textures[i].id, textureAssetLoaded);
             }
         }
 
@@ -337,7 +338,7 @@ class ThreeMaterial {
 
             if (props.global_uniforms) {
 
-                let globalUniforms = ThreeAPI.getGlobalUniforms();
+                let globalUniforms = getGlobalUniforms();
 
                 for (let key in props.global_uniforms) {
                     if (!globalUniforms[key]) {

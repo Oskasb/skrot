@@ -2,6 +2,7 @@ import {ExpandingPool} from '../../../application/utils/ExpandingPool.js';
 import {InstanceSpatial} from './InstanceSpatial.js';
 import { GLTFLoader } from "../../../../../libs/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "../../../../../libs/jsm/utils/SkeletonUtils.js";
+import {hideModel} from "../ThreeContext.js";
 
 class ThreeModelFile {
             constructor(id, config, callback) {
@@ -62,7 +63,7 @@ class ThreeModelFile {
         };
 
         returnCloneToPool = function(spatial) {
-            ThreeAPI.hideModel(spatial.obj3d);
+            hideModel(spatial.obj3d);
 
             if (this.expandingPool.pool.indexOf(spatial) !== -1) {
                 console.log("Bad Model recovery", this.id, spatial, this);

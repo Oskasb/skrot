@@ -2,6 +2,8 @@
 import {ENUMS} from "../application/ENUMS.js";
 import {Vector3} from "../../../libs/three/Three.Core.js";
 import {evt} from "../application/event/evt.js";
+import {ThreeAsset} from "./three/assets/ThreeAsset.js";
+import {getCameraCursor} from "./three/ThreeContext.js";
 
 let tempVec = new Vector3();
 
@@ -87,7 +89,7 @@ class DynamicMain {
                 this.loadlist[modelAssetId].push(assetReadyCB)
             } else {
                 this.loadlist[modelAssetId] = [assetReadyCB]
-                ThreeAPI.buildAsset(modelAssetId, assetLoaded);
+                new ThreeAsset(modelAssetId, assetLoaded);
             }
 
         }
@@ -147,7 +149,7 @@ class DynamicMain {
 
     updateDynamicMatrices = function() {
 
-        let cPos = ThreeAPI.getCameraCursor().getLookAroundPoint();
+        let cPos = getCameraCursor().getLookAroundPoint();
         tempVec.copy(cPos);
         tempVec.y += 1.5;
         for (let i = 0; i < this.instances.length; i++) {

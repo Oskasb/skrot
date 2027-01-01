@@ -1,5 +1,6 @@
 import {jointCalls} from "../../../application/utils/ControlUtils.js";
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 class DynamicBone {
     constructor(assetInstance, bone) {
@@ -45,7 +46,7 @@ class DynamicBone {
                 }
             }
 
-            ThreeAPI.unregisterPrerenderCallback(updateFrame)
+            unregisterPrerenderCallback(updateFrame)
         }
 
         let updatedInfluences = []
@@ -60,7 +61,7 @@ class DynamicBone {
             updatedInfluences.push(influence);
             if (callbacks.length === 0) {
                 callbacks.push(updateInfluences)
-                ThreeAPI.registerPrerenderCallback(updateFrame)
+                registerPrerenderCallback(updateFrame)
             }
         }
 

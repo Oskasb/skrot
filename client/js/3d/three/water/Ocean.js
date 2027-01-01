@@ -11,6 +11,8 @@ import {activateWorldEffects} from "../assets/WorldEffect.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {terrainHeightAtNode} from "../terrain/TerrainNodes.js";
 import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanTextureColor, oceanTextureSlope, oceanWaveNoise, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
+import {getCamera} from "../ThreeContext.js";
+import {addPostrenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // The ocean surface's look comes from a world:Ocean document (OceanWaves.js has the wave model); the editor can change
 // it live through call.applyParams. The loaded world:World names its ocean (setOceanDoc); before that, and for worlds
@@ -243,7 +245,7 @@ class Ocean {
                 tpf.value = getFrame().tpf;
                 oceanUniforms.time.value = getFrame().gameTime; // the waves' clock, shared with buoyancy
 
-                let camera = ThreeAPI.getCamera();
+                let camera = getCamera();
                 if (camera) {
                     let x= Math.floor(camera.position.x / TILE_SIZE);
                     let z = Math.floor(camera.position.z / TILE_SIZE);
@@ -253,7 +255,7 @@ class Ocean {
 
             }
 
-            ThreeAPI.addPostrenderCallback(update);
+            addPostrenderCallback(update);
 
         }
 

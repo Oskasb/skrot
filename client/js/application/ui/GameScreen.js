@@ -3,6 +3,7 @@
 import {getSetting} from "../utils/StatusUtils.js";
 import {ENUMS} from "../ENUMS.js";
 import {isMobileDevice} from "./MobileKiosk.js";
+import {updateWindowParameters} from "../../3d/three/ThreeContext.js";
 
 // Phones have up to 4 pixels per css pixel: drawing the 3d view at all of them costs more than it shows. The DOM stays sharp.
 const MOBILE_MAX_PIXEL_RATIO = 1.5;
@@ -72,11 +73,9 @@ class GameScreen {
         this.scalePercentToX = (1/this.percentZoom) * this.width * ( this.resolution / this.width);
         this.scalePercentToY = (1/this.percentZoom) * this.height* ( this.resolution / this.height);
         let pxScale = getSetting(ENUMS.Settings.RENDER_SCALE);
-        if (window.ThreeAPI) {
-            let renderRatio = this.pxRatio / pxScale;
-            if (isMobileDevice()) renderRatio = Math.min(renderRatio, MOBILE_MAX_PIXEL_RATIO);
-            ThreeAPI.updateWindowParameters( this.width, this.height, this.getAspect(), renderRatio);
-        }
+        let renderRatio = this.pxRatio / pxScale;
+        if (isMobileDevice()) renderRatio = Math.min(renderRatio, MOBILE_MAX_PIXEL_RATIO);
+        updateWindowParameters( this.width, this.height, this.getAspect(), renderRatio);
     };
 
     getAspect = function() {

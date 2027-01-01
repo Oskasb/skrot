@@ -111,7 +111,7 @@ function bodyTransformToObj3d(body, obj3d, debugDraw) {
     obj3d.quaternion.set(q.x(), q.y(), q.z(), q.w());
  //   obj3d.rotateY(Math.PI)
  //   if (debugDraw) {
-//       evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:ThreeAPI.getCameraCursor().getPos(), to:obj3d.position, color:'YELLOW'});
+//       evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:getCameraCursor().getPos(), to:obj3d.position, color:'YELLOW'});
  //   }
 
 }
@@ -185,7 +185,7 @@ let obstructHhitCb = function(hit) {
 
 //    hit.__destroy__();
     if (ptr === getTerrainBodyPointer()) {
-        //    viewObstuctionTest(hit.position, ThreeAPI.getCamera().position, obstructHhitCb);
+        //    viewObstuctionTest(hit.position, getCamera().position, obstructHhitCb);
         return ptr;
     }
 

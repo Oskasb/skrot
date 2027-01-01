@@ -9,18 +9,18 @@ import {AmmoAPI} from "../application/physics/AmmoAPI.js";
 import {GameScreen} from "../application/ui/GameScreen.js";
 import {setRefDiv} from "../application/ui/dom/DomUtils.js";
 import {showLoadProgress} from "../application/ui/dom/DomLoadProgress.js";
-import {ThreeAPI} from "../3d/three/ThreeAPI.js";
 import {initPools} from "./GamePools.js";
+import {initThreeAPI} from "../3d/three/ThreeAPI.js";
 
 const INDEX_URL = 'data/json/index.json';
 
-/** The parts without loading: events, pools, the screen and the renderer's API (no scene yet: initThreeScene). */
+/** The parts without loading: events, pools, the screen and what draws (no scene yet: initThreeScene). */
 function createEngine({renderer = true} = {}) {
     evt.setEventKeys(ENUMS.Event);
     initPools();
     window.GameScreen = new GameScreen();
     window.GameScreen.registerAppContainer(document.body);
-    if (renderer) window.ThreeAPI = new ThreeAPI();
+    if (renderer) initThreeAPI();
     setRefDiv(document.body);
 }
 

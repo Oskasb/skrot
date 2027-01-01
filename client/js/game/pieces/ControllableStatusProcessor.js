@@ -2,6 +2,7 @@ import {ENUMS} from "../../application/ENUMS.js";
 import {MATH} from "../../application/MATH.js";
 import {Quaternion, Vector3} from "../../../../libs/three/Three.Core.js";
 import {machAtAltitude} from "../../application/physics/Atmosphere.js";
+import {addPrerenderCallback, unregisterPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 let tempQuat = new Quaternion();
 let tempVec = new Vector3();
@@ -119,10 +120,10 @@ class ControllableStatusProcessor {
             if (controllable.instruments) controllable.instruments.update();
         }
 
-        ThreeAPI.addPrerenderCallback(updateControllableStatus)
+        addPrerenderCallback(updateControllableStatus)
 
         this.close = function() {
-            ThreeAPI.unregisterPrerenderCallback(updateControllableStatus);
+            unregisterPrerenderCallback(updateControllableStatus);
         };
     }
 }

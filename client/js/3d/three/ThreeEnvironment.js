@@ -6,6 +6,7 @@ import {getSetting} from "../../application/utils/StatusUtils.js";
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {followDoc} from "../../application/load/ConfigDocs.js";
 import {getTerrainParams} from "./terrain/TerrainData.js";
+import {getCamera, worldSystems} from "./ThreeContext.js";
 
 // world:Sky (sky_default): transition times, fog scaling, sun and moon placement, and the look of the sky (read by
 // EnvironmentMaps each frame). Fallback = the doc values.
@@ -319,7 +320,7 @@ class ThreeEnvironment {
 
     tick(tpf) {
 
-        let camPos = ThreeAPI.getCamera().position
+        let camPos = getCamera().position
 
         this.calcVec.set(0, 0, 0);
         MATH.randomVector(this.calcVec)
@@ -348,7 +349,7 @@ class ThreeEnvironment {
         }
 
 
-        const clouds = ThreeAPI.worldSystems.clouds;
+        const clouds = worldSystems.clouds;
         if (clouds) clouds.call.show(this.cloudList[this.currentEnvId]);
 
         let useSky = this.currentSkyConfig;

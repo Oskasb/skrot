@@ -2,6 +2,8 @@ import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4} from "three";
 import {BufferCapacity} from "../BufferCapacity.js";
+import {addToScene} from "../ThreeContext.js";
+import {addPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // Copies of a geometry drawn with a material as one InstancedMesh (tracers, debug boxes). The instances in use are kept
 // together at the start of the buffer, so only they are drawn; the buffer is as large as they need.
@@ -33,8 +35,8 @@ class InstanceSet {
             this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
             this.mesh.frustumCulled = false;
             this.mesh.count = 0;
-            ThreeAPI.addToScene(this.mesh);
-            ThreeAPI.addPrerenderCallback(() => this.fitTo(this.instances.length));
+            addToScene(this.mesh);
+            addPrerenderCallback(() => this.fitTo(this.instances.length));
         });
     }
 

@@ -12,6 +12,7 @@ import { fetchDoc } from '../shared/contentClient.js';
 import { CollisionEditor } from './collisionEditor.js';
 import { SaveBar } from './saveBar.js';
 import { SplashEditor } from './splashEditor.js';
+import { addToScene } from '../../client/js/3d/three/ThreeContext.js';
 
 const line = { from: new Vector3(), to: new Vector3(), color: 'WHITE' };
 const shape = new Object3D(); // scratch: a shape in the vehicle's axes
@@ -131,11 +132,11 @@ class ShapeEditor {
 		this.anchor = new Object3D(); // the vehicle
 		this.proxy = new Object3D(); // the selected shape in it; the gizmo's target
 		this.anchor.add(this.proxy);
-		window.ThreeAPI.addToScene(this.anchor);
+		addToScene(this.anchor);
 		this.gizmo = new TransformControls(this.view.camera, this.view.dom);
 		this.gizmo.setSpace('local');
 		this.gizmo.setSize(0.9);
-		window.ThreeAPI.addToScene(this.gizmo.getHelper());
+		addToScene(this.gizmo.getHelper());
 		this.gizmo.addEventListener('dragging-changed', (e) => this.view.setOrbit(!e.value));
 		this.gizmo.addEventListener('objectChange', () => {
 			const list = this.active;

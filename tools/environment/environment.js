@@ -22,6 +22,12 @@ import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { EnvironmentDocs } from './environmentDocs.js';
 import { makeSections, rounded } from './controls.js';
+import {
+	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+} from '../../client/js/3d/three/ThreeAPI.js';
+import {
+	getEnvironment, getSetup, updateCamera, updateSceneMatrixWorld, worldSystems
+} from '../../client/js/3d/three/ThreeContext.js';
 
 const STATE_KEY = 'skrot.environment.state';
 const TABS = ['light', 'clouds', 'sky', 'view'];
@@ -53,8 +59,8 @@ let refreshers = {}; // tab -> refresh() of its controls
 let layersShown = null; // what the layer controls were built for
 const docs = new EnvironmentDocs(changed);
 
-const world = () => window.ThreeAPI.getEnvironment();
-const clouds = () => window.ThreeAPI.worldSystems.clouds.call;
+const world = () => getEnvironment();
+const clouds = () => worldSystems.clouds.call;
 /** The environment edited, its data. */
 const current = () => docs.environments().find((e) => e.entry_id === settings.environment) || docs.environments()[0];
 const cloudsId = () => current().clouds || DEFAULT_DOC;
@@ -311,7 +317,7 @@ function buildSidebar() {
 const setLoadState = (text) => { el('load-state').textContent = text; };
 
 function initScene() {
-	store = window.ThreeAPI.initThreeScene(el('viewport'), 1, true);
+	store = initThreeScene(el('viewport'), 1, true);
 	const { camera, renderer } = store;
 	new DebugLines();
 	controls = new OrbitControls(camera, renderer.domElement);
@@ -331,7 +337,7 @@ function showInfo() {
 	el('camera-info').textContent = `Camera ${c.x.toFixed(0)}, ${c.z.toFixed(0)}, ${c.y.toFixed(0)} m up`;
 	settings.camera = { position: c.toArray(), target: controls.target.toArray() };
 	saveSettings();
-	const n = window.ThreeAPI.worldSystems.clouds && clouds().getCounts();
+	const n = worldSystems.clouds && clouds().getCounts();
 	if (n) el('clouds-info').textContent = `${n.clouds} clouds in sight range, drawn as ${n.planes} planes (${n.puffs} of them puffs of near clouds).`;
 }
 
@@ -347,7 +353,7 @@ function startLoop() {
 		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.1);
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
@@ -357,13 +363,11 @@ function startLoop() {
 			lastNotify.copy(store.camera.position);
 			notifyLowFrequencySpatial(store.camera.position);
 		}
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateAnimationMixers(frame.tpf);
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }
@@ -381,7 +385,7 @@ startEngine({
 		startLoop();
 		setLoadState('Loading environments…');
 		const loaded = docs.load();
-		window.ThreeAPI.initEnvironment(store, async () => {
+		initEnvironment(store, async () => {
 			try {
 				await loaded;
 				buildSidebar();

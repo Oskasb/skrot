@@ -2,6 +2,7 @@ import {InstanceBuffer} from './InstanceBuffer.js';
 import {GeometryInstance} from './GeometryInstance.js';
 import {getSetting} from "../../../application/utils/StatusUtils.js";
 import {Vector3} from "../../../../../libs/three/Three.Core.js";
+import {getCameraCursor, getEnvironment, loadThreeAsset, setGlobalUniform} from "../ThreeContext.js";
 
 let releasedIndices = [];
 
@@ -210,7 +211,7 @@ class InstanceAPI {
 
         }.bind(this);
 
-       ThreeAPI.loadThreeAsset('MODELS_', assetId, assetLoaded);
+       loadThreeAsset('MODELS_', assetId, assetLoaded);
 
     };
 
@@ -311,19 +312,19 @@ class InstanceAPI {
             }
         }
 
-        let fogDensityUniform = ThreeAPI.readEnvironmentUniform('fog', 'density')
+        let fogDensityUniform = getEnvironment().readDynamicValue('fog', 'density')
         let distanceSettingFactor = 1 - MATH.curveSqrt(getSetting(ENUMS.Settings.VIEW_DISTANCE)/9);
 
-        ThreeAPI.setGlobalUniform( 'fogDensity', fogDensityUniform * distanceSettingFactor);
-        ThreeAPI.setGlobalUniform( 'fogColor' ,ThreeAPI.readEnvironmentUniform('fog', 'color'));
-        ThreeAPI.setGlobalUniform( 'sunLightColor' ,ThreeAPI.readEnvironmentUniform('sun', 'color'));
-        ThreeAPI.setGlobalUniform( 'ambientLightColor' ,ThreeAPI.readEnvironmentUniform('ambient', 'color'));
+        setGlobalUniform( 'fogDensity', fogDensityUniform * distanceSettingFactor);
+        setGlobalUniform( 'fogColor' ,getEnvironment().readDynamicValue('fog', 'color'));
+        setGlobalUniform( 'sunLightColor' ,getEnvironment().readDynamicValue('sun', 'color'));
+        setGlobalUniform( 'ambientLightColor' ,getEnvironment().readDynamicValue('ambient', 'color'));
 
-        let quat = ThreeAPI.readEnvironmentUniform('sun', 'quaternion');
+        let quat = getEnvironment().readDynamicValue('sun', 'quaternion');
         this.tempVec.set(0, 0, -1);
         this.tempVec.applyQuaternion(quat);
-        ThreeAPI.setGlobalUniform( 'sunLightDirection' ,this.tempVec);
-        ThreeAPI.setGlobalUniform('clearViewPos1', ThreeAPI.getCameraCursor().getPos());
+        setGlobalUniform( 'sunLightDirection' ,this.tempVec);
+        setGlobalUniform('clearViewPos1', getCameraCursor().getPos());
 
         let mats = 0;
 

@@ -19,6 +19,7 @@ import {Quaternion} from "three";
 import {getSetting} from "../utils/StatusUtils.js";
 import {oceanSurfaceHeight} from "../../3d/three/water/OceanWaves.js";
 import {getPhysicsWorldConfig} from "./PhysicsConfig.js";
+import {addPostrenderCallback, unregisterPostrenderCallback} from "../utils/FrameCallbacks.js";
 
 const worldCfg = getPhysicsWorldConfig();
 
@@ -359,7 +360,7 @@ get_m_worldTransform
         this.close = function() {
             closed = true;
             AmmoAPI.unregisterPhysicsStepCallback(updateBodyObj3d);
-            ThreeAPI.unregisterPostrenderCallback(alignVisualModel);
+            unregisterPostrenderCallback(alignVisualModel);
             const body = obj3d.userData.body;
             if (body) {
                 AmmoAPI.excludeBody(body);
@@ -387,7 +388,7 @@ get_m_worldTransform
                 obj3d.userData.mass = mass;
                 assetStatus.setStatusKey(ENUMS.InstanceStatus.STATUS_MASS, mass);
                 AmmoAPI.registerPhysicsStepCallback(updateBodyObj3d)
-                ThreeAPI.addPostrenderCallback(alignVisualModel)
+                addPostrenderCallback(alignVisualModel)
             }
 
 

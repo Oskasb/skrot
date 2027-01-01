@@ -11,6 +11,8 @@ import { activeScopes } from '../../client/js/application/load/LoadTracker.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { pageStats } from '../../client/js/3d/three/terrain/TerrainPages.js';
 import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/TerrainEditing.js';
+import { getEnvironment, setCamera, worldSystems } from '../../client/js/3d/three/ThreeContext.js';
+import { addCameraCallback } from '../../client/js/application/utils/FrameCallbacks.js';
 
 const SUPERSAMPLE = 2;
 const CAMERA_HEIGHT = 200;              // m; what loads around the camera goes by its distance
@@ -46,7 +48,7 @@ class WorldCamera {
 		camera.aspect = 1;
 		camera.up.set(0, 0, -1);
 		store.scene.add(camera);
-		window.ThreeAPI.setCamera(camera);
+		setCamera(camera);
 		this.countPipelines();
 
 		// Every tree in the square is drawn, near the camera or not.
@@ -82,8 +84,8 @@ class WorldCamera {
 			renderer.setSize(size, size);
 			this.camera.aspect = 1;
 		}
-		const { world } = window.ThreeAPI.getEnvironment();
-		const systems = window.ThreeAPI.worldSystems;
+		const { world } = getEnvironment();
+		const systems = worldSystems;
 		renderer.toneMapping = NoToneMapping;
 		scene.fog = scene.background = scene.backgroundNode = scene.environment = scene.environmentNode = null;
 		systems.ocean.call.setVisible(false);
@@ -100,7 +102,7 @@ class WorldCamera {
 	}
 
 	begin() {
-		window.ThreeAPI.getSetup().addCameraCallback(() => this.setScene());
+		addCameraCallback(() => this.setScene());
 	}
 
 	/** Changes while something in view still loads. */

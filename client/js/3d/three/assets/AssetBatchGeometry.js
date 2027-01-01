@@ -4,6 +4,8 @@ import {GroupedBatchedMesh} from "./GroupedBatchedMesh.js";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {BufferCapacity} from "../BufferCapacity.js";
 import {Matrix4} from "../../../../../libs/three/math/Matrix4.js";
+import {addToScene, removeFromScene} from "../ThreeContext.js";
+import {addPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 const MIN_INSTANCES = 256;
 const tempMatrix = new Matrix4();
@@ -42,7 +44,7 @@ class AssetBatchGeometry {
 
         function cleanup() {
             if (batchedMesh !== null) {
-                ThreeAPI.removeFromScene(batchedMesh);
+                removeFromScene(batchedMesh);
                 if (batchedMesh.dispose ) {
                     batchedMesh.dispose();
                 }
@@ -86,8 +88,8 @@ class AssetBatchGeometry {
                 geoIdMap[key] = geoId;
             }
         //    batchedMesh.optimize()
-            ThreeAPI.addToScene(batchedMesh);
-            ThreeAPI.addPrerenderCallback(fitInstances);
+            addToScene(batchedMesh);
+            addPrerenderCallback(fitInstances);
             sendToSubscribers()
         }
 

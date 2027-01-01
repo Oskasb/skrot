@@ -28,6 +28,8 @@ import { debugDrawControllable } from '../../client/js/application/utils/DebugUt
 import { SurfaceEditor } from './surfaceEditor.js';
 import { setParticleFrameVelocity } from '../../client/js/3d/three/fx/ParticleNodes.js';
 import { engineState, throttleForStage } from '../../client/js/application/utils/EngineEnvelope.js';
+import { applyPostrenderUpdates, initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
+import { addToScene, getSetup, updateCamera, updateSceneMatrixWorld } from '../../client/js/3d/three/ThreeContext.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.windtunnel.state';
@@ -669,7 +671,7 @@ function setLightPreview(lt, on) {
 		const material = new MeshBasicNodeMaterial({ side: DoubleSide });
 		material.colorNode = textureNode(lt.lightTexture.texture, vec2(uv().x, uv().y.oneMinus())).rgb;
 		lightPreview = new Mesh(new PlaneGeometry(3, 3), material);
-		window.ThreeAPI.addToScene(lightPreview);
+		addToScene(lightPreview);
 	}
 	if (lightPreview) lightPreview.visible = on;
 }
@@ -840,7 +842,7 @@ let controls = null;
 let store = null;
 
 function initScene() {
-	store = window.ThreeAPI.initThreeScene(document.getElementById('viewport'), 1, true);
+	store = initThreeScene(document.getElementById('viewport'), 1, true);
 	const { scene, camera, renderer } = store;
 	scene.background = new Color(0x1b2433);
 
@@ -848,13 +850,13 @@ function initScene() {
 	const sun = new DirectionalLight(0xffffff, 2.5);
 	sun.position.set(-40, 80, 30);
 	sun.target.position.copy(mountPos);
-	window.ThreeAPI.addToScene(hemi);
-	window.ThreeAPI.addToScene(sun);
-	window.ThreeAPI.addToScene(sun.target);
+	addToScene(hemi);
+	addToScene(sun);
+	addToScene(sun.target);
 
 	const grid = new GridHelper(200, 40, 0x5b6b85, 0x2c3647);
 	grid.position.set(0, mountPos.y - 8, 0);
-	window.ThreeAPI.addToScene(grid);
+	addToScene(grid);
 
 	new DebugLines();
 
@@ -884,7 +886,7 @@ function startLoop(grid) {
 		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.5);
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
@@ -925,13 +927,11 @@ function startLoop(grid) {
 		}
 		if (piece && body) updateEngineInfo(performance.now());
 
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateAnimationMixers(frame.tpf);
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }

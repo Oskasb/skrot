@@ -6,6 +6,7 @@ import {
     NoBlending
 } from "../../../../../libs/three/Three.Core.js";
 import { LineBasicNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
+import {getScene} from "../../../3d/three/ThreeContext.js";
 
 function vecByIndex(vec, i) {
     if (i === 0) return vec.x;
@@ -165,7 +166,7 @@ class LineRenderer {
 
     _remove () {
         console.log("Should remove linerenderer here")
-        ThreeAPI.getScene().remove( this.line );
+        getScene().remove( this.line );
     };
 
 }

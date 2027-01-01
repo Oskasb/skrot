@@ -18,6 +18,8 @@ import {loadDoc} from "../../application/load/ConfigDocs.js";
 import {CharacterInstance} from "../characters/CharacterInstance.js";
 import {activePieces} from "./ActivePieces.js";
 import {MATH} from "../../application/MATH.js";
+import {getRenderer, getSetup} from "../../3d/three/ThreeContext.js";
+import {addPrerenderCallback, unregisterPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 let tempArray = [];
 
@@ -288,17 +290,17 @@ class ControllablePiece {
         const lights = new PieceLightTexture(this, id);
         this.lights = lights;
         this.updateLights = function() {
-            const setup = ThreeAPI.getSetup();
+            const setup = getSetup();
             if (setup.rendererReady) {
-                lights.update(ThreeAPI.getRenderer(), getFrame().systemTime);
+                lights.update(getRenderer(), getFrame().systemTime);
             }
         };
-        ThreeAPI.addPrerenderCallback(this.updateLights);
+        addPrerenderCallback(this.updateLights);
     }
 
     closeLights() {
         if (this.lights) {
-            ThreeAPI.unregisterPrerenderCallback(this.updateLights);
+            unregisterPrerenderCallback(this.updateLights);
             this.lights.dispose();
             this.lights = null;
         }

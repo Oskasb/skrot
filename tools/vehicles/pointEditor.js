@@ -15,6 +15,7 @@ import { mirrorPointConfig } from '../../client/js/3d/three/assets/PointMirror.j
 import { fetchDoc } from '../shared/contentClient.js';
 import { SaveBar } from './saveBar.js';
 import { numberRow, round } from './shapeUtils.js';
+import { addToScene } from '../../client/js/3d/three/ThreeContext.js';
 
 const DEG = 180 / Math.PI;
 const PICK_RADIUS = 14; // px
@@ -243,11 +244,11 @@ class PointEditor {
 
 	setupGizmo() {
 		this.proxy = new Object3D(); // the gizmo's target, in the world
-		window.ThreeAPI.addToScene(this.proxy);
+		addToScene(this.proxy);
 		this.gizmo = new TransformControls(this.view.camera, this.view.dom);
 		this.gizmo.setSpace('local');
 		this.gizmo.setSize(0.9);
-		window.ThreeAPI.addToScene(this.gizmo.getHelper());
+		addToScene(this.gizmo.getHelper());
 		this.gizmo.addEventListener('dragging-changed', (e) => this.view.setOrbit(!e.value));
 		this.gizmo.addEventListener('objectChange', () => this.dragged());
 

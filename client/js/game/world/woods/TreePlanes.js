@@ -6,6 +6,8 @@ import {
 } from "three/tsl";
 import {jsonAsset, loadAssetTexture} from "../../../application/utils/AssetUtils.js";
 import {BufferCapacity} from "../../../3d/three/BufferCapacity.js";
+import {addToScene} from "../../../3d/three/ThreeContext.js";
+import {addPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // Distant trees, each drawn as one plane that faces the camera: a draw call for all trees of a world:TreePlanes document.
 //
@@ -122,8 +124,8 @@ class TreePlanes {
             if (mesh === null) {
                 mesh = new Mesh(makeGeometry(size.capacity), material);
                 mesh.frustumCulled = false;
-                ThreeAPI.addToScene(mesh);
-                ThreeAPI.addPrerenderCallback(() => fitTo(planes.length));
+                addToScene(mesh);
+                addPrerenderCallback(() => fitTo(planes.length));
             } else {
                 mesh.material.dispose();
                 mesh.material = material;

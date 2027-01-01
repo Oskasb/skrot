@@ -8,6 +8,7 @@ import {
 } from "./ForestLayout.js";
 import {trunkShape, trunkVolume} from "./TrunkShape.js";
 import {blastOnTrunk} from "./TrunkBlast.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // The trees' trunks in the physics. Each component of a tree has a body of its own, shaped by the "trunks" of its batch
 // document. The bodies are made around the physics probes (vehicles, shells, missiles, the sight's mark) and removed when
@@ -121,7 +122,7 @@ function setLoose(part) {
     loose.set(part, {since: getFrame().gameTime, rest: 0});
     if (!updating) {
         updating = true;
-        ThreeAPI.registerPrerenderCallback(updateLoose);
+        registerPrerenderCallback(updateLoose);
     }
 }
 
@@ -152,7 +153,7 @@ function updateLoose() {
     }
     if (loose.size === 0) {
         updating = false;
-        ThreeAPI.unregisterPrerenderCallback(updateLoose);
+        unregisterPrerenderCallback(updateLoose);
     }
 }
 

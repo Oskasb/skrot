@@ -3,6 +3,7 @@ import {getSetting} from "../../utils/StatusUtils.js";
 import {MATH} from "../../MATH.js";
 import {uiTiming} from "../config/UiConfig.js";
 import {addClickFunction, applyWidgetLabels, applyWidgetLayout, applyWidgetStyles, buildCssTransform, createDivElement, createIframeElement, removeIframeElement, getElementById, removeElement, removeElementChildren, rootFontSize} from "./DomUtils.js";
+import {addPrerenderCallback, unregisterPrerenderCallback} from "../../utils/FrameCallbacks.js";
 
 let index = 0;
 
@@ -23,6 +24,11 @@ function updateValueElem(key, value, iframe, lastStatus) {
             }
         }
 
+}
+
+/** 0..1 colour values as CSS. */
+function toRgb(r, g, b) {
+    return 'rgb('+Math.floor(r*255)+','+Math.floor(g*255)+','+Math.floor(b*255)+')';
 }
 
 function updateColorElem(key, value, iframe) {
@@ -94,7 +100,7 @@ class HtmlElement {
 
                         updateValueElem(key, elem.value, iframeDocument, lastStatus)
                     } else if (elem.type === 'color') {
-                        updateColorElem(key, ThreeAPI.toRgb(statusMap[key][0], statusMap[key][1], statusMap[key][2]), iframeDocument)
+                        updateColorElem(key, toRgb(statusMap[key][0], statusMap[key][1], statusMap[key][2]), iframeDocument)
                         MATH.hexToRGB(elem.value, statusMap[key], colorScale)
                     } else {
 
@@ -201,7 +207,7 @@ class HtmlElement {
                     this.onCloseCallbacks.pop()(this);
                 }
             }
-            ThreeAPI.unregisterPrerenderCallback(update);
+            unregisterPrerenderCallback(update);
         }.bind(this)
 
         let setBaseTransform = function(trf) {
@@ -353,7 +359,7 @@ class HtmlElement {
             }
 
             this.call.update();
-            ThreeAPI.addPrerenderCallback(this.call.update);
+            addPrerenderCallback(this.call.update);
 
         }.bind(this)
 

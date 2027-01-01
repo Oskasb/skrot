@@ -44,6 +44,11 @@ test('imports of client files exist, and stay out of the tools', () => {
 	assert.deepEqual(wrong, []);
 });
 
+test('the scene, camera and renderer are imported, not taken from a global', () => {
+	const wrong = files.filter((file) => /\bwindow\.ThreeAPI\b|(?<![\w/])ThreeAPI\./.test(withoutComments(fs.readFileSync(path.join(CLIENT, file), 'utf8')).replace(/["'][^"'\n]*["']/g, '""')));
+	assert.deepEqual(wrong, []);
+});
+
 test('no client file imports from a higher layer', () => {
 	const wrong = [];
 	for (const [file, targets] of imports) {

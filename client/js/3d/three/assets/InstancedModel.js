@@ -3,6 +3,9 @@ import {InstanceDynamicJoint} from './InstanceDynamicJoint.js';
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {getSetting} from "../../../application/utils/StatusUtils.js";
 import {ENUMS} from "../../../application/ENUMS.js";
+import {Vector4} from "../../../../../libs/three/Three.Core.js";
+
+const tempVec4 = new Vector4();
 
 class InstancedModel {
     constructor(originalAsset) {
@@ -118,12 +121,12 @@ class InstancedModel {
     };
 
     setSprite(sprite) {
-        ThreeAPI.tempVec4.x =  sprite[0];
-        ThreeAPI.tempVec4.y =  sprite[1];
-        ThreeAPI.tempVec4.z =     1;
-        ThreeAPI.tempVec4.w =     1;
+        tempVec4.x =  sprite[0];
+        tempVec4.y =  sprite[1];
+        tempVec4.z =     1;
+        tempVec4.w =     1;
 
-        this.setAttributev4('sprite', ThreeAPI.tempVec4)
+        this.setAttributev4('sprite', tempVec4)
     };
 
     initModelInstance = function(callback, _this) {
@@ -394,7 +397,7 @@ class InstancedModel {
     };
 
     activateInstancedModel = function() {
-    //    ThreeAPI.addToScene(this.obj3d);
+    //    addToScene(this.obj3d);
         if (this.animator) {
             this.animator.activateAnimator();
         }

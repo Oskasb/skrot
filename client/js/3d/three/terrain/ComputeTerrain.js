@@ -17,6 +17,8 @@ import {terrainPhysicsProbe} from "./TerrainPhysics.js";
 import {HEIGHT_MIN, describeTerrain, groundRangeIn, terrainData, worldBox} from "./TerrainData.js";
 import {loadTerrainData} from "./TerrainLoader.js";
 import {customTerrainUv, encodedHeight, terrainSurface} from "./TerrainNodes.js";
+import {addToScene, getCamera, worldSystems} from "../ThreeContext.js";
+import {addCameraCallback, addPostrenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 let tilesMaterial;
 let terrainMesh;       // every patch of ground, one draw call
@@ -85,7 +87,7 @@ class ComputeTerrain {
             view.centerSize = centerSize;
             view.layers = lodLayers;
             // The sea hides its floor, unless it is not drawn (the terrain tool) or the camera is in it.
-            const ocean = ThreeAPI.worldSystems.ocean;
+            const ocean = worldSystems.ocean;
             const hidden = ocean && ocean.call.isDrawn() && camera.position.y > 0;
             view.floor = hidden ? -(renderConfig.terrainLod.seaDepth ?? 5) : -Infinity;
             const count = listPatches(view, patchList);
@@ -118,7 +120,7 @@ class ComputeTerrain {
 
         /** Each frame: height and ground pages, height detail and collision chunks follow the camera. */
         function update(){
-            const camera = ThreeAPI.getCamera();
+            const camera = getCamera();
             if (!camera) return;
             streamPages(camera.position, getTerrainInstances(), performance.now() / 1000);
             streamHeights(camera.position);
@@ -256,16 +258,16 @@ class ComputeTerrain {
 
                     console.log("Shadow Material ", shadowMaterial);
 
-                    ThreeAPI.addToScene(shadowMesh);
+                    addToScene(shadowMesh);
 
-                    ThreeAPI.getSetup().addCameraCallback(updatePatches);
-                    ThreeAPI.addPostrenderCallback(update);
+                    addCameraCallback(updatePatches);
+                    addPostrenderCallback(update);
 
                     onReadyCB();
                 }
 
                 loadAsset('unit_grid_128', 'glb', setupShadowTerrain)
-                ThreeAPI.addToScene(terrainMesh);
+                addToScene(terrainMesh);
 
             }
 

@@ -18,6 +18,8 @@ import {MATH} from "../../../application/MATH.js";
 import {AttributeType} from "../../../../../libs/three/renderers/common/Constants.js";
 import {BufferCapacity} from "../BufferCapacity.js";
 import {MAX_PER_UPDATE, ParticlePool, particlesPerSecond} from "./ParticlePool.js";
+import {getEnvironment, getRenderer, getSetup} from "../ThreeContext.js";
+import {registerPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // Velocity of the frame particles are drawn in, shared by every pool. The game draws in the world frame (0). A tool
 // that holds a vehicle still while giving its body a velocity (the windtunnel's mount) draws in the vehicle's frame:
@@ -36,7 +38,7 @@ const environmentLight = uniform(new Vector3(1, 1, 1));
 const environmentLit = uniform(0);
 
 function updateEnvironmentLight() {
-    const environment = ThreeAPI.getEnvironment();
+    const environment = getEnvironment();
     const colors = environment && environment.enabled ? environment.world.uniforms : null;
     if (colors) environmentLight.value.copy(colors.sun).add(colors.ambient);
     environmentLit.value = colors && environmentLight.value.lengthSq() > 0 ? 1 : 0;
@@ -383,7 +385,7 @@ class ParticleNodes {
         /** Gives the pool another capacity: new buffers with the live particles of the old ones. */
         function resizePool(size) {
             const ranges = pool.resize(size);
-            const renderer = ThreeAPI.getRenderer();
+            const renderer = getRenderer();
             const { backend, _attributes: attributes } = renderer;
             const encoder = backend.device.createCommandEncoder({ label: 'particle pool' });
             const replaced = [];
@@ -513,7 +515,7 @@ class ParticleNodes {
 
             pool.expire(now);
             const size = pool.capacityFor(now, applyCount, steady);
-            const rendererReady = ThreeAPI.getSetup().rendererReady;
+            const rendererReady = getSetup().rendererReady;
             if (size !== pool.capacity && rendererReady) resizePool(size);
             pIndex.value = pool.add(now, applyCount, now + lifetime);
             frameSeed.value = (frameSeed.value + 1) % 1000003;
@@ -527,7 +529,7 @@ class ParticleNodes {
                 attribute.addUpdateRange(0, emitting * EMITTER_FLOATS);
                 attribute.needsUpdate = true;
                 updateEmitters.count = emitting;
-                ThreeAPI.getRenderer().compute( updateEmitters );
+                getRenderer().compute( updateEmitters );
             }
         }
 
@@ -627,7 +629,7 @@ class ParticleNodes {
             activeParticles++;
 
             if (isActive === false) {
-                ThreeAPI.registerPrerenderCallback(updateParticles);
+                registerPrerenderCallback(updateParticles);
             } else {
                 if (emitterObjects.size === 0) {
                     isActive = false;

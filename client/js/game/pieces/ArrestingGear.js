@@ -7,6 +7,8 @@ import {bodyTransformToObj3d} from "../../application/utils/PhysicsUtils.js";
 import {velocityAt} from "../../application/physics/MovingGroundWheels.js";
 import {activePieces} from "./ActivePieces.js";
 import {DECK_LIFT, hookIsDown} from "./LandingView.js";
+import {getCamera} from "../../3d/three/ThreeContext.js";
+import {addPrerenderCallback, unregisterPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 // The arresting wires of a carrier (vehicles:ArrestingGear, named by the piece's "arrestingGear"). An aircraft with a
 // HOOK_TIP point and a DYNAMIC_HOOK catches a wire when the tip of its lowered hook comes over it low enough, on the
@@ -251,7 +253,7 @@ class ArrestingGear {
 
         function draw() {
             const obj3d = ship.getObj3d();
-            const distance = ThreeAPI.getCamera().position.distanceTo(obj3d.localToWorld(toShip(config.wires[0], 0, 0, world)));
+            const distance = getCamera().position.distanceTo(obj3d.localToWorld(toShip(config.wires[0], 0, 0, world)));
             group.visible = distance < 1500;
             for (const piece of hooks.keys()) {
                 const hook = hooks.get(piece);
@@ -285,13 +287,13 @@ class ArrestingGear {
 
         this.close = function() {
             AmmoAPI.unregisterPhysicsStepCallback(step);
-            ThreeAPI.unregisterPrerenderCallback(draw);
+            unregisterPrerenderCallback(draw);
             group.removeFromParent();
             for (const item of [geometry, housing, material]) item.dispose();
         };
 
         AmmoAPI.registerPhysicsStepCallback(step);
-        ThreeAPI.addPrerenderCallback(draw);
+        addPrerenderCallback(draw);
     }
 }
 

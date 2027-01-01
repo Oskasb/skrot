@@ -14,6 +14,10 @@ import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/TerrainInstances.js';
 import { fetchDoc } from '../shared/contentClient.js';
 import { WorldCamera } from './worldCamera.js';
+import {
+	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+} from '../../client/js/3d/three/ThreeAPI.js';
+import { getSetup, updateCamera, updateSceneMatrixWorld } from '../../client/js/3d/three/ThreeContext.js';
 
 const TILE = 512;               // px, as MapTiles draws them
 const METRES_PER_PIXEL = 2.5;
@@ -111,15 +115,14 @@ function startLoop() {
 		frame.tpf = Math.min(0.1, timer.getDelta());
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }
@@ -137,9 +140,9 @@ makeButton.addEventListener('click', makeMap);
 startEngine({
 	setState: (text) => tell('progress', text),
 	onReady() {
-		store = window.ThreeAPI.initThreeScene(document.getElementById('viewport'), 1, false);
+		store = initThreeScene(document.getElementById('viewport'), 1, false);
 		startLoop();
-		window.ThreeAPI.initEnvironment(store, () => {
+		initEnvironment(store, () => {
 			store.renderer.init().then(() => {
 				camera = new WorldCamera(store, TILE * METRES_PER_PIXEL, TILE);
 				return loadTerrain();

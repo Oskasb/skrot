@@ -29,6 +29,8 @@ import {restoreForest} from "./game/world/woods/ForestPhysics.js";
 import {activePieces} from "./game/pieces/ActivePieces.js";
 import {loadDoc} from "./application/load/ConfigDocs.js";
 import {enterState, loadReport, openScope, setLoadStorage} from "./application/load/LoadTracker.js";
+import {applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender} from "./3d/three/ThreeAPI.js";
+import {getSetup, updateCamera, updateSceneMatrixWorld} from "./3d/three/ThreeContext.js";
 
 // The host carrier is the first controllable of the start scenario (game:Scenario); without the doc, these values.
 // Yaw pi: the carrier faces +Z in its own frame, and sails towards world -Z here as it always has.
@@ -158,8 +160,8 @@ function startGameWorld() {
 
 function init3d(onReady) {
 
-    let store = window.ThreeAPI.initThreeScene(document.body, 1, false)
-    window.ThreeAPI.initEnvironment(store, onReady);
+    let store = initThreeScene(document.body, 1, false)
+    initEnvironment(store, onReady);
 
     let camera, scene, renderer;
     camera = store.camera;
@@ -203,14 +205,14 @@ function init3d(onReady) {
         updateKeyboardFrame(frame.frame);
         timer.update();
         frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.5);
-        frame.avgTpf = window.ThreeAPI.getSetup().avgTpf;
+        frame.avgTpf = getSetup().avgTpf;
         frame.elapsedTime = timer.getElapsed();
 
     //    pingTime+=frame.tpf;
 
-        window.ThreeAPI.updateCamera();
+        updateCamera();
 
-        window.ThreeAPI.requestFrameRender(frame)
+        requestFrameRender(frame)
 
         evt.dispatch(ENUMS.Event.FRAME_READY, frame);
         requestAnimationFrame( triggerFrame );
@@ -219,11 +221,9 @@ function init3d(onReady) {
         frame.gameTime = frame.systemTime // GameAPI.getGameTime();
         frame.systemTime += frame.tpf;
 
-        window.ThreeAPI.applyDynamicGlobalUniforms();
 
-        window.ThreeAPI.updateAnimationMixers(frame.tpf);
-        window.ThreeAPI.updateSceneMatrixWorld();
-        window.ThreeAPI.applyPostrenderUpdates()
+        updateSceneMatrixWorld();
+        applyPostrenderUpdates()
         frame.drawnTime = window.AmmoAPI.getSimulatedTime(); // of the poses set after this render, for the next one
 
     }

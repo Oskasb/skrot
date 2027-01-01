@@ -2,6 +2,7 @@ import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {activateParticleEffectConfig} from "../fx/NodeParticles.js";
+import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 class WorldEffect {
     constructor() {
@@ -15,7 +16,7 @@ class WorldEffect {
             if (obj3d.userData.gain < 0) {
                 obj3d.userData.gain = 0;
                 activeEmitter.detachNodeParticleEmitter();
-                ThreeAPI.unregisterPrerenderCallback(update);
+                unregisterPrerenderCallback(update);
                 poolReturn(worldEffect);
             }
         }
@@ -30,7 +31,7 @@ class WorldEffect {
             obj3d.userData.emitForce = 1;
             activeEmitter = poolFetch('NodeParticleEmitter');
             activeEmitter.call.activatePointList(obj3d, list);
-            ThreeAPI.registerPrerenderCallback(update);
+            registerPrerenderCallback(update);
         }
 
         this.call = {

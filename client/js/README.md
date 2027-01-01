@@ -20,3 +20,13 @@ When a lower layer needs something from a higher one:
 - **A rule both sides use** (`EngineEnvelope.js`, `LandingRunway.js`): a file of its own in `application/utils/`.
 
 The game and the tools start the engine the same way, with `startup/Engine.js`.
+
+Where to find the most used parts:
+
+- **Scene, camera, renderer, world systems:** `3d/three/ThreeContext.js`. `3d/three/ThreeAPI.js` creates them and draws
+  the frames; only the pages and `game/world/WorldTerrain.js` need it.
+- **Something to run every frame:** `application/utils/FrameCallbacks.js`.
+- **Terrain** (`3d/three/terrain/`): heights and ground at a position `TerrainData.js`, loading `TerrainLoader.js`,
+  drawing `ComputeTerrain.js` with the shader parts in `TerrainNodes.js`, editing `TerrainEditing.js`.
+- **Physics** (`application/physics/`): the rest of the code calls `window.AmmoAPI` (`AmmoAPI.js`), which uses
+  `AmmoWorld.js` (steps, contacts), `AmmoBodies.js`, `AmmoTerrain.js`, `AmmoForces.js` and `AmmoRaycast.js`.

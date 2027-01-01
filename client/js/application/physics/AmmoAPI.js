@@ -11,6 +11,9 @@ import {loadModelAsset} from "../utils/AssetUtils.js";
 import {getBodyPointer, unregisterBodyActivator} from "../utils/PhysicsUtils.js";
 import {MATH} from "../MATH.js";
 import {requestPhysicsConfig} from "./PhysicsConfigLoader.js";
+import {Vector3} from "../../../../libs/three/Three.Core.js";
+
+const tempVec3 = new Vector3();
 
 "use strict";
 
@@ -287,8 +290,8 @@ class AmmoAPI {
             return hit;
         }
         if (debugDraw) {
-            ThreeAPI.tempVec3.copy(position).add(direction);
-            evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:position, to:ThreeAPI.tempVec3, color:'GREEN'});
+            tempVec3.copy(position).add(direction);
+            evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:position, to:tempVec3, color:'GREEN'});
         }
     };
 

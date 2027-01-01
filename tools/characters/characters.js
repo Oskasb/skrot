@@ -25,6 +25,12 @@ import { AnimatedCharacter } from '../../client/js/game/characters/AnimatedChara
 import { fetchDoc, listDocIds } from '../shared/contentClient.js';
 import { SaveBar } from '../vehicles/saveBar.js';
 import { ControlsPanel } from './controlsPanel.js';
+import {
+	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+} from '../../client/js/3d/three/ThreeAPI.js';
+import {
+	addToScene, getEnvironment, getSetup, updateCamera, updateSceneMatrixWorld
+} from '../../client/js/3d/three/ThreeContext.js';
 
 const DEFAULT_CHARACTER = 'character_pilot';
 const CHARACTER_SCHEMA = 'urn:skrot:characters:Character';
@@ -311,7 +317,7 @@ async function buildCharacterList() {
 
 function buildEnvironments() {
 	const select = el('environment');
-	const status = window.ThreeAPI.getEnvironment().getStatusMap();
+	const status = getEnvironment().getStatusMap();
 	if (!status.configIds || !status.configIds.length) { // the list loads on its own
 		setTimeout(buildEnvironments, 100);
 		return;
@@ -373,13 +379,13 @@ async function revertJoints() {
 function characterReady(loaded) {
 	const obj3d = loaded.getObj3d();
 	obj3d.position.set(0, PAD.top, 0);
-	window.ThreeAPI.addToScene(obj3d);
+	addToScene(obj3d);
 	obj3d.updateMatrixWorld(true);
 
 	skeletonHelper = new SkeletonHelper(obj3d);
 	skeletonHelper.material.depthTest = false;
 	skeletonHelper.frustumCulled = false;
-	window.ThreeAPI.addToScene(skeletonHelper);
+	addToScene(skeletonHelper);
 	for (const name in loaded.joints) {
 		const axes = new AxesHelper(0.12);
 		axes.material.depthTest = false;
@@ -452,7 +458,7 @@ function followCharacter() {
 }
 
 function initScene() {
-	store = window.ThreeAPI.initThreeScene(el('viewport'), 1, true);
+	store = initThreeScene(el('viewport'), 1, true);
 	const { camera, renderer } = store;
 	new DebugLines();
 	camera.fov = 45;
@@ -470,8 +476,8 @@ function initScene() {
 	pad.receiveShadow = true;
 	const grid = new GridHelper(PAD.size, PAD.size, 0x50545a, 0x62666b); // 1 m squares
 	grid.position.y = PAD.top + 0.002;
-	window.ThreeAPI.addToScene(pad);
-	window.ThreeAPI.addToScene(grid);
+	addToScene(pad);
+	addToScene(grid);
 
 	window.addEventListener('resize', () => {
 		camera.aspect = window.innerWidth / window.innerHeight;
@@ -490,7 +496,7 @@ function startLoop() {
 		frame.tpf = MATH.clamp(timer.getDelta(), 0, 0.1);
 		frame.elapsedTime = timer.getElapsed();
 		frame.frame++;
-		frame.avgTpf = window.ThreeAPI.getSetup().avgTpf || frame.tpf;
+		frame.avgTpf = getSetup().avgTpf || frame.tpf;
 		frame.gameTime = frame.systemTime;
 		frame.systemTime += frame.tpf;
 
@@ -507,13 +513,11 @@ function startLoop() {
 		if (character) followCharacter();
 		controls.update();
 
-		window.ThreeAPI.updateCamera();
-		window.ThreeAPI.requestFrameRender(frame);
+		updateCamera();
+		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
-		window.ThreeAPI.applyDynamicGlobalUniforms();
-		window.ThreeAPI.updateAnimationMixers(frame.tpf);
-		window.ThreeAPI.updateSceneMatrixWorld();
-		window.ThreeAPI.applyPostrenderUpdates();
+		updateSceneMatrixWorld();
+		applyPostrenderUpdates();
 	}
 	tick();
 }
@@ -542,7 +546,7 @@ startEngine({
 		initScene();
 		startLoop();
 		setLoadState('Loading sky and ocean…');
-		window.ThreeAPI.initEnvironment(store, () => {
+		initEnvironment(store, () => {
 			buildEnvironments();
 			loadCharacter().catch(failed('the character'));
 		});
