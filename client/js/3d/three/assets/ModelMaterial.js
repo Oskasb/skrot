@@ -32,7 +32,8 @@ class MeshSpecialTerrainNodeMaterial extends MeshStandardNodeMaterial {
     setup( builder ) {
         builder.setContext( { ...builder.context,
             getUV: ( /*reqNode*/ ) => {
-                return customTerrainUv(); // return a custom uv
+                // The terrain gives its own (ComputeTerrain terrainSurface): every texture shares one set of lookups.
+                return this.terrainUv || customTerrainUv();
             }
         } );
         return super.setup( builder );

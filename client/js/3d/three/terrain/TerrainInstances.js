@@ -73,12 +73,13 @@ function getTerrainInstances() {
 
 /**
  * TSL: vec3(local x, local z, dataset) of a world x / z: the first instance containing it, else relative to the
- * first. Later instances are tested first in the chain, so the earliest one wins where instances overlap.
+ * first. Later instances are tested first in the chain, so the earliest one wins where instances overlap. Only the
+ * instances set by now are tested: the shaders are built after setTerrainInstances.
  */
 function worldToTerrainLocal(worldX, worldZ) {
     const first = terrainInstanceUniforms.element(0);
     let local = vec3(worldX.sub(first.x), worldZ.sub(first.y), first.z);
-    for (let i = MAX_TERRAIN_INSTANCES - 1; i >= 1; i--) {
+    for (let i = terrainInstances.length - 1; i >= 1; i--) {
         const o = terrainInstanceUniforms.element(i);
         const extent = terrainInstanceExtents.element(i);
         const lx = worldX.sub(o.x), lz = worldZ.sub(o.y);

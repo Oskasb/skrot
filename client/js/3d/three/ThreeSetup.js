@@ -24,6 +24,7 @@ class ThreeSetup {
         this.postProcesses = [];
         this.prerenderCallbacks = [];
         this.prerenderIndex = -1; // of the callback that runs now
+        this.cameraCallbacks = []; // run once the frame's camera is final, right before it renders
         this.postrenderCallbacks = [];
         this.onClearCallbacks = [];
         this.tpf = 0;
@@ -77,6 +78,7 @@ class ThreeSetup {
 
 
         if (this.camera) {
+            for (let i = 0; i < this.cameraCallbacks.length; i++) this.cameraCallbacks[i](this.camera);
             this.callRender(this.scene, this.camera);
         }
 
@@ -160,6 +162,11 @@ class ThreeSetup {
             this.prerenderCallbacks.push(callback);
         }
     };
+
+    /** callback(camera) each frame after every prerender callback: what it draws fits the camera of that very frame. */
+    addCameraCallback(callback) {
+        if (this.cameraCallbacks.indexOf(callback) === -1) this.cameraCallbacks.push(callback);
+    }
 
     addPostrenderCallback(callback) {
         if (this.postrenderCallbacks.indexOf(callback) === -1) {

@@ -50,6 +50,10 @@ class Ocean {
             isVisible: function() {
                 return visuals.visible;
             },
+            /** Whether there is water to hide what lies below it: not while it loads. */
+            isDrawn: function() {
+                return visuals.water !== null && visuals.visible;
+            },
             /** Apply world:Ocean data (all of it or some groups) to the shader now. */
             applyParams: function(data) {
                 oceanData = applyOceanParams(oceanUniforms, data);

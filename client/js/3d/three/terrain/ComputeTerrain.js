@@ -1,9 +1,9 @@
 
 import {getConfigs, loadImageAsset} from "../../../application/utils/DataUtils.js";
 import {assetFileUrl} from "../../../application/utils/LoaderUtils.js";
-import {CanvasTexture, Mesh, Object3D, Vector3} from "../../../../../libs/three/Three.Core.js";
+import {CanvasTexture, Mesh, Vector3} from "../../../../../libs/three/Three.Core.js";
 
-import {floor, Fn, If, instancedArray, instanceIndex, max, positionGeometry, positionLocal, time, transformNormalToView, varyingProperty, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
+import {float, floor, Fn, instancedArray, instanceIndex, max, positionGeometry, positionLocal, time, transformNormalToView, varyingProperty, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
 import {jsonAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {GROUND_TILES, loadGroundAtlas} from "./GroundAtlas.js";
 import {renderConfig} from "../RenderConfig.js";
@@ -13,19 +13,19 @@ import {
 } from "./TerrainInstances.js";
 import {
     datasetInfoAt, layoutPages, loadPinnedPages, pageGroundAt, pageGroundLocal, pageHeightLocal,
-    setPageSource, streamPages, updateGroundPages, updateHeightPages
+    pageReader, setPageSource, streamPages, updateGroundPages, updateHeightPages
 } from "./TerrainPages.js";
-import {GROUND_RATIO, chunkFolder, groundChunkFolder} from "./TerrainChunks.js";
-import {createHeightGrid, layoutHeights, streamHeights, whenDetailed} from "./TerrainStreaming.js";
+import {CHUNK_SIZE, GROUND_RATIO, chunkFolder, groundChunkFolder} from "./TerrainChunks.js";
+import {addDetailListener, createHeightGrid, isChunkDetailed, layoutHeights, streamHeights, whenDetailed} from "./TerrainStreaming.js";
+import {TerrainBounds, groundRange} from "./TerrainBounds.js";
+import {FLOATS, listPatches, maxPatches, patchGrid} from "./TerrainPatches.js";
 import {currentScope, waitInScope} from "../../../application/load/LoadTracker.js";
 import {setTerrainPhysics, terrainPhysicsProbe} from "./TerrainPhysics.js";
-import {Box3, DynamicDrawUsage, FrontSide, InstancedMesh, OneMinusSrcColorFactor} from "three";
-import {min, normalLocal, texture, uniform, vec2} from "three/tsl";
+import {Box3, BufferAttribute, BufferGeometry, FrontSide, Frustum, Matrix4} from "three";
+import {min, texture, uniform, vec2} from "three/tsl";
 import "../../../application/event/evt.js";
-import {aaBoxTestVisibility, borrowBox} from "../../../application/utils/ModelUtils.js";
 import * as TerrainFunctions from "./TerrainFunctions.js";
 import {MeshLambertNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
-import Color4 from "../../../../../libs/three/renderers/common/Color4.js";
 import {getGroundDataAt} from "./TerrainFunctions.js";
 
 
@@ -44,18 +44,14 @@ let groundDataArray = null;
 let terrainGeometry;
 let terrainMaterial;
 let tilesMaterial;
-let tile32mesh;
+let terrainMesh;       // every patch of ground, one draw call
 let shadowMesh;
-let terrainMesh;
 // m between the vertices of the centre tiles: the height spacing of the terrain under the camera (each ring 3x more).
 let VERTEX_SPACING = 10;
 // m: the ground tile textures repeat on this scale, whatever the height spacing of the terrain.
 const GROUND_TEXTURE_UNIT = 10;
 // Per dataset: { id, width, height, spacing, extent } from its world:TerrainHeights descriptor.
 let datasetParams = [];
-
-const GEO_SEGS_XY = 64;
-let SECTIONS_XY;
 
 const factorR = 0.1;
 const factorG = 1;
@@ -85,19 +81,12 @@ const NORMAL_HEIGHT_SCALE = 0.2625;
 // Live tile rings: config_render terrainLod (read when the terrain is created).
 let centerSize = renderConfig.terrainLod.centerSize;
 let lodLayers = renderConfig.terrainLod.layers;
-const gridOffsets = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]]
-const layerScale = [1, 3, 9, 27, 81, 243]
-let tempPoint = new Vector3();
-
-const dummy = new Object3D();
+const COARSE_MARGIN = 60;  // m the ground may be off where its detail has not loaded (TerrainBounds)
 const camPos = new Vector3();
 
-const tilePosition = uniform( new Vector3() );
-const tileScale = uniform( new Vector3() );
-const tileIndex = uniform(0)
+const shadowTile = uniform( new Vector3() ); // the shadow mesh's centre x, z and cell size
 const ONE = uniform(1);
 const ZERO = uniform(0);
-const HALF_TILE_SIZE = uniform(GEO_SEGS_XY / 2);
 const worldBox = new Box3();
 const CAMERA_POS = uniform(new Vector3()).setName('CAMERA_POS');
 const camLookPoint = new Vector3();
@@ -110,6 +99,7 @@ let heightGrids = [];       // per dataset: its HeightGrid when streamed from ch
 const FOCUS_RADIUS = 300;  // m around them: past the reach of a physics probe (TerrainPhysics)
 let focusPositions = [];    // where height detail is needed first (setTerrainFocus)
 let heightViews = [];       // per dataset: its grid of stored heights
+let heightBounds = [];      // per dataset: { bounds: TerrainBounds, spacing }
 let groundViews = [];       // per dataset: its ground map RGBA bytes
 const instanceLocalPos = new Vector3();
 
@@ -181,7 +171,8 @@ function customOceanUv() {
 
     return uvOffsetted // .add(addUv) // globalUV // .mul(elevXYZA.x.div(244));
 }
-function customTerrainUv() {
+/** TSL: the terrain's texture uv at a fragment; surface: its lookups there (terrainSurface), shared with other nodes. */
+function customTerrainUv(surface = terrainSurface()) {
 
     const tileSize = ZERO.add(GROUND_TEXTURE_UNIT);
 
@@ -202,7 +193,7 @@ function customTerrainUv() {
     const txXy = vec2(posXLoc.div(scalePxInverse).mod(modBy).div(scaleDiv).add(pxScale), posZLoc.div(scalePxInverse).mod(modBy).div(scaleDiv)).div(scaleTile).add(pxScale);
 
 
-    const terrainRGBA = terrainGroundAtNode(positionLocal.x, positionLocal.z);
+    const terrainRGBA = surface.ground;
 
     const biomeRowIndex = floor(terrainRGBA.r.div(0.5)).mul(3);
 
@@ -215,8 +206,7 @@ function customTerrainUv() {
     const vegRowAdd = min(1, vegetationIndex);
     const blockByVeg = ONE.sub(vegRowAdd);
 
-    const vNormal = customTerrainVnormal()
-    normalLocal.assign(vNormal);
+    const vNormal = surface.normal;
  //   const modulate = positionLocal.x.add(positionLocal.z.mul(0.8)).mul(0.05).sin().add(1).mul(0.02)
     const slope = min(0.99, max(0, ONE.sub(vNormal.y.pow(4)))) // .add(modulate)));
 
@@ -229,13 +219,25 @@ function customTerrainUv() {
     return uvOffsetted // .add(addUv) // globalUV // .mul(elevXYZA.x.div(244));
 }
 
-function customTerrainVnormal() {
-    const local = worldToTerrainLocal(positionLocal.x, positionLocal.z);
-    const ds = local.z;
-    const e = datasetInfoAt(ds).x.mul(NORMAL_SHIFT_SAMPLES); // m
-    const h0 = pageHeightLocal(local.x.add(e), local.y.add(e), ds).mul(NORMAL_HEIGHT_SCALE);
-    const h1 = pageHeightLocal(local.x.sub(e), local.y.add(e), ds).mul(NORMAL_HEIGHT_SCALE);
-    const h2 = pageHeightLocal(local.x.add(e), local.y.sub(e), ds).mul(NORMAL_HEIGHT_SCALE);
+/**
+ * TSL: what the terrain's fragment nodes read from the pages, each once, whatever number of textures and nodes use it:
+ * { normal, ground (the ground map RGBA), height (m) }.
+ */
+function terrainSurface() {
+    const local = worldToTerrainLocal(positionLocal.x, positionLocal.z).toVar();
+    const page = pageReader(local.x, local.y, local.z);
+    return {
+        normal: terrainNormal(page, datasetInfoAt(local.z).x.mul(NORMAL_SHIFT_SAMPLES)).toVar(),
+        ground: page.ground().toVar(),
+        height: page.heightAt(float(0), float(0))
+    };
+}
+
+/** TSL: from three heights e metres around the fragment. */
+function terrainNormal(page, e) {
+    const h0 = page.heightAt(e, e).mul(NORMAL_HEIGHT_SCALE);
+    const h1 = page.heightAt(e.negate(), e).mul(NORMAL_HEIGHT_SCALE);
+    const h2 = page.heightAt(e, e.negate()).mul(NORMAL_HEIGHT_SCALE);
 
     const point0 = vec3(e, h0, e);
     const point1 = vec3(e.negate(), h1, e);
@@ -254,165 +256,86 @@ class ComputeTerrain {
 
    //     return;
 
-        let positionBuffer;
-        let scaleBuffer;
-        let renderer = store.renderer;
-        const gridCenter = uniform(camPos, 'vec3');
-        let tileGeo;
+        let patchBuffer;    // per patch drawn: x, z, cell size (TerrainPatches)
+        let patchList;      // the same on the CPU, this frame's
+        const frustum = new Frustum();
+        const viewProjection = new Matrix4();
+        const patchBox = new Box3();
 
-        const applyTileUpdate = Fn( () => {
-
-            const position = positionBuffer.element( tileIndex );
-            position.assign(tilePosition);
-            const scale = scaleBuffer.element( tileIndex );
-            scale.assign(tileScale)
-
-        } )().compute( 1 );
-
-        function updateTile(dummy, index) {
-            tilePosition.value.copy( dummy.position );
-            tileScale.value.copy( dummy.scale );
-            tileIndex.value = index;
-            renderer.compute( applyTileUpdate );
-        }
-
-        const tileDimensions = [];
-
-        function setTileDimensions(tileIndex, obj3d) {
-
-            if (!tileDimensions[tileIndex]) {
-                tileDimensions[tileIndex] = new Object3D();
+        const view = {
+            look: camLookPoint,
+            range: (x0, z0, x1, z1, out) => groundRange(getTerrainInstances(), heightBounds, x0, z0, x1, z1, out),
+            isVisible: function(x0, low, z0, x1, high, z1) {
+                patchBox.min.set(x0, low, z0);
+                patchBox.max.set(x1, high, z1);
+                return frustum.intersectsBox(patchBox);
             }
+        };
 
-            let tileLastPos = tileDimensions[tileIndex].position;
-            let hasUpdate = false;
+        /** Each frame, with its final camera: lists the patches that it sees. */
+        function updatePatches(camera) {
+            camera.updateMatrixWorld();
+            viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+            frustum.setFromProjectionMatrix(viewProjection, camera.coordinateSystem, camera.reversedDepth);
 
-            if (obj3d.position.x !== tileLastPos.x || obj3d.position.z !== tileLastPos.z) {
-                hasUpdate = true;
-            } else {
-                let tileLastScale = tileDimensions[tileIndex].scale;
-                if (obj3d.scale.x !== tileLastScale.x || obj3d.scale.z !== tileLastScale.z) {
-                    hasUpdate = true;
+            camLookPoint.set(0, 0, -(VERTEX_SPACING*centerSize*0.8));
+            camLookPoint.applyQuaternion(camera.quaternion);
+            camLookPoint.add(camera.position);
+
+            // The centre tiles take the height spacing of the terrain under the look point.
+            const under = datasetParams[instanceAt(camLookPoint).dataset] || datasetParams[0];
+            if (under) VERTEX_SPACING = under.spacing;
+
+            view.camera = camera.position;
+            view.spacing = VERTEX_SPACING;
+            view.centerSize = centerSize;
+            view.layers = lodLayers;
+            // The sea hides its floor, unless it is not drawn (the terrain tool) or the camera is in it.
+            const ocean = ThreeAPI.worldSystems.ocean;
+            const hidden = ocean && ocean.call.isDrawn() && camera.position.y > 0;
+            view.floor = hidden ? -(renderConfig.terrainLod.seaDepth ?? 5) : -Infinity;
+            const count = listPatches(view, patchList);
+
+            const drawn = patchBuffer.value.array;
+            let changed = terrainMesh.count !== count;
+            for (let i = 0; i < count * FLOATS; i++) {
+                if (drawn[i] !== patchList[i]) {
+                    drawn[i] = patchList[i];
+                    changed = true;
                 }
             }
-
-            if (hasUpdate) {
-                tileDimensions[tileIndex].position.copy(obj3d.position);
-                tileDimensions[tileIndex].scale.copy(obj3d.scale);
-                obj3d.updateMatrix();
-                tile32mesh.setMatrixAt(tileIndex, obj3d.matrix);
-                updateTile(obj3d, tileIndex);
+            if (changed && count > 0) {
+                patchBuffer.value.clearUpdateRanges();
+                patchBuffer.value.addUpdateRange(0, count * FLOATS);
+                patchBuffer.value.needsUpdate = true;
             }
+            terrainMesh.count = count;
+            terrainMesh.visible = count > 0;
 
-            return hasUpdate;
-
+            const x = Math.floor(camLookPoint.x / VERTEX_SPACING) * VERTEX_SPACING;
+            const z = Math.floor(camLookPoint.z / VERTEX_SPACING) * VERTEX_SPACING;
+            shadowTile.value.set(x, z, VERTEX_SPACING);
+            shadowMesh.position.set(x, HEIGHT_MIN, z);
+            shadowMesh.scale.set(VERTEX_SPACING, 1, VERTEX_SPACING);
+            camPos.x = x*VERTEX_SPACING;
+            camPos.z = z*VERTEX_SPACING;
+            CAMERA_POS.value.copy(camPos);
         }
 
+        /** Each frame: height and ground pages, height detail and collision chunks follow the camera. */
         function update(){
-
-            let camera = ThreeAPI.getCamera();
-            if (camera) {
-
-                camLookPoint.set(0, 0, -(VERTEX_SPACING*centerSize*0.8));
-                camLookPoint.applyQuaternion(camera.quaternion);
-                camLookPoint.add(camera.position);
-
-                // The centre tiles take the height spacing of the terrain under the look point.
-                const under = datasetParams[instanceAt(camLookPoint).dataset] || datasetParams[0];
-                if (under) VERTEX_SPACING = under.spacing;
-                const scaleFactor = centerSize*VERTEX_SPACING;
-
-                let x= Math.floor(camLookPoint.x / VERTEX_SPACING) * VERTEX_SPACING;
-                let z = Math.floor(camLookPoint.z / VERTEX_SPACING) * VERTEX_SPACING;
-
-                dummy.position.set(x, HEIGHT_MIN, z);
-                dummy.scale.set(VERTEX_SPACING, 1, VERTEX_SPACING);
-
-
-                let tileCount = 0;
-
-                let hasUpdate = setTileDimensions(tileCount, dummy);
-
-                if (hasUpdate) {
-                    shadowMesh.position.copy(dummy.position)
-                    shadowMesh.scale.copy(dummy.scale)
-                //    shadowMesh.updateMatrixWorld();
-                }
-
-                tileCount++
-
-                for (let l = 0; l < lodLayers; l++) {
-                    let lodLayer = l;
-                    for (let i = 0; i < gridOffsets.length; i++) {
-                        let lodScale = layerScale[lodLayer];
-
-                        let tileX = x;
-                        let tileZ = z;
-
-                        if (lodScale !== 1) {
-                            tileX = Math.floor(camLookPoint.x / (VERTEX_SPACING*lodScale)) * (VERTEX_SPACING*lodScale);
-                            tileZ = Math.floor(camLookPoint.z / (VERTEX_SPACING*lodScale)) * (VERTEX_SPACING*lodScale);
-                        }
-
-                        let tx = tileX + scaleFactor*gridOffsets[i][0]*lodScale;
-                        let tz = tileZ + scaleFactor*gridOffsets[i][1]*lodScale
-
-                        dummy.position.set(tx, HEIGHT_MIN, tz);
-                        dummy.scale.set(VERTEX_SPACING*lodScale, 1, VERTEX_SPACING*lodScale);
-
-                        let visible = aaBoxTestVisibility(dummy.position, dummy.scale.x*centerSize, HEIGHT_MAX, dummy.scale.z*centerSize)
-
-                        if (visible) {
-                        /*
-                            let tileBox = borrowBox();
-                            let intersects = worldBox.intersectsBox(tileBox);
-                            if (intersects) {
-
-                         */
-                                let update = setTileDimensions(tileCount, dummy);
-                                tileCount++
-                                if (update) {
-                                    hasUpdate = true;
-                                }
-                         //   }
-
-                        }
-                    }
-                }
-
-                if (camPos.x !== x*VERTEX_SPACING || camPos.z !== z*VERTEX_SPACING) {
-                    camPos.x = x*VERTEX_SPACING;
-                    camPos.z = z*VERTEX_SPACING;
-                    CAMERA_POS.value.copy(camPos);
-                }
-
-                // Height and ground pages follow the camera.
-                streamPages(camera.position, getTerrainInstances(), performance.now() / 1000);
-                streamHeights(camera.position);
-                // Collision chunks around the camera too (pieces parked in view probe nothing themselves).
-                terrainPhysicsProbe(camera.position);
-
-                // Draw only the slots filled this frame. The visible tiles are packed into slots 0..tileCount-1;
-                // the slots after them keep the last tile written there, so drawing all of them leaves stale
-                // (usually coarse-LOD) sections behind when fewer tiles are visible. InstancedMesh draws mesh.count
-                // instances (a geometry has no count of its own); set it every frame, not only when a slot moved.
-                if (tile32mesh.count !== tileCount) {
-                    tile32mesh.count = tileCount;
-                }
-
-            }
+            const camera = ThreeAPI.getCamera();
+            if (!camera) return;
+            streamPages(camera.position, getTerrainInstances(), performance.now() / 1000);
+            streamHeights(camera.position);
+            // Collision chunks around the camera too (pieces parked in view probe nothing themselves).
+            terrainPhysicsProbe(camera.position);
         }
 
-
-
-
-        let tileCount = 0;
-
-        function setupTerrain(tiles32geo) {
+        function setupTerrain() {
 
             // Dataset 0 is the terrain the CPU-side parameters describe (the terrain tool's dataset, the fog scale).
             const first = datasetParams[0];
-            SECTIONS_XY = (first.width - 1) / GEO_SEGS_XY;
             worldBox.min.set(0, HEIGHT_MIN, 0);
             worldBox.max.set((first.width - 1) * first.spacing, HEIGHT_MAX, (first.height - 1) * first.spacing);
             terrainParams.unitScale = first.spacing;
@@ -420,17 +343,9 @@ class ComputeTerrain {
             terrainParams.groundTxWidth = first.width * GROUND_RATIO; // dataset 0's ground map
             terrainParams.minHeight = HEIGHT_MIN;
             terrainParams.maxHeight = HEIGHT_MAX;
-            tileCount = 1;
-
-            for (let l = 0; l < lodLayers; l++) {
-                for (let i = 0; i < gridOffsets.length; i++) {
-                    tileCount++
-                }
-            }
-
-            tileGeo = tiles32geo.scene.children[0].geometry;
-        //    tileGeo.computeVertexNormals();
-            console.log("Setup Terrain geo:", SECTIONS_XY, tileGeo)
+            const capacity = maxPatches(lodLayers);
+            patchList = new Float32Array(capacity * FLOATS);
+            patchBuffer = instancedArray(new Float32Array(capacity * FLOATS), 'vec4').setName('TerrainPatches');
 
             function matLoaded(mat) {
                 console.log("Loaded Mat ", mat);
@@ -453,27 +368,18 @@ class ComputeTerrain {
                 tilesMaterial.envMapIntensity = 0.0
 */
                 tilesMaterial.side = FrontSide;
-                positionBuffer = instancedArray( tileCount, 'vec3' );
-                scaleBuffer = instancedArray( tileCount, 'vec3' );
-                //    tilesMaterial.positionNode = positionBuffer.toAttribute();
-                //    tilesMaterial.scaleNode = scaleBuffer.toAttribute();
-
-
-
-                // r188: on an InstancedMesh, positionLocal inside positionNode is already transformed by the
-                // instance matrix. Read the raw tile-grid vertex (positionGeometry) and apply the tile transform
-                // from the position/scale buffers here instead; the result is the final position.
                 tilesMaterial.positionNode = Fn( () => {
-                    const scale = scaleBuffer.element(instanceIndex);
-                    const gridPos = floor(positionGeometry);
-                    const localPos = gridPos.mul(scale);
-                    const tileCenterPos = positionBuffer.element(instanceIndex);
-                    const worldX = localPos.x.add(tileCenterPos.x);
-                    const worldZ = localPos.z.add(tileCenterPos.z);
+                    const patch = patchBuffer.element(instanceIndex);
+                    const worldX = positionGeometry.x.mul(patch.z).add(patch.x);
+                    const worldZ = positionGeometry.z.mul(patch.z).add(patch.y);
                     // The terrain instance under the vertex and its height there (pages, bilinear between samples).
                     const local = worldToTerrainLocal(worldX, worldZ);
                     return vec3(worldX, pageHeightLocal(local.x, local.y, local.z, 0), worldZ);
                 } )();
+
+                const surface = terrainSurface();
+                const surfaceUv = customTerrainUv(surface).toVar();
+                tilesMaterial.terrainUv = surfaceUv; // its texture slots read there too
 
                 function detailsLayer() {
                     return detailTx.sample(vec2(positionLocal.x, positionLocal.z).div(DETAIL_PERIOD).mod(1))
@@ -483,7 +389,7 @@ class ComputeTerrain {
                 }
 
                 tilesMaterial.aoNode = Fn( () => {
-                    const rgbSum = encodedHeight(terrainHeightAtNode(positionLocal.x, positionLocal.z));
+                    const rgbSum = encodedHeight(surface.height);
                     const height = rgbSum.mul(11);
                     const shoreline =  max(0, min(1, height.pow(4)));
 
@@ -496,9 +402,9 @@ class ComputeTerrain {
                 //    tilesMaterial.colorNode = detailTx.sample(terrainGlobalUv().mul(450).mod(1)).mul(0.2)
 
                 tilesMaterial.normalNode = Fn( () => {
-                    const nmSample = nmTx.sample(customTerrainUv())
+                    const nmSample = nmTx.sample(surfaceUv)
                     const txNormal = vec3(nmSample.x, nmSample.y , nmSample.z).mul(2).sub(1)//.add(txNormal).normalize()); // vec3(txNormal.x, txNormal.z, txNormal.y) // transformNormalToView(vec3(txNormal.x, txNormal.z, txNormal.y));
-                    return txNormal.mul(0.6).add(transformNormalToView(normalLocal)).normalize()  // transformNormalToView(txNormal) // .mul(0.8).normalize()
+                    return txNormal.mul(0.6).add(transformNormalToView(surface.normal)).normalize()  // transformNormalToView(txNormal) // .mul(0.8).normalize()
                 //    return transformNormalToView(normalLocal) // .add(transformNormalToView(txNormal).mul(0.8)).normalize() // .add(txNormal).normalize()).mul(cracks).mul(detail);
                 } )();
 
@@ -508,12 +414,19 @@ class ComputeTerrain {
 
 
 
-                tile32mesh = new InstancedMesh( tileGeo, tilesMaterial, Math.floor(tileCount) );
-                tile32mesh.instanceMatrix.setUsage( DynamicDrawUsage );
-                tile32mesh.frustumCulled = false;
-
-                tile32mesh.castShadow = false;
-                tile32mesh.receiveShadow = false;
+                const grid = patchGrid();
+                const geometry = new BufferGeometry();
+                geometry.setAttribute('position', new BufferAttribute(grid.positions, 3));
+                const ups = new Float32Array(grid.positions.length);
+                for (let i = 1; i < ups.length; i += 3) ups[i] = 1;
+                geometry.setAttribute('normal', new BufferAttribute(ups, 3));
+                geometry.setIndex(new BufferAttribute(grid.index, 1));
+                terrainMesh = new Mesh(geometry, tilesMaterial);
+                terrainMesh.name = 'terrain';
+                terrainMesh.count = 0; // instances (updatePatches)
+                terrainMesh.frustumCulled = false;
+                terrainMesh.castShadow = false;
+                terrainMesh.receiveShadow = false;
 
                 heightArray = heightViews[0];
 
@@ -524,11 +437,9 @@ class ComputeTerrain {
 
                     let shadowMaterial = new MeshLambertNodeMaterial();
                     shadowMaterial.positionNode = Fn( () => {
-                        const scale = scaleBuffer.element(instanceIndex);
-                        const localPos = floor(positionLocal).mul(scale);
+                        const localPos = floor(positionLocal).mul(shadowTile.z);
                         const farness = positionLocal.x.abs().add(positionLocal.z.abs()).mul(0.005);
-                        const tileCenterPos = positionBuffer.element(instanceIndex);
-                        const local = worldToTerrainLocal(localPos.x.add(tileCenterPos.x), localPos.z.add(tileCenterPos.z));
+                        const local = worldToTerrainLocal(localPos.x.add(shadowTile.x), localPos.z.add(shadowTile.y));
                         // The mesh sits at the centre tile's y (HEIGHT_MIN): heights relative to that.
                         const height = pageHeightLocal(local.x, local.y, local.z, 0).sub(HEIGHT_MIN).add(0.05);
                         return vec3(floor(positionLocal.x), height.add(farness), floor(positionLocal.z));
@@ -564,15 +475,14 @@ class ComputeTerrain {
 
                     ThreeAPI.addToScene(shadowMesh);
 
+                    ThreeAPI.getSetup().addCameraCallback(updatePatches);
                     ThreeAPI.addPostrenderCallback(update);
 
                     onReadyCB();
                 }
 
-                //    ThreeAPI.addToScene(terrainMesh);
-                //   setupShadowTerrain(new PlaneGeometry(100, 100, 100, 100);)
-              loadAsset('unit_grid_128', 'glb', setupShadowTerrain)
-                ThreeAPI.addToScene(tile32mesh);
+                loadAsset('unit_grid_128', 'glb', setupShadowTerrain)
+                ThreeAPI.addToScene(terrainMesh);
 
             }
 
@@ -714,11 +624,30 @@ class ComputeTerrain {
                 groundContext = null;
             }
             setTerrainPhysics(datasetParams, heightViews, getTerrainInstances(), HEIGHT_MIN, HEIGHT_MAX);
-            loadPinnedPages(function() {
-                loadAsset('unit_grid_64', 'glb', setupTerrain)
-            });
+            measureHeights();
+            loadPinnedPages(setupTerrain);
         }
 
+
+        /** The range of the ground everywhere, for culling; where the detail has not loaded, with a margin. */
+        function measureHeights() {
+            heightBounds = datasetParams.map((p, d) => ({
+                bounds: new TerrainBounds(heightViews[d], { width: p.width, height: p.height, offset: HEIGHT_MIN }),
+                spacing: p.spacing
+            }));
+            heightGrids.forEach(function(grid, d) {
+                for (let cz = 0; cz < grid.chunksZ; cz++) {
+                    for (let cx = 0; cx < grid.chunksX; cx++) measureChunk(d, cx, cz);
+                }
+            });
+            addDetailListener(measureChunk);
+        }
+
+        function measureChunk(d, cx, cz) {
+            if (!heightBounds[d]) return;
+            const x = cx * CHUNK_SIZE, z = cz * CHUNK_SIZE;
+            heightBounds[d].bounds.update(x, z, x + CHUNK_SIZE, z + CHUNK_SIZE, isChunkDetailed(d, cx, cz) ? 0 : COARSE_MARGIN);
+        }
 
         function cracksLoaded(img) {
             terrainCracksTx = new CanvasTexture(img);
@@ -777,7 +706,7 @@ function getGroundDataArray() {
  * those texels are cut again and uploaded). Returns false if the terrain has not loaded.
  */
 function commitTerrainHeights(x0, z0, x1, z1) {
-    if (heightArray === null || !tile32mesh) {
+    if (heightArray === null || !terrainMesh) {
         return false;
     }
     const side = terrainParams.tx_width;
@@ -785,6 +714,7 @@ function commitTerrainHeights(x0, z0, x1, z1) {
     x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(side - 1, Math.ceil(z1));
     if (x1 >= x0 && z1 >= z0) {
         updateHeightPages(0, x0, z0, x1, z1);
+        heightBounds[0].bounds.update(x0, z0, x1, z1);
     }
     return true;
 }
@@ -830,7 +760,7 @@ function commitGroundData(x0, z0, x1, z1) {
 
 /** What a terrain editor needs, or null before the terrain has loaded. */
 function getTerrainEditAccess() {
-    if (heightArray === null || !tile32mesh) {
+    if (heightArray === null || !terrainMesh) {
         return null;
     }
     return {
@@ -854,7 +784,7 @@ function getTerrainEditAccess() {
             file: datasetList()[0].ground
         },
         exportHeights: exportTerrainHeights,
-        meshes: { terrain: tile32mesh, shadow: shadowMesh }
+        meshes: { terrain: terrainMesh, shadow: shadowMesh }
     };
 }
 

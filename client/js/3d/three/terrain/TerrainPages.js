@@ -374,13 +374,38 @@ function pageAt(lx, lz, ds, level) {
 }
 
 /**
+ * TSL: a page looked up once for several reads around local (x, z) of dataset ds, for a shader that needs more than one:
+ * { heightAt(dx, dz), ground() }, the same values as pageHeightLocal(x + dx, z + dz) and pageGroundLocal. dx and dz stay
+ * within a height sample of the dataset (the page's border).
+ */
+function pageReader(lx, lz, ds, level = 0) {
+    const found = pageAt(lx, lz, ds, level);
+    const at = { info: found.at.info, u: found.at.u.toVar(), v: found.at.v.toVar(), cx: found.at.cx.toVar(), cz: found.at.cz.toVar() };
+    const page = { ok: found.ok, page: found.page.toVar(), level: found.level, d: found.d, at };
+    const step = datasetInfo.element(page.d).x.mul(exp2(float(page.level))).toVar(); // m per sample of the page
+    return {
+        heightAt(dx, dz) {
+            const u = clamp(lx.add(dx).div(step), 0, at.info.z.sub(1));
+            const v = clamp(lz.add(dz).div(step), 0, at.info.w.sub(1));
+            return heightOn(page, u, v);
+        },
+        ground: () => groundOn(page, lx, lz)
+    };
+}
+
+/**
  * TSL: terrain height (m) at local (x, z) of dataset ds (float node), bilinear between samples, from the loaded chunk
  * that answers for that spot at the given level (itself or a coarser one); 0 where nothing is loaded.
  */
 function pageHeightLocal(lx, lz, ds, level = 0) {
     const p = pageAt(lx, lz, ds, level);
-    const pu = p.at.u.sub(p.at.cx.mul(CHUNK_SIZE)).add(CHUNK_BORDER);
-    const pv = p.at.v.sub(p.at.cz.mul(CHUNK_SIZE)).add(CHUNK_BORDER);
+    return heightOn(p, p.at.u, p.at.v);
+}
+
+/** TSL: the height on a page (pageAt) at sample (u, v) of its level. */
+function heightOn(p, u, v) {
+    const pu = u.sub(p.at.cx.mul(CHUNK_SIZE)).add(CHUNK_BORDER);
+    const pv = v.sub(p.at.cz.mul(CHUNK_SIZE)).add(CHUNK_BORDER);
     const i0 = floor(pu), j0 = floor(pv);
     const fu = pu.sub(i0), fv = pv.sub(j0);
     const pages = pageStore().pages;
@@ -397,7 +422,10 @@ function pageHeightLocal(lx, lz, ds, level = 0) {
  * the full map was (texel t centred at (t - 0.5) * texel size), from the loaded chunk answering there; 0 where none.
  */
 function pageGroundLocal(lx, lz, ds, level = 0) {
-    const p = pageAt(lx, lz, ds, level);
+    return groundOn(pageAt(lx, lz, ds, level), lx, lz);
+}
+
+function groundOn(p, lx, lz) {
     const texel = datasetInfo.element(p.d).x.div(GROUND_RATIO); // m per level 0 ground texel
     const scale = exp2(float(p.level));
     const gx = lx.div(texel).add(0.5).div(scale).add(0.5).sub(p.at.cx.mul(GROUND_CHUNK)).add(GROUND_BORDER);
@@ -413,5 +441,5 @@ function datasetInfoAt(ds) {
 
 export {
     layoutPages, getPageDatasets, setPageSource, loadPinnedPages, streamPages, updateHeightPages, updateGroundPages,
-    pageGroundAt, pageStats, fetchBytes, pageHeightLocal, pageGroundLocal, datasetInfoAt
+    pageGroundAt, pageStats, fetchBytes, pageReader, pageHeightLocal, pageGroundLocal, datasetInfoAt
 };
