@@ -12,7 +12,7 @@ import {
     setTerrainDataset, setTerrainDatasets, setTerrainGridSource, setTerrainInstances, toTerrainLocal, worldToTerrainLocal
 } from "./TerrainInstances.js";
 import {
-    datasetInfoAt, layoutPages, loadPinnedPages, pageGroundAt, pageGroundLocal, pageHeightLocal,
+    datasetInfoAt, layoutPages, loadPinnedPages, pageGroundAt, pageGroundCoarseness, pageGroundLocal, pageHeightLocal,
     pageReader, setPageSource, streamPages, updateGroundPages, updateHeightPages
 } from "./TerrainPages.js";
 import {CHUNK_SIZE, GROUND_RATIO, chunkFolder, groundChunkFolder, groundOrigin, mostPaved} from "./TerrainChunks.js";
@@ -782,6 +782,13 @@ function terrainAt(pos, normalStore) {
     return TerrainFunctions.getHeightAt(instanceLocalPos, heightViews[d], p.spacing, p.width, p.width - 1, normalStore, terrainScale, worldBox.min);
 }
 
+/** How coarse the ground is that groundAt reads at a position now: 0 is its best, which comes with the camera. */
+function groundCoarsenessAt(pos) {
+    const dataset = toTerrainLocal(pos, instanceLocalPos);
+    const d = datasetParams[dataset] ? dataset : 0;
+    return groundViews[d] ? 0 : pageGroundCoarseness(d, instanceLocalPos.x, instanceLocalPos.z);
+}
+
 function groundAt(pos, dataStore) {
     if (!datasetParams.length || !groundViews.length)  {
         dataStore.x = 0;
@@ -832,5 +839,6 @@ export {
     getTerrainParams,
     terrainAt,
     groundAt,
+    groundCoarsenessAt,
     terrainGroundAtNode
 }

@@ -1,4 +1,3 @@
-import {forestSection} from "../../game/world/woods/ForestLayout.js";
 import {poolFetch, poolReturn} from "../utils/PoolUtils.js";
 
 const forestSections = new Map(); // 'x_y' -> TerrainForestSection in view
@@ -9,11 +8,9 @@ function terrainLodForest(lodBox, activate) {
     const section = forestSections.get(key);
     if (activate === true) {
         if (section) return;
-        const trees = forestSection(x, y);
-        if (!trees || trees.length === 0) return;
         const opened = poolFetch('TerrainForestSection');
         forestSections.set(key, opened);
-        opened.call.openSection(lodBox.indexPos, trees);
+        opened.call.openSection(lodBox.indexPos);
     } else if (section) {
         section.call.closeSection();
         forestSections.delete(key);

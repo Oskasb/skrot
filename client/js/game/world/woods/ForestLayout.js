@@ -2,7 +2,7 @@ import {Vector2} from "three/webgpu";
 import {Box3} from "three";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
-import {groundAt, terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {groundAt, groundCoarsenessAt, terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
 import {isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {positionBoxAtIndexPos} from "../../../application/utils/GridUtils.js";
@@ -14,8 +14,11 @@ import {JOINT} from "./TrunkShape.js";
 //
 // A section is a square of the ground grid (side_size m); its trees come from the forest document and the section's index
 // alone, and are made the first time something asks for them.
+//
+// Where trees grow depends on the ground map, and far from the camera only a coarse one is loaded. So what was decided
+// there is decided again when a finer one is in (forestSquare), until it is the best there is.
 
-const sections = new Map();     // 'x_y' -> trees
+const sections = new Map();     // 'x_y' -> { box, planted: all its trees, trees: those, or none without forest, coarseness: of the ground }
 const docs = {};                // tree and batch documents by id, as they arrive
 const groundData = {};
 const corner = new Vector3();
@@ -54,13 +57,23 @@ function isGreen(x, z) {
     return groundData.y > 0.2;
 }
 
-/** Whether a section has forest: land of a fitting height, green in its middle or at a corner. */
+/** Whether a section is land of a height where forest grows. */
+function isForestLand(box) {
+    const height = terrainAt(corner.set((box.min.x + box.max.x) / 2, 0, (box.min.z + box.max.z) / 2));
+    return height >= 5 && height <= 900;
+}
+
+/** Whether it has forest: it is green in its middle or at a corner. */
 function isForest(box) {
     const x = (box.min.x + box.max.x) / 2, z = (box.min.z + box.max.z) / 2;
-    const height = terrainAt(corner.set(x, 0, z));
-    if (height < 5 || height > 900) return false;
     return isGreen(x, z) || isGreen(box.min.x, box.min.z) || isGreen(box.max.x, box.max.z) ||
         isGreen(box.max.x, box.min.z) || isGreen(box.min.x, box.max.z);
+}
+
+/** The coarsest ground in a section: the pages are larger than it is, so its corners tell. */
+function coarsenessOf({min, max}) {
+    return Math.max(groundCoarsenessAt(corner.set(min.x, 0, min.z)), groundCoarsenessAt(corner.set(max.x, 0, min.z)),
+        groundCoarsenessAt(corner.set(min.x, 0, max.z)), groundCoarsenessAt(corner.set(max.x, 0, max.z)));
 }
 
 function plantSection(index, box, forest) {
@@ -97,19 +110,47 @@ function plantSection(index, box, forest) {
     return trees;
 }
 
+/** Decides again what grows in a section if finer ground has loaded since. Trees that broke or have bodies stay. */
+function refine(section) {
+    if (section.coarseness === 0) return;
+    const coarseness = coarsenessOf(section.box);
+    if (coarseness >= section.coarseness) return;
+    section.coarseness = coarseness;
+    for (const tree of section.planted) {
+        if (!tree.parts.some((part) => part.broken || part.body)) tree.stands = null;
+    }
+    section.trees = isForest(section.box) ? section.planted : [];
+}
+
 /** The trees of a section; null while its ground or the forest document is still loading. */
 function forestSection(x, y) {
+    const square = forestSquare(x, y);
+    return square && square.trees;
+}
+
+/** The same with the coarseness of the ground they were decided by: { trees, coarseness }. */
+function forestSquare(x, y) {
     const key = x + '_' + y;
     const known = sections.get(key);
-    if (known) return known;
+    if (known) {
+        refine(known);
+        return known;
+    }
     if (!grid || !grid.forest) return null;
     const side = grid.side;
     if (!isDetailed((x + 0.5) * side, (y + 0.5) * side, side * 0.6)) return null;
     indexPos.set(x, y);
     positionBoxAtIndexPos(sectionBox, indexPos, sectionSize.set(side, side, side));
-    const trees = isForest(sectionBox) ? plantSection(indexPos, sectionBox, grid.forest) : [];
-    sections.set(key, trees);
-    return trees;
+    const isLand = isForestLand(sectionBox);
+    const section = {
+        box: sectionBox.clone(),
+        planted: isLand ? plantSection(indexPos, sectionBox, grid.forest) : [],
+        trees: [],
+        coarseness: isLand ? Infinity : 0
+    };
+    refine(section);
+    sections.set(key, section);
+    return section;
 }
 
 function createPart(tree, geometry, height) {
@@ -145,6 +186,7 @@ function resolveTree(tree) {
     groundAt(tree.position, groundData);
     tree.stands = normal.y > 0.7 && groundData.y > 0.5 && tree.position.y >= 2;
     if (!tree.stands) return false;
+    if (tree.parts.length) return true; // decided again
     tree.size = MATH.sillyRandomBetween(json.size[0], json.size[1], tree.seed);
     tree.batch = json.batch;
     tree.parts = [
@@ -156,7 +198,7 @@ function resolveTree(tree) {
 }
 
 function forEachPlantedTree(callback) {
-    for (const trees of sections.values()) trees.forEach(callback);
+    for (const section of sections.values()) section.planted.forEach(callback);
 }
 
 /** Forgets every tree: the ground changed. */
@@ -165,5 +207,5 @@ function clearForestLayout() {
 }
 
 export {
-    setForestGrid, getForestSide, forestDoc, forestSection, resolveTree, standTree, forEachPlantedTree, clearForestLayout
+    setForestGrid, getForestSide, forestDoc, forestSection, forestSquare, resolveTree, standTree, forEachPlantedTree, clearForestLayout
 };

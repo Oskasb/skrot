@@ -321,6 +321,15 @@ function pageGroundAt(d, lx, lz, out) {
     return true;
 }
 
+/** How coarse the loaded ground is that pageGroundAt reads at local (x, z): 0 is the best it reads, Infinity none. */
+function pageGroundCoarseness(d, lx, lz) {
+    const ds = datasets[d];
+    if (!ds || !residency) return Infinity;
+    const want = levelCoordsCpu(ds.levels[HEIGHT_LEVEL], ds.spacing, lx, lz);
+    const entry = residency.entry(d, HEIGHT_LEVEL, want.cx, want.cz);
+    return entry < 0 ? Infinity : entry % MAX_CHUNK_LEVELS - HEIGHT_LEVEL;
+}
+
 function clearGround(out) {
     out.x = out.y = out.z = out.w = 0;
     return false;
@@ -461,5 +470,5 @@ function datasetInfoAt(ds) {
 
 export {
     layoutPages, getPageDatasets, setPageSource, loadPinnedPages, streamPages, updateHeightPages, updateGroundPages,
-    pageGroundAt, pageStats, fetchBytes, pageReader, pageHeightLocal, pageGroundLocal, datasetInfoAt
+    pageGroundAt, pageGroundCoarseness, pageStats, fetchBytes, pageReader, pageHeightLocal, pageGroundLocal, datasetInfoAt
 };

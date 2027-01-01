@@ -2,12 +2,18 @@ import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {Vector3} from "three/webgpu";
 import {MATH} from "../../../application/MATH.js";
 import {createBuilding} from "./SiteBuilding.js";
+import {getGridRange} from "../../../application/grids/GroundBoundLodGrid.js";
 import {BuildingState} from "./BuildingState.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {registerLowFrequencySpatialCallback} from "../../player/PlayerCamera.js";
 import {streamScope} from "../../../application/load/LoadTracker.js";
 
 const tempObj3d = new Object3D();
+
+const MARGIN = 1500; // m beyond the range of the ground grid: a site's buildings stand around its position
+
+/** How near the camera a site has its buildings, in steps of the low resolution points (100 m). */
+const siteRange = () => Math.ceil((getGridRange() + MARGIN) / 100);
 
 class WorldSite {
     constructor(fileName) {
@@ -47,11 +53,11 @@ class WorldSite {
         function onLowResSpatialUpdate(lowResXYZ) {
             let dst = MATH.lowResMaxDistance(lowResXYZ, info.lowResPoint);
             if (info.isActive === false) {
-                if (dst < 100) {
+                if (dst < siteRange()) {
                     streamScope('sites', 'Sites').run(activateSite)
                 }
             } else {
-                if (dst > 100) {
+                if (dst > siteRange()) {
                     deactivateSite()
                 }
             }

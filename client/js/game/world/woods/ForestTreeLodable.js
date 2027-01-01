@@ -1,7 +1,7 @@
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {loadBatchGeometry} from "../../../application/utils/AssetUtils.js";
 import {LatestAsset} from "../../../application/load/LatestAsset.js";
-import {addLodProp, removeLodProp} from "../lod/PropLodView.js";
+import {addLodPropInTurns, removeLodProp} from "../lod/PropLodView.js";
 import {lodLevelFor} from "../lod/PropLod.js";
 import {forestDoc, resolveTree} from "./ForestLayout.js";
 import {treePlanes} from "./TreePlanes.js";
@@ -32,14 +32,17 @@ class ForestTreeLodable {
                 removeLodProp(view);
                 setDrawn(HIDDEN);
             } else {
-                addLodProp(view);
+                addLodPropInTurns(view);
             }
         }
 
-        /** Each frame while it is near enough (PropLodView). */
+        /** Every few frames while it is near enough (PropLodView). */
         function updateLod(eye) {
             if (!resolveTree(tree)) {
-                if (tree.stands === false) removeLodProp(view); // the ground does not suit it
+                if (tree.stands === false) { // the ground does not suit it
+                    removeLodProp(view);
+                    setDrawn(HIDDEN);
+                }
                 return; // or its document is still loading
             }
             const lods = forestDoc(tree.file)['lods'];

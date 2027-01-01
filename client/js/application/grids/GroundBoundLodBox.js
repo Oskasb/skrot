@@ -7,6 +7,8 @@ import {MATH} from "../MATH.js";
 import {lodGridCalls} from "./LodGridCalls.js";
 import {getSetting} from "../utils/StatusUtils.js";
 
+const NEAR = 1 / 9; // part of the range within which everything is shown, at a neutral Lod Bias
+
 const drawBox = {}
 
 const lodIndexCallbacks = []
@@ -91,12 +93,17 @@ class GroundBoundLodBox {
             let tempCenter = positionBoxAtIndexPos(lodBox.box, lodBox.indexPos, lodBox.size)
             lodBox.center.copy(tempCenter);
             lodBox.lodLevel = 0;
+        }
+
+        /** Brings in what stands on its square: once it is in view. */
+        function openLodBox() {
             lodGridCalls[settings['register_lod_call']](lodBox, true);
         }
 
         this.call = {
             deactivateLodBox:deactivateLodBox,
-            setGridIndex:setGridIndex
+            setGridIndex:setGridIndex,
+            openLodBox:openLodBox
         }
 
     }
@@ -123,7 +130,7 @@ class GroundBoundLodBox {
                 this.lodLevel = 0;
                 isVisible = false;
             } else {
-                let distanceFraciton = (this.maxDistance + this.sideSize*2 - camDistance) / this.maxDistance
+                let distanceFraciton = 1 + NEAR - camDistance / this.maxDistance
                 let lodBias = getSetting(ENUMS.Settings.LOD_BIAS); // (50 = neutral)
                 let biasFration = Math.pow(distanceFraciton, MATH.curveQuad(50 / lodBias))
                 this.lodLevel = MATH.clamp(Math.floor(this.lodLevels * biasFration), 0, this.lodLevels);

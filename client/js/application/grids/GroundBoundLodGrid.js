@@ -12,9 +12,12 @@ let tempIndexVec2 = new Vector2();
 
 let baseGridSize = 350;
 let lodLevels = 8;
+let gridRange = 0;
 
 // Updates after a move: the view the boxes are tested with is a frame behind, so after a jump the first test is wrong.
 const SETTLE_UPDATES = 3;
+
+const OPEN_MS = 1; // of a frame, for what stands on squares that came into view: a turn brings in hundreds
 
 class GroundBoundLodGrid {
     constructor(fileName) {
@@ -27,6 +30,8 @@ class GroundBoundLodGrid {
         let pointAheadOfCamera = new Vector3();
 
         let activeLodBoxes = [];
+        const activeKeys = new Set(); // 'x_y' of their squares
+        let waitingBoxes = [];        // active ones yet to be opened, the nearest last
         let inactiveLodBoxes = [];
 
         let deactivateBoxes = [];
@@ -38,12 +43,8 @@ class GroundBoundLodGrid {
         let skipped = false; // a box was left out: its ground has no detail yet
 
         function activateBoxAtIndex(indexPosVec2) {
-            for (let i = 0; i < activeLodBoxes.length; i++) {
-                let box = activeLodBoxes[i];
-                if (box.indexPos.distanceToSquared(indexPosVec2) === 0) {
-                    return box;
-                }
-            }
+            const key = indexPosVec2.x + '_' + indexPosVec2.y;
+            if (activeKeys.has(key)) return;
 
             const side = settings['side_size'];
             if (!isDetailed((indexPosVec2.x + 0.5) * side, (indexPosVec2.y + 0.5) * side, side * 0.6)) {
@@ -61,6 +62,8 @@ class GroundBoundLodGrid {
             let isVisible = box.testLodBoxVisibility(cam.position);
             if (isVisible) {
                 activeLodBoxes.push(box);
+                activeKeys.add(key);
+                waitingBoxes.push(box);
             } else {
                 inactiveLodBoxes.push(box);
             }
@@ -79,6 +82,8 @@ class GroundBoundLodGrid {
             while (deactivateBoxes.length) {
                 let lodBox = deactivateBoxes.pop();
                 MATH.splice(activeLodBoxes, lodBox);
+                MATH.splice(waitingBoxes, lodBox);
+                activeKeys.delete(lodBox.indexPos.x + '_' + lodBox.indexPos.y);
                 lodBox.call.deactivateLodBox();
                 inactiveLodBoxes.push(lodBox);
             }
@@ -89,6 +94,11 @@ class GroundBoundLodGrid {
             for (let i = 0; i < activeLodBoxes.length; i++) {
                 activeLodBoxes[i].debugDrawLodBox();
             }
+        }
+
+        function openWaitingBoxes() {
+            const start = performance.now();
+            while (waitingBoxes.length && performance.now() - start < OPEN_MS) waitingBoxes.pop().call.openLodBox();
         }
 
         function updateIndexGrid() {
@@ -108,7 +118,11 @@ class GroundBoundLodGrid {
 
 
         function update() {
+            updateBoxes();
+            openWaitingBoxes();
+        }
 
+        function updateBoxes() {
 
             let sideSize = settings['side_size']
             baseGridSize = sideSize;
@@ -145,6 +159,9 @@ class GroundBoundLodGrid {
 
             visibilityTestActiveBoxex()
 
+            const distance = (box) => box.center.distanceToSquared(cam.position);
+            waitingBoxes.sort((a, b) => distance(b) - distance(a));
+
         }
 
         // Rebuild what the grid's LOD call spawns (forests) in the active boxes, from the current ground data:
@@ -153,6 +170,7 @@ class GroundBoundLodGrid {
             const lodCall = lodGridCalls[settings['register_lod_call']];
             if (!lodCall) return;
             replantForest();
+            waitingBoxes = [];
             for (let i = 0; i < activeLodBoxes.length; i++) {
                 const lodBox = activeLodBoxes[i];
                 lodCall(lodBox, false);
@@ -178,8 +196,11 @@ class GroundBoundLodGrid {
 
             MATH.emptyArray(inactiveLodBoxes);
             MATH.emptyArray(activeLodBoxes);
+            activeKeys.clear();
+            waitingBoxes = [];
 
             const sideTiles = settings['grid_side_tiles']
+            gridRange = sideTiles * settings['side_size'];
 
             for (let i = 0; i < sideTiles*sideTiles+1; i++) {
                 let box = new GroundBoundLodBox(settings)
@@ -199,6 +220,11 @@ class GroundBoundLodGrid {
     }
 }
 
+/** How far from the camera (m) the grid shows anything. */
+function getGridRange() {
+    return gridRange;
+}
+
 function getBaseGridSize() {
     return baseGridSize;
 }
@@ -214,5 +240,6 @@ function minLodLevelByBoxSize(sizeVec) {
 export {
     GroundBoundLodGrid,
     getBaseGridSize,
+    getGridRange,
     minLodLevelByBoxSize
 }
