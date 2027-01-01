@@ -1,92 +1,27 @@
 {
   "_meta": {
     "$schema": "urn:skrot:physics:PhysicalBody",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2026-12-31T12:00:00.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T12:00:00.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "physical_sherman",
     "buoyancy_force": 100000,
     "buoyancy": [
-      {
-        "pos": [
-          0,
-          0,
-          2.5
-        ],
-        "size": 1.6
-      },
-      {
-        "pos": [
-          0,
-          0,
-          -2.5
-        ],
-        "size": 1.6
-      },
-      {
-        "pos": [
-          1.4,
-          0,
-          0
-        ],
-        "size": 1.6
-      },
-      {
-        "pos": [
-          -1.4,
-          0,
-          0
-        ],
-        "size": 1.6
-      }
+      {"pos": [0, 0, 2.5], "size": 1.6},
+      {"pos": [0, 0, -2.5], "size": 1.6},
+      {"pos": [1.4, 0, 0], "size": 1.6},
+      {"pos": [-1.4, 0, 0], "size": 1.6}
     ],
     "wheels": [
-      {
-        "front": true,
-        "pos": [
-          1.25,
-          0,
-          1.9
-        ]
-      },
-      {
-        "front": true,
-        "pos": [
-          -1.25,
-          0,
-          1.9
-        ]
-      },
-      {
-        "pos": [
-          -1.25,
-          0,
-          -1.9
-        ]
-      },
-      {
-        "pos": [
-          1.25,
-          0,
-          -1.9
-        ]
-      }
+      {"front": true, "pos": [1.25, 0, 1.9]},
+      {"front": true, "pos": [-1.25, 0, 1.9]},
+      {"pos": [-1.25, 0, -1.9]},
+      {"pos": [1.25, 0, -1.9]}
     ],
     "tuning": {
-      "front": {
-        "max_sus_force": 400000,
-        "sus_length": 0.5,
-        "radius": 0.5
-      },
-      "main": {
-        "max_sus_force": 400000,
-        "sus_length": 0.5,
-        "radius": 0.5
-      },
+      "front": {"max_sus_force": 400000, "sus_length": 0.5, "radius": 0.5},
+      "main": {"max_sus_force": 400000, "sus_length": 0.5, "radius": 0.5},
       "friction_slip": 3,
       "damping_relaxation": 6,
       "damping_compression": 2.7,
@@ -96,51 +31,13 @@
     "shapes": [
       {
         "shape": "compound",
-        "scale": [
-          3.4,
-          3.6,
-          5.6
-        ],
+        "scale": [3.4, 3.6, 5.6],
         "convex": false,
         "mass": 30000,
         "friction": 2.9,
         "children": [
-          {
-            "shape": "box",
-            "scale": [
-              3.2,
-              1.3,
-              5.4
-            ],
-            "rot": [
-              0,
-              0,
-              0
-            ],
-            "pos": [
-              0,
-              0.25,
-              0
-            ]
-          },
-          {
-            "shape": "box",
-            "scale": [
-              2,
-              1.5,
-              2
-            ],
-            "rot": [
-              0,
-              0,
-              0
-            ],
-            "pos": [
-              0,
-              1.9,
-              0.1
-            ]
-          }
+          {"shape": "box", "scale": [3.2, 1.3, 5.4], "rot": [0, 0, 0], "pos": [0, 0.509, 0]},
+          {"shape": "box", "scale": [2, 0.7, 2], "rot": [0, 0, 0], "pos": [0, 1.553, 0.1]}
         ]
       }
     ]
