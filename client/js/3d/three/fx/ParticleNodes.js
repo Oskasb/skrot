@@ -1,4 +1,4 @@
-import {min, uniform, texture, vec2, vec4, uniformArray, hash, uint, float, mix, cos, sin, fract} from "three/tsl";
+import {min, uniform, texture, vec2, vec4, hash, uint, float, mix, cos, sin, fract} from "three/tsl";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {
     floor,
@@ -16,6 +16,7 @@ import {customSpriteUv8x8} from "./NodeParticleGeometry.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {MATH} from "../../../application/MATH.js";
 import {AttributeType} from "../../../../../libs/three/renderers/common/Constants.js";
+import {BufferCapacity} from "../BufferCapacity.js";
 import {MAX_PER_UPDATE, ParticlePool, particlesPerSecond} from "./ParticlePool.js";
 
 // Velocity of the frame particles are drawn in, shared by every pool. The game draws in the world frame (0). A tool
@@ -68,6 +69,20 @@ const EMIT_LEAD = 1 / 60;
 let tempVec = new Vector3();
 const DEG = Math.PI / 180;
 
+// An emitter as the compute pass reads it from the emitter buffer: vec4s in this order.
+const EMITTER = {
+    POSITION: 0,    // xyz
+    PREVIOUS: 1,    // position at the last frame: xyz
+    DIRECTION: 2,   // emit direction times emit force: xyz
+    VELOCITY: 3,    // of its particles: xyz
+    EMIT: 4,        // first particle (after the pool's cursor), number of particles, brightness, length
+    GAIN_A: 5,      // gain factors on start size, end size, size growth, intensity
+    GAIN_B: 6       // gain factors on brightness, lifetime, position spread, velocity spread
+};
+const EMITTER_VEC4S = Object.keys(EMITTER).length;
+const EMITTER_FLOATS = EMITTER_VEC4S * 4;
+const MIN_EMITTERS = 8;
+
 // GPU particles for one pool (a geometry + material pair, see NodeParticleGeometry). Particles live in storage
 // buffers; a compute pass writes the new ones each frame and the vertex / fragment nodes animate them from their
 // spawn data, so a particle costs nothing on the CPU after it is emitted.
@@ -85,6 +100,9 @@ const DEG = Math.PI / 180;
 //              The max per frame and the gaps are meant for 60 fps; other frame rates get the same particles per second
 //   pBurst     [min, max] particles for one-shot emitters (activateWorldEffects)
 // With none of them set an emitter emits one particle per frame, as before these existed.
+//
+// A frame's emitters are written to a storage buffer that is as large as they need (BufferCapacity), and the compute pass
+// runs once for each: a pool takes any number of them.
 //
 // Per particle (random between the param's min and max): lifetime, size growth (pSizeMod), start rotation
 // (pRotation, degrees) and spin (pSpin, degrees per second), brightness (pBrightness) and an atlas tile offset
@@ -124,14 +142,15 @@ class ParticleNodes {
 
         const gravity = uniform( sharedUniforms['gravity'] || 0, 'float')
 
-        const emitterObjects = []
+        const emitterObjects = new Set();
 
         const pIndex = uniform( 0, 'uint');
         const frameSeed = uniform( 0, 'uint');
 
         const tpf = uniform(0)
 
-        const emitterCount = 10;
+        const emitterSize = new BufferCapacity(MIN_EMITTERS);
+        const emitterBuffer = instancedArray( emitterSize.capacity * EMITTER_VEC4S, 'vec4' ).toReadOnly();
 
         const positionBuffer = instancedArray( pool.capacity, 'vec4' );     // position, end size (pSizeTo)
         const velocityBuffer = instancedArray( pool.capacity, 'vec4' );     // velocity, colour intensity (pIntensity)
@@ -300,15 +319,14 @@ class ParticleNodes {
 
         const computeUpdate = Fn( () => {
 
-                const emitterPositionV4 = emitterPositions.element( instanceIndex );
-                const emitterPrevV4 = emitterPrevPositions.element( instanceIndex );
-                const emitterDirectionV3 = emitterDirections.element( instanceIndex );
-                const emitterVelV4 = emitterVelocities.element( instanceIndex );
-                const emittParamsV4 = emitterParams.element( instanceIndex );
-                const gainA = emitterGainA.element( instanceIndex ); // factors on start size, end size, size growth, intensity
-                const gainB = emitterGainB.element( instanceIndex ); // factors on brightness, lifetime, position spread, velocity spread
-                const emitterPos = emitterPositionV4.xyz
-                const emitterPrev = emitterPrevV4.xyz
+                const emitterData = (row) => emitterBuffer.element( instanceIndex.mul(uint(EMITTER_VEC4S)).add(uint(row)) ).toVar();
+                const emitterPos = emitterData(EMITTER.POSITION).xyz;
+                const emitterPrev = emitterData(EMITTER.PREVIOUS).xyz;
+                const emitterDirectionV3 = emitterData(EMITTER.DIRECTION).xyz;
+                const emitterVelV3 = emitterData(EMITTER.VELOCITY).xyz;
+                const emittParamsV4 = emitterData(EMITTER.EMIT);
+                const gainA = emitterData(EMITTER.GAIN_A);
+                const gainB = emitterData(EMITTER.GAIN_B);
 
                 const inheritVelocity = pVelInherit.x;
 
@@ -333,7 +351,7 @@ class ParticleNodes {
                     const velRandom = vec3(rand(particleIndex, 6), rand(particleIndex, 7), rand(particleIndex, 8)).sub( 0.5 ).mul( spreadVelocity);
 
                     const varyVelocity = mix(pVelVariance.x, pVelVariance.y, rand(particleIndex, 9));
-                    const emitterVel = emitterVelV4.xyz.mul(ONE.add(varyVelocity))
+                    const emitterVel = emitterVelV3.mul(ONE.add(varyVelocity))
 
                     const offsetPos = emitterDirectionV3.mul(EMIT_LEAD).negate();
                     const startPos = mix(emitterPrev, emitterPos, emitFraction);
@@ -359,9 +377,8 @@ class ParticleNodes {
 
         let activeParticles = 0;
         let isActive = false;
-        let clearEmitters = [];
 
-        const updateEmitters = computeUpdate().compute( emitterCount )
+        const updateEmitters = computeUpdate().compute( 1 ) // count: the emitters that emit this frame
 
         /** Gives the pool another capacity: new buffers with the live particles of the old ones. */
         function resizePool(size) {
@@ -418,25 +435,32 @@ class ParticleNodes {
             return Math.max(pLifeTime.value.x, pLifeTime.value.y) * length * gainFactor(applyCfg, 'pLifeTime', obj.userData.gain) + EMIT_LEAD;
         }
 
+        /** Makes room in the emitter buffer; its content is written anew every frame. */
+        function fitEmitters(now) {
+            const size = emitterSize.fit(emitterObjects.size, now);
+            if (size === emitterSize.capacity) return;
+            const old = emitterBuffer.value;
+            emitterBuffer.value = new StorageInstancedBufferAttribute(size * EMITTER_VEC4S, 4);
+            old.dispose();
+            emitterSize.set(size);
+        }
+
         function update() {
 
             let applyCount = 0;
+            let emitting = 0; // emitters in the buffer
             let lifetime = 0;
             let steady = 0; // particles the running emitters keep alive
 
-            while (emitterObjects.length > emitterCount) {
-                clearEmitters.push(emitterObjects.shift());
-            }
-
-            emittersLength.value = emitterObjects.length;
             const frameNow = getFrame().frame;
             const dt = updateParticleClock(getFrame());
+            const now = particleTime.value;
+            fitEmitters(now);
+            const emitterArray = emitterBuffer.value.array;
 
-            for (let i = 0; i < emitterObjects.length; ++i) {
-                let obj = emitterObjects[i];
-                let data = obj.userData;
-                let gain = data.gain;
-                emitterPositions.array[i].set(obj.position.x, obj.position.y, obj.position.z, gain +1);
+            for (const obj of emitterObjects) {
+                const data = obj.userData;
+                const gain = data.gain;
 
                 // An emitter lives while something keeps feeding it (setParticleEmitterGain, every frame for a
                 // running spawner, once for a burst). One that has not been fed since the previous frame was left
@@ -445,7 +469,6 @@ class ParticleNodes {
                 const invalid = !isFinite(obj.position.x + obj.position.y + obj.position.z);
                 if (stale || invalid) {
                     data.gain = 0;
-                    emitterParams.array[i].set(applyCount, 0, 0, 0);
                 } else {
                     // The previous position is only meaningful if the emitter emitted last frame too.
                     const st = stateOf(obj);
@@ -459,32 +482,35 @@ class ParticleNodes {
                     const life = lifetimeOf(obj);
                     steady += perSecond * life;
                     lifetime = Math.max(lifetime, life);
-                    emitterPrevPositions.array[i].set(st.prevPos.x, st.prevPos.y, st.prevPos.z, 0);
-                    tempVec.set(0, 0, data.emitForce);
-                    tempVec.applyQuaternion(obj.quaternion);
-                    emitterDirections.array[i].set(tempVec.x, tempVec.y, tempVec.z);
-                    emitterVelocities.array[i].set(obj.up.x, obj.up.y, obj.up.z, emitCount);
-                    emitterParams.array[i].set(applyCount, emitCount, data.emitBrightness ?? 1, data.emitLength ?? 1)
-                    const f = (k) => gainFactor(applyCfg, GAIN_PARAMS[k], gain);
-                    emitterGainA.array[i].set(f(0), f(1), f(2), f(3));
-                    emitterGainB.array[i].set(f(4), f(5), f(6), f(7));
-                    applyCount += emitCount
+                    if (emitCount > 0) {
+                        const start = emitting * EMITTER_FLOATS;
+                        const write = (row, x, y, z, w) => {
+                            const at = start + row * 4;
+                            emitterArray[at] = x;
+                            emitterArray[at + 1] = y;
+                            emitterArray[at + 2] = z;
+                            emitterArray[at + 3] = w;
+                        };
+                        const factor = (k) => gainFactor(applyCfg, GAIN_PARAMS[k], gain);
+                        tempVec.set(0, 0, data.emitForce).applyQuaternion(obj.quaternion);
+                        write(EMITTER.POSITION, obj.position.x, obj.position.y, obj.position.z, 0);
+                        write(EMITTER.PREVIOUS, st.prevPos.x, st.prevPos.y, st.prevPos.z, 0);
+                        write(EMITTER.DIRECTION, tempVec.x, tempVec.y, tempVec.z, 0);
+                        write(EMITTER.VELOCITY, obj.up.x, obj.up.y, obj.up.z, 0);
+                        write(EMITTER.EMIT, applyCount, emitCount, data.emitBrightness ?? 1, data.emitLength ?? 1);
+                        write(EMITTER.GAIN_A, factor(0), factor(1), factor(2), factor(3));
+                        write(EMITTER.GAIN_B, factor(4), factor(5), factor(6), factor(7));
+                        applyCount += emitCount;
+                        emitting++;
+                    }
 
                     st.prevPos.copy(obj.position);
                     st.prevFrame = frameNow;
                 }
 
-                if (data.gain === 0) {
-                    clearEmitters.push(obj)
-                }
+                if (data.gain === 0 || data.oneShot === true) emitterObjects.delete(obj); // a burst emits once
             }
 
-            for (let i = emitterObjects.length; i < emitterCount; i++) {
-                emitterVelocities.array[i].set(0, 0, 0, 0);
-                emitterParams.array[i].set(0, 0, 0, 0)
-            }
-
-            const now = particleTime.value;
             pool.expire(now);
             const size = pool.capacityFor(now, applyCount, steady);
             const rendererReady = ThreeAPI.getSetup().rendererReady;
@@ -495,52 +521,21 @@ class ParticleNodes {
             isActive = true;
             updateEnvironmentLight();
             tpf.value = dt;
-            if (emitterObjects.length !== 0 && rendererReady) {
+            if (emitting !== 0 && rendererReady) {
+                const attribute = emitterBuffer.value;
+                attribute.clearUpdateRanges();
+                attribute.addUpdateRange(0, emitting * EMITTER_FLOATS);
+                attribute.needsUpdate = true;
+                updateEmitters.count = emitting;
                 ThreeAPI.getRenderer().compute( updateEmitters );
             }
-
-            while (clearEmitters.length) {
-                let obj = clearEmitters.pop();
-                obj.userData.gain = 0;
-                MATH.splice(emitterObjects, obj)
-            }
-
         }
 
         function updateParticles() {
             update();
         }
 
-        let positions = [];
-        let prevPositions = [];
-        let velocities = [];
-        let directions = [];
-        let params = [];
-        let gainFactorsA = [];
-        let gainFactorsB = [];
-
-        for (let i = 0; i < emitterCount; i++) {
-            positions.push(new Vector4());
-            prevPositions.push(new Vector4());
-            directions.push(new Vector3());
-            velocities.push(new Vector4());
-            params.push(new Vector4());
-            gainFactorsA.push(new Vector4(1, 1, 1, 1));
-            gainFactorsB.push(new Vector4(1, 1, 1, 1));
-        }
-
-        const emitterPositions = uniformArray(positions)
-        const emitterPrevPositions = uniformArray(prevPositions)
-        const emitterDirections = uniformArray(directions)
-        const emitterVelocities = uniformArray(velocities)
-        const emitterParams = uniformArray(params)
-        const emitterGainA = uniformArray(gainFactorsA)
-        const emitterGainB = uniformArray(gainFactorsB)
-
-
         let applyCfg = null;
-
-        const emittersLength = uniform( 0, 'uint' );
 
         // Spawner config -> uniforms. Applied with the first emitter, and again when a tool edits the
         // config (tools/effects). Params added after the original eleven are optional; their defaults keep the
@@ -609,12 +604,21 @@ class ParticleNodes {
             emission.burstMax = Math.max(emission.burstMin, burst[1]);
         }
 
+        function burstOf(obj) {
+            return {
+                position: obj.position.clone(),
+                quaternion: obj.quaternion.clone(),
+                up: obj.up.clone(),
+                userData: { ...obj.userData }
+            };
+        }
+
         function setParticleEmitterGain(obj3d, config) {
 
                 obj3d.userData.emitFrame = getFrame().frame;
-                if (emitterObjects.indexOf(obj3d) === -1) {
-                    emitterObjects.push(obj3d)
-                }
+                // A burst is emitted from a copy: its object goes back to a pool (WorldEffect) and may be somewhere
+                // else, for another effect, before the burst has been emitted.
+                emitterObjects.add(obj3d.userData.oneShot === true ? burstOf(obj3d) : obj3d);
 
                 if (applyCfg === null) {
                     applyParticleConfig(config);
@@ -625,7 +629,7 @@ class ParticleNodes {
             if (isActive === false) {
                 ThreeAPI.registerPrerenderCallback(updateParticles);
             } else {
-                if (emitterObjects.length === 0) {
+                if (emitterObjects.size === 0) {
                     isActive = false;
                 }
             }
