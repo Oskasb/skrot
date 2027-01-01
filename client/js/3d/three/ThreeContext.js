@@ -10,17 +10,13 @@ const setup = new ThreeSetup();
 // vegetation, ...
 const worldSystems = {};
 
-const globalUniforms = {};
-
 let environment = null;  // ThreeEnvironment
 let cameraCursor = null; // CameraSpatialCursor
-let assetLoader = null;  // AssetLoader
 
 /** The parts that themselves use this file: ThreeAPI.js hands them over. */
 function setContextParts(parts) {
     if (parts.environment) environment = parts.environment;
     if (parts.cameraCursor) cameraCursor = parts.cameraCursor;
-    if (parts.assetLoader) assetLoader = parts.assetLoader;
 }
 
 function getSetup() {
@@ -33,10 +29,6 @@ function getEnvironment() {
 
 function getCameraCursor() {
     return cameraCursor;
-}
-
-function loadThreeAsset(assetType, assetId, callback) {
-    assetLoader.loadAsset(assetType, assetId, callback);
 }
 
 // The renderer
@@ -113,36 +105,8 @@ function removeFromScene(threeObject) {
     setup.scene.remove(threeObject);
 }
 
-function showModel(obj3d) {
-    setup.addToScene(obj3d);
-}
-
-function hideModel(obj3d) {
-    setup.removeModelFromScene(obj3d);
-}
-
 function updateSceneMatrixWorld() {
     setup.scene.updateMatrixWorld();
-}
-
-// Uniforms shared by the materials of ThreeMaterial.js
-
-function getGlobalUniforms() {
-    return globalUniforms;
-}
-
-function setGlobalUniform(uniformKey, values) {
-    if (!globalUniforms[uniformKey]) {
-        globalUniforms[uniformKey] = {value:{}};
-    }
-
-    if (typeof (values) === 'number') {
-        globalUniforms[uniformKey].value = values;
-    } else {
-        for (let val in values) {
-            globalUniforms[uniformKey].value[val] = values[val];
-        }
-    }
 }
 
 export {
@@ -151,7 +115,6 @@ export {
     getSetup,
     getEnvironment,
     getCameraCursor,
-    loadThreeAsset,
     getRenderer,
     updateWindowParameters,
     addPostProcess,
@@ -168,9 +131,5 @@ export {
     getScene,
     addToScene,
     removeFromScene,
-    showModel,
-    hideModel,
-    updateSceneMatrixWorld,
-    getGlobalUniforms,
-    setGlobalUniform
+    updateSceneMatrixWorld
 }

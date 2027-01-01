@@ -26,7 +26,7 @@ import { KINDS, PropModel, forgetData, listProps, listChildren, listProxies } fr
 import { planesId, updateTreePictures } from './treePlanePictures.js';
 import { generateLod, SCREEN_SIZE } from './lodGenerate.js';
 import { PropView } from './propView.js';
-import { applyPostrenderUpdates, initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
+import { initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
 import {
 	addToScene, getRenderer, getSetup, updateCamera, updateSceneMatrixWorld
 } from '../../client/js/3d/three/ThreeContext.js';
@@ -752,7 +752,6 @@ function startLoop() {
 		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
 		updateSceneMatrixWorld();
-		applyPostrenderUpdates();
 	}
 	tick();
 }

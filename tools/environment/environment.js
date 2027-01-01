@@ -23,7 +23,7 @@ import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCam
 import { EnvironmentDocs } from './environmentDocs.js';
 import { makeSections, rounded } from './controls.js';
 import {
-	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+	initEnvironment, initThreeScene, requestFrameRender
 } from '../../client/js/3d/three/ThreeAPI.js';
 import {
 	getEnvironment, getSetup, updateCamera, updateSceneMatrixWorld, worldSystems
@@ -367,7 +367,6 @@ function startLoop() {
 		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
 		updateSceneMatrixWorld();
-		applyPostrenderUpdates();
 	}
 	tick();
 }

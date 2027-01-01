@@ -32,7 +32,7 @@ import { PointEditor } from './pointEditor.js';
 import { ShapeEditor } from './shapeEditor.js';
 import { VehicleControls } from './vehicleControls.js';
 import {
-	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+	initEnvironment, initThreeScene, requestFrameRender
 } from '../../client/js/3d/three/ThreeAPI.js';
 import {
 	addToScene, getEnvironment, getSetup, updateCamera as updateRenderCamera, updateSceneMatrixWorld
@@ -687,7 +687,6 @@ function startLoop() {
 		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
 		updateSceneMatrixWorld();
-		applyPostrenderUpdates();
 	}
 	tick();
 }

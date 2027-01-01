@@ -1402,13 +1402,12 @@ ENUMS.Dynamic = {
 
 
     // Not an enum: buffer sizes, pointer offsets and counts (config, a candidate for a config doc). Left here because
-    // the code reads them synchronously at module load (DynamicMain.js, InputState.js).
+    // the code reads them synchronously at module load (InputState.js).
     ENUMS.Numbers = {
         event_buffer_size_per_worker:100000,
         POINTER_MOUSE:  0,
         POINTER_TOUCH0: 1,
         TOUCHES_COUNT:  10,
-        INSTANCE_PTR_0: 10000,
         PTR_PING_OFFSET: 50000
 
     };

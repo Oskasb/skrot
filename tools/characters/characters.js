@@ -26,7 +26,7 @@ import { fetchDoc, listDocIds } from '../shared/contentClient.js';
 import { SaveBar } from '../vehicles/saveBar.js';
 import { ControlsPanel } from './controlsPanel.js';
 import {
-	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+	initEnvironment, initThreeScene, requestFrameRender
 } from '../../client/js/3d/three/ThreeAPI.js';
 import {
 	addToScene, getEnvironment, getSetup, updateCamera, updateSceneMatrixWorld
@@ -517,7 +517,6 @@ function startLoop() {
 		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
 		updateSceneMatrixWorld();
-		applyPostrenderUpdates();
 	}
 	tick();
 }

@@ -1,7 +1,5 @@
 // The classes that are pooled (application/utils/PoolUtils.js), by the name poolFetch is asked for. Every page that runs
 // the engine calls initPools once before anything is fetched. Only the startup code may import this: it reaches everything.
-import {VegetationPatch} from "../3d/three/terrain/vegetation/VegetationPatch.js";
-import {Plant} from "../3d/three/terrain/vegetation/Plant.js";
 import {SpatialTransition} from "../application/utils/SpatialTransition.js";
 import {HtmlElement} from "../application/ui/dom/HtmlElement.js";
 import {ScalarTransition} from "../application/utils/ScalarTransition.js";
@@ -45,8 +43,6 @@ import {registerPools} from "../application/utils/PoolUtils.js";
 
 function initPools() {
     registerPools({
-        VegetationPatch,
-        Plant,
         Vector3,
         SpatialTransition,
         HtmlElement,

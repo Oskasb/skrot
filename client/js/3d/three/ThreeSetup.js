@@ -277,14 +277,6 @@ class ThreeSetup {
         return this.camera;
     };
 
-    removeModelFromScene(model) {
-        if (model.parent) {
-            model.parent.remove(model);
-        }
-
-        this.scene.remove(model);
-    };
-
     setRenderParams(width, height, aspect, pxRatio) {
         if (this.renderer) {
             this.renderer.setSize( width, height);

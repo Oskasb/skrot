@@ -1,28 +1,22 @@
 // Starts and runs the drawing: initThreeAPI once, initThreeScene makes the renderer in the page, initEnvironment and
-// initComputeTerrain the world; then each frame updateCamera (ThreeContext.js), requestFrameRender, and
-// applyPostrenderUpdates. Everything that only uses the scene, camera or renderer imports ThreeContext.js instead.
+// initComputeTerrain the world; then each frame updateCamera (ThreeContext.js) and requestFrameRender.
+// Everything that only uses the scene, camera or renderer imports ThreeContext.js instead.
 
 import {ThreeEnvironment} from './ThreeEnvironment.js';
 import {CameraSpatialCursor} from "../camera/CameraSpatialCursor.js";
 import {pipelineAPI} from "../../application/utils/DataUtils.js";
 import {addPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
-import {DynamicMain} from "../DynamicMain.js";
-import {AssetLoader} from "./assets/AssetLoader.js";
-import {InstanceAPI} from "./instancer/InstanceAPI.js";
 import {EnvironmentMaps} from "./environment/EnvironmentMaps.js";
 import {Ocean} from "./water/Ocean.js";
 import {EnvironmentClouds} from "./environment/EnvironmentClouds.js";
 import {ComputeTerrain} from "./terrain/ComputeTerrain.js";
 import {getCamera, getCameraCursor, getEnvironment, getSetup, setContextParts, worldSystems} from "./ThreeContext.js";
 
-let dynamicMain = null;
 let envStore = null;
 
 /** Before anything loads. */
 function initThreeAPI() {
-    window.InstanceAPI = new InstanceAPI();
-    dynamicMain = new DynamicMain();
-    setContextParts({environment: new ThreeEnvironment(), assetLoader: new AssetLoader()});
+    setContextParts({environment: new ThreeEnvironment()});
 }
 
 /** Makes the scene, camera and renderer, in containerElement. Returns them: {scene, camera, renderer}. */
@@ -65,15 +59,10 @@ function requestFrameRender(frame) {
     getSetup().callPrerender(frame);
 }
 
-function applyPostrenderUpdates() {
-    dynamicMain.tickDynamicMain();
-}
-
 export {
     initThreeAPI,
     initThreeScene,
     initEnvironment,
     initComputeTerrain,
-    requestFrameRender,
-    applyPostrenderUpdates
+    requestFrameRender
 }

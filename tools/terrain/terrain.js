@@ -37,7 +37,7 @@ import { OceanEditor } from './oceanEditor.js';
 import { WorldMapUpdate } from './worldMapUpdate.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
 import {
-	applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender
+	initEnvironment, initThreeScene, requestFrameRender
 } from '../../client/js/3d/three/ThreeAPI.js';
 import {
 	getEnvironment, getScene, getSetup, updateCamera, updateSceneMatrixWorld, worldSystems
@@ -1506,7 +1506,6 @@ function startLoop() {
 		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
 		updateSceneMatrixWorld();
-		applyPostrenderUpdates();
 	}
 	tick();
 }

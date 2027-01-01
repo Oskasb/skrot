@@ -29,7 +29,7 @@ import {restoreForest} from "./game/world/woods/ForestPhysics.js";
 import {activePieces} from "./game/pieces/ActivePieces.js";
 import {loadDoc} from "./application/load/ConfigDocs.js";
 import {enterState, loadReport, openScope, setLoadStorage} from "./application/load/LoadTracker.js";
-import {applyPostrenderUpdates, initEnvironment, initThreeScene, requestFrameRender} from "./3d/three/ThreeAPI.js";
+import {initEnvironment, initThreeScene, requestFrameRender} from "./3d/three/ThreeAPI.js";
 import {getSetup, updateCamera, updateSceneMatrixWorld} from "./3d/three/ThreeContext.js";
 
 // The host carrier is the first controllable of the start scenario (game:Scenario); without the doc, these values.
@@ -223,7 +223,6 @@ function init3d(onReady) {
 
 
         updateSceneMatrixWorld();
-        applyPostrenderUpdates()
         frame.drawnTime = window.AmmoAPI.getSimulatedTime(); // of the poses set after this render, for the next one
 
     }

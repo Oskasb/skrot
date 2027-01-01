@@ -28,7 +28,7 @@ import { debugDrawControllable } from '../../client/js/application/utils/DebugUt
 import { SurfaceEditor } from './surfaceEditor.js';
 import { setParticleFrameVelocity } from '../../client/js/3d/three/fx/ParticleNodes.js';
 import { engineState, throttleForStage } from '../../client/js/application/utils/EngineEnvelope.js';
-import { applyPostrenderUpdates, initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
+import { initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
 import { addToScene, getSetup, updateCamera, updateSceneMatrixWorld } from '../../client/js/3d/three/ThreeContext.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
@@ -931,7 +931,6 @@ function startLoop(grid) {
 		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
 		updateSceneMatrixWorld();
-		applyPostrenderUpdates();
 	}
 	tick();
 }

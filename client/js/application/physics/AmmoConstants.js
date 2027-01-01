@@ -20,13 +20,10 @@ const COLLISION_FLAGS = Object.freeze({
     CF_DISABLE_SPU_COLLISION_PROCESSING: 64
 });
 
-// Where things are parked out of sight while unused. They differ, and each stays what its code always used:
-// BODY a pooled physics body (AmmoBodies), INSTANCE_Y a hidden instance (InstanceSpatial, ThreeSetup -100000),
-// MODEL_Y a loading model (ThreeModel -5000), EFFECT_Y an idle effect (GameEffect -1000).
+// Where things are parked out of sight while unused. Each stays what its code always used:
+// BODY a pooled physics body (AmmoBodies), EFFECT_Y an idle effect (GameEffect -1000).
 const PARK_POSITIONS = Object.freeze({
     BODY: Object.freeze([1000, 0, 1000]),
-    INSTANCE_Y: -100000,
-    MODEL_Y: -5000,
     EFFECT_Y: -1000
 });
 

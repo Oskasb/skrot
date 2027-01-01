@@ -22,7 +22,7 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { activateWorldEffects } from '../../client/js/3d/three/assets/WorldEffect.js';
 import { listDocIds } from '../shared/contentClient.js';
 import { EffectEditor } from './effectEditor.js';
-import { applyPostrenderUpdates, initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
+import { initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
 import { addToScene, getSetup, updateCamera, updateSceneMatrixWorld } from '../../client/js/3d/three/ThreeContext.js';
 
 const STATE_KEY = 'skrot.effects.state';
@@ -418,7 +418,6 @@ function startLoop() {
 		requestFrameRender(frame);
 		evt.dispatch(ENUMS.Event.FRAME_READY, frame);
 		updateSceneMatrixWorld();
-		applyPostrenderUpdates();
 	}
 	tick();
 }
