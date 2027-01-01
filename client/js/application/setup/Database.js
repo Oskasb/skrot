@@ -22,30 +22,28 @@ db.stores = {};
 db.account= {};
 db.images = {};
 
-function initLocalDB() {
+/** What localStorage holds under a key, or null when it is missing or unusable. */
+function readLocal(key) {
+    try {
+        let value = JSON.parse(localStorage.getItem(key));
+        return value && typeof (value) === 'object' ? value : null;
+    } catch (e) { // not JSON, or the browser blocks storage
+        console.log("Saved data not read", key, e);
+        return null;
+    }
+}
+
+function loadLocalDB() {
     if (getUrlParam('reset_db') === true) {
         resetDatabase()
     }
-
     for (let key in db) {
-        let localData = localStorage.getItem(key);
-        if (localData === '[object Object]')
-            localData = null;
-        if (typeof (localData) === 'string') {
-            db[key] = JSON.parse(localData);
-            console.log("Load Local DB", key, db[key]);
-        } else {
-            localStorage.setItem(key, JSON.stringify(db[key]));
-            console.log("Init Local DB", key, db[key]);
-        }
+        db[key] = readLocal(key) || db[key];
     }
-    console.log("DB version stores", db.stores);
     for (let i = 0; i < stores.length; i++) {
         stores[i].version = db.stores[stores[i].name] || 0;
     }
 }
-
-
 
 function updateStoresDbVersion(name, version) {
     db.stores[name] = version;
@@ -144,8 +142,10 @@ function storeBufferImage(id, bufferData) {
 
 }
 
+// The saved data is there before anything can ask for it: the first settings are read while the modules still load.
+if (typeof (window) !== 'undefined') loadLocalDB();
+
 export {
-    initLocalDB,
     resetDatabase,
     storeLocalAccountStatus,
     getLocalAccountStatus,

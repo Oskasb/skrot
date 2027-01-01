@@ -3,7 +3,7 @@ import {
     addElementClass, createDivElement, removeElementClass
 } from "../DomUtils.js";
 import {InputDragPointer} from "../pointer/InputDragPointer.js";
-import {selectCalls} from "../Selections.js";
+import {savedSelections, selectCalls} from "../Selections.js";
 import {unregisterPrerenderCallback} from "../../../utils/FrameCallbacks.js";
 
 class DomControlButtonRow {
@@ -96,8 +96,10 @@ class DomControlButtonRow {
                     surface:surface,
                     inputElement:inputElement
                 }
-                if (selection.init) {
-                    inputDragPointer.call.setActive(selection.init)
+                // A saved choice wins over the button the row starts with.
+                const saved = savedSelections[selection.call]?.() ?? null;
+                if (saved === null ? selection.init : String(saved) === select) {
+                    inputDragPointer.call.setActive(true)
                 }
             }
 

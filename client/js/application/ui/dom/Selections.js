@@ -1,6 +1,6 @@
 import {evt} from "../../event/evt.js";
 import {ENUMS} from "../../ENUMS.js";
-import {setSetting} from "../../utils/StatusUtils.js";
+import {getSavedSetting, setSetting} from "../../utils/StatusUtils.js";
 import {getGameWorld} from "../../utils/GameUtils.js";
 import {openLandingSetup} from "./DomLandingSetup.js";
 
@@ -27,4 +27,9 @@ selectCalls['APPLY_ENV_SELECTION'] = applyEnvironmentSelection
 selectCalls['APPLY_SCENARIO'] = applyScenarioSelection
 selectCalls['OPEN_LANDING_SETUP'] = applyLandingSetup
 
-export {selectCalls}
+// What is chosen already when a row of buttons appears, for calls that keep their choice in a setting; null for none.
+const savedSelections = {
+    APPLY_ENV_SELECTION: () => getSavedSetting(ENUMS.Settings.ENVIRONMENT_INDEX)
+}
+
+export {selectCalls, savedSelections}

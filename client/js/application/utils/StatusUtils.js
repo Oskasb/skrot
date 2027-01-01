@@ -38,6 +38,12 @@ function getSetting(key) {
     return null;
 }
 
+/** The value the player has chosen for a setting, or null while it is at its default. */
+function getSavedSetting(key) {
+    let settings = getLocalAccountStatus(ENUMS.AccountStatus.ACCOUNT_SETTINGS) || {};
+    return settings[key] ?? null;
+}
+
 function setSetting(key, value) {
     let settings = getLocalAccountStatus(ENUMS.AccountStatus.ACCOUNT_SETTINGS) || {};
     settings[key] = value;
@@ -47,6 +53,7 @@ function setSetting(key, value) {
 
 export {
     getSetting,
+    getSavedSetting,
     setSetting,
     getSettingsTable
 }
