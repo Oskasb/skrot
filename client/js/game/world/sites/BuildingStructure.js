@@ -1,6 +1,7 @@
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {createStructureShape} from "./StructureShape.js";
 import {MATH} from "../../../application/MATH.js";
 import {inheritAsParent} from "../../../application/utils/ModelUtils.js";
@@ -33,11 +34,15 @@ class BuildingStructure{
             physicalOn:false,
             lod:0,
             lodMax:4,
-            building:null
+            building:null,
+            state:null,         // the building's BuildingState, and the structure's index in it
+            index:0,
+            disturbed:new Set() // shapes that move or are out of place
         }
 
         this.info = info;
         const proxies = new ProxyShapes();
+        const structureDocument = new LatestAsset(jsonAsset, setJson);
 
         function applyTrx(trxObj) {
             obj3d.position.copy(trxObj.position);
@@ -50,9 +55,11 @@ class BuildingStructure{
         function setJson(jsn) {
 
             if (info.shapes.length) {
+                const fileName = structureDocument.name;
                 removeShapes()
+                info.state.forgetStructure(info.index);
                 setTimeout(function() {
-                    setJson(jsn)
+                    if (structureDocument.name === fileName) setJson(jsn)
                 }, 400)
                 return;
             }
@@ -63,8 +70,7 @@ class BuildingStructure{
                 const shape = shapes[i]['id'];
                 MATH.obj3dFromConfig(tempObj3d, shapes[i]);
                 inheritAsParent(tempObj3d, obj3d);
-                const sShape = createStructureShape(shape, tempObj3d)
-                sShape.info.parent = bStruct;
+                const sShape = createStructureShape(shape, tempObj3d, bStruct, info.state, info.index + '_' + i)
                 info.shapes.push(sShape)
                 info.box.expandByPoint(sShape.info.box.min);
                 info.box.expandByPoint(sShape.info.box.max);
@@ -85,8 +91,14 @@ class BuildingStructure{
                 const shape = info.shapes.pop();
                 shape.removeShape();
             }
+            info.disturbed.clear();
         }
 
+
+        function close() {
+            structureDocument.close();
+            removeShapes();
+        }
 
         function debugDraqBStruct(color) {
             info.box.color = color || 'CYAN'
@@ -127,9 +139,14 @@ class BuildingStructure{
             redraw();
         }
 
-        /** Chooses the version for its size on screen; moving: its shapes are, so they are drawn. */
-        function updateLod(eye, moving) {
-            setLevel(moving || info.lods === null ? 0 : lodLevelFor(info.lods, eye.sizeOf(info.box, info.diagonal), info.level));
+        function noteDisturbed(shape, isDisturbed) {
+            if (isDisturbed) info.disturbed.add(shape);
+            else info.disturbed.delete(shape);
+        }
+
+        /** Chooses the version for its size on screen. One with shapes out of place draws those: no simpler one fits. */
+        function updateLod(eye) {
+            setLevel(info.disturbed.size > 0 || info.lods === null ? 0 : lodLevelFor(info.lods, eye.sizeOf(info.box, info.diagonal), info.level));
         }
 
         /** The building draws itself as a whole. */
@@ -142,30 +159,32 @@ class BuildingStructure{
             redraw();
         }
 
-        function simulatePhysical(bool) {
+        function simulatePhysical() {
             debugDraqBStruct()
             for (let i = 0; i < info.shapes.length; i++) {
                 const shape = info.shapes[i];
-                shape.call.activatePhysicsSimulation(bool)
+                shape.call.activatePhysicsSimulation()
             }
         }
 
         this.call = {
             setLod:setLod,
             updateLod:updateLod,
+            noteDisturbed:noteDisturbed,
             cover:cover,
             simulatePhysical:simulatePhysical,
-            setJson:setJson,
+            load:(fileName) => structureDocument.open(fileName),
             applyTrx:applyTrx,
-            removeShapes:removeShapes,
+            close:close,
             debugDraqBStruct:debugDraqBStruct
         }
 
     }
 
     removeStructure() {
-        this.call.removeShapes();
+        this.call.close();
         this.info.building = null;
+        this.info.state = null;
         this.info.lod = 0;
         this.info.level = HIDDEN;
         this.info.lods = null;
@@ -178,10 +197,14 @@ class BuildingStructure{
 
 }
 
-function createStructure(fileName, trxObj) {
+/** A structure of a building; index: its own in the building. */
+function createStructure(fileName, trxObj, building, index) {
     const struct = poolFetch('BuildingStructure')
+    struct.info.building = building;
+    struct.info.state = building.info.state;
+    struct.info.index = index;
     struct.call.applyTrx(trxObj);
-    jsonAsset(fileName, struct.call.setJson);
+    struct.call.load(fileName);
     return struct;
 }
 

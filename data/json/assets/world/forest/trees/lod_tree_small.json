@@ -1,10 +1,7 @@
 {
   "_meta": {
     "$schema": "urn:skrot:world:Tree",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-01-31T15:08:02.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-01-31T15:08:02.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -12,6 +9,7 @@
     "size": [25, 30],
     "batch": "batch_trees_leafy",
     "trunks": ["leafy_trunk_1"],
-    "branches": ["leafy_branch_1"]
+    "branches": ["leafy_branch_1"],
+    "lods": [{"screen_size": 0.1, "planes": "tree_planes_leafy"}]
   }
 }

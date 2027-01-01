@@ -1,0 +1,57 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:TreePlanes",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:04:14.457Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "tree_planes_leafy",
+    "batch": "batch_trees_leafy",
+    "color_texture": "texture_tree_planes_leafy_color",
+    "shape_texture": "texture_tree_planes_leafy_shape",
+    "directions": 8,
+    "heights": [5, 35, 65],
+    "trees": [
+      {
+        "trunk": "leafy_crown_1",
+        "branch": "leafy_branch_2",
+        "middle": 0.773,
+        "radius": 1.085,
+        "metalness": 0.027,
+        "roughness": 0.721
+      },
+      {
+        "trunk": "leafy_branch_2",
+        "branch": "leafy_crown_1",
+        "middle": 0.795,
+        "radius": 0.916,
+        "metalness": 0.028,
+        "roughness": 0.722
+      },
+      {
+        "trunk": "leafy_branch_1",
+        "branch": "leafy_branch_1",
+        "middle": 0.762,
+        "radius": 0.925,
+        "metalness": 0.018,
+        "roughness": 0.757
+      },
+      {
+        "trunk": "leafy_trunk_1",
+        "branch": "leafy_branch_1",
+        "middle": 0.773,
+        "radius": 0.914,
+        "metalness": 0.01,
+        "roughness": 0.767
+      },
+      {
+        "trunk": "leafy_stump_1",
+        "branch": "leafy_crown_1",
+        "middle": 0.806,
+        "radius": 1.081,
+        "metalness": 0.012,
+        "roughness": 0.745
+      }
+    ]
+  }
+}

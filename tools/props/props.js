@@ -23,10 +23,12 @@ import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
 import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
 import { setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
-import { writeContent } from '../shared/contentClient.js';
+import { docPath, writeContent } from '../shared/contentClient.js';
+import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { getSetting } from '../../client/js/application/utils/StatusUtils.js';
 import { distanceForScreenSize } from '../../client/js/game/world/lod/PropLod.js';
 import { KINDS, PropModel, forgetData, listProps, listChildren, listProxies } from './propModel.js';
+import { planesId, updateTreePictures } from './treePlanePictures.js';
 import { generateLod, SCREEN_SIZE } from './lodGenerate.js';
 import { PropView } from './propView.js';
 
@@ -183,8 +185,8 @@ async function rebuild(frame = false) {
 	const d = model.data;
 	const size = d.size ? d.size[0] + (d.size[1] - d.size[0]) * settings.previewSize : undefined;
 	setVersion(settings.version);
-	if (settings.version === 'auto' && model.meta.list) autoLevels = await view.levelsAt(model, store.camera, lodDetail(), autoLevels || undefined);
-	const levels = settings.version === 'auto' ? autoLevels : { whole: model.level, structures: [] };
+	if (settings.version === 'auto' && model.kind !== 'plant') autoLevels = await view.levelsAt(model, store.camera, lodDetail(), autoLevels || undefined);
+	const levels = settings.version === 'auto' && autoLevels ? autoLevels : { whole: model.level, structures: [] };
 	await view.build(model, { levels, compare: settings.compare && settings.version !== 0, size, trunk: treeChoice.trunk, branch: treeChoice.branch });
 	const preview = document.querySelector('.slider[data-key="previewSize"]');
 	if (preview && preview.refresh) preview.refresh();
@@ -197,7 +199,7 @@ async function rebuild(frame = false) {
 
 // ---------------------------------------------------------------------------------------------- level of detail
 
-/** The Lod Bias setting, as the game uses it (BuildingLods). */
+/** The Lod Bias setting, as the game uses it (PropLodView). */
 const lodDetail = () => getSetting(ENUMS.Settings.LOD_BIAS) / 50;
 
 /** Shows a version that the prop has: settings.version, and the model's level to edit. */
@@ -236,13 +238,19 @@ function updateLodPanel() {
 		$('lod-size-info').textContent = `With the current Lod Bias setting, from about ${Math.round(distanceForScreenSize(size, part / lodDetail(), store.camera.fov))} m.`;
 	}
 	$('lod-generate').disabled = $('lod-remove').disabled = level === 0;
-	$('lod-add').disabled = model.lods.length >= 4 || !model.entries.length;
+	const isTree = model.kind === 'tree';
+	$('lod-add').disabled = isTree ? model.lods.length >= 1 : model.lods.length >= 4 || !model.entries.length;
+	$('lod-generate').textContent = isTree ? 'Make pictures' : 'Generate';
+	$('lod-generate').title = isTree ? 'Make and save new pictures of all trees of this batch' : 'Replace this version\'s shapes with generated ones';
+	$('lod-hint').textContent = isTree
+		? 'Auto shows what the game draws from where the camera is. The LOD is a plane that faces the camera, with a picture of the tree. Make new pictures when a model, a texture or the trunks and branches of a tree have changed: they are saved at once, for all trees of the batch. Felled trees are always drawn in full.'
+		: 'Auto shows what the game draws from where the camera is. Simpler versions have no physics: the full one\'s stay.';
 }
 
 /** Shapes and triangles of each version. */
 async function showCounts() {
 	const m = model;
-	if (!m.meta.list) return;
+	if (m.kind === 'plant') return;
 	const counts = await view.versionCounts(m);
 	view.fullSize = await view.sizeOfFull(m);
 	if (m !== model) return;
@@ -265,18 +273,42 @@ async function generatedShapes() {
 
 async function addLod() {
 	const m = model;
-	const shapes = await generatedShapes();
+	if (m.kind === 'tree' && !(await makePictures(false))) return;
+	const content = m.kind === 'tree' ? { planes: planesId(m.data.batch) } : { shapes: await generatedShapes() };
 	if (m !== model) return;
 	const last = m.lods[m.lods.length - 1];
 	const before = snapshot();
-	settings.version = m.addLod(last ? last.screen_size / 2 : SCREEN_SIZE[m.kind], shapes);
+	settings.version = m.addLod(last ? last.screen_size / 2 : SCREEN_SIZE[m.kind], content);
 	selected = -1;
 	pushUndo(before);
 	await rebuild();
 }
 
+/** Makes a batch's tree pictures; unless always, only if it has none yet. */
+async function makePictures(always) {
+	const { batch, trunks, branches } = model.data;
+	const planes = treePlanes(planesId(batch), !!docPath(planesId(batch)));
+	if (!always && planes.call.extentOf(trunks[0], branches[0], 1) > 0) return true;
+	setStatus('Making the pictures...');
+	$('lod-generate').disabled = $('lod-add').disabled = true;
+	try {
+		const { id, count } = await updateTreePictures(window.ThreeAPI.getRenderer(), batch);
+		setStatus(`Saved ${id}: pictures of ${count} trees.`, 'ok');
+		return true;
+	} catch (e) {
+		setStatus(`The pictures failed:\n${e.message}`, 'error');
+		return false;
+	} finally {
+		updateLodPanel();
+	}
+}
+
 async function regenerateLod() {
 	const m = model, level = m.level;
+	if (m.kind === 'tree') {
+		if (await makePictures(true) && m === model) await rebuild();
+		return;
+	}
 	const shapes = await generatedShapes();
 	if (m !== model || level !== m.level || level === 0) return;
 	await structural(() => { m.lods[level - 1].shapes = shapes; return -1; });
@@ -299,7 +331,7 @@ async function followCamera() {
 		settings.distanceLog = distance;
 		slider.refresh(true);
 	}
-	if (settings.version !== 'auto' || !autoLevels || choosing || !model.meta.list) return;
+	if (settings.version !== 'auto' || !autoLevels || choosing || model.kind === 'plant') return;
 	choosing = true;
 	try {
 		const m = model;
@@ -415,7 +447,8 @@ function updatePanel() {
 	const meta = model.meta;
 	const hasEntries = !!meta.list;
 	const level = model.level, auto = hasEntries && settings.version === 'auto';
-	$('lod-section').style.display = hasEntries ? '' : 'none';
+	$('lod-section').style.display = model.kind === 'plant' ? 'none' : '';
+	if (model.kind === 'tree') updateLodPanel();
 	$('components-section').style.display = hasEntries && !auto ? '' : 'none';
 	$('transform-section').style.display = hasEntries && !auto ? '' : 'none';
 	$('physics-section').style.display = hasEntries && !auto && level === 0 ? '' : 'none';

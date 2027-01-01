@@ -40,12 +40,18 @@ function closeSiteButtons() {
 
 /** Takes all buildings away; the camera brings them back as they were built. */
 function resetSites() {
-    for (const site of sites) site.deactivate();
+    for (const site of sites) site.reset();
+}
+
+/** Buildings that the physics broke stand as built again (a scenario loads). */
+function restoreSites() {
+    for (const site of sites) site.restore();
 }
 
 export {
     closeSiteButtons,
     resetSites,
+    restoreSites,
     activateSites,
     editSites
 }

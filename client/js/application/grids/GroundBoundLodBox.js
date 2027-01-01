@@ -25,9 +25,7 @@ function registerIndexPos(indexPos) {
 }
 
 function callLodUpdate(indexPos, lodLevel) {
-    if (!lodIndexCallbacks[indexPos.x]) {
-        registerIndexPos(indexPos)
-    }
+    registerIndexPos(indexPos) // the level is kept for what registers later
 
     let cbs = lodIndexCallbacks[indexPos.x][indexPos.y];
     activeLodLevels[indexPos.x][indexPos.y] = lodLevel;
@@ -82,7 +80,7 @@ class GroundBoundLodBox {
             let center = centerByIndexPos(lodBox.indexPos, lodBox.sideSize);
             let from = ThreeAPI.getCameraCursor().getPos();
         //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:from, to:center, color:'RED'})
-            this.lodLevel = 0;
+            lodBox.lodLevel = 0;
             lodBox.callLodUpdate()
             lodGridCalls[settings['register_lod_call']](lodBox, false);
         }

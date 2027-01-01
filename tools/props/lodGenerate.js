@@ -17,7 +17,7 @@ const GLASS_SHARE = 0.25;   // of its sides, for a box with windows
 const RASTER = 24;
 const FLOORS = [1, 2, 4, 8, 12]; // the proxy models with windows (tools/content/props/proxyModels.mjs)
 
-const SCREEN_SIZE = { structure: 0.1, building: 0.055 };
+const SCREEN_SIZE = { structure: 0.1, building: 0.055, tree: 0.1 };
 
 /** What a model of the structure batch looks like: {wedge, material, glass: window material or null, floors}. */
 function lookOf(model) {

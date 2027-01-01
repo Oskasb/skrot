@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tree planes",
+  "description": "Pictures of the trees of a batch, for those drawn as a plane far away (client/js/game/world/woods/TreePlanes.js). Made in the props tool: not for editing by hand.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "batch": {"type": "string", "$refSchema": "urn:skrot:models:ModelBatch"},
+        "color_texture": {"description": "The trees' colours.", "type": "string", "$refSchema": "urn:skrot:textures:Texture"},
+        "shape_texture": {"description": "Their normals in the picture (red, green) and where they are (blue).", "type": "string", "$refSchema": "urn:skrot:textures:Texture"},
+        "directions": {"description": "Around the tree: the columns of the textures.", "type": "integer", "minimum": 1},
+        "heights": {"description": "The camera's, in degrees above the horizon: a row each for every tree.", "type": "array", "items": {"type": "number", "minimum": 0, "maximum": 90}, "minItems": 1},
+        "trees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "trunk": {"type": "string"},
+              "branch": {"type": "string"},
+              "middle": {"description": "Height of the picture's middle; this and the radius are for a tree of size 1.", "type": "number"},
+              "radius": {"description": "From the middle to the picture's edge.", "type": "number", "exclusiveMinimum": 0},
+              "metalness": {"type": "number", "minimum": 0, "maximum": 1},
+              "roughness": {"type": "number", "minimum": 0, "maximum": 1}
+            },
+            "required": ["trunk", "branch", "middle", "radius", "metalness", "roughness"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "batch", "color_texture", "shape_texture", "directions", "heights", "trees"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

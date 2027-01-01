@@ -1,6 +1,7 @@
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {createStructure} from "./BuildingStructure.js";
 import {MATH} from "../../../application/MATH.js";
 import {inheritAsParent} from "../../../application/utils/ModelUtils.js";
@@ -13,7 +14,7 @@ import {Box3} from "three";
 import {getBaseGridSize, minLodLevelByBoxSize} from "../../../application/grids/GroundBoundLodGrid.js";
 import {lodLevelFor} from "../lod/PropLod.js";
 import {ProxyShapes} from "../lod/ProxyShapes.js";
-import {addBuildingLod, removeBuildingLod} from "./BuildingLods.js";
+import {addLodProp, removeLodProp} from "../lod/PropLodView.js";
 
 const tempObj3d = new Object3D();
 
@@ -37,12 +38,13 @@ class SiteBuilding{
             box:new Box3(),     // of its structures, empty until all have loaded
             diagonal:0,
             lodMax:0,
-            physicallyDynamic:false,
+            state:null,         // BuildingState, kept by the site
             closed:false
         }
 
         this.info = info;
         const proxies = new ProxyShapes();
+        const buildingDocument = new LatestAsset(jsonAsset, setJson);
 
         function applyTrx(trxObj, posY) {
             obj3d.position.copy(trxObj.position);
@@ -75,75 +77,71 @@ class SiteBuilding{
             else proxies.show(info.lods[version - 1].shapes, obj3d);
         }
 
-        /** Each frame (BuildingLods): one version of the whole building, or one for each structure. */
+        /** Each frame (PropLodView): one version of the whole building, or one for each structure. */
         function updateLod(eye) {
-            // Knocked loose: its shapes are no longer where the simpler versions have them.
-            const moving = info.physicallyDynamic;
+            // Knocked loose: its shapes are no longer where the simpler version has them.
+            const disturbed = info.structures.some((struct) => struct.info.disturbed.size > 0);
             if (info.lods !== null && info.box.isEmpty()) measure();
-            info.level = moving || info.lods === null || info.box.isEmpty() ? 0 :
+            info.level = disturbed || info.lods === null || info.box.isEmpty() ? 0 :
                 lodLevelFor(info.lods, eye.sizeOf(info.box, info.diagonal), info.level);
             for (const struct of info.structures) {
                 if (info.level > 0) struct.call.cover();
-                else struct.call.updateLod(eye, moving);
+                else struct.call.updateLod(eye);
             }
             setDrawn(info.lodMax < info.lod ? info.level : 0);
         }
 
         function setJson(jsn) {
             clearBuilding()
+            info.state.setDocument(jsn);
             info.lods = jsn['lods'] || null;
             const structures = jsn['structures'];
             for (let i = 0; i < structures.length; i++) {
                 MATH.obj3dFromConfig(tempObj3d, structures[i])
                 inheritAsParent(tempObj3d, obj3d);
 
-                const bStruct = createStructure(structures[i].id, tempObj3d)
-                bStruct.info.building = building;
+                const bStruct = createStructure(structures[i].id, tempObj3d, building, i)
                 info.structures.push(bStruct)
             }
             registerGroundLodCallback(info.indexPos, lodUpdated)
-            addBuildingLod(building);
+            addLodProp(building);
         }
 
         /** Loads the building, one on the ground (posY 0) once its ground has full detail. */
         function load(fileName, posY) {
             if (posY !== 0) {
-                jsonAsset(fileName, setJson);
+                buildingDocument.open(fileName);
                 return;
             }
             whenDetailed([obj3d.position], 0, function() {
                 if (info.closed) return; // the site was left meanwhile
                 obj3d.position.y = terrainAt(obj3d.position);
-                jsonAsset(fileName, setJson);
+                buildingDocument.open(fileName);
             });
         }
 
         function closeBuilding() {
             info.closed = true;
+            buildingDocument.close();
             clearBuilding();
         }
 
         function clearBuilding() {
             unregisterGroundLodCallback(info.indexPos, lodUpdated)
-            removeBuildingLod(building);
+            removeLodProp(building);
             setDrawn(0);
             info.level = 0;
             info.lod = 0;
             info.box.makeEmpty();
-            info.physicallyDynamic = false; // rebuilt as it was: it is pooled too
             while (info.structures.length) {
                 const struct = info.structures.pop();
                 struct.removeStructure();
             }
         }
 
-        function activateDynamicPhysics(bool) {
-            if (info.physicallyDynamic !== bool) {
-                info.physicallyDynamic = bool;
-                for (let i = 0; i < info.structures.length; i++) {
-                    info.structures[i].call.simulatePhysical(bool)
-                }
-            }
+        /** Something hit it: all its shapes can move until they are at rest. */
+        function wakePhysics() {
+            for (const struct of info.structures) struct.call.simulatePhysical();
         }
 
         function debugDrawStructures(color) {
@@ -153,11 +151,10 @@ class SiteBuilding{
         }
 
         this.call = {
-            setJson:setJson,
             updateLod:updateLod,
             load:load,
             closeBuilding:closeBuilding,
-            activateDynamicPhysics:activateDynamicPhysics,
+            wakePhysics:wakePhysics,
             clearBuilding:clearBuilding,
             applyTrx:applyTrx,
             debugDrawStructures:debugDrawStructures
@@ -171,8 +168,10 @@ class SiteBuilding{
 
 }
 
-function createBuilding(fileName, trxObj, posY) {
+/** state: its BuildingState, which outlives it. */
+function createBuilding(fileName, trxObj, posY, state) {
     const sBuilding = poolFetch('SiteBuilding')
+    sBuilding.info.state = state;
     sBuilding.call.applyTrx(trxObj, posY);
     sBuilding.call.load(fileName, posY);
     return sBuilding;

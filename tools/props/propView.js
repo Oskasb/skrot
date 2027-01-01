@@ -4,7 +4,8 @@
 // Building / structure shapes are placed as the client does (entry transforms composed with MATH.obj3dFromConfig and
 // inheritAsParent; a shape is a box whose composed scale is its size). A shape with a physical document gets a box body
 // (bodyForObj3dByParams, as StructureShape does): size = physical scale x shape scale, mass = physical mass x volume
-// (0 = static). A simpler version (LOD) is drawn only, without bodies. Trees (trunk + branch at +size / 2) and plants (one model) are visual only, as in the game.
+// (0 = static). A simpler version (LOD) is drawn only, without bodies. Trees (trunk + branch at +size / 2, or as a LOD
+// a plane with their picture) and plants (one model) are visual only, as in the game.
 
 import { Euler, Object3D, Quaternion, Ray, Vector3, Matrix4, Box3 } from 'three';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
@@ -13,6 +14,7 @@ import { MATH } from '../../client/js/application/MATH.js';
 import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.js';
 import { bodyForObj3dByParams, bodyTransformToObj3d } from '../../client/js/application/utils/PhysicsUtils.js';
 import { lodLevelFor, screenSize } from '../../client/js/game/world/lod/PropLod.js';
+import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { fetchData } from './propModel.js';
 
 const batchGeos = new Map(); // batch name -> Promise<AssetBatchGeometry>
@@ -84,8 +86,17 @@ class PropView {
 			const trunk = options.trunk ?? d.trunks[0], branch = options.branch ?? d.branches[0];
 			const base = new Object3D(); base.scale.set(size, size, size);
 			const top = base.clone(); top.position.y += size * 0.5;
-			parts.push({ entry: -1, kind: 'trunk', name: trunk, batch: d.batch, model: trunk, authored: base, live: base.clone() });
-			parts.push({ entry: -1, kind: 'branch', name: branch, batch: d.batch, model: branch, authored: top, live: top.clone() });
+			this.tree = { trunk, branch, size };
+			if (model.lods.length) await treePlanes(model.lods[0].planes).ready;
+			const level = options.levels ? options.levels.whole : 0;
+			const planes = level > 0 && treePlanes(model.lods[level - 1].planes);
+			const extent = planes ? planes.call.extentOf(trunk, branch, size) : 0;
+			if (extent > 0) parts.push({ entry: -1, kind: 'plane', name: 'plane', planes, authored: base.clone(), live: base.clone() });
+			if (level === 0 || options.compare) {
+				if (level > 0) for (const o of [base, top]) o.position.x -= extent * 0.9;
+				parts.push({ entry: -1, kind: 'trunk', name: trunk, batch: d.batch, model: trunk, authored: base, live: base.clone() });
+				parts.push({ entry: -1, kind: 'branch', name: branch, batch: d.batch, model: branch, authored: top, live: top.clone() });
+			}
 		} else if (model.kind === 'plant') {
 			const d = model.data;
 			const size = options.size ?? (d.size[0] + d.size[1]) / 2;
@@ -146,6 +157,11 @@ class PropView {
 
 	/** The versions the game draws of a prop seen by a camera; current: those drawn now; detail: the Lod Bias setting. */
 	async levelsAt(model, camera, detail, current = { whole: 0, structures: [] }) {
+		if (model.kind === 'tree') {
+			if (model.lods.length) await treePlanes(model.lods[0].planes).ready;
+			const onScreen = screenSize(this.treeExtent(model), camera.position.length(), camera.fov) * detail;
+			return { whole: lodLevelFor(model.lods, onScreen, current.whole), structures: [] };
+		}
 		const full = await this.fullLayout(model);
 		const levelOf = (lods, parts, level) => {
 			if (!lods || !lods.length || !parts.length) return 0;
@@ -172,8 +188,15 @@ class PropView {
 		return this.layout;
 	}
 
+	/** How large the tree shown is at most (m), as its pictures have it. */
+	treeExtent(model) {
+		const { trunk, branch, size } = this.tree;
+		return this.tree && model.lods.length ? treePlanes(model.lods[0].planes).call.extentOf(trunk, branch, size) : 0;
+	}
+
 	/** The size (diagonal, m) that decides a prop's version. */
 	async sizeOfFull(model) {
+		if (model.kind === 'tree') return this.treeExtent(model);
 		return boxAround(await this.fullLayout(model)).getSize(new Vector3()).length();
 	}
 
@@ -190,8 +213,13 @@ class PropView {
 		});
 	}
 
-	/** {shapes, triangles} of each version of a building or structure, the prop itself first. */
+	/** {shapes, triangles} of each version, the prop itself first. */
 	async versionCounts(model) {
+		if (model.kind === 'tree') {
+			const geo = await batchGeo(model.data.batch);
+			const triangles = geo.call.getTriangleCount(this.tree.trunk) + geo.call.getTriangleCount(this.tree.branch);
+			return [{ shapes: 2, triangles }, ...model.lods.map(() => ({ shapes: 1, triangles: 2 }))];
+		}
 		const count = async (parts) => {
 			let triangles = 0;
 			for (const p of parts) if (p.batch && p.model) triangles += (await batchGeo(p.batch)).call.getTriangleCount(p.model);
@@ -224,6 +252,7 @@ class PropView {
 	/** Visual instances for the parts. */
 	async showParts(gen) {
 		for (const p of this.parts) {
+			if (p.planes) p.plane = p.planes.call.add(this.tree.trunk, this.tree.branch, p.live.position, 0, p.live.scale.x);
 			if (!p.batch || !p.model) continue;
 			const geo = await batchGeo(p.batch);
 			if (gen !== this.generation) return;
@@ -238,6 +267,8 @@ class PropView {
 	clear() {
 		this.removeBodies();
 		for (const p of this.parts) {
+			if (p.plane) p.planes.call.remove(p.plane);
+			p.plane = null;
 			if (p.instance && p.geo) p.geo.call.deactivateBatchInstance(p.instance);
 			p.instance = null;
 		}

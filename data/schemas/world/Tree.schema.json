@@ -13,7 +13,27 @@
         "size": {"type": "array", "items": {"type": "integer"}},
         "batch": {"type": "string", "$refSchema": "urn:skrot:models:ModelBatch"},
         "trunks": {"type": "array", "items": {"type": "string"}},
-        "branches": {"type": "array", "items": {"type": "string"}}
+        "branches": {"type": "array", "items": {"type": "string"}},
+        "lods": {
+          "description": "Its simpler version: a plane with a picture of the tree that faces the camera (client/js/game/world/woods/TreePlanes.js). Edited in the props tool.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "screen_size": {
+                "description": "The version is used while the tree takes a smaller part of the view's height than this.",
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 2
+              },
+              "planes": {"type": "string", "$refSchema": "urn:skrot:world:TreePlanes"}
+            },
+            "required": ["screen_size", "planes"],
+            "additionalProperties": false
+          }
+        }
       },
       "required": ["id", "size", "batch", "trunks", "branches"],
       "additionalProperties": false

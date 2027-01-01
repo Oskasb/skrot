@@ -2,6 +2,7 @@ import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {Vector3} from "three/webgpu";
 import {MATH} from "../../../application/MATH.js";
 import {createBuilding} from "./SiteBuilding.js";
+import {BuildingState} from "./BuildingState.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {registerLowFrequencySpatialCallback} from "../../player/PlayerCamera.js";
 import {streamScope} from "../../../application/load/LoadTracker.js";
@@ -17,6 +18,7 @@ class WorldSite {
             lowResPoint:[0, 0, 0],
             label:'N/A',
             buildings:[],
+            states:[],      // BuildingState of each, kept while the buildings are away
             json:null
         }
 
@@ -29,7 +31,7 @@ class WorldSite {
                 for (let i = 0; i < jsn['buildings'].length; i++) {
                     MATH.obj3dFromConfig(tempObj3d, jsn['buildings'][i])
                     tempObj3d.position.add(info.pos);
-                    info.buildings.push(createBuilding(jsn['buildings'][i].id, tempObj3d, jsn['buildings'][i].pos[1]))
+                    info.buildings.push(createBuilding(jsn['buildings'][i].id, tempObj3d, jsn['buildings'][i].pos[1], info.states[i] ??= new BuildingState()))
                 }
             }
         }
@@ -57,6 +59,7 @@ class WorldSite {
 
         function setJson(jsn) {
             deactivateSite();
+            info.states = [];
             info.label = jsn['label'];
             MATH.vec3FromArray(info.pos, jsn['pos'])
             MATH.posToLowResPoint(info.pos, info.lowResPoint)
@@ -64,7 +67,19 @@ class WorldSite {
             registerLowFrequencySpatialCallback(onLowResSpatialUpdate)
         }
 
-        this.deactivate = deactivateSite;
+        /** Takes the buildings away; those that come back stand as built. */
+        function reset() {
+            deactivateSite();
+            info.states = [];
+        }
+
+        /** The same, if the physics has moved any part of them. */
+        function restore() {
+            if (info.states.some((state) => state && state.isDisturbed)) reset();
+        }
+
+        this.reset = reset;
+        this.restore = restore;
 
         jsonAsset(fileName, setJson)
 

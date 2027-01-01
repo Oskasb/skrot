@@ -1,5 +1,7 @@
 import {poolFetch} from "../../application/utils/PoolUtils.js";
 import {GameScenario, clearScenarios} from "./scenarios/GameScenario.js";
+import {restoreSites} from "./sites/SiteSystem.js";
+import {restoreForest} from "./woods/ForestPhysics.js";
 import {closeLandingSetup} from "../../application/ui/dom/DomLandingSetup.js";
 import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
 
@@ -39,6 +41,8 @@ class GameWorld {
             if (activeScenario !== null) {
                 activeScenario.call.close();
             }
+            restoreSites();
+            restoreForest();
             console.log("Load Scenario: ", fileName)
             activeScenario = new GameScenario(fileName, chosen);
         }

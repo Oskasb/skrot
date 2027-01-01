@@ -1,5 +1,6 @@
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {jsonAsset, loadBatchGeometry} from "../../../application/utils/AssetUtils.js";
+import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {bodyTransformToObj3d} from "../../../application/utils/PhysicsUtils.js";
 import {ENUMS} from "../../../application/ENUMS.js";
@@ -11,13 +12,9 @@ class BatchedShape {
         const obj3d = new Object3D();
         let assetBatchGeometry = null; // the one its instance is in
         let json = null;
-        let fileName = null;    // the document shown; null: in the pool
         const batchInstances = [];
-
-        // Shapes are pooled, and a document or batch can arrive after its shape was closed or reused for another one.
-        // So each is listened to once, and only what the shape shows now is acted on.
-        const documents = new Map(); // file name -> its latest data, null until it arrives
-        const batches = new Map();   // the same for batch geometries
+        const shapeDocument = new LatestAsset(jsonAsset, setJson);
+        const batch = new LatestAsset(loadBatchGeometry, showInstance);
 
         function removeInstances() {
             while (batchInstances.length) {
@@ -25,47 +22,29 @@ class BatchedShape {
             }
         }
 
-        function latest(known, name, load, onArrived) {
-            if (known.has(name)) {
-                if (known.get(name) !== null) onArrived();
-                return;
-            }
-            known.set(name, null);
-            load(name, (data) => {
-                known.set(name, data);
-                onArrived();
-            });
-        }
-
-        function showInstance(batchName) {
-            if (fileName === null || json === null || json.batch !== batchName) return;
+        function showInstance(batchGeometry) {
             removeInstances();
-            assetBatchGeometry = batches.get(batchName);
+            assetBatchGeometry = batchGeometry;
             const modelInstance = assetBatchGeometry.call.activateBatchInstance(json['model']);
             modelInstance.call.transformObj(obj3d);
             batchInstances.push(modelInstance);
         }
 
-        function showDocument(name) {
-            if (fileName !== name) return;
-            removeInstances();
-            json = documents.get(name);
-            const batchName = json.batch;
-            latest(batches, batchName, loadBatchGeometry, () => showInstance(batchName));
+        function setJson(jsn) {
+            json = jsn;
+            batch.open(json.batch);
         }
 
-        function init(fName, trxObj3d) {
-            fileName = fName;
-            json = null;
+        function init(fileName, trxObj3d) {
             obj3d.position.copy(trxObj3d.position);
             obj3d.quaternion.copy(trxObj3d.quaternion);
             obj3d.scale.copy(trxObj3d.scale)
-            latest(documents, fName, jsonAsset, () => showDocument(fName));
+            shapeDocument.open(fileName);
         }
 
         function closeShape() {
-            fileName = null;
-            json = null;
+            shapeDocument.close();
+            batch.close();
             removeInstances();
             poolReturn(batchedShape);
         }

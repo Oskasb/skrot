@@ -88,7 +88,7 @@ class PropModel {
 
 	/** The components of the version being edited: [{name, data: {pos, rot, scale}}]. */
 	get items() {
-		if (this.level > 0) return this.lods[this.level - 1].shapes.map((s) => ({ name: s.batched, data: s }));
+		if (this.level > 0) return (this.lods[this.level - 1].shapes || []).map((s) => ({ name: s.batched, data: s }));
 		return this.entries.map((e) => ({ name: e.doc.data.entry_id, data: e.doc.data }));
 	}
 
@@ -144,9 +144,9 @@ class PropModel {
 
 	// ------------------------------------------------------------------------------------------ simpler versions
 
-	/** Adds a version after the others. Returns its level. */
-	addLod(screenSize, shapes) {
-		this.data.lods = [...this.lods, { screen_size: screenSize, shapes }];
+	/** Adds a version after the others; content: its {shapes}, or of a tree {planes}. Returns its level. */
+	addLod(screenSize, content) {
+		this.data.lods = [...this.lods, { screen_size: screenSize, ...content }];
 		return this.lods.length;
 	}
 
