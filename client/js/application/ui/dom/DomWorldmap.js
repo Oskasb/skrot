@@ -9,6 +9,9 @@ import {evt} from "../../event/evt.js";
 import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig, uiTiming} from "../config/UiConfig.js";
+import {getGamePlayer} from "../../../Client.js";
+import {GpuWorldmap} from "./GpuMaps.js";
+import {mapsUseGpu} from "./MapRenderer.js";
 import {MAP_REFERENCE_SIZE, MapImageLayers, metresToPercent, stepZoom, worldZoomMin} from "./MapProjection.js";
 
 // Zoom range and steps, grid spacing and colours: the Map doc (ui_map, worldmap).
@@ -173,6 +176,9 @@ class DomWorldmap {
         let transition = null;
         let mapDiv = null;
         let mapImageDiv = null;
+        const mapCenter = new Vector3(); // follows the player until a click moves the map
+        let panned = false;
+        let gpuMap = null; // draws the images, the grid and the aircraft, when WebGPU is chosen (MapRenderer)
         let cursorDiv = null;
         let destinationDiv = null;
         let posDiv = null;
@@ -205,6 +211,8 @@ class DomWorldmap {
         }
 
         let remove = function() {
+            if (gpuMap) gpuMap.close();
+            gpuMap = null;
             htmlElement.closeHtmlElement()
         }
 
@@ -296,12 +304,13 @@ class DomWorldmap {
         let mapClick = function(e) {
             elemECoords(e);
             console.log("Map Click", ThreeAPI.tempVec3, e)
+            pointerVec3.copy(ThreeAPI.tempVec3); // a tap comes without a pointer move before it
             positionDiv(destinationDiv, pointerVec3, statusMap.zoom);
 
 
             tempVec.copy(pointerVec3);
             tempVec.multiplyScalar(1/statusMap.zoom)
-            tempVec.add(ThreeAPI.getCameraCursor().getLookAroundPoint())
+            tempVec.add(mapCenter)
             tempVec.y = ThreeAPI.terrainAt(tempVec);
             statusMap.dstX = tempVec.x;
             statusMap.dstY = tempVec.y;
@@ -316,15 +325,9 @@ class DomWorldmap {
                 transition.cancelSpatialTransition()
             }
 
-            function transitionUpdateCB(pos) {
-                ThreeAPI.getCameraCursor().getPos().copy(pos)
-            }
-
             transition = poolFetch('SpatialTransition')
-            let distance = MATH.distanceBetween(ThreeAPI.getCameraCursor().getLookAroundPoint(), tempVec)
-
-
-            transition.initSpatialTransition(ThreeAPI.getCameraCursor().getLookAroundPoint() , tempVec, 1, onArrive, MATH.curveSqrt(distance*0.4) + distance*0.1, transitionUpdateCB)
+            panned = true;
+            transition.initSpatialTransition(mapCenter, tempVec, 1, onArrive);
 
         }
 
@@ -336,7 +339,7 @@ class DomWorldmap {
         function positionDestinationPointer() {
             tempVec.copy(pointerVec3);
             tempVec.multiplyScalar(1/statusMap.zoom)
-            tempVec.add(ThreeAPI.getCameraCursor().getLookAroundPoint())
+            tempVec.add(mapCenter)
             statusMap.dstX = tempVec.x;
             statusMap.dstY = tempVec.y;
             statusMap.dstZ = tempVec.z;
@@ -400,10 +403,16 @@ class DomWorldmap {
 
             mapImageDiv = htmlElement.call.getChildElement('map_image')
             mapImages.reset();
+            if (gpuMap) gpuMap.close();
+            gpuMap = mapsUseGpu() ? new GpuWorldmap(mapImageDiv) : null;
             destinationDiv = htmlElement.call.getChildElement('destination')
             cursorDiv = htmlElement.call.getChildElement('cursor')
             posDiv = htmlElement.call.getChildElement('position')
             cameraDiv = htmlElement.call.getChildElement('camera')
+            if (gpuMap) { // it draws these itself
+                mapImageDiv.style.backgroundImage = 'none';
+                cameraDiv.style.display = posDiv.style.display = 'none';
+            }
 
             offsetXDiv = htmlElement.call.getChildElement('offset_x')
             offsetZDiv = htmlElement.call.getChildElement('offset_z')
@@ -437,7 +446,8 @@ class DomWorldmap {
         }
 
         let update = function() {
-            let cursorPos =  ThreeAPI.getCameraCursor().getLookAroundPoint();
+            if (!panned) mapCenter.copy(getGamePlayer().getPos());
+            let cursorPos = mapCenter;
             statusMap.posX = 'x:'+MATH.decimalify(cursorPos.x, 100);
             statusMap.posZ = 'z:'+MATH.decimalify(cursorPos.z, 100);
 
@@ -470,11 +480,15 @@ class DomWorldmap {
                 offsetXDiv.innerHTML = "x:"+MATH.numberToDigits(cursorPos.x, 0, 2);
                 offsetZDiv.innerHTML = "z:"+MATH.numberToDigits(cursorPos.z, 0, 2);
 
-                // One background layer per terrain of the loaded world, placed on the indicators' scale.
-                mapImages.update(mapImageDiv);
-                mapImages.place(mapImageDiv, zoom, cursorPos);
+                if (gpuMap) {
+                    gpuMap.update(cursorPos, zoom);
+                } else {
+                    // One background layer per terrain of the loaded world, placed on the indicators' scale.
+                    mapImages.update(mapImageDiv);
+                    mapImages.place(mapImageDiv, zoom, cursorPos);
 
-                updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, statusMap.offsetX, statusMap.offsetY, zoom)
+                    updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, statusMap.offsetX, statusMap.offsetY, zoom)
+                }
             //    setElementClass()
 
                 /*

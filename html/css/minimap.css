@@ -232,6 +232,37 @@ div.minimap {
     overflow: hidden;
 }
 
+/* Drawn with WebGPU: the canvas is the whole map and fades towards the rim itself. */
+div.minimap_gpu {
+    mask-image: none;
+    background: none;
+}
+
+/* Switches between the CSS and the WebGPU map. */
+div.anchor_map_renderer {
+    position: absolute;
+    bottom: 11em;
+    left: 2.4em;
+    width: 0;
+    height: 0;
+}
+
+div.button_map_renderer {
+    top: -1.6em;
+    left: -1.2em;
+    width: 3.2em;
+    height: 2.2em;
+    line-height: 2.2em;
+    font-size: 1.3em;
+    border: 0.08em solid #bebebe;
+    border-radius: 0.5em;
+    position: absolute;
+    background-color: rgba(20, 50, 62, 0.9);
+    box-shadow: 0 0 0 0.1em rgba(5, 0, 0, 0.5);
+    color: #e8fdff;
+    text-align: center;
+}
+
 div.minimap_combat {
     mask-image: radial-gradient(rgba(255, 255, 255, 0.9) 45%, rgba(255, 255, 255, 0.6) 70%, rgba(255, 255, 255, 0.9) 100%);
     border-radius: 6%;

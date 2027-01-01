@@ -52,6 +52,16 @@ const LOG_CHANNELS = {
 
 // ui_map (urn:skrot:config:ui:Map): minimap and world map zoom, indicators and colours (DomMinimap, DomWorldmap).
 const MAP = {
+    renderer:"css",                                 // how the maps are drawn until the player switches: css or webgpu
+    gpu:{                                           // the WebGPU maps (GpuMaps)
+        maxPixelRatio:2,
+        minimapFps:30,                              // most redraws of the minimap per second (a zoom has them all)
+        zoomSeconds:0.35,                           // a zoom step glides for about this long
+        tileFadeSeconds:0.2,
+        trail:{points:120, seconds:0.25, color:"rgba(90, 225, 255, 0.95)"},
+        gridColor:"rgba(225, 255, 255, 0.25)",
+        labelColor:"rgba(210, 255, 243, 0.9)"
+    },
     minimap:{
         zoom:{init:4, min:4, max:200, inFactor:1.3, outFactor:0.7},
         scaleTicks:{count:4, distance:600},         // scale marks at +-distance (m) on both axes

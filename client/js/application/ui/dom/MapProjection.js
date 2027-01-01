@@ -53,6 +53,21 @@ function tileFolder(imageUrl) {
     return imageUrl.replace(/\.png$/i, '') + '.tiles/';
 }
 
+/** The image layers of the loaded world for a tiled map view; an image without tiles is one tile. */
+function mapTileLayers() {
+    return getWorldMapLayers().map((layer) => {
+        const url = pngUrl(layer.map);
+        if (!url) return null;
+        const folder = layer.tiles ? tileFolder(url) : null;
+        return {
+            origin: layer.origin,
+            extent: layer.extent,
+            tiles: layer.tiles || { size: 512, levels: 1, width: 512, height: 512 },
+            urlOf: (level, tx, ty) => (folder ? `${folder}${level}_${tx}_${ty}.png` : url)
+        };
+    }).filter(Boolean);
+}
+
 function styleTile(div, url, left, top, width, height) {
     if (div.mapUrl !== url) {
         div.mapUrl = url;
@@ -161,4 +176,4 @@ class MapImageLayers {
     }
 }
 
-export { MAP_REFERENCE_SIZE, metresToPercent, stepZoom, worldMapBounds, worldZoomMin, MapImageLayers };
+export { MAP_REFERENCE_SIZE, metresToPercent, stepZoom, worldMapBounds, worldZoomMin, mapTileLayers, MapImageLayers };

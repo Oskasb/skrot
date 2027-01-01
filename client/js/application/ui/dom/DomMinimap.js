@@ -9,6 +9,8 @@ import {getGamePlayer} from "../../../Client.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig} from "../config/UiConfig.js";
+import {GpuMinimap} from "./GpuMaps.js";
+import {canDrawMaps, mapsUseGpu, toggleMapRenderer} from "./MapRenderer.js";
 import {MapImageLayers, metresToPercent, stepZoom} from "./MapProjection.js";
 
 // Zoom range and steps, indicator constants and colours: the Map doc (ui_map, minimap).
@@ -207,6 +209,16 @@ function updatePathTime(markTime, timeElapsed) {
     }
 }
 
+/** Takes the CSS map's images and indicators off the minimap. */
+function clearCssMap(mapDiv) {
+    while (pathIndicators.length) poolReturn(pathIndicators.pop().pos);
+    mapDiv.replaceChildren();
+    mapImages.reset();
+    playerIndicator = cameraIndicator = null;
+    lastScale = lastAspect = 0;
+    actorIndicators.length = tenMeterIndicators.length = 0;
+}
+
 class DomMinimap {
     constructor() {
         let htmlElement = new HtmlElement();
@@ -222,6 +234,28 @@ class DomMinimap {
         }
 
         let worldmap = null;
+        let gpuMap = null; // the WebGPU map, while that is how the map is drawn
+
+        // The map drawn the way that is chosen now (MapRenderer).
+        function applyMapRenderer() {
+            const mapDiv = htmlElement.call.getChildElement('minimap');
+            const button = htmlElement.call.getChildElement('map_renderer');
+            if (gpuMap) gpuMap.close();
+            gpuMap = null;
+            clearCssMap(mapDiv);
+            const useGpu = mapsUseGpu();
+            mapDiv.classList.toggle('minimap_gpu', useGpu);
+            if (useGpu) gpuMap = new GpuMinimap(mapDiv);
+            else populateTravelPath(mapDiv);
+            button.style.display = canDrawMaps() ? '' : 'none';
+            button.textContent = useGpu ? 'GPU' : 'CSS';
+            lastZoom = null; // lays the CSS map out again
+        }
+
+        function switchMapRenderer() {
+            toggleMapRenderer();
+            applyMapRenderer();
+        }
         let closeMapCb = function() {
             worldmap = null;
             htmlElement.showHtmlElement()
@@ -251,7 +285,8 @@ class DomMinimap {
             addClickFunction(mapDiv, openWorldMap)
             addClickFunction(zoomInDiv, zoomIn)
             addClickFunction(zoomOutDiv, zoomOut)
-            populateTravelPath(mapDiv);
+            addClickFunction(htmlElement.call.getChildElement('map_renderer'), switchMapRenderer)
+            applyMapRenderer();
         }
 
 
@@ -300,6 +335,11 @@ class DomMinimap {
             if (minimapDiv) {
 
                 htmlElement.call.applyTransformSettings(ENUMS.Settings.OFFSET_MINIMAP_X, ENUMS.Settings.OFFSET_MINIMAP_Y, ENUMS.Settings.SCALE_MINIMAP)
+
+                if (gpuMap) {
+                    if (!worldmap) gpuMap.update(ThreeAPI.getCameraCursor().getPos(), statusMap.zoom);
+                    return;
+                }
 
                 frameTravelDistance = MATH.distanceBetween(lastFramePos, centerPos);
 
@@ -351,6 +391,8 @@ class DomMinimap {
         /** Removes the map; the indicators go with its element. */
         this.close = function() {
             if (worldmap) worldmap.close();
+            if (gpuMap) gpuMap.close();
+            gpuMap = null;
             ThreeAPI.unregisterPrerenderCallback(update);
             htmlElement.closeHtmlElement();
             mapImages.reset();

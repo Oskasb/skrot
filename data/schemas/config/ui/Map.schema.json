@@ -50,6 +50,51 @@
         "id": {
           "$ref": "urn:skrot:shared:DataId"
         },
+        "renderer": {
+          "description": "How the maps are drawn until the player switches with the button on the minimap.",
+          "enum": ["css", "webgpu"]
+        },
+        "gpu": {
+          "description": "The maps drawn with WebGPU (GpuMaps).",
+          "type": "object",
+          "properties": {
+            "maxPixelRatio": {
+              "description": "Most canvas pixels per CSS pixel.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minimapFps": {
+              "description": "Most redraws of the minimap per second; during a zoom it is drawn every frame.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "zoomSeconds": {
+              "description": "About how long the map glides to a new zoom.",
+              "type": "number",
+              "minimum": 0
+            },
+            "tileFadeSeconds": {
+              "description": "How long a map image tile takes to fade in.",
+              "type": "number",
+              "minimum": 0
+            },
+            "trail": {
+              "description": "The line behind the aircraft: number of points, seconds of travel between them.",
+              "type": "object",
+              "properties": {
+                "points": {"type": "integer", "minimum": 1, "maximum": 400},
+                "seconds": {"type": "number", "exclusiveMinimum": 0},
+                "color": {"$ref": "#/$defs/color"}
+              },
+              "required": ["points", "seconds", "color"],
+              "additionalProperties": false
+            },
+            "gridColor": {"$ref": "#/$defs/color"},
+            "labelColor": {"$ref": "#/$defs/color"}
+          },
+          "required": ["maxPixelRatio", "minimapFps", "zoomSeconds", "tileFadeSeconds", "trail", "gridColor", "labelColor"],
+          "additionalProperties": false
+        },
         "minimap": {
           "type": "object",
           "properties": {
@@ -163,7 +208,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["id", "minimap", "worldmap"],
+      "required": ["id", "renderer", "gpu", "minimap", "worldmap"],
       "additionalProperties": false
     }
   },

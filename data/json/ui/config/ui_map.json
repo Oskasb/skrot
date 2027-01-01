@@ -6,6 +6,16 @@
   },
   "data": {
     "id": "ui_map",
+    "renderer": "css",
+    "gpu": {
+      "maxPixelRatio": 2,
+      "minimapFps": 30,
+      "zoomSeconds": 0.35,
+      "tileFadeSeconds": 0.2,
+      "trail": {"points": 120, "seconds": 0.25, "color": "rgba(90, 225, 255, 0.95)"},
+      "gridColor": "rgba(225, 255, 255, 0.25)",
+      "labelColor": "rgba(210, 255, 243, 0.9)"
+    },
     "minimap": {
       "zoom": {"init": 4, "min": 4, "max": 200, "inFactor": 1.3, "outFactor": 0.7},
       "scaleTicks": {"count": 4, "distance": 600},
