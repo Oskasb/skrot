@@ -43,7 +43,22 @@
       "proxy_panes_grey_2",
       "proxy_panes_grey_4",
       "proxy_panes_grey_8",
-      "proxy_panes_grey_12"
+      "proxy_panes_grey_12",
+      "proxy_far_block_alpha",
+      "proxy_far_bridge_160",
+      "proxy_far_city_highrise_x60y90z40",
+      "proxy_far_tower_alpha",
+      "proxy_far_compound_walls_500",
+      "proxy_far_compound_walls_corner",
+      "proxy_far_bridge_city",
+      "proxy_far_bridge_city_center",
+      "proxy_far_terminal_x60y7z40",
+      "proxy_far_city_apartments_x24y50z24",
+      "proxy_far_city_office_x84y77z56",
+      "proxy_far_city_stone_x60y21z40",
+      "proxy_far_city_stone_x60y35z40",
+      "proxy_far_city_tower_x72y112z48",
+      "proxy_far_flat_x60y14z40"
     ],
     "material": "material_props_opaque"
   }

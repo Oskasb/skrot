@@ -10,6 +10,19 @@
       "building_terminal_x60y7z40__structures_structure_base_x60y2z40",
       "building_terminal_x60y7z40__structures_structure_walls_x60y6z40_f0",
       "building_terminal_x60y7z40__structures_structure_terminal_roof_x60y6z40"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_terminal_x60y7z40",
+            "pos": [0, 4.952, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 17.903, 43.059]
+          }
+        ]
+      }
     ]
   }
 }

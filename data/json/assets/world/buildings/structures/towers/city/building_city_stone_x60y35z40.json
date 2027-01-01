@@ -53,6 +53,17 @@
             "scale": [60, 40, 40]
           }
         ]
+      },
+      {
+        "screen_size": 0.012,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_city_stone_x60y35z40",
+            "pos": [0, 16, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 40, 40]
+          }
+        ]
       }
     ]
   }

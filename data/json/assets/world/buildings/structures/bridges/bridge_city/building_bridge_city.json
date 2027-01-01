@@ -6,6 +6,19 @@
   },
   "data": {
     "id": "building_bridge_city",
-    "structures": ["building_bridge_city__structures_structure_base_bridge_20"]
+    "structures": ["building_bridge_city__structures_structure_base_bridge_20"],
+    "lods": [
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_bridge_city",
+            "pos": [49.5, -100, 0],
+            "rot": [0, 0, 0],
+            "scale": [125, 201, 34]
+          }
+        ]
+      }
+    ]
   }
 }

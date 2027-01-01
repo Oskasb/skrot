@@ -24,6 +24,17 @@
             "scale": [3, 12, 500]
           }
         ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_compound_walls_500",
+            "pos": [0, 5, 0],
+            "rot": [0, 0, 0],
+            "scale": [3, 12, 500]
+          }
+        ]
       }
     ]
   }

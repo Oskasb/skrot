@@ -112,6 +112,17 @@
             "scale": [25, 54, 25]
           }
         ]
+      },
+      {
+        "screen_size": 0.012,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_city_apartments_x24y50z24",
+            "pos": [0, 24.968, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 56.436, 28.438]
+          }
+        ]
       }
     ]
   }

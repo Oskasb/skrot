@@ -11,6 +11,19 @@
       "building_compound_walls_corner__structures_structure_compound_wall_100_2",
       "building_compound_walls_corner__structures_structure_compound_wall_corner",
       "building_compound_walls_corner__structures_structure_compound_wall_corner_2"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_compound_walls_corner",
+            "pos": [0, 4, 0],
+            "rot": [0, 0, 0],
+            "scale": [43, 10, 101]
+          }
+        ]
+      }
     ]
   }
 }

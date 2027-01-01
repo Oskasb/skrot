@@ -71,6 +71,17 @@
             "scale": [60, 63, 40]
           }
         ]
+      },
+      {
+        "screen_size": 0.012,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_city_office_x84y77z56",
+            "pos": [0, 37, 0],
+            "rot": [0, 0, 0],
+            "scale": [84, 82, 56]
+          }
+        ]
       }
     ]
   }

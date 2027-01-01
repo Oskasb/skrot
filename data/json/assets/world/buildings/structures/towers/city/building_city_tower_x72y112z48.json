@@ -106,6 +106,17 @@
             "scale": [45, 35, 30]
           }
         ]
+      },
+      {
+        "screen_size": 0.012,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_city_tower_x72y112z48",
+            "pos": [0, 72.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [72, 153, 48]
+          }
+        ]
       }
     ]
   }

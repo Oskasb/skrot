@@ -111,6 +111,17 @@
             "scale": [4.013, 74, 3.017]
           }
         ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_bridge_city_center",
+            "pos": [0.034, -1, 0],
+            "rot": [0, 0, 0],
+            "scale": [398.068, 122, 38.12]
+          }
+        ]
       }
     ]
   }

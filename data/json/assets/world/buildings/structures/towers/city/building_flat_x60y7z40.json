@@ -34,6 +34,17 @@
             "scale": [4, 5, 8]
           }
         ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_city_highrise_x60y90z40",
+            "pos": [0, 2, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 12, 40]
+          }
+        ]
       }
     ]
   }

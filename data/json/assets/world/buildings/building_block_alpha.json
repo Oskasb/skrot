@@ -104,6 +104,17 @@
             "scale": [25, 26, 25]
           }
         ]
+      },
+      {
+        "screen_size": 0.012,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_block_alpha",
+            "pos": [0, 11.968, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 30.436, 28.438]
+          }
+        ]
       }
     ]
   }

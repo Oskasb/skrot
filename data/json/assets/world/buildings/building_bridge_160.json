@@ -114,6 +114,17 @@
             "scale": [22, 1, 4]
           }
         ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_far_bridge_160",
+            "pos": [0, -18.338, 80],
+            "rot": [0, 0, 0],
+            "scale": [26, 53.324, 180]
+          }
+        ]
       }
     ]
   }

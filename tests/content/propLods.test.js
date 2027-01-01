@@ -2,6 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { distanceForScreenSize, lodLevelFor, screenSize } from '../../client/js/game/world/lod/PropLod.js';
 import { generateLod } from '../../tools/props/lodGenerate.js';
@@ -97,4 +98,15 @@ test('a pooled shape shows only what it was last asked for, whenever its documen
 	arrive('a'); // the document was edited
 	assert.deepEqual(models(), ['model of a']);
 	assert.equal(pool.length, 0);
+});
+
+test('every building ends in a single shape', () => {
+	const dir = new URL('../../data/json/assets/world/buildings/', import.meta.url);
+	const files = readdirSync(dir, { recursive: true }).filter((f) => /(^|[\\/])building_[^\\/]*\.json$/.test(f) && !f.includes('__'));
+	assert.ok(files.length > 10);
+	for (const file of files) {
+		const { id, lods } = JSON.parse(readFileSync(new URL(file.replace(/\\/g, '/'), dir), 'utf8')).data;
+		assert.equal(lods?.at(-1).shapes.length, 1, id);
+		assert.ok(lods.every((lod, i) => i === 0 || lod.screen_size < lods[i - 1].screen_size), `${id}: the finest first`);
+	}
 });
