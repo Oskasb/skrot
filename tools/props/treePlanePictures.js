@@ -10,7 +10,7 @@ import { fetchDoc, writeContent } from '../shared/contentClient.js';
 import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { placeSmallBranch, smallBranches } from '../../client/js/game/world/woods/SmallBranches.js';
 import { listProps } from './propModel.js';
-import { JOINT } from '../../client/js/game/world/woods/TrunkShape.js';
+import { componentPlaces, placeComponent } from '../../client/js/game/world/woods/ComponentPlaces.js';
 
 const DIRECTIONS = 8;
 const HEIGHTS = [5, 35, 65]; // degrees above the horizon
@@ -145,8 +145,9 @@ async function makeTreePictures(renderer, batch, combinations) {
 	const trees = [];
 	for (const [tree, trunk, branch] of combinations) {
 		const meshes = [new Mesh(await loadGeometry(trunk)), new Mesh(await loadGeometry(branch))];
-		meshes[1].position.y = JOINT;
-		for (const small of smallBranches(tree.id, tree.small_branches, [trunk, branch].map((name) => batch.trunks[name]))) {
+		const places = componentPlaces(tree.placement);
+		meshes.forEach((mesh, i) => placeComponent(mesh, places[i], 1));
+		for (const small of smallBranches(tree.id, tree.small_branches, [trunk, branch].map((name) => batch.trunks[name]), places)) {
 			const mesh = new Mesh(await loadGeometry(small.model));
 			placeSmallBranch(mesh, small, meshes[small.part], 1);
 			meshes.push(mesh);

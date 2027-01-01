@@ -51,11 +51,22 @@ class BatchedPlant {
 
                     let modelInstance = assetBatchGeometry.call.activateBatchInstance(modelName);
 
-                    modelInstance.call.transformObj(obj3d);
+                    modelInstance.call.transformObj(placed());
                     batchInstances.push(modelInstance);
 
                 }
 
+        }
+
+        /** Where its model is: on the plant's place, unless the document moves, turns or scales it there. */
+        function placed() {
+            const placement = json['placement'];
+            if (!placement) return obj3d;
+            MATH.obj3dFromConfig(tempObj, placement);
+            tempObj.position.multiply(obj3d.scale).applyQuaternion(obj3d.quaternion).add(obj3d.position);
+            tempObj.quaternion.premultiply(obj3d.quaternion);
+            tempObj.scale.multiply(obj3d.scale);
+            return tempObj;
         }
 
         function activateBatchGeometries(batchGeo) {

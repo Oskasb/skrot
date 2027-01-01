@@ -52,10 +52,10 @@
         "tree": "lod_tree_tiny",
         "trunk": "leafy_stump_1",
         "branch": "leafy_crown_1",
-        "middle": 0.806,
-        "radius": 1.081,
-        "metalness": 0.015,
-        "roughness": 0.741
+        "middle": 0.608,
+        "radius": 0.917,
+        "metalness": 0.032,
+        "roughness": 0.709
       }
     ]
   }

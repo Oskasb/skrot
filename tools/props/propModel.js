@@ -3,9 +3,10 @@
 //   building   world:Building {structures: [entry ids]}; entry world:BuildingStructure {entry_id: structure, pos, rot, scale}
 //   structure  world:Structure {shapes: [entry ids]};    entry world:StructureShape {entry_id: shape, pos, rot, scale}
 //   shape      world:BuildingShape {batched, physical}   (world:BatchedBuilding {batch, model}, physics:PhysicalShape)
-//   tree       world:Tree {size: [min, max], batch, trunks, branches, small_branches}; its components are the small
-//              branches, in tree sizes: arranged by a few numbers until one is changed by hand, then listed one by one
-//   plant      world:Plant {size: [min, max], batch, model}
+//   tree       world:Tree {size: [min, max], batch, trunks, branches, placement, small_branches}; its components, in tree
+//              sizes, are the trunk, the upper part ("branch") and then the small branches: arranged by a few numbers
+//              until one is changed by hand, then listed one by one
+//   plant      world:Plant {size: [min, max], batch, model, placement}; its component is its model, in plant sizes
 //
 // Buildings and structures can hold simpler versions of themselves (lods, client/js/game/world/lod/PropLod.js):
 // [{screen_size, shapes: [{batched, pos, rot, scale}]}]. The model edits one version at a time (level): 0 is the prop
@@ -17,6 +18,7 @@
 
 import { docPath, fetchDoc, listDocIds, loadIndex } from '../shared/contentClient.js';
 
+import { COMPONENTS, UNMOVED, componentPlaces } from '../../client/js/game/world/woods/ComponentPlaces.js';
 import { smallBranches, toPlaced } from '../../client/js/game/world/woods/SmallBranches.js';
 import { Euler, Quaternion, Vector3 } from 'three';
 
@@ -68,8 +70,14 @@ const UP = new Vector3(0, 1, 0);
 const NEW_BRANCH = { pos: [0, 0.8, 0], rot: [1, 0, 0], scale: [0.5, 0.5, 0.5] }; // in tree sizes
 const NEW_PATTERN = { count: 8, heights: [0.55, 1.2], sizes: [0.5, 0.3], tilts: [75, 20] };
 const SAME = 0.00015; // values closer than this were only rounded
+const SMALLEST = 0.02; // scale of a part of a tree or plant
+const MODEL_UNMOVED = { pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1] };
+const LABELS = ['Trunk', 'Upper part'];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
+const rounded = (values, digits = 4) => values.map((v) => +v.toFixed(digits));
+const quaternionOf = (rot) => new Quaternion().setFromEuler(new Euler(...rot));
+const isSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 class PropModel {
 	constructor(kind, id) {
@@ -97,9 +105,22 @@ class PropModel {
 
 	/** The components of the version being edited: [{name, data: {pos, rot, scale}}]. */
 	get items() {
-		if (this.kind === 'tree') return this.level > 0 ? [] : this.placed.map(({ model, pos, rot, size }) => ({ name: model, data: { pos, rot, scale: [size, size, size] } }));
+		if (this.kind === 'plant') return [{ name: this.data.model, data: this.data.placement || MODEL_UNMOVED }];
+		if (this.kind === 'tree') {
+			if (this.level > 0) return [];
+			const models = [this.choice.trunk, this.choice.branch];
+			return [
+				...this.places.map(({ pos, rot, scale }, i) => ({ name: `${LABELS[i]}: ${models[i]}`, data: { pos, rot, scale } })),
+				...this.placed.map(({ model, pos, rot, size }) => ({ name: model, data: { pos, rot, scale: [size, size, size] } })),
+			];
+		}
 		if (this.level > 0) return (this.lods[this.level - 1].shapes || []).map((s) => ({ name: s.batched, data: s }));
 		return this.entries.map((e) => ({ name: e.doc.data.entry_id, data: e.doc.data }));
+	}
+
+	/** How many of the items the prop always has: they can be moved, but not removed or copied. */
+	get fixedItems() {
+		return this.kind === 'tree' ? COMPONENTS.length : this.kind === 'plant' ? 1 : 0;
 	}
 
 	async load() {
@@ -177,15 +198,20 @@ class PropModel {
 		return this.batch.geometries.filter((name) => name.includes('_small_'));
 	}
 
+	/** Where the trunk and the upper part are (componentPlaces). */
+	get places() {
+		return componentPlaces(this.data.placement);
+	}
+
 	/** Where the small branches are on the trunk and branch chosen (choice), as smallBranches has them. */
 	get branches() {
-		return smallBranches(this.id, this.data.small_branches, [this.choice.trunk, this.choice.branch].map((name) => this.batch.trunks[name]));
+		return smallBranches(this.id, this.data.small_branches, [this.choice.trunk, this.choice.branch].map((name) => this.batch.trunks[name]), this.places);
 	}
 
 	/** The same as a list in the document. */
 	get placed() {
 		const spec = this.data.small_branches;
-		return (spec && spec.placed) || toPlaced(this.branches);
+		return (spec && spec.placed) || toPlaced(this.branches, this.places);
 	}
 
 	/** That list, from now on kept in the document. */
@@ -209,7 +235,7 @@ class PropModel {
 	addItem(name, transform = {}) {
 		if (this.kind === 'tree') {
 			const { pos, rot, scale } = { ...clone(NEW_BRANCH), ...transform };
-			return this.placeByHand().push({ model: name, pos, rot, size: scale[0] }) - 1;
+			return this.fixedItems + this.placeByHand().push({ model: name, pos, rot, size: scale[0] }) - 1;
 		}
 		if (this.level === 0) return this.addEntry(name, transform);
 		const { shapes } = this.lods[this.level - 1];
@@ -219,10 +245,11 @@ class PropModel {
 
 	duplicateItem(i) {
 		if (this.kind === 'tree') { // further around the stem
-			const { model, pos, rot, size } = this.placed[i];
+			const { model, part, pos, rot, size } = this.placed[i - this.fixedItems];
 			const turn = new Quaternion().setFromAxisAngle(UP, 0.7);
-			const { x, y, z } = new Euler().setFromQuaternion(new Quaternion().setFromEuler(new Euler(...rot)).premultiply(turn));
+			const { x, y, z } = new Euler().setFromQuaternion(quaternionOf(rot).premultiply(turn));
 			const at = this.addItem(model, { pos: [...pos], scale: [size] });
+			if (part !== undefined) this.placed[at - this.fixedItems].part = part;
 			this.setTransform(at, 'rot', [x, y, z]);
 			return at;
 		}
@@ -232,7 +259,7 @@ class PropModel {
 	}
 
 	removeItem(i) {
-		if (this.kind === 'tree') this.placeByHand().splice(i, 1);
+		if (this.kind === 'tree') this.placeByHand().splice(i - this.fixedItems, 1);
 		else if (this.level === 0) this.removeEntry(i);
 		else this.lods[this.level - 1].shapes.splice(i, 1);
 	}
@@ -282,17 +309,55 @@ class PropModel {
 	setTransform(i, key, value) {
 		const item = this.items[i];
 		if (!item) return;
-		const rounded = value.map((v) => Math.round(v * 10000) / 10000);
-		if (this.kind !== 'tree') {
-			item.data[key] = rounded;
+		const values = rounded(value);
+		if (this.kind !== 'tree' && this.kind !== 'plant') {
+			item.data[key] = values;
 			return;
 		}
 		const old = item.data[key];
-		const changed = rounded.reduce((most, v, n) => (Math.abs(v - old[n]) > Math.abs(rounded[most] - old[most]) ? n : most), 0);
-		if (Math.abs(rounded[changed] - old[changed]) < SAME) return;
-		const branch = this.placeByHand()[i];
-		if (key === 'scale') branch.size = Math.max(rounded[changed], 0.02); // the same in all directions
-		else branch[key] = rounded;
+		const changed = values.reduce((most, v, n) => (Math.abs(v - old[n]) > Math.abs(values[most] - old[most]) ? n : most), 0);
+		if (Math.abs(values[changed] - old[changed]) < SAME) return;
+		if (i < this.fixedItems) {
+			this.placeComponent(i, { ...clone(item.data), [key]: key === 'scale' ? values.map((v) => Math.max(v, SMALLEST)) : values });
+			return;
+		}
+		const branch = this.placeByHand()[i - this.fixedItems];
+		if (key === 'scale') branch.size = Math.max(values[changed], SMALLEST); // the same in all directions
+		else branch[key] = values;
+		if (key === 'pos') delete branch.part; // it grows on what is at its height
+	}
+
+	/** Moves a tree's trunk or upper part with the small branches on it, or a plant's model. place: {pos, rot, scale} */
+	placeComponent(i, place) {
+		const { data } = this;
+		if (this.kind === 'plant') {
+			if (isSame(place, MODEL_UNMOVED)) delete data.placement;
+			else data.placement = place;
+			return;
+		}
+		const before = this.places;
+		const { [COMPONENTS[i]]: _, ...others } = data.placement || {};
+		const placement = isSame(place, UNMOVED[COMPONENTS[i]]) ? others : { ...others, [COMPONENTS[i]]: place };
+		if (Object.keys(placement).length) data.placement = placement;
+		else delete data.placement;
+		if (data.small_branches && data.small_branches.placed) this.carryBranches(i, before);
+	}
+
+	/** Small branches placed by hand stay where they are on a part that was moved: before, the places until then. */
+	carryBranches(i, before) {
+		const was = before[i], now = this.places[i];
+		const back = was.quaternion.clone().invert();
+		const stretch = new Vector3(...now.scale).divide(new Vector3(...was.scale));
+		for (const branch of this.data.small_branches.placed) {
+			branch.part ??= branch.pos[1] < before[1].pos[1] ? 0 : 1;
+			if (branch.part !== i) continue;
+			const pos = new Vector3(...branch.pos).sub(new Vector3(...was.pos)).applyQuaternion(back).multiply(stretch);
+			const turned = quaternionOf(branch.rot).premultiply(back).premultiply(now.quaternion);
+			const { x, y, z } = new Euler().setFromQuaternion(turned);
+			// Finer than what is typed: a drag moves them many times.
+			branch.pos = rounded(pos.applyQuaternion(now.quaternion).add(new Vector3(...now.pos)).toArray(), 6);
+			branch.rot = rounded([x, y, z], 6);
+		}
 	}
 }
 

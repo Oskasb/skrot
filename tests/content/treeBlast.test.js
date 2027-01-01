@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {trunkShape} from '../../client/js/game/world/woods/TrunkShape.js';
+import {JOINT, trunkShape} from '../../client/js/game/world/woods/TrunkShape.js';
 import {blastAt, blastOnTrunk} from '../../client/js/game/world/woods/TrunkBlast.js';
 
 const assets = fileURLToPath(new URL('../../data/json/assets/', import.meta.url));
@@ -28,7 +28,7 @@ test('a blast pushes a trunk away from it, and below its middle when it goes off
 
 test('whatever explodes has a blast, and it fells a trunk beside it but none at its radius', () => {
     const {trunks, wood} = read('models/batches/batch_trees_leafy.json');
-    const shape = trunkShape(trunks['leafy_trunk_1'], 30, true);
+    const shape = trunkShape(trunks['leafy_trunk_1'], 30, JOINT);
     const strength = Math.PI * shape.radius ** 2 * wood.strength;
     const felled = (blast, gap) => blastOnTrunk(blast, {x: shape.radius + gap, y: 0, z: 0}, shape,
         {x: 0, y: shape.center[1], z: 0}, UP, {}, {}) >= strength;

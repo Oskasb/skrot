@@ -12,11 +12,26 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "size": {"type": "array", "items": {"type": "number"}},
         "batch": {"type": "string", "$refSchema": "urn:skrot:models:ModelBatch"},
-        "model": {"type": "string"}
+        "model": {"type": "string"},
+        "placement": {
+          "description": "Where its model is, in plant sizes from where it grows; rot is XYZ, rad. Without it: unmoved. Edited in the props tool.",
+          "type": "object",
+          "properties": {
+            "pos": {"$ref": "#/$defs/vector"},
+            "rot": {"$ref": "#/$defs/vector"},
+            "scale": {"$ref": "#/$defs/scale"}
+          },
+          "required": ["pos", "rot", "scale"],
+          "additionalProperties": false
+        }
       },
       "required": ["id", "size", "batch", "model"],
       "additionalProperties": false
     }
+  },
+  "$defs": {
+    "vector": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "scale": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3}
   },
   "required": ["_meta", "data"],
   "additionalProperties": false

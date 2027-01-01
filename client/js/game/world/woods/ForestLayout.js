@@ -8,6 +8,7 @@ import {isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {positionBoxAtIndexPos} from "../../../application/utils/GridUtils.js";
 import {MATH} from "../../../application/MATH.js";
+import {componentPlaces} from "./ComponentPlaces.js";
 import {smallBranches} from "./SmallBranches.js";
 import {addComponents, allParts} from "./TreeParts.js";
 
@@ -209,7 +210,7 @@ function resolveTree(tree) {
     tree.size = MATH.sillyRandomBetween(json.size[0], json.size[1], tree.seed);
     tree.batch = json.batch;
     addComponents(tree, MATH.getSillyRandomArrayEntry(json['trunks'], tree.seed + 1),
-        MATH.getSillyRandomArrayEntry(json['branches'], tree.seed + 2));
+        MATH.getSillyRandomArrayEntry(json['branches'], tree.seed + 2), componentPlaces(json['placement']));
     return true;
 }
 
@@ -220,7 +221,7 @@ function treeBranches(tree) {
         const batch = forestDoc(tree.batch);
         if (!batch) return null;
         const stems = tree.parts.map((part) => batch['trunks'][part.geometry]);
-        branchesOf.set(key, smallBranches(tree.file, forestDoc(tree.file)['small_branches'], stems));
+        branchesOf.set(key, smallBranches(tree.file, forestDoc(tree.file)['small_branches'], stems, tree.places));
     }
     return branchesOf.get(key);
 }

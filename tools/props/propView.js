@@ -4,7 +4,7 @@
 // Building / structure shapes are placed as the client does (entry transforms composed with MATH.obj3dFromConfig and
 // inheritAsParent; a shape is a box whose composed scale is its size). A shape with a physical document gets a box body
 // (bodyForObj3dByParams, as StructureShape does): size = physical scale x shape scale, mass = physical mass x volume
-// (0 = static). A simpler version (LOD) is drawn only, without bodies. Trees (trunk + branch at +size / 2, or as a LOD
+// (0 = static). A simpler version (LOD) is drawn only, without bodies. Trees (trunk + branch, or as a LOD
 // a plane with their picture) have the game's own bodies (TreeBodies), which break and fall. Plants (one model) are
 // visual only.
 
@@ -15,6 +15,7 @@ import { MATH } from '../../client/js/application/MATH.js';
 import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometries.js';
 import { bodyForObj3dByParams, bodyTransformToObj3d } from '../../client/js/application/utils/PhysicsUtils.js';
 import { lodLevelFor, screenSize } from '../../client/js/game/world/lod/PropLod.js';
+import { jointOnTrunk, placeComponent } from '../../client/js/game/world/woods/ComponentPlaces.js';
 import { placeSmallBranch } from '../../client/js/game/world/woods/SmallBranches.js';
 import { trunkShape } from '../../client/js/game/world/woods/TrunkShape.js';
 import { addComponents, addSmallBranches, placeBranchPart } from '../../client/js/game/world/woods/TreeParts.js';
@@ -43,6 +44,13 @@ function fromConfig(cfg) {
 	const o = new Object3D();
 	MATH.obj3dFromConfig(o, cfg);
 	return o;
+}
+
+/** As the game's BatchedPlant does, for a plant at the origin. */
+function placePlant(o, model, size) {
+	MATH.obj3dFromConfig(o, model.items[0].data);
+	o.position.multiplyScalar(size);
+	o.scale.multiplyScalar(size);
 }
 
 const EDGES = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -96,30 +104,39 @@ class PropView {
 			const d = model.data;
 			const size = options.size ?? (d.size[0] + d.size[1]) / 2;
 			const trunk = options.trunk ?? d.trunks[0], branch = options.branch ?? d.branches[0];
-			const base = new Object3D(); base.scale.set(size, size, size);
-			const top = base.clone(); top.position.y += size * 0.5;
+			const whole = new Object3D(); whole.scale.set(size, size, size);
+			const places = model.places;
+			const [base, top] = places.map((place) => {
+				const o = new Object3D();
+				placeComponent(o, place, size);
+				return o;
+			});
 			const { trunks } = model.batch;
-			this.tree = { model, trunk, branch, size, look: treeLook(d.id, trunk, branch), small: model.branches, wood: null };
+			this.size = size;
+			this.tree = { model, trunk, branch, size, places, look: treeLook(d.id, trunk, branch), small: model.branches, wood: null };
 			if (model.lods.length && docPath(model.lods[0].planes)) await planesOf(model.lods[0]).ready;
 			const level = options.levels ? options.levels.whole : 0;
 			const planes = level > 0 && planesOf(model.lods[level - 1]);
 			const extent = planes ? planes.call.extentOf(treeLook(d.id, trunk, branch), size) : 0;
-			if (extent > 0) parts.push({ entry: -1, kind: 'plane', name: 'plane', planes, authored: base.clone(), live: base.clone() });
+			if (extent > 0) parts.push({ entry: -1, kind: 'plane', name: 'plane', planes, authored: whole, live: whole.clone() });
 			if (level === 0 || options.compare) {
 				if (level > 0) for (const o of [base, top]) o.position.x -= extent * 0.9;
-				parts.push({ entry: -1, kind: 'trunk', name: trunk, trunk: trunks[trunk], lower: true, batch: d.batch, model: trunk, authored: base, live: base.clone() });
-				parts.push({ entry: -1, kind: 'branch', name: branch, trunk: trunks[branch], batch: d.batch, model: branch, authored: top, live: top.clone() });
+				parts.push({ entry: level === 0 ? 0 : -1, kind: 'trunk', name: trunk, trunk: trunks[trunk], lower: true, batch: d.batch, model: trunk, authored: base, live: base.clone() });
+				parts.push({ entry: level === 0 ? 1 : -1, kind: 'branch', name: branch, trunk: trunks[branch], batch: d.batch, model: branch, authored: top, live: top.clone() });
 				this.tree.small.forEach((small, i) => {
 					const o = new Object3D();
 					placeSmallBranch(o, small, small.part ? top : base, size);
-					parts.push({ entry: level === 0 ? i : -1, kind: 'branch', small: i, name: small.model, trunk: trunks[small.model], batch: d.batch, model: small.model, authored: o, live: o.clone() });
+					parts.push({ entry: level === 0 ? model.fixedItems + i : -1, kind: 'branch', small: i, name: small.model, trunk: trunks[small.model], batch: d.batch, model: small.model, authored: o, live: o.clone() });
 				});
 			}
 		} else if (model.kind === 'plant') {
 			const d = model.data;
 			const size = options.size ?? (d.size[0] + d.size[1]) / 2;
-			const o = new Object3D(); o.scale.set(size, size, size);
-			parts.push({ entry: -1, kind: 'plant', name: d.model, batch: d.batch, model: d.model, authored: o, live: o.clone() });
+			const o = new Object3D();
+			this.size = size;
+			this.plant = model;
+			placePlant(o, model, size);
+			parts.push({ entry: 0, kind: 'plant', name: d.model, batch: d.batch, model: d.model, authored: o, live: o.clone() });
 		}
 		if (gen !== this.generation) return false;
 		this.parts = parts.filter(Boolean);
@@ -297,17 +314,26 @@ class PropView {
 	relayout() {
 		if (this.tree && this.isTree) {
 			this.tree.small = this.tree.model.branches;
+			this.tree.places = this.tree.model.places;
 			const [base, top] = this.parts.map((p) => p.authored);
-			for (const p of this.parts) {
-				if (p.small === undefined) continue;
-				const small = this.tree.small[p.small];
-				placeSmallBranch(p.authored, small, small.part ? top : base, this.tree.size);
+			for (const p of this.parts) { // the trunk and the upper part first
+				if (p.small === undefined) {
+					placeComponent(p.authored, this.tree.places[p.lower ? 0 : 1], this.tree.size);
+				} else {
+					const small = this.tree.small[p.small];
+					placeSmallBranch(p.authored, small, small.part ? top : base, this.tree.size);
+				}
 				p.live.copy(p.authored);
 				if (p.instance) p.instance.call.transformObj(p.live);
 			}
 			return;
 		}
 		for (const p of this.parts) {
+			if (p.kind === 'plant') {
+				placePlant(p.authored, this.plant, this.size);
+				p.live.copy(p.authored);
+				if (p.instance) p.instance.call.transformObj(p.live);
+			}
 			if (p.kind !== 'shape') continue;
 			const entry = p.own;
 			const local = fromConfig(p.structureEntry ? p.shapeLocal : entry);
@@ -366,9 +392,9 @@ class PropView {
 
 	/** The tree as the game's physics has it, on the ground slab. */
 	createTree() {
-		const { model, trunk, branch, size, small } = this.tree;
+		const { model, trunk, branch, size, small, places } = this.tree;
 		const wood = { file: model.id, position: new Vector3(), quaternion: new Quaternion(), size, ground: 0, view: null };
-		addComponents(wood, trunk, branch);
+		addComponents(wood, trunk, branch, places);
 		addSmallBranches(wood, small);
 		startTreeBodies();
 		makeTreeBodies(wood, model.batch);
@@ -461,7 +487,7 @@ class PropView {
 
 	/** The physics primitive of a tree's part where it is drawn: {from, to: the ends of its axis, radius, axis}. */
 	capsuleOf(p) {
-		const { center, axis, length, radius } = trunkShape(p.trunk, p.live.scale.x, !!p.lower);
+		const { center, axis, length, radius } = trunkShape(p.trunk, p.live.scale.toArray(), p.lower ? jointOnTrunk(this.tree.places) : Infinity);
 		const along = new Vector3(...axis).applyQuaternion(p.live.quaternion);
 		const middle = new Vector3(...center).applyQuaternion(p.live.quaternion).add(p.live.position);
 		return {

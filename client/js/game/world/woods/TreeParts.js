@@ -1,16 +1,16 @@
-// The parts of one tree: its two components (the trunk from the ground, and what goes on from JOINT up) and its small
+// The parts of one tree: its two components (the trunk, and what goes on further up) and its small
 // branches. Each knows where it is drawn and whether it has broken off. Shared by the forest and the props tool.
 
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {Quaternion} from "../../../../../libs/three/math/Quaternion.js";
-import {JOINT} from "./TrunkShape.js";
+import {componentPlaces, placeComponent} from "./ComponentPlaces.js";
 import {placeSmallBranch} from "./SmallBranches.js";
 
-function createPart(tree, geometry, size) {
+function createPart(tree, geometry) {
     return {
         tree: tree,
         geometry: geometry,         // its model in the tree's batch
-        size: size,                 // m: the scale it is drawn at
+        scale: new Vector3(1, 1, 1), // m: that it is drawn at
         position: new Vector3(),    // of its drawn origin ...
         quaternion: new Quaternion(), // ... a small branch's own only once it broke off: until then it is on its component
         broken: false,
@@ -21,16 +21,18 @@ function createPart(tree, geometry, size) {
     };
 }
 
-/** Gives a tree of a size its two components, where they grow. tree: { position, quaternion, size } */
-function addComponents(tree, trunk, branch) {
-    tree.parts = [createPart(tree, trunk, tree.size), createPart(tree, branch, tree.size)];
+/** Gives a tree of a size its two components, where they grow (componentPlaces). tree: { position, quaternion, size } */
+function addComponents(tree, trunk, branch, places = componentPlaces()) {
+    tree.places = places;
+    tree.parts = [createPart(tree, trunk), createPart(tree, branch)];
     standTree(tree);
 }
 
 /** Gives it its small branches (smallBranches): needed once they can break off. */
 function addSmallBranches(tree, branches) {
     tree.small = branches.map((branch) => {
-        const part = createPart(tree, branch.model, tree.size * branch.size);
+        const part = createPart(tree, branch.model);
+        part.scale.setScalar(tree.size * branch.size);
         part.branch = branch;
         part.on = tree.parts[branch.part];
         return part;
@@ -40,9 +42,9 @@ function addSmallBranches(tree, branches) {
 /** Puts everything back where it grew. */
 function standTree(tree) {
     tree.parts.forEach((part, i) => {
-        part.position.copy(tree.position);
-        part.position.y += i * tree.size * JOINT;
-        part.quaternion.copy(tree.quaternion);
+        placeComponent(part, tree.places[i], tree.size);
+        part.position.applyQuaternion(tree.quaternion).add(tree.position);
+        part.quaternion.premultiply(tree.quaternion);
     });
     for (const part of allParts(tree)) {
         part.broken = false;
@@ -64,7 +66,7 @@ function placeBranchPart(object, part) {
     if (!part.broken) return placeSmallBranch(object, part.branch, part.on, part.tree.size);
     object.position.copy(part.position);
     object.quaternion.copy(part.quaternion);
-    object.scale.setScalar(part.size);
+    object.scale.copy(part.scale);
 }
 
 export {addComponents, addSmallBranches, standTree, allParts, isBroken, placeBranchPart};

@@ -19,7 +19,7 @@ test('a lower trunk ends where the upper one starts', () => {
     for (const tree of trees) {
         const {trunks} = read(`models/batches/${tree.batch}.json`);
         for (const name of tree.trunks) {
-            const shape = trunkShape(trunks[name], tree.size[1], true);
+            const shape = trunkShape(trunks[name], tree.size[1], JOINT);
             const top = shape.center[1] + shape.axis[1] * shape.length / 2;
             assert.ok(top <= JOINT * tree.size[1] + 1e-6, `${tree.id}: ${name} reaches ${top}`);
             assert.ok(trunkVolume(shape) > 0);
@@ -28,7 +28,7 @@ test('a lower trunk ends where the upper one starts', () => {
 });
 
 test('a capsule is never shorter than its round ends', () => {
-    const shape = trunkShape({shape: 'capsule', radius: 1, from: [0, 0, 0], to: [0, 1, 0]}, 10, false);
+    const shape = trunkShape({shape: 'capsule', radius: 1, from: [0, 0, 0], to: [0, 1, 0]}, 10);
     assert.ok(shape.length > 2 * shape.radius);
     assert.deepEqual(shape.axis, [0, 1, 0]);
 });

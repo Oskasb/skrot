@@ -14,6 +14,16 @@
         "batch": {"type": "string", "$refSchema": "urn:skrot:models:ModelBatch"},
         "trunks": {"type": "array", "items": {"type": "string"}},
         "branches": {"type": "array", "items": {"type": "string"}},
+        "placement": {
+          "description": "Where its trunk and the upper part (\"branch\") on it are (client/js/game/world/woods/ComponentPlaces.js). Without one: the trunk at the foot, the upper part at 0.5. Edited in the props tool; make new pictures of the trees there after a change.",
+          "type": "object",
+          "properties": {
+            "trunk": {"$ref": "#/$defs/place"},
+            "branch": {"$ref": "#/$defs/place"}
+          },
+          "minProperties": 1,
+          "additionalProperties": false
+        },
         "small_branches": {
           "description": "Many small branches around its stem, in the places SmallBranches.js gives them, or where \"placed\" has them. Each pair of numbers is for the lowest and the highest one. Edited in the props tool. Each falls as the primitive that its model has in the batch's \"trunks\". After a change, make new pictures of the trees in the props tool.",
           "type": "object",
@@ -31,6 +41,7 @@
                 "type": "object",
                 "properties": {
                   "model": {"type": "string"},
+                  "part": {"description": "What it grows on: 0 the trunk, 1 the upper part. Without it, its height decides.", "enum": [0, 1]},
                   "pos": {"description": "Where it starts, from the tree's foot, in tree sizes.", "$ref": "#/$defs/vector"},
                   "rot": {"description": "XYZ, rad. Unturned it points up.", "$ref": "#/$defs/vector"},
                   "size": {"description": "Its length in tree sizes.", "type": "number", "exclusiveMinimum": 0}
@@ -70,7 +81,17 @@
   },
   "$defs": {
     "range": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
-    "vector": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+    "vector": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "place": {
+      "type": "object",
+      "properties": {
+        "pos": {"description": "From the tree's foot, in tree sizes.", "$ref": "#/$defs/vector"},
+        "rot": {"description": "XYZ, rad.", "$ref": "#/$defs/vector"},
+        "scale": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3}
+      },
+      "required": ["pos", "rot", "scale"],
+      "additionalProperties": false
+    }
   },
   "required": ["_meta", "data"],
   "additionalProperties": false

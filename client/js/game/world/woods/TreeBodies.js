@@ -10,6 +10,7 @@ import {getBodyAngularVelocity, getBodyPointer, getBodyVelocity, registerBodyAct
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {trunkShape, trunkVolume} from "./TrunkShape.js";
+import {jointOnTrunk} from "./ComponentPlaces.js";
 import {blastOnTrunk} from "./TrunkBlast.js";
 import {allParts, placeBranchPart} from "./TreeParts.js";
 
@@ -57,7 +58,7 @@ function shapePart(part, batch) {
     const trunk = batch['trunks'][part.geometry];
     if (!trunk) return false;
     part.wood = Object.assign({}, WOOD, batch['wood']);
-    part.shape = trunkShape(trunk, part.size, part === part.tree.parts[0]);
+    part.shape = trunkShape(trunk, part.scale.toArray(), part === part.tree.parts[0] ? jointOnTrunk(part.tree.places) : Infinity);
     part.tilt = new Quaternion().setFromUnitVectors(UP, axis.fromArray(part.shape.axis));
     part.mass = trunkVolume(part.shape) * part.wood.density;
     part.strength = trunk.rooted ? Infinity : Math.PI * part.shape.radius ** 2 * part.wood.strength;

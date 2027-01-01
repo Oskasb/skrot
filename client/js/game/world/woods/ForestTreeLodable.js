@@ -95,7 +95,7 @@ class ForestTreeLodable {
                 if (i < parts.length) {
                     tempObj.position.copy(parts[i].position);
                     tempObj.quaternion.copy(parts[i].quaternion);
-                    tempObj.scale.setScalar(tree.size);
+                    tempObj.scale.copy(parts[i].scale);
                 } else if (tree.small) {
                     placeBranchPart(tempObj, tree.small[i - parts.length]);
                 } else {
