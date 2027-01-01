@@ -17,15 +17,11 @@ import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
-import { initPools } from '../../client/js/startup/GamePools.js';
+import { startEngine } from '../../client/js/startup/Engine.js';
 import { poolFetch } from '../../client/js/application/utils/PoolUtils.js';
-import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
-import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
+import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { ThreeShadows } from '../../client/js/3d/three/fx/ThreeShadows.js';
-import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
-import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
-import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
-import { bodyTransformToObj3d, getBodyVelocity, setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
+import { bodyTransformToObj3d, getBodyVelocity } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
 import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
@@ -704,36 +700,27 @@ loadSettings();
 buildSidebar();
 const listed = buildVehicleList().catch((e) => setLoadState(`Could not list the vehicles: ${e.message}`));
 
-evt.setEventKeys(ENUMS.Event);
-initPools();
-window.GameScreen = new GameScreen();
-window.GameScreen.registerAppContainer(document.body);
-window.ThreeAPI = new ThreeAPI();
-setRefDiv(document.body);
-
-window.AMMO = new Ammo();
-window.AmmoAPI = new AmmoAPI(() => {
-	physicsWorld = window.AmmoAPI.initPhysics();
-	setPhysicalWorld(physicsWorld);
-	window.AMMO.then((lib) => {
+startEngine({
+	setState: setLoadState,
+	onPhysics(world, lib) {
+		physicsWorld = world;
 		AmmoLib = lib;
 		btTransform = new lib.btTransform();
 		btVec = new lib.btVector3(0, 0, 0);
 		btQuat = new lib.btQuaternion(0, 0, 0, 1);
 		window.AmmoAPI.registerPhysicsStepCallback(stateStep);
-		setLoadState('Loading content index…');
-		initPipelineAPI(() => loadEditIndex('data/json/index.json', async () => {
-			await listed;
-			initScene();
-			startLoop();
-			setLoadState('Loading sky and ocean…');
-			window.ThreeAPI.initEnvironment(store, () => {
-				buildEnvironments();
-				loadVehicle();
-			});
-			new ThreeShadows(store);
-		}));
-	});
+	},
+	async onReady() {
+		await listed;
+		initScene();
+		startLoop();
+		setLoadState('Loading sky and ocean…');
+		window.ThreeAPI.initEnvironment(store, () => {
+			buildEnvironments();
+			loadVehicle();
+		});
+		new ThreeShadows(store);
+	},
 });
 
 // For the browser console and automated checks.

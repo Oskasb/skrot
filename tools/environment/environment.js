@@ -11,16 +11,11 @@ import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
 import { mergeInto } from '../../client/js/application/utils/ObjectUtils.js';
-import { initPools } from '../../client/js/startup/GamePools.js';
-import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
-import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
+import { startEngine } from '../../client/js/startup/Engine.js';
+import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { skyConfig } from '../../client/js/3d/three/ThreeEnvironment.js';
 import { DEFAULT_DOC } from '../../client/js/3d/three/environment/EnvironmentClouds.js';
 import { ThreeShadows } from '../../client/js/3d/three/fx/ThreeShadows.js';
-import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
-import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
-import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
-import { setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
@@ -378,18 +373,9 @@ window.addEventListener('beforeunload', (e) => {
 	e.returnValue = '';
 });
 
-evt.setEventKeys(ENUMS.Event);
-initPools();
-window.GameScreen = new GameScreen();
-window.GameScreen.registerAppContainer(document.body);
-window.ThreeAPI = new ThreeAPI();
-setRefDiv(document.body);
-
-window.AMMO = new Ammo();
-window.AmmoAPI = new AmmoAPI(() => {
-	setPhysicalWorld(window.AmmoAPI.initPhysics());
-	setLoadState('Loading content index…');
-	initPipelineAPI(() => loadEditIndex('data/json/index.json', () => {
+startEngine({
+	setState: setLoadState,
+	onReady() {
 		initScene();
 		startLoop();
 		setLoadState('Loading environments…');
@@ -410,5 +396,5 @@ window.AmmoAPI = new AmmoAPI(() => {
 			});
 		});
 		new ThreeShadows(store);
-	}));
+	},
 });

@@ -7,13 +7,8 @@
 import { Timer } from 'three';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
-import { initPools } from '../../client/js/startup/GamePools.js';
-import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
-import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
-import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
-import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
-import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
-import { setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
+import { startEngine } from '../../client/js/startup/Engine.js';
+import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
 import { fetchDoc } from '../shared/contentClient.js';
@@ -138,17 +133,9 @@ async function loadTerrain() {
 
 document.body.classList.toggle('embedded', embedded);
 makeButton.addEventListener('click', makeMap);
-evt.setEventKeys(ENUMS.Event);
-initPools();
-window.GameScreen = new GameScreen();
-window.GameScreen.registerAppContainer(document.body);
-window.ThreeAPI = new ThreeAPI();
-setRefDiv(document.body);
-window.AMMO = new Ammo();
-window.AmmoAPI = new AmmoAPI(() => {
-	setPhysicalWorld(window.AmmoAPI.initPhysics());
-	tell('progress', 'Loading the world…');
-	initPipelineAPI(() => loadEditIndex('data/json/index.json', () => {
+startEngine({
+	setState: (text) => tell('progress', text),
+	onReady() {
 		store = window.ThreeAPI.initThreeScene(document.getElementById('viewport'), 1, false);
 		startLoop();
 		window.ThreeAPI.initEnvironment(store, () => {
@@ -164,5 +151,5 @@ window.AmmoAPI = new AmmoAPI(() => {
 				if (params.get('run')) makeMap();
 			}), (error) => tell('error', error.message));
 		});
-	}));
+	},
 });

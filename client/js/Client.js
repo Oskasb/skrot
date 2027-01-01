@@ -5,7 +5,7 @@ import {
     Timer
 } from "../../libs/three/Three.Core.js";
 import {getFrame, loadEditIndex} from "./application/utils/DataUtils.js";
-import {initPools} from "./startup/GamePools.js";
+import {INDEX_URL} from "./startup/Engine.js";
 import {ENUMS} from "./application/ENUMS.js";
 import {updateKeyboardFrame} from "./application/ui/input/KeyboardState.js";
 import {MATH} from "./application/MATH.js";
@@ -236,8 +236,6 @@ let loadDiv;
 
 class Client{
     constructor() {
-        evt.setEventKeys(ENUMS.Event)
-        initPools()
         loadTick()
         setLoadStorage(loadTotals);
         window.loadReport = loadReport; // console: what loaded when, and what the application waits for
@@ -246,7 +244,7 @@ class Client{
     }
 
     loadDataIndex(loadCB) {
-        startScope.run(() => loadEditIndex("data/json/index.json", loadCB))
+        startScope.run(() => loadEditIndex(INDEX_URL, loadCB))
     }
 
     initClient() {

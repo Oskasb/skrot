@@ -9,13 +9,10 @@
 //   labels  {slot: text}: the template's [data-label] elements (title, ...) and button_<i> of a button row.
 
 import { Object3D } from 'three';
-import { ENUMS } from '../../client/js/application/ENUMS.js';
-import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
-import { initPools } from '../../client/js/startup/GamePools.js';
-import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
-import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
-import { WIDGET_ANCHORS, applyWidgetLayout, applyWidgetStyles, clearWidgetLayout, setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
+import { createEngine, loadContentIndex } from '../../client/js/startup/Engine.js';
+import { getFrame } from '../../client/js/application/utils/DataUtils.js';
+import { WIDGET_ANCHORS, applyWidgetLayout, applyWidgetStyles, clearWidgetLayout } from '../../client/js/application/ui/dom/DomUtils.js';
 import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { PieceInput } from '../../client/js/game/controls/PieceInput.js';
 import { selectCalls } from '../../client/js/game/player/Selections.js';
@@ -495,14 +492,10 @@ function failed(what) {
 	};
 }
 
-evt.setEventKeys(ENUMS.Event);
-initPools();
-window.GameScreen = new GameScreen();
-window.GameScreen.registerAppContainer(document.body);
-setRefDiv(document.body);
+createEngine({ renderer: false });
 
 setLoadState('Loading content index…');
-initPipelineAPI(() => loadEditIndex('data/json/index.json', async () => {
+loadContentIndex(async () => {
 	try {
 		const rules = await loadGameWidgetCss();
 		const pieces = await listPieces();
@@ -517,7 +510,7 @@ initPipelineAPI(() => loadEditIndex('data/json/index.json', async () => {
 	} catch (e) {
 		failed(settings.piece || 'the pieces')(e);
 	}
-}));
+});
 
 window.addEventListener('beforeunload', (e) => {
 	if (!leaving && saveBar && saveBar.hasUnsavedChanges()) {

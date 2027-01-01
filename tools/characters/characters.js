@@ -14,16 +14,11 @@ import { OrbitControls } from '../../libs/jsm/controls/OrbitControls.js';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
-import { initPools } from '../../client/js/startup/GamePools.js';
+import { startEngine } from '../../client/js/startup/Engine.js';
 import { poolFetch } from '../../client/js/application/utils/PoolUtils.js';
-import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
-import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
+import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { loadRenderConfig } from '../../client/js/3d/three/RenderConfig.js';
 import { ThreeShadows } from '../../client/js/3d/three/fx/ThreeShadows.js';
-import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
-import { setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';
-import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
-import { setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { AnimatedCharacter } from '../../client/js/game/characters/AnimatedCharacter.js';
@@ -539,19 +534,10 @@ buildSidebar();
 const listed = buildCharacterList();
 listed.catch(failed('the characters'));
 
-evt.setEventKeys(ENUMS.Event);
-initPools();
-window.GameScreen = new GameScreen();
-window.GameScreen.registerAppContainer(document.body);
-window.ThreeAPI = new ThreeAPI();
-setRefDiv(document.body);
-
 // The physics runs while the Controls tab drives the character. The ocean and the environment expect it to exist.
-window.AMMO = new Ammo();
-window.AmmoAPI = new AmmoAPI(() => {
-	setPhysicalWorld(window.AmmoAPI.initPhysics());
-	setLoadState('Loading content index…');
-	initPipelineAPI(() => loadEditIndex('data/json/index.json', async () => {
+startEngine({
+	setState: setLoadState,
+	async onReady() {
 		await listed;
 		initScene();
 		startLoop();
@@ -562,7 +548,7 @@ window.AmmoAPI = new AmmoAPI(() => {
 		});
 		// The game's shadows reach for kilometres; here the detail is spent on the pad.
 		loadRenderConfig((render) => new ThreeShadows(store, { ...render.shadows, mapSize: 2048, cascades: 2, maxFar: 20, far: 500, extent: 20, bias: -0.00003 }));
-	}));
+	},
 });
 
 // For the browser console and automated checks.

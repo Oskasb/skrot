@@ -30,51 +30,21 @@
     <script type="module">
 
         import {Client} from '../../client/js/Client.js'
-        import {getConfigs, initPipelineAPI} from "../../client/js/application/utils/DataUtils.js";
-        import {ThreeAPI} from "../../client/js/3d/three/ThreeAPI.js";
-        import {GameScreen} from "../../client/js/application/ui/GameScreen.js";
-        import {setRefDiv} from "../../client/js/application/ui/dom/DomUtils.js";
-        import {AmmoAPI} from "../../client/js/application/physics/AmmoAPI.js";
+        import {createEngine, startPhysics} from "../../client/js/startup/Engine.js";
+        import {initPipelineAPI} from "../../client/js/application/utils/DataUtils.js";
         import {initMobileKiosk} from "../../client/js/application/ui/MobileKiosk.js";
-        import {setPhysicalWorld} from "../../client/js/application/utils/PhysicsUtils.js";
 
         initMobileKiosk();
 
-        let loc = window.location.href;
         console.log("location:", window.location.href)
-        let place = loc.split('skrot');
-        if (place[0] ===  'http://localhost:5006/') {
+        if (window.location.href.split('skrot')[0] === 'http://localhost:5006/') {
             window.islocal = true;
         }
 
-        window.AMMO = new Ammo();
-
-        let ammoReady = function(e) {
-            setPhysicalWorld(window.AmmoAPI.initPhysics());
-            console.log("Ammo ready", e)
-        }
-
-        window.AmmoAPI = new AmmoAPI(ammoReady);
-
-        let client = new Client();
-
-        function indexLoaded(msg) {
-            console.log("Configs", msg, getConfigs());
-            client.initClient();
-        }
-
-        function pipeReady(e) {
-            client.loadDataIndex(indexLoaded);
-        }
-
-        window.GameScreen = new GameScreen();
-        window.GameScreen.registerAppContainer(document.body);
-        window.ThreeAPI = new ThreeAPI();
-
-        setRefDiv(document.body);
-
-        initPipelineAPI(pipeReady)
-
+        startPhysics();
+        const client = new Client();
+        createEngine();
+        initPipelineAPI(() => client.loadDataIndex(() => client.initClient()));
 
     </script>
 
