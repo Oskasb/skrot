@@ -4,6 +4,8 @@ import {GroundBoundLodBox} from "./GroundBoundLodBox.js";
 import {MATH} from "../MATH.js";
 import {gridIndexForPos} from "../utils/GridUtils.js";
 import {lodGridCalls} from "./LodGridCalls.js";
+import {setForestGrid} from "../../game/world/woods/ForestLayout.js";
+import {replantForest, startForestPhysics} from "../../game/world/woods/ForestPhysics.js";
 import {addDetailListener, isDetailed} from "../../3d/three/terrain/TerrainStreaming.js";
 
 let tempIndexVec2 = new Vector2();
@@ -148,6 +150,7 @@ class GroundBoundLodGrid {
         function refresh() {
             const lodCall = lodGridCalls[settings['register_lod_call']];
             if (!lodCall) return;
+            replantForest();
             for (let i = 0; i < activeLodBoxes.length; i++) {
                 const lodBox = activeLodBoxes[i];
                 lodCall(lodBox, false);
@@ -182,6 +185,8 @@ class GroundBoundLodGrid {
 
             }
 
+            setForestGrid(settings['side_size'], settings['config_file']);
+            startForestPhysics();
             console.log("Ground bound grid settings", settings);
             ThreeAPI.registerPrerenderCallback(update);
             addDetailListener(onDetail);

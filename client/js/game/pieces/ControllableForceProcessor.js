@@ -219,7 +219,7 @@ class ControllableForceProcessor {
                     speedSq = tempVec1.lengthSq();
                     localDrag.copy(tempVec1).normalize();
 
-                    applyActivationProbe(globalPoint.position, tempVec1)
+                    applyActivationProbe(globalPoint.position, tempVec1, controllablePiece.getMass())
 
                     let liftX = 0;
                     let liftY = 0;

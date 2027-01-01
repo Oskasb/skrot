@@ -12,12 +12,43 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "count": {"type": "integer"},
         "geometries": {"type": "array", "items": {"type": "string"}},
-        "material": {"type": "string", "$refSchema": "urn:skrot:materials:Material"}
+        "material": {"type": "string", "$refSchema": "urn:skrot:materials:Material"},
+        "trunks": {
+          "type": "object",
+          "description": "Trees: the physics primitive of each geometry, along its trunk, in the geometry's units (scaled with the tree). A geometry without one has no body.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "shape": {"enum": ["capsule", "cylinder"]},
+              "radius": {"type": "number", "exclusiveMinimum": 0},
+              "from": {"$ref": "#/$defs/point", "description": "The trunk's lower end."},
+              "to": {"$ref": "#/$defs/point", "description": "The trunk's upper end. As the lower part of a tree it is cut where the upper part starts."},
+              "rooted": {"type": "boolean", "description": "Never comes loose."}
+            },
+            "required": ["shape", "radius", "from", "to"],
+            "additionalProperties": false
+          }
+        },
+        "wood": {
+          "type": "object",
+          "description": "What the trunks are made of.",
+          "properties": {
+            "density": {"type": "number", "exclusiveMinimum": 0, "description": "kg/m3. The trunks are thick for their height: lower than real wood, so hits move them."},
+            "strength": {"type": "number", "minimum": 0, "description": "Momentum (kg m/s) per m2 of trunk section that breaks it. Hits add up."},
+            "friction": {"type": "number", "minimum": 0},
+            "damping": {"type": "number", "minimum": 0, "maximum": 1},
+            "angular_damping": {"type": "number", "minimum": 0, "maximum": 1}
+          },
+          "additionalProperties": false
+        }
       },
       "required": ["id", "count", "geometries", "material"],
       "additionalProperties": false
     }
   },
   "required": ["_meta", "data"],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "point": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+  }
 }

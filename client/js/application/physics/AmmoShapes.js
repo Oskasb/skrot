@@ -17,6 +17,12 @@ function ammoCylinderShape(w, h, l) {
     return new Ammo.btCylinderShape(new Ammo.btVector3(w * 0.5, l * 0.5, h * 1));
 }
 
+/** A capsule or cylinder along y; length: of the whole shape, a capsule's round ends included. */
+function ammoTrunkShape(shape, radius, length) {
+    if (shape === 'capsule') return new Ammo.btCapsuleShape(radius, length - 2 * radius);
+    return new Ammo.btCylinderShape(new Ammo.btVector3(radius, length * 0.5, radius));
+}
+
 function ammoSphereShape(r) {
     return new Ammo.btSphereShape(r);
 }
@@ -150,6 +156,7 @@ export {
     setShapesAmmo,
     ammoBoxShape,
     ammoCompoundShape,
+    ammoTrunkShape,
     createPrimitiveShape,
     createConvexHullFromBuffer,
     createTriMeshFromBuffer,

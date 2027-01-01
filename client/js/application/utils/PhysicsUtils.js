@@ -316,21 +316,23 @@ function unregisterBodyActivator(ptr) {
     bodyActivationCBs[ptr] = null;
 }
 
-function callBodyActivation(ptr) {
+/** momentum (kg m/s): of what hits the body, for those that only give way to enough of it. */
+function callBodyActivation(ptr, momentum) {
     if (typeof (bodyActivationCBs[ptr]) ==='function') {
-        bodyActivationCBs[ptr]();
+        bodyActivationCBs[ptr](momentum);
     }
 }
 
-function applyActivationProbe(pos, vel) {
+function applyActivationProbe(pos, vel, mass) {
 
 //    tempVec.add(vel);
+    const momentum = vel.length() * mass;
     tempVec2.copy(vel);
     tempVec2.multiplyScalar(0.1);
     tempVec2.add(pos);
     const rayHit = rayTest(pos, tempVec2,tempVec, tempVec2, false);
     if (rayHit) {
-        callBodyActivation(rayHit.ptr)
+        callBodyActivation(rayHit.ptr, momentum)
     }
 }
 

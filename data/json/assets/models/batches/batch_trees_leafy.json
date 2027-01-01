@@ -18,6 +18,15 @@
       "leafy_branch_2",
       "leafy_crown_1"
     ],
-    "material":"material_props_opaque"
+    "material": "material_props_opaque",
+    "trunks": {
+      "leafy_stump_1": {"shape": "cylinder", "radius": 0.33, "from": [0, 0, 0], "to": [0, 0.54, 0], "rooted": true},
+      "leafy_trunk_1": {"shape": "capsule", "radius": 0.085, "from": [0, 0, 0], "to": [0, 0.54, 0]},
+      "leafy_trunk_2": {"shape": "capsule", "radius": 0.035, "from": [0, 0, 0], "to": [0, 0.54, 0]},
+      "leafy_branch_1": {"shape": "capsule", "radius": 0.05, "from": [0.01, 0, 0.005], "to": [0.02, 0.8, -0.01]},
+      "leafy_branch_2": {"shape": "capsule", "radius": 0.05, "from": [0.01, 0, 0.005], "to": [0.02, 0.8, -0.01]},
+      "leafy_crown_1": {"shape": "capsule", "radius": 0.085, "from": [-0.02, 0, -0.02], "to": [0.03, 0.7, -0.03]}
+    },
+    "wood": {"density": 200, "strength": 150, "friction": 1, "damping": 0.05, "angular_damping": 0.3}
   }
 }

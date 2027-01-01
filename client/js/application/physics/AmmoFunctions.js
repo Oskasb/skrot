@@ -9,7 +9,7 @@ import {MATH} from "../MATH.js";
 import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
 import {ACTIVATION_STATE, PARK_POSITIONS, COLLISION_GROUPS, TERRAIN_DROP} from "./AmmoConstants.js";
 import {
-    ammoBoxShape, ammoCompoundShape, createConvexHullFromBuffer, createTerrainShape, createTriMeshFromBuffer, releaseTerrainShape, setShapesAmmo
+    ammoBoxShape, ammoCompoundShape, ammoTrunkShape, createConvexHullFromBuffer, createTerrainShape, createTriMeshFromBuffer, releaseTerrainShape, setShapesAmmo
 } from "./AmmoShapes.js";
 
 // physics_world doc values (code defaults until it loads): gravity, step, sleep thresholds, body and terrain defaults.
@@ -39,6 +39,7 @@ let rayHits = [];
 let Ammo;
 
 let physicsStepCallbacks = [];
+let stepCallbackIndex = -1; // of the callback that runs now
 
 const STATE = ACTIVATION_STATE;
 
@@ -639,7 +640,11 @@ class AmmoFunctions {
 
         while (MODEL.PhysicsTotalTime < MODEL.TotalRenderTime + MODEL.PhysicsStepTime) {
             MODEL.PhysicsTotalTime += MODEL.PhysicsStepTime;
-            MATH.callAll(physicsStepCallbacks, MODEL.PhysicsStepTime);
+            // Callbacks remove themselves while this runs (removePhysStepC): none may be skipped by it.
+            for (stepCallbackIndex = 0; stepCallbackIndex < physicsStepCallbacks.length; stepCallbackIndex++) {
+                physicsStepCallbacks[stepCallbackIndex](MODEL.PhysicsStepTime);
+            }
+            stepCallbackIndex = -1;
             world.stepSimulation(MODEL.PhysicsStepTime, MODEL.PhysicsMaxSubSteps, MODEL.PhysicsStepTime);
             step++;
             if (step > maxCleanSteps) {
@@ -742,6 +747,66 @@ class AmmoFunctions {
             if (shape) MATH.splice(shapes, shape);
         }
     };
+
+    // Trunk bodies are made and destroyed, not pooled: every tree has its own size.
+    createTrunkBody(trunk, position, quaternion, wood) {
+        const shape = ammoTrunkShape(trunk.shape, trunk.radius, trunk.length);
+        TRANSFORM_AUX.setIdentity();
+        setBtOrigin(TRANSFORM_AUX, position);
+        setQuatAux(quaternion);
+        TRANSFORM_AUX.setRotation(QUAT_AUX);
+        const motionState = new Ammo.btDefaultMotionState(TRANSFORM_AUX);
+        VECTOR_AUX.setValue(0, 0, 0);
+        const info = new Ammo.btRigidBodyConstructionInfo(0, motionState, shape, VECTOR_AUX);
+        const body = new Ammo.btRigidBody(info);
+        Ammo.destroy(info);
+        body.trunkShape = shape;
+        body.mass = 0;
+        body.setFriction(wood.friction);
+        body.setRestitution(0.1);
+        body.setDamping(wood.damping, wood.angular_damping);
+        return body;
+    }
+
+    destroyTrunkBody(world, body) {
+        world.removeRigidBody(body);
+        const motionState = body.getMotionState();
+        Ammo.destroy(body);
+        Ammo.destroy(motionState);
+        Ammo.destroy(body.trunkShape);
+    }
+
+    setBodyMass(world, body, mass) {
+        world.removeRigidBody(body); // static and dynamic bodies are in different collision groups
+        VECTOR_AUX.setValue(0, 0, 0);
+        if (mass) body.getCollisionShape().calculateLocalInertia(mass, VECTOR_AUX);
+        body.setMassProps(mass, VECTOR_AUX);
+        body.updateInertiaTensor();
+        body.mass = mass;
+        clearBodyVelocity(body);
+        body.clearForces();
+        world.addRigidBody(body);
+        body.forceActivationState(mass ? STATE.ACTIVE : STATE.ISLAND_SLEEPING);
+    }
+
+    /** callback(pointer, pointer, impulse) for each pair of bodies that pushed on each other in the last step (kg m/s). */
+    forEachContact(callback) {
+        const count = dispatcher.getNumManifolds();
+        for (let i = 0; i < count; i++) {
+            const manifold = dispatcher.getManifoldByIndexInternal(i);
+            let impulse = 0;
+            for (let j = manifold.getNumContacts() - 1; j >= 0; j--) impulse += manifold.getContactPoint(j).getAppliedImpulse();
+            if (impulse > 0) callback(Ammo.getPointer(manifold.getBody0()), Ammo.getPointer(manifold.getBody1()), impulse);
+        }
+    }
+
+    readBodyPose(body, position, quaternion) {
+        const transform = body.getWorldTransform();
+        const origin = transform.getOrigin();
+        position.set(origin.x(), origin.y(), origin.z());
+        const rotation = transform.getRotation();
+        quaternion.set(rotation.x(), rotation.y(), rotation.z(), rotation.w());
+    }
 
     setBodyPosition(body, posVec) {
 
@@ -943,7 +1008,10 @@ class AmmoFunctions {
     }
 
     removePhysStepC(cb) {
-        MATH.splice(physicsStepCallbacks, cb);
+        const index = physicsStepCallbacks.indexOf(cb);
+        if (index === -1) return;
+        physicsStepCallbacks.splice(index, 1);
+        if (index <= stepCallbackIndex) stepCallbackIndex--;
     }
 
 }

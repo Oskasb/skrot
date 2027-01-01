@@ -91,7 +91,7 @@ class ActiveBullet {
                     obj3d.up.copy(tempVec);
                     activateWorldEffects(obj3d, info.hit_fx)
                     if (info.blast_fx) explode(obj3d.position, info.blast_fx);
-                    callBodyActivation(rayHit.ptr)
+                    callBodyActivation(rayHit.ptr, vel.length() * info.mass)
                     const body = getBodyByPointer(rayHit.ptr);
                     if (body !== null) {
                         applyActiveBulletForce(bullet, obj3d.position, vel, body)

@@ -25,6 +25,7 @@ import {VehicleBoarding} from "./game/player/VehicleBoarding.js";
 import {WeaponSight} from "./game/pieces/weapons/WeaponSight.js";
 import {keepPiecesOnGround} from "./game/pieces/PieceGround.js";
 import {resetSites} from "./game/world/sites/SiteSystem.js";
+import {restoreForest} from "./game/world/woods/ForestPhysics.js";
 import {activePieces} from "./game/pieces/ActivePieces.js";
 import {loadDoc} from "./application/load/ConfigDocs.js";
 import {enterState, loadReport, openScope, setLoadStorage} from "./application/load/LoadTracker.js";
@@ -123,6 +124,7 @@ function resetGame() {
     }
     carrier.call.close();
     resetSites();
+    restoreForest();
     const position = player.getPos().fromArray(startHost.pos);
     player.getQuat().identity();
     orbitControls.resetView(position);

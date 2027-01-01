@@ -201,6 +201,32 @@ class AmmoAPI {
     };
 
 
+    /** A static body around a tree trunk (TrunkShape) with the wood's friction and damping. */
+    createTrunkBody(trunk, position, quaternion, wood) {
+        const body = ammoFunctions.createTrunkBody(trunk, position, quaternion, wood);
+        this.includeBody(body);
+        return body;
+    }
+
+    removeTrunkBody(body) {
+        unregisterBodyActivator(getBodyPointer(body));
+        MATH.splice(bodyIndex, body);
+        ammoFunctions.destroyTrunkBody(world, body);
+    }
+
+    /** Makes a static body dynamic, or with mass 0 a dynamic one static where it is. */
+    setBodyMass(body, mass) {
+        ammoFunctions.setBodyMass(world, body, mass);
+    }
+
+    forEachContact(callback) {
+        ammoFunctions.forEachContact(callback);
+    }
+
+    readBodyPose(body, position, quaternion) {
+        ammoFunctions.readBodyPose(body, position, quaternion);
+    }
+
     getBodyByPointer(ptr) {
         for (let i = 0; i < bodyIndex.length; i++) {
             const body = bodyIndex[i];

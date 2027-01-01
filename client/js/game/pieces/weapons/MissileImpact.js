@@ -75,7 +75,7 @@ function missileImpact(missile, noseLength, hitFx, stepTime) {
     to.copy(from).addScaledVector(direction, speed * stepTime + REACH);
     const hit = rayTest(from, to, hitPos, hitNormal);
     if (!hit) return false;
-    callBodyActivation(hit.ptr);
+    callBodyActivation(hit.ptr, speed * missile.getMass());
     const target = getBodyByPointer(hit.ptr);
     if (target) push(target, missile.getMass());
     explode(hitPos, hitFx);
