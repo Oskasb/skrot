@@ -2,5 +2,6 @@
 .bin
 /node_modules
 /data/content_bundle.json
+/data/json/index.json
 /_site
 /client/assets/images/textures/tiles/*.psd

@@ -153,12 +153,13 @@ The page drives one server-side session through `tools/launcher/routes.js`. The 
 
 ## Loading: index, bundle and content store
 
-Documents are edited as single files. Two files are generated from them (`tools/content/contentIndex.js`):
+Documents are edited as single files. Two files are generated from them (`tools/content/contentIndex.js`),
+neither of them committed:
 
 - `data/json/index.json`: where every file is, and the hash of its content. Kept up to date by the editor server, or
-  written with `npm run build:index`.
+  written with `npm run build:index` (the GitHub workflow does, for the published site).
 - `data/content_bundle.json`: every document in one file. The editor server makes it on request; for the published site
-  the GitHub workflow (`.github/workflows/pages.yml`) writes it with `npm run build:index -- --bundle`. Not committed.
+  the GitHub workflow (`.github/workflows/pages.yml`) writes it with `npm run build:index -- --bundle`.
 
 The client (`client/js/data_pipeline/ContentStore.js`) keeps what it has loaded in IndexedDB and fetches only files with
 another hash: single documents when few differ, else the bundle. In the browser console, `contentStore.report()` tells
