@@ -187,7 +187,7 @@ const TOGGLES = [
 	{ key: 'sun', label: 'Sun', apply: (on) => setVisible(world()?.sun, on) },
 	{ key: 'ambient', label: 'Ambient light', apply: (on) => setVisible(world()?.ambient, on) },
 	{ key: 'fog', label: 'Fog', apply: (on) => sceneProperty('fog', on) },
-	{ key: 'clouds', label: 'Clouds', apply: (on) => setVisible(systems().clouds?.mesh, on) },
+	{ key: 'clouds', label: 'Clouds', apply: (on) => systems().clouds?.call.setVisible(on) },
 	{ key: 'ocean', label: 'Ocean', apply: (on) => systems().ocean?.call.setVisible(on) },
 	{ group: 'Ground' },
 	{ key: 'terrain', label: 'Terrain', apply: (on) => setVisible(terrainMeshes().terrain, on) },

@@ -8,6 +8,12 @@ let htmlElement = null;
 let statusMap = {};
 let pages = [];
 
+/** The index of the last environment there is (the environment tool can add some). */
+function lastEnvironment(fallback) {
+    let ids = ThreeAPI.getEnvironment().getStatusMap().configIds;
+    return ids ? ids.length - 1 : fallback;
+}
+
 // The menu pages come from the settings table (ui/config/SettingsTable.js, live copy in the doc ui_settings) and are
 // rebuilt each time the menu opens. Pages marked hidden are defined but not shown.
 function buildPages() {
@@ -28,7 +34,7 @@ function buildPages() {
                 key:key,
                 type:setting.type || 'range',
                 min:setting.min,
-                max:setting.max,
+                max:key === ENUMS.Settings.ENVIRONMENT_INDEX ? lastEnvironment(setting.max) : setting.max,
                 default:setting.default
             });
         }

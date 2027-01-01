@@ -1,18 +1,57 @@
 {
   "_meta": {
     "$schema": "urn:skrot:world:Clouds",
-    "lineage": {"author": "skrot", "createdAt": "2026-12-30T21:20:00.000Z"},
+    "lineage": {
+      "author": "skrot",
+      "createdAt": "2026-12-30T21:20:00.000Z"
+    },
     "status": "DRAFT"
   },
   "data": {
     "id": "clouds_default",
-    "count": 4,
-    "fieldSize": 40000,
-    "elevation": 1800,
-    "layerHeight": 300,
-    "puffSize": [1200, 1200],
-    "puffsPerMass": 40,
-    "spriteScale": 1800,
-    "texture": "cloud_img"
+    "range": 32000,
+    "detail": 6,
+    "tint": "#ffffff",
+    "light": {
+      "sun": 1.7,
+      "sky": 1.5,
+      "haze": 0.35,
+      "rim": 1.5,
+      "shade": 0.6
+    },
+    "wind": {
+      "speed": 6,
+      "direction": 70
+    },
+    "layers": [
+      {
+        "kind": "cumulus",
+        "elevation": 1500,
+        "spread": 500,
+        "coverage": 0.45,
+        "spacing": 1900,
+        "clustering": 0.6,
+        "cluster_size": 9000,
+        "size": [
+          350,
+          1100
+        ],
+        "opacity": 1
+      },
+      {
+        "kind": "stratus",
+        "elevation": 5200,
+        "spread": 600,
+        "coverage": 0.3,
+        "spacing": 3400,
+        "clustering": 0.8,
+        "cluster_size": 16000,
+        "size": [
+          1200,
+          2600
+        ],
+        "opacity": 0.45
+      }
+    ]
   }
 }

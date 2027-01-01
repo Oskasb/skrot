@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Clouds",
-  "description": "The cloud layer (EnvironmentClouds): clouds of sprite puffs scattered over a square field around the origin.",
+  "description": "The clouds of a sky (EnvironmentClouds). They fill the sky without end, in layers; distant clouds are single pictures and near ones are made of puffs. Edited in the environment tool (tools/environment/).",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -9,16 +9,52 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "count": {"description": "Clouds.", "type": "integer", "minimum": 0},
-        "fieldSize": {"description": "Half size of the square the clouds are scattered over (m).", "type": "number", "minimum": 0},
-        "elevation": {"description": "Lowest cloud centre (m).", "type": "number"},
-        "layerHeight": {"description": "Spread of the cloud centres above the elevation (m).", "type": "number", "minimum": 0},
-        "puffSize": {"description": "Cloud size scale [width, height] (m).", "type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
-        "puffsPerMass": {"description": "Puffs per cubed cloud mass.", "type": "number", "minimum": 0},
-        "spriteScale": {"description": "Size of one puff sprite (m).", "type": "number", "exclusiveMinimum": 0},
-        "texture": {"description": "Puff image asset.", "type": "string"}
+        "range": {"description": "How far clouds are seen (m); they fade over the last quarter.", "type": "number", "minimum": 1000, "maximum": 40000},
+        "detail": {"description": "A cloud nearer than this many times its radius is drawn with its puffs: finer, and costlier.", "type": "number", "minimum": 0, "maximum": 20},
+        "tint": {"description": "Colour the clouds' light is multiplied by (#rrggbb).", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+        "light": {
+          "description": "How strongly the environment's colours light the clouds.",
+          "type": "object",
+          "properties": {
+            "sun": {"description": "Sun colour, on the side that faces the sun.", "type": "number", "minimum": 0},
+            "sky": {"description": "Ambient colour, mostly from above.", "type": "number", "minimum": 0},
+            "haze": {"description": "Fog colour, mostly from below.", "type": "number", "minimum": 0},
+            "rim": {"description": "Glow of the thin edges with the sun behind the cloud.", "type": "number", "minimum": 0},
+            "shade": {"description": "Share of the sunlight that reaches the cloud's base (the top has all of it).", "type": "number", "minimum": 0, "maximum": 1}
+          },
+          "required": ["sun", "sky", "haze", "rim", "shade"],
+          "additionalProperties": false
+        },
+        "wind": {
+          "type": "object",
+          "properties": {
+            "speed": {"description": "m/s the clouds move.", "type": "number", "minimum": 0},
+            "direction": {"description": "Towards (degrees; 0 is +z, 90 is +x).", "type": "number"}
+          },
+          "required": ["speed", "direction"],
+          "additionalProperties": false
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {"description": "Heaped clouds, or flat sheets.", "enum": ["cumulus", "stratus"]},
+              "elevation": {"description": "Lowest cloud middle (m).", "type": "number"},
+              "spread": {"description": "Spread of the cloud middles above the elevation (m).", "type": "number", "minimum": 0},
+              "coverage": {"description": "Share of the places that have a cloud.", "type": "number", "minimum": 0, "maximum": 1},
+              "spacing": {"description": "Distance between places for clouds (m). The number of clouds, and the cost, go up with its square.", "type": "number", "minimum": 400},
+              "clustering": {"description": "How much the clouds gather in groups with clear sky between.", "type": "number", "minimum": 0, "maximum": 1},
+              "cluster_size": {"description": "Size of the groups (m).", "type": "number", "exclusiveMinimum": 0},
+              "size": {"description": "Radius of the smallest and largest clouds (m).", "type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 2, "maxItems": 2},
+              "opacity": {"type": "number", "minimum": 0, "maximum": 1}
+            },
+            "required": ["kind", "elevation", "spread", "coverage", "spacing", "clustering", "cluster_size", "size", "opacity"],
+            "additionalProperties": false
+          }
+        }
       },
-      "required": ["id", "count", "fieldSize", "elevation", "layerHeight", "puffSize", "puffsPerMass", "spriteScale", "texture"],
+      "required": ["id", "range", "detail", "tint", "light", "wind", "layers"],
       "additionalProperties": false
     }
   },

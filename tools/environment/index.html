@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Environment</title>
+	<!-- Shares the tool sidebar styles with the windtunnel. -->
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./environment.css">
+	<!-- Same runtime as the client (skrot/html/app.html); two folders deep like app.html, so the client's relative
+	     paths (data worker, glTF and image loaders) resolve the same way. -->
+	<script src="../../libs/ammo/ammo.wasm.js"></script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "../../libs/three/Three.WebGPU.js",
+				"three/webgpu": "../../libs/three/Three.WebGPU.js",
+				"three/tsl": "../../libs/three/Three.TSL.js",
+				"three/addons/": "../../libs/jsm/"
+			}
+		}
+	</script>
+	<script type="module" src="./environment.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+
+<aside id="sidebar">
+	<header>
+		<h1>Environment</h1>
+		<div id="load-state" class="muted">Starting…</div>
+		<label class="row">
+			<span>Environment</span>
+			<select id="environment-select"></select>
+		</label>
+	</header>
+
+	<div id="tool-tabs">
+		<div class="segmented" id="tabs">
+			<button data-tab="light" title="Sun, colours and fog of this environment">Light</button>
+			<button data-tab="clouds" title="The clouds this environment has">Clouds</button>
+			<button data-tab="sky" title="How the sky is drawn, for all environments">Sky</button>
+			<button data-tab="view" title="Viewpoints and what is drawn">View</button>
+		</div>
+		<div class="se-actions">
+			<button id="undo" disabled title="Ctrl+Z">Undo</button>
+			<button id="redo" disabled title="Ctrl+Y">Redo</button>
+			<button id="save" class="se-save" disabled>Save</button>
+			<button id="revert" disabled title="Discard unsaved edits">Revert</button>
+		</div>
+		<div class="muted small" id="pending-info"></div>
+		<div class="se-status muted small" id="save-status"></div>
+	</div>
+
+	<div class="tab-panel" data-tab="light">
+		<div id="light-controls"></div>
+		<section>
+			<h2>New environment</h2>
+			<div class="row"><input type="text" id="environment-name" placeholder="name, e.g. stormy" aria-label="Name of the new environment"><button id="environment-copy">Copy this one</button></div>
+		</section>
+	</div>
+
+	<div class="tab-panel" data-tab="clouds">
+		<section>
+			<h2>Clouds of this environment</h2>
+			<label class="row"><span>Clouds</span><select id="clouds-select"></select></label>
+			<div class="muted small" id="clouds-users"></div>
+			<div class="row"><input type="text" id="clouds-name" placeholder="name, e.g. stormy" aria-label="Name of the new clouds"><button id="clouds-copy" title="Copies these clouds and gives the copy to this environment">Copy these</button></div>
+			<div class="muted small" id="clouds-info"></div>
+		</section>
+		<div id="layer-controls"></div>
+		<button class="wide" id="layer-add">Add a layer</button>
+		<div id="clouds-controls"></div>
+	</div>
+
+	<div class="tab-panel" data-tab="sky">
+		<div class="muted small sky-note">These apply to every environment.</div>
+		<div id="sky-controls"></div>
+	</div>
+
+	<div class="tab-panel" data-tab="view">
+		<section>
+			<h2>Go to</h2>
+			<div id="viewpoints"></div>
+			<div class="muted small">Drag to look around, right-drag to move, wheel to zoom.</div>
+			<div class="muted small" id="camera-info"></div>
+		</section>
+		<section>
+			<h2>Show</h2>
+			<label class="check"><input type="checkbox" id="show-clouds" checked> Clouds</label>
+			<label class="check"><input type="checkbox" id="show-fog" checked> Fog</label>
+		</section>
+		<section>
+			<h2>Change of environment</h2>
+			<label class="row"><span>From</span><select id="change-from"></select></label>
+			<button class="wide" id="change-play" title="As the game changes it, in the time set under Sky">Play the change to this environment</button>
+		</section>
+	</div>
+</aside>
+</body>
+</html>

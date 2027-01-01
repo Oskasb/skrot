@@ -46,9 +46,25 @@
           },
           "required": ["offset", "sunFactor"],
           "additionalProperties": false
+        },
+        "look": {
+          "description": "How the sky is drawn from an environment's colours.",
+          "type": "object",
+          "properties": {
+            "tint": {"description": "Added to the ambient colour for the sky's own colour [r, g, b].", "type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 3, "maxItems": 3},
+            "space": {"description": "How dark the sky gets straight up.", "type": "number", "minimum": 0, "maximum": 1},
+            "hazeSharpness": {"description": "Fog colour at the horizon: a higher number is a thinner band.", "type": "number", "minimum": 1},
+            "sunGlow": {"description": "Sun colour around the sun.", "type": "number", "minimum": 0, "maximum": 1},
+            "sunHalo": {"description": "Brightening of the half of the sky with the sun.", "type": "number", "minimum": 0, "maximum": 1},
+            "discBrightness": {"type": "number", "minimum": 0},
+            "discSize": {"description": "1 is the usual size.", "type": "number", "exclusiveMinimum": 0},
+            "reflection": {"description": "Strength of the sky's light and reflections on everything.", "type": "number", "minimum": 0}
+          },
+          "required": ["tint", "space", "hazeSharpness", "sunGlow", "sunHalo", "discBrightness", "discSize", "reflection"],
+          "additionalProperties": false
         }
       },
-      "required": ["id", "transition", "fog", "sun", "moon"],
+      "required": ["id", "transition", "fog", "sun", "moon", "look"],
       "additionalProperties": false
     }
   },

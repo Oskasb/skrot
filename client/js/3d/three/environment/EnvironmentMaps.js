@@ -2,6 +2,7 @@ import {EquirectangularReflectionMapping, Matrix4, Scene, Texture, Vector3} from
 import {float, vec3, acos, add, mul, cos, dot, max, normalize, pow, sub, varying, vec4, hue, mix, pmremTexture, positionLocal, positionWorld, positionWorldDirection, reference, reflectVector, saturation, uniform, min, texture} from "../../../../../libs/three/Three.TSL.js";
 import {loadImageAsset} from "../../../application/utils/DataUtils.js";
 import {ScalarTransition} from "../../../application/utils/ScalarTransition.js";
+import {skyConfig} from "../ThreeEnvironment.js";
 
 
 
@@ -98,6 +99,11 @@ class EnvironmentMaps {
 
             const hzOffset = uniform(float(0.91));
 
+            // world:Sky look, followed as it is edited
+            const look = (key) => reference(key, 'float', skyConfig.look);
+            const tintVec = new Vector3();
+            const skyTint = uniform(tintVec).onRenderUpdate(() => tintVec.fromArray(skyConfig.look.tint));
+
             // constants for atmospheric scattering
             const pi = float( 3.141592653 );
 
@@ -135,20 +141,20 @@ class EnvironmentMaps {
                 const angleToUpP = max(0.0, angleToUp)
                 const sunFactor = mul(0.55, pow( sunAngleP, 0.8 ));
                 const skyShade = add( ambColor, fogColor);
-                const skyColor = mix(ambColor.add(vec3(0.01, 0.4, 1.2)).mul(daylightFactor), skyShade, pow(sunFactor, 4));
-                const skySpace = mix(skyColor, spaceColor, mul(pow(angleToUpP, 0.25), 0.8)).mul(daylightFactor);
+                const skyColor = mix(ambColor.add(skyTint).mul(daylightFactor), skyShade, pow(sunFactor, 4));
+                const skySpace = mix(skyColor, spaceColor, mul(pow(angleToUpP, 0.25), look('space'))).mul(daylightFactor);
                 const fogGradientColor = add(fogColor, sunColor.mul(daylightFactor))
                 const fogGradientFactor =  pow( horizonAngle, 200 );
                 const fogGradient =  mix(skySpace, fogGradientColor, mul(0.125, pow(fogGradientFactor, 0.5)))
-                const fogHorizonFactor = pow( horizonAngle, 50 );
+                const fogHorizonFactor = pow( horizonAngle, look('hazeSharpness') );
                 const foggedColor = mix(fogGradient, fogColor, fogHorizonFactor)
 
-                const skySunShaded = mix( foggedColor, sunColor, mul(0.45, pow( mul(sunAngleP, 0.999), 58) ));
+                const skySunShaded = mix( foggedColor, sunColor, mul(look('sunGlow'), pow( mul(sunAngleP, 0.999), 58) ));
                 const haloFactor = sunAngle.add(1).mul(0.5);
-                const skySunBrightened = mix( skySunShaded, add(sunColor, ambColor),  mul(0.36, pow(haloFactor, 1.43) ));
+                const skySunBrightened = mix( skySunShaded, add(sunColor, ambColor),  mul(look('sunHalo'), pow(haloFactor, 1.43) ));
 
                 const skySunHalo = mix( skySunBrightened, add(sunColor, fogColor).mul(0.8), mul(1.0, min( 1.0, pow( mul(sunAngleP, 1.0003), 10.0) )));
-                const sunDisc = mix( skySunHalo, add(sunColor.add(sunColor.normalize().mul(15)), fogColor), mul(1.0, min( 1.0, pow( mul(sunAngleP, 1.0001), 15000.0) )));
+                const sunDisc = mix( skySunHalo, add(sunColor.add(sunColor.normalize().mul(look('discBrightness'))), fogColor), mul(1.0, min( 1.0, pow( mul(sunAngleP, 1.0001), float(15000.0).div(look('discSize').pow(2))) )));
 
                 const sealevelColor = mix(sunDisc, fogColor,  max(0.0, min(1, belowHorizonFactor)))
                 const underwaterlevelColor = mix(sealevelColor, ambColor.mul(0.05),  max(0.0, min(1, angleToDown.sub(0.2).mul(2))))
@@ -176,7 +182,7 @@ class EnvironmentMaps {
                 const custom1UV = refNode.xyz //.mul( uniform( rotateY1Matrix ) );
                 const flippedUV1 = vec3(custom1UV.x, mul(custom1UV.y, -1), custom1UV.z);
                 const sky1tx = pmremTexture( cube1Texture, flippedUV1 )
-                return min(1.40, sky1tx.mul(skyColorFunction(refNode, posNode).mul(1.85)));
+                return min(1.40, sky1tx.mul(skyColorFunction(refNode, posNode).mul(look('reflection'))));
             };
 
 

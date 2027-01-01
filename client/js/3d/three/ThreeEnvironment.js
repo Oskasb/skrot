@@ -7,12 +7,14 @@ import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {followDoc} from "../../application/load/ConfigDocs.js";
 import {getTerrainParams} from "./terrain/ComputeTerrain.js";
 
-// world:Sky (sky_default): transition times, fog scaling, sun and moon placement. Fallback = the doc values.
+// world:Sky (sky_default): transition times, fog scaling, sun and moon placement, and the look of the sky (read by
+// EnvironmentMaps each frame). Fallback = the doc values.
 const skyConfig = {
     transition: { initial: 25, default: 8 },
     fog: { densityScale: 0.005, elevationScale: 0.8, applyScale: 0.3, underwaterFactor: 20, unitScaleFactor: 0.1 },
     sun: { distanceScale: 0.01 },
     moon: { offset: [10, 1000, 10], sunFactor: [-0.2, 5, -0.2] },
+    look: { tint: [0.01, 0.4, 1.2], space: 0.8, hazeSharpness: 50, sunGlow: 0.45, sunHalo: 0.36, discBrightness: 15, discSize: 1, reflection: 1.85 },
 };
 
 let statusMap = {
@@ -40,6 +42,7 @@ class ThreeEnvironment {
         this.enabled = false;
         this.envList = {};
         this.skyList = {};
+        this.cloudList = {}; // environment id -> its world:Clouds document, if it names one
         this.worldSetup = {};
         this.world = {
             fog:statusMap['fog'],
@@ -345,6 +348,9 @@ class ThreeEnvironment {
         }
 
 
+        const clouds = ThreeAPI.worldSystems.clouds;
+        if (clouds) clouds.call.show(this.cloudList[this.currentEnvId]);
+
         let useSky = this.currentSkyConfig;
 
         if (fraction < 1) {
@@ -482,6 +488,9 @@ class ThreeEnvironment {
 
         let environmentListLoaded = function(data) {
 
+            // Saved while it runs (the environment editor): go from the light there is now to the new values.
+            const reloaded = _this.currentEnvConfig !== undefined;
+
             statusMap.configIds = [];
 
             for (let i = 0; i < data.length; i++){
@@ -492,11 +501,17 @@ class ThreeEnvironment {
                 let configs = data[i].configs;
 
                 _this.skyList[data[i].id] = data[i].sky;
+                _this.cloudList[data[i].id] = data[i].clouds;
 
                 for (let j = 0; j < configs.length; j++) {
 
                     _this.envList[data[i].id][configs[j].id] = configs[j];
                 }
+            }
+
+            if (reloaded) {
+                setEnvConfigId(_this.currentEnvId);
+                return;
             }
 
             _this.currentSkyConfig = _this.skyList['current'];
@@ -522,7 +537,22 @@ class ThreeEnvironment {
         return statusMap;
     }
 
+    /**
+     * For the environment editor: gives an environment these values, and shows them at once if it is the one in use.
+     * values: {sky: {inclination, azimuth, distance}, clouds, configs: {sun: {color}, ambient: {color}, fog: {color, density}}}
+     */
+    applyEdit(id, {sky, clouds, configs}) {
+        this.skyList[id] = {...sky};
+        this.envList[id] = structuredClone(configs);
+        this.cloudList[id] = clouds;
+        if (!statusMap.configIds.includes(id)) statusMap.configIds.push(id);
+        if (id !== this.currentEnvId) return;
+        this.interpolateSky(this.currentSkyConfig, this.skyList[id], 1);
+        this.interpolateEnv(this.currentEnvConfig, this.envList[id], 1);
+        statusMap.transitionProgress = this.transitionTime;
+    }
+
 }
 
 
-export { ThreeEnvironment }
+export { ThreeEnvironment, skyConfig }

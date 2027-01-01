@@ -24,6 +24,7 @@
           "required": ["inclination", "azimuth", "distance"],
           "additionalProperties": false
         },
+        "clouds": {"description": "Its clouds; clouds_default without.", "type": "string", "$refSchema": "urn:skrot:world:Clouds"},
         "configs": {
           "type": "array",
           "items": {"type": "string", "$refSchema": "urn:skrot:world:EnvironmentConfig"}

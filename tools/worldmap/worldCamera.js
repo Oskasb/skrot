@@ -87,7 +87,7 @@ class WorldCamera {
 		renderer.toneMapping = NoToneMapping;
 		scene.fog = scene.background = scene.backgroundNode = scene.environment = scene.environmentNode = null;
 		systems.ocean.call.setVisible(false);
-		if (systems.clouds?.mesh) systems.clouds.mesh.visible = false;
+		systems.clouds?.call.setVisible(false);
 		const plants = this.plants?.call.getBatchedMesh();
 		if (plants) plants.visible = false;
 		getTerrainEditAccess().meshes.shadow.visible = false;

@@ -6,6 +6,7 @@
 //   GET  /windtunnel               -> redirect to the windtunnel (tools/windtunnel/)
 //   GET  /effects                  -> redirect to the effects editor (tools/effects/)
 //   GET  /terrain                  -> redirect to the terrain tool (tools/terrain/)
+//   GET  /environment              -> redirect to the environment editor: light, sky and clouds (tools/environment/)
 //   GET  /props                    -> redirect to the prop editor (tools/props/)
 //   GET  /vehicles                 -> redirect to the vehicle viewer and editor (tools/vehicles/)
 //   GET  /uidesign                 -> redirect to the UI design tool: place and label a piece's controls (tools/uidesign/)
@@ -144,6 +145,7 @@ export function handleToolRequest(request, response) {
 	if (pathname === '/windtunnel' || pathname === '/windtunnel/') return redirect(response, '/tools/windtunnel/index.html'), true;
 	if (pathname === '/effects' || pathname === '/effects/') return redirect(response, '/tools/effects/index.html'), true;
 	if (pathname === '/terrain' || pathname === '/terrain/') return redirect(response, '/tools/terrain/index.html'), true;
+	if (pathname === '/environment' || pathname === '/environment/') return redirect(response, '/tools/environment/index.html'), true;
 	if (pathname === '/props' || pathname === '/props/') return redirect(response, '/tools/props/index.html'), true;
 	if (pathname === '/vehicles' || pathname === '/vehicles/') return redirect(response, '/tools/vehicles/index.html'), true;
 	if (pathname === '/uidesign' || pathname === '/uidesign/') return redirect(response, '/tools/uidesign/index.html'), true;

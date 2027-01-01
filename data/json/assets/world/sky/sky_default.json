@@ -9,6 +9,7 @@
     "transition": {"initial": 25, "default": 8},
     "fog": {"densityScale": 0.005, "elevationScale": 0.8, "applyScale": 0.3, "underwaterFactor": 20, "unitScaleFactor": 0.1},
     "sun": {"distanceScale": 0.01},
-    "moon": {"offset": [10, 1000, 10], "sunFactor": [-0.2, 5, -0.2]}
+    "moon": {"offset": [10, 1000, 10], "sunFactor": [-0.2, 5, -0.2]},
+    "look": {"tint": [0.01, 0.4, 1.2], "space": 0.8, "hazeSharpness": 50, "sunGlow": 0.45, "sunHalo": 0.36, "discBrightness": 15, "discSize": 1, "reflection": 1.85}
   }
 }
