@@ -206,6 +206,7 @@ MODEL.AngularVelocityTolerance = 1;
 MODEL.TemporalTolerance = 1;
 MODEL.PhysicsTotalTime = 0;
 MODEL.TotalRenderTime = 0
+MODEL.SimulatedTime = 0; // of the steps taken; the clocks above also pass the steps a slow frame skips
 
 
 /**
@@ -646,6 +647,7 @@ class AmmoFunctions {
             }
             stepCallbackIndex = -1;
             world.stepSimulation(MODEL.PhysicsStepTime, MODEL.PhysicsMaxSubSteps, MODEL.PhysicsStepTime);
+            MODEL.SimulatedTime += MODEL.PhysicsStepTime;
             step++;
             if (step > maxCleanSteps) {
                 MODEL.PhysicsTotalTime = MODEL.TotalRenderTime + MODEL.PhysicsStepTime

@@ -57,6 +57,11 @@ class AmmoAPI {
         return ammoFunctions.getSimModel().PhysicsStepTime;
     }
 
+    /** Seconds the bodies have moved on for since the start. */
+    getSimulatedTime() {
+        return ammoFunctions.getSimModel().SimulatedTime;
+    }
+
     getStepFraction() {
         return ammoFunctions.getStepFraction();
     }

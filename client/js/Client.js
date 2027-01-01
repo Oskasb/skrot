@@ -230,6 +230,7 @@ function init3d(onReady) {
         window.ThreeAPI.updateAnimationMixers(frame.tpf);
         window.ThreeAPI.updateSceneMatrixWorld();
         window.ThreeAPI.applyPostrenderUpdates()
+        frame.drawnTime = window.AmmoAPI.getSimulatedTime(); // of the poses set after this render, for the next one
 
     }
 

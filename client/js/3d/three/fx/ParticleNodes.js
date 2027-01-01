@@ -8,7 +8,7 @@ import {
     max,
     positionLocal,
     vec3,
-    time, varyingProperty, Loop, int
+    varyingProperty, Loop, int
 } from "../../../../../libs/three/Three.TSL.js";
 import {Vector2, Vector4} from "three/webgpu";
 import {getFrame} from "../../../application/utils/DataUtils.js";
@@ -38,6 +38,30 @@ function updateEnvironmentLight() {
     if (colors) environmentLight.value.copy(colors.sun).add(colors.ambient);
     environmentLit.value = colors && environmentLight.value.lengthSq() > 0 ? 1 : 0;
 }
+
+// The particles' clock, shared by every pool: the time that has passed for what is drawn. The game moves its vehicles in
+// whole physics steps, a frame after they are taken and only so many per frame, so the time between two frames is not
+// the time a vehicle has moved on for. Aged by the frame time, an exhaust slid along its aircraft whenever the frame rate
+// changed or was low. The game gives the physics time of the poses it draws (frame.drawnTime, Client); a tool without it
+// gets the frame time.
+const particleTime = uniform(0);
+const clock = { frame: -1, drawnTime: null, delta: 0 };
+
+/** Moves the clock on, once per frame, and returns the time since the last frame. */
+function updateParticleClock(frame) {
+    if (clock.frame !== frame.frame) {
+        const drawnTime = frame.drawnTime ?? null;
+        clock.delta = drawnTime === null || clock.drawnTime === null ? frame.tpf : Math.max(0, drawnTime - clock.drawnTime);
+        clock.drawnTime = drawnTime;
+        clock.frame = frame.frame;
+        particleTime.value += clock.delta;
+    }
+    return clock.delta;
+}
+
+// The newest particle starts this far back (seconds of its own travel along the emit direction), inside the nozzle. The
+// effects are authored with one frame at 60 fps; the real frame time would move them with the frame rate.
+const EMIT_LEAD = 1 / 60;
 
 let tempVec = new Vector3();
 const DEG = Math.PI / 180;
@@ -153,7 +177,7 @@ class ParticleNodes {
 
         const particleAge = Fn( () => {
             const timeValues = customTimeBuffer.element(instanceIndex)
-            return max(0, min(time.sub(timeValues.x), timeValues.y));
+            return max(0, min(particleTime.sub(timeValues.x), timeValues.y));
         } );
 
         const computeScale = Fn( () => {
@@ -229,8 +253,8 @@ class ParticleNodes {
             const pVelocityY    = gravity.add(particlevelocity.y);
             const pVelocityZ    = particlevelocity.z;
             const spawnTime     = timeValues.x;
-            const lifeTimeTotal = timeValues.y.add(tpf);
-            const age = max(0, min(time.sub(spawnTime), lifeTimeTotal));
+            const lifeTimeTotal = timeValues.y.add(EMIT_LEAD);
+            const age = max(0, min(particleTime.sub(spawnTime), lifeTimeTotal));
             const lifeTimeFraction = min(age.div(lifeTimeTotal), 1);
             const velocityOffset = vec3(pVelocityX, pVelocityY, pVelocityZ).mul(age)
             const frictionDrag = max(0, ONE.sub(lifeTimeFraction.mul(pVelInherit.y)))
@@ -300,15 +324,13 @@ class ParticleNodes {
                     const varyVelocity = mix(pVelVariance.x, pVelVariance.y, rand(particleIndex, 9));
                     const emitterVel = emitterVelV4.xyz.mul(ONE.add(varyVelocity))
 
-                    // Kept from the original emitter: the newest particle starts one frame of emission travel
-                    // back along the emit direction.
-                    const offsetPos = emitterDirectionV3.mul(tpf).negate();
+                    const offsetPos = emitterDirectionV3.mul(EMIT_LEAD).negate();
                     const startPos = mix(emitterPrev, emitterPos, emitFraction);
 
                     positionBuffer.element(particleIndex).assign(vec4(startPos.add(offsetPos).add(posRandom), pSizeTo.x.mul(gainA.y)))
                     velocityBuffer.element(particleIndex).assign(vec4(emitterVel.mul(inheritVelocity).add(emitterVel.mul(velRandom)), pIntensity.x.mul(gainA.w)))
                     customTimeBuffer.element(particleIndex).assign(vec4(
-                        time.sub(subFrameAge),
+                        particleTime.sub(subFrameAge),
                         mix(pLifeTime.x, pLifeTime.y, rand(particleIndex, 10)).mul(emitLength).mul(gainB.y),
                         mix(pSizeMod.x, pSizeMod.y, rand(particleIndex, 11)).mul(emitLength).mul(gainA.z),
                         pSizeFrom.x.mul(gainA.x)
@@ -366,7 +388,7 @@ class ParticleNodes {
 
             emittersLength.value = emitterObjects.length;
             const frameNow = getFrame().frame;
-            const dt = getFrame().tpf;
+            const dt = updateParticleClock(getFrame());
 
             for (let i = 0; i < emitterObjects.length; ++i) {
                 let obj = emitterObjects[i];
