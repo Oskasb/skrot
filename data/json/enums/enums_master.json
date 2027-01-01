@@ -351,7 +351,7 @@
       "WeaponClass": {
         "description": "Attachment classes of a weapon (game:Weapon attachments[].attach); each is a pool registered by class name.",
         "source": "master",
-        "mirrors": ["client/js/application/utils/PoolUtils.js registerPool(Weapon*)"],
+        "mirrors": ["client/js/application/utils/PoolUtils.js registerPools({Weapon*})"],
         "values": ["WeaponCannon", "WeaponMissile"]
       },
       "RoadSurfaceType": {

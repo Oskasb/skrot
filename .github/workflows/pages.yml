@@ -1,4 +1,5 @@
-# Publishes the site to GitHub Pages with a fresh content index and bundle (tools/content/contentIndex.js).
+# Publishes the site to GitHub Pages with a fresh content index and bundle (tools/content/contentIndex.js), and the
+# game's code in one file (tools/site/bundle-game.mjs).
 # Needs Settings > Pages > Source: GitHub Actions.
 
 name: Publish to GitHub Pages
@@ -37,6 +38,10 @@ jobs:
           mkdir _site
           rsync -a --exclude=/_site --exclude=/.git --exclude=/.github --exclude=/resources --exclude=/node_modules \
             --exclude=/Server --exclude=/server.js --exclude=/tests ./ _site/
+      - name: Bundle the game's code
+        run: |
+          npm ci --ignore-scripts
+          node tools/site/bundle-game.mjs _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

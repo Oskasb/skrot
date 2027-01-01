@@ -45,68 +45,67 @@ import {StructureShape} from "../../game/world/sites/StructureShape.js";
 
 
 let pools = {}
+const poolOfClass = new Map();
 let stats = {};
 
 function initPools() {
 
-    registerPool(VegetationPatch);
-    registerPool(Plant);
-    registerPool(Vector3);
-    registerPool(GuiScreenSpaceText);
+    registerPools({
+        VegetationPatch,
+        Plant,
+        Vector3,
+        GuiScreenSpaceText,
 
-    registerPool(SpatialTransition);
+        SpatialTransition,
 
-    registerPool(WorldActorStatusUI);
-    registerPool(HtmlElement);
-    registerPool(ScalarTransition);
-    registerPool(ModelAsset);
-    registerPool(ModelMaterial);
-    registerPool(ModelGeometry);
-    registerPool(AssetInstance);
-    registerPool(AssetTexture);
-    registerPool(ControllablePiece)
-    registerPool(DomFlightstick)
-    registerPool(DomThumbstick)
-    registerPool(DomStatusFlight)
-    registerPool(DomYawPedals)
-    registerPool(DomSweep)
-    registerPool(DomGear)
-    registerPool(DomHook)
-    registerPool(DomLandingAid)
-    registerPool(DomPower)
-    registerPool(DomBrake)
-    registerPool(DomTrim)
-    registerPool(OceanSplash)
-    registerPool(NodeParticleEmitter);
-    registerPool(NodeParticleSpawner);
-    registerPool(TerrainForestSection);
-    registerPool(ForestTreeLodable);
-    registerPool(BatchInstance);
-    registerPool(BatchedPlant);
-    registerPool(DomControlButton);
-    registerPool(DomControlButtonRow);
-    registerPool(WeaponCannon)
-    registerPool(WeaponMissile)
-    registerPool(ActiveBullet)
-    registerPool(WorldEffect)
-    registerPool(GeometryInstance)
-    registerPool(BatchedShape)
-    registerPool(SiteBuilding)
-    registerPool(BuildingStructure)
-    registerPool(StructureShape)
+        WorldActorStatusUI,
+        HtmlElement,
+        ScalarTransition,
+        ModelAsset,
+        ModelMaterial,
+        ModelGeometry,
+        AssetInstance,
+        AssetTexture,
+        ControllablePiece,
+        DomFlightstick,
+        DomThumbstick,
+        DomStatusFlight,
+        DomYawPedals,
+        DomSweep,
+        DomGear,
+        DomHook,
+        DomLandingAid,
+        DomPower,
+        DomBrake,
+        DomTrim,
+        OceanSplash,
+        NodeParticleEmitter,
+        NodeParticleSpawner,
+        TerrainForestSection,
+        ForestTreeLodable,
+        BatchInstance,
+        BatchedPlant,
+        DomControlButton,
+        DomControlButtonRow,
+        WeaponCannon,
+        WeaponMissile,
+        ActiveBullet,
+        WorldEffect,
+        GeometryInstance,
+        BatchedShape,
+        SiteBuilding,
+        BuildingStructure,
+        StructureShape,
+    });
 }
 
-function registerPool(DataObj) {
-
-    let dataKey = DataObj.name;
-
-    if (pools[dataKey]) {
-    //    console.log("Pool already registered", dataKey)
-    } else {
-        let createFunc = function(key, cb) {
-            cb(new DataObj())
-        }
-        pools[dataKey] = new ExpandingPool(dataKey, createFunc)
+/** classes: { name: class }, the name being what poolFetch is asked for. (A class's own name is shortened in the published code.) */
+function registerPools(classes) {
+    for (const dataKey in classes) {
+        const DataObj = classes[dataKey];
+        if (pools[dataKey]) continue;
+        pools[dataKey] = new ExpandingPool(dataKey, (key, cb) => cb(new DataObj()));
+        poolOfClass.set(DataObj, pools[dataKey]);
     }
 }
 
@@ -133,12 +132,12 @@ function poolReturn(entry) {
         console.log("null entry returned to pool, assume double tap")
         return;
     }
-    pools[entry.constructor.name].returnToExpandingPool(entry)
+    poolOfClass.get(entry.constructor).returnToExpandingPool(entry)
 }
 
 export {
     initPools,
-    registerPool,
+    registerPools,
     poolFetch,
     poolReturn
 }

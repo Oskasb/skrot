@@ -165,6 +165,9 @@ The client (`client/js/data_pipeline/ContentStore.js`) keeps what it has loaded 
 another hash: single documents when few differ, else the bundle. In the browser console, `contentStore.report()` tells
 what was kept and fetched, and `contentStore.clear()` forgets everything.
 
+The workflow also bundles the game's code into one file (`tools/site/bundle-game.mjs`). Locally the game and the tools
+load the single files, without a build step.
+
 ## Layout
 
 | Path | What |
