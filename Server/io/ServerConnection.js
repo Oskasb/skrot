@@ -1,4 +1,4 @@
-import {onMessage, setEditorSocket} from "../editor/EditorFunctions.js";
+import {addSocket, onMessage} from "../editor/EditorFunctions.js";
 
 class ServerConnection {
 	constructor() {
@@ -9,7 +9,7 @@ class ServerConnection {
 
 		wss.on("connection", function(ws) {
 
-			setEditorSocket(ws);
+			addSocket(ws);
 			console.log("websocket connection open");
 
 			ws.on("message", function message(data, isBinary) {

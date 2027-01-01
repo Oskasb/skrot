@@ -8,6 +8,7 @@
     "start": "node server.js",
     "audit:content": "node tools/content/cli/audit.mjs",
     "test:content": "node --test \"tests/content/**/*.test.js\"",
+    "build:index": "node tools/content/cli/build-index.mjs",
     "gen:enums": "node tools/content/cli/generate-enums.mjs",
     "gen:terrain-chunks": "node tools/content/cli/generate-terrain-chunks.mjs"
   },

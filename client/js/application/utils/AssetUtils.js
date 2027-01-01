@@ -2,7 +2,8 @@ import {getConfigs, loadImageAsset, loadJsonFile, loadModelAsset, pipelineAPI, u
 import {parentIdOf} from "../../data_pipeline/ContentEnvelope.js";
 
 const isEntryDocumentId = (id) => parentIdOf(id) !== null;
-import {getLoader} from "./LoaderUtils.js";
+import {contentStore} from "../../data_pipeline/ContentStore.js";
+import {assetFileUrl, getLoader} from "./LoaderUtils.js";
 import {poolFetch} from "./PoolUtils.js";
 import "../event/evt.js";
 import {Object3D} from "../../../../libs/three/Three.Core.js";
@@ -33,10 +34,12 @@ function assetReloaded(e) {
     console.log("Asset Reloaded", e);
 }
 
-function notifyAssetUpdated(url, entry) {
+/** A file changed on disk. hash: of its new content (an older server sends none: it is then loaded directly). */
+function notifyAssetUpdated(url, entry, hash) {
     console.log("Asset Updated: ", url, entry)
     let locUrl = urlFromMessageEntry(entry)
     let fileType = entry[1];
+    contentStore.setHash(locUrl, hash);
 
     if (fileType === 'json') {
 
@@ -59,6 +62,25 @@ function notifyAssetUpdated(url, entry) {
     } else {
         console.log("Unhandled file type updated", entry, url);
     }
+}
+
+/** Load a file of the index with a loader: from the content store, or directly when the index has no hash for it. */
+function loadIndexedFile(loader, url, onLoad, onProgress, onError) {
+    const fileUrl = assetFileUrl(url);
+    if (!contentStore.knows(fileUrl)) {
+        loader.load(fileUrl, onLoad, onProgress, onError);
+        return;
+    }
+    contentStore.blob(fileUrl, (loaded, total) => onProgress && onProgress({loaded, total})).then((blob) => {
+        const blobUrl = URL.createObjectURL(blob);
+        loader.load(blobUrl, (asset) => {
+            URL.revokeObjectURL(blobUrl);
+            onLoad(asset);
+        }, undefined, (error) => {
+            URL.revokeObjectURL(blobUrl);
+            onError(error);
+        });
+    }, onError);
 }
 
 function loadAsset(fileName, fileType, callback) {
@@ -96,7 +118,7 @@ function loadAsset(fileName, fileType, callback) {
     }
 
     let loader = getLoader(fileType);
-    loader.load(url, onLoad, onProgress, onError);
+    loadIndexedFile(loader, url, onLoad, onProgress, onError);
 }
 
 
@@ -109,7 +131,7 @@ function loadImageBitmap(fileName, callback) {
         return;
     }
     const file = beginLoad('png', fileName);
-    getLoader('bitmap').load(url, (bitmap) => {
+    loadIndexedFile(getLoader('bitmap'), url, (bitmap) => {
         loadedAssets[key] = bitmap;
         file.complete(() => callback(bitmap));
     }, undefined, (error) => {

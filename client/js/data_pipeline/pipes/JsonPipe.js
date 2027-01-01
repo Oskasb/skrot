@@ -2,7 +2,15 @@
 import { DataWorker } from '../DataWorker.js';
 import { ENUMS} from "../../application/ENUMS.js";
 import { assemblePayload, directEntryRefs, entryUrl, isContentEnvelope } from "../ContentEnvelope.js";
+import { contentStore } from "../ContentStore.js";
 import { beginLoad, currentScope, runInScope } from "../../application/load/LoadTracker.js";
+
+// Each document is handed on in a task of its own, as when it comes over the network: a whole scenario from the store in
+// one go would be one long frame.
+const tasks = [];
+const channel = new MessageChannel();
+channel.port1.onmessage = () => tasks.shift()();
+const nextTask = () => new Promise((resolve) => { tasks.push(resolve); channel.port2.postMessage(null); });
 
 class JsonPipe {
 
@@ -86,10 +94,11 @@ class JsonPipe {
 
 		fetchEntryDocument(url, id) {
 			const file = beginLoad('json', id);
-			return fetch(this.dataWorker.resolveUrl(url), { cache: 'no-store' }).then(function(res) {
+			const loaded = contentStore.knows(url) ? contentStore.text(url) : fetch(this.dataWorker.resolveUrl(url), { cache: 'no-store' }).then(function(res) {
 				if (!res.ok) throw new Error('Entry document ' + url + ': HTTP ' + res.status);
 				return res.text();
-			}).then(function(text) {
+			});
+			return loaded.then(function(text) {
 				const doc = JSON.parse(text);
 				file.complete(null, text.length);
 				return doc;
@@ -170,7 +179,14 @@ class JsonPipe {
 				fail("Worker fail: "+ res)
 			};
 
-            this.dataWorker.fetchJsonData(url, onWorkerOk, onWorkerFail);
+			if (contentStore.knows(url)) {
+				contentStore.text(url).then(function(text) {
+					const doc = JSON.parse(text);
+					return nextTask().then(() => doc);
+				}).then((doc) => onWorkerOk(url, doc), (error) => onWorkerFail(url + ' ' + error.message));
+			} else {
+				this.dataWorker.fetchJsonData(url, onWorkerOk, onWorkerFail);
+			}
 		};
 
 		saveJsonToUrl = function(json, url) {

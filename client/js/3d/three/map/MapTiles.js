@@ -1,3 +1,4 @@
+import {loadDataFile} from "../../../data_pipeline/ContentStore.js";
 import {NoColorSpace, Texture, Vector3} from "../../../../../libs/three/Three.Core.js";
 import {StorageArrayTexture} from "../../../../../libs/three/Three.WebGPU.js";
 
@@ -54,10 +55,8 @@ class MapTiles {
     async load(url, tile) {
         this.loading++;
         try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error('HTTP ' + response.status);
             const options = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-            let bitmap = await createImageBitmap(await response.blob(), options);
+            let bitmap = await createImageBitmap(await loadDataFile(url), options);
             if (bitmap.width > TILE_SIZE || bitmap.height > TILE_SIZE) { // a map image without tiles
                 const whole = bitmap;
                 bitmap = await createImageBitmap(whole, { ...options, resizeWidth: TILE_SIZE, resizeHeight: TILE_SIZE, resizeQuality: 'high' });

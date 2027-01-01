@@ -7,11 +7,12 @@ if (window.islocal === true) {
 }
 
 let loaders = {}
-loaders['glb'] = new GLTFLoader().setPath(path);
-loaders['png'] = new ImageLoader().setPath(path);
-loaders['bitmap'] = new ImageBitmapLoader().setPath(path); // png as ImageBitmap: decoded off the main thread
-loaders['r32'] = new FileLoader().setPath(path).setResponseType('arraybuffer'); // raw Float32 grids (terrain heights)
+loaders['glb'] = new GLTFLoader();
+loaders['png'] = new ImageLoader();
+loaders['bitmap'] = new ImageBitmapLoader(); // png as ImageBitmap: decoded off the main thread
+loaders['r32'] = new FileLoader().setResponseType('arraybuffer'); // raw Float32 grids (terrain heights)
 
+/** The loader of a file type; give it the full URL (assetFileUrl). */
 function getLoader(fileType) {
     if (loaders[fileType]) {
         return loaders[fileType];

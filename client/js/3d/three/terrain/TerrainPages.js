@@ -10,6 +10,7 @@ import {PageResidency, wantedChunks} from "./TerrainResidency.js";
 import {MAX_TERRAIN_DATASETS} from "./TerrainInstances.js";
 import {renderConfig} from "../RenderConfig.js";
 import {beginLoad, currentScope, streamScope} from "../../../application/load/LoadTracker.js";
+import {loadDataFile} from "../../../data_pipeline/ContentStore.js";
 
 // Terrain pages: the GPU pool the terrain draws its heights and ground from. Each terrain dataset is a pyramid of
 // chunks (TerrainChunks.js); a chunk in the pool is a page: PAGE_SIDE^2 heights (m) in a storage buffer and a
@@ -118,9 +119,7 @@ async function inflate(buffer) {
 async function fetchBytes(url, kind, scope) {
     const file = beginLoad(kind, url.split('/').pop().split('.')[0], scope, true);
     try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`${url}: ${res.status}`);
-        const buffer = await res.arrayBuffer();
+        const buffer = await (await loadDataFile(url)).arrayBuffer();
         file.complete(null, buffer.byteLength);
         return buffer;
     } catch (error) {

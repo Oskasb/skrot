@@ -5,7 +5,7 @@ let socket;
 
 function handleMessage(msg) {
     if (typeof (msg.url) === 'string' && typeof (msg.entry) === 'object') {
-        notifyAssetUpdated(msg.url, msg.entry);
+        notifyAssetUpdated(msg.url, msg.entry, msg.hash);
     } else {
         console.log("Unhandled Socket message: ", msg);
     }

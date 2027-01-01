@@ -1,6 +1,7 @@
 "use strict";
 import { GameDataPipeline } from '../GameDataPipeline.js';
 import {urlFromIndexEntry} from "../../application/utils/DataUtils.js";
+import { contentStore } from "../ContentStore.js";
 import { MATH } from "../../application/MATH.js";
 
 let reverseMap = {};
@@ -103,7 +104,13 @@ class ConfigCache {
 
         };
 
-        this.cacheFromUrl(jsonIndexUrl, indexLoaded, loadFail);
+        this.notifyUrlReadRequest(jsonIndexUrl);
+        contentStore.loadIndex(this.gameDataPipeline.jsonPipe.dataWorker.resolveUrl(jsonIndexUrl)).then((json) => {
+            this.notifyUrlReceived(jsonIndexUrl);
+            this.configs.urls[jsonIndexUrl] = json;
+            // Outside the promise: what the application throws from here is not a failed load.
+            setTimeout(() => indexLoaded(jsonIndexUrl, json), 0);
+        }, (error) => loadFail(jsonIndexUrl, error));
 
     };
 
