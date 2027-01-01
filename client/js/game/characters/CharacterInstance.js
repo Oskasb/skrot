@@ -26,6 +26,7 @@ const VIEW_HEIGHT = 0.85;             // of the body height
 const AIR_SECONDS = 0.15;             // shorter hops keep the ground animation
 const SEAT_BONE = 'Bip01_Pelvis';     // the bone that is at the seat point
 const HEAD_CLEARANCE = 1;             // m; a camera closer to its head sits in it: not drawn then
+const BODY_CLEARANCE = 0.6;           // m; the same while it walks: the camera is pushed up to it by a wall
 const GAIT_MARGIN = 0.2;              // m/s; walk and run change over this much past run_from
 const MOVING_SPEED = 0.25;            // m/s; slower counts as standing
 
@@ -96,7 +97,9 @@ class CharacterInstance {
             getObj3d:() => point,
             getPos:() => point.position,
             getQuat:() => point.quaternion,
-            getVel:() => this.body ? this.body.velocity : still
+            getVel:() => this.body ? this.body.velocity : still,
+            // On foot a wall between the camera and the character hides it, and indoors all there is to see.
+            clearDistance:(towards) => this.active ? this.body.clearDistance(point.position, towards) : Infinity
         };
     }
 
@@ -233,6 +236,9 @@ class CharacterInstance {
         const most = movement.turn_speed * DEG2RAD * tpf;
         this.heading += MATH.clamp(turn, -most, most);
         obj3d.rotation.set(0, this.heading, 0);
+
+        move.copy(obj3d.position).setY(obj3d.position.y + movement.body.height * VIEW_HEIGHT);
+        obj3d.visible = move.distanceTo(getCamera().position) > BODY_CLEARANCE;
 
         this.animate(tpf);
         this.status.setStatusKey(ENUMS.InstanceStatus.SPEED_AIR, body.velocity.length());

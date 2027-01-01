@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:ModelBatch",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batch_glass",
+    "geometries": [
+      "tower_pane_full",
+      "tower_pane_left",
+      "tower_pane_right",
+      "tower_pane_over",
+      "tower_glass"
+    ],
+    "material": "material_glass"
+  }
+}

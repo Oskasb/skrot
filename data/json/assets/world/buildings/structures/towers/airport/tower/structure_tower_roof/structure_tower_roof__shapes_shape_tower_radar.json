@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_roof__shapes_shape_tower_radar",
+    "entry_id": "shape_tower_radar",
+    "pos": [1.9667, 51.4754, -2.5509],
+    "rot": [0, 0.6, 0],
+    "scale": [1.4714, 2.1507, 2.9658]
+  }
+}

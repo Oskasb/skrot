@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:physics:PhysicalShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "physical_tower_stairs",
+    "shape": "mesh",
+    "asset": "collider_tower_stairs",
+    "scale": [1, 1, 1],
+    "convex": true,
+    "mass": 200,
+    "friction": 2.9
+  }
+}

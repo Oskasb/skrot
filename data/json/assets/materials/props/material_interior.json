@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:materials:Material",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_interior",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      {"slot": "map", "tx": "texture_interior_atlas"},
+      {"slot": "emissiveMap", "tx": "texture_interior_atlas_emit"}
+    ],
+    "settings": {
+      "color": {"r": 1, "g": 1, "b": 1},
+      "emissive": {"r": 1, "g": 1, "b": 1},
+      "emissiveIntensity": 1,
+      "metalness": 0,
+      "roughness": 0.75
+    },
+    "shadows": {"cast": false, "receive": false}
+  }
+}

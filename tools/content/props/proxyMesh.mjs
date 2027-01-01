@@ -8,7 +8,7 @@ import { formatJson } from '../jsonFormat.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MODELS = path.join(ROOT, 'data/assets/models/shapes');
 const DOCS = path.join(ROOT, 'data/json/assets/world/buildings/batched');
-const BATCH = path.join(ROOT, 'data/json/assets/models/batches/batch_structure_shapes.json');
+const BATCHES = path.join(ROOT, 'data/json/assets/models/batches');
 
 function readGlb(name) {
 	const file = fs.readFileSync(path.join(MODELS, `${name}.glb`));
@@ -119,14 +119,15 @@ function writeGlb(name, mesh) {
 }
 
 /** Writes models (name -> Mesh), the batched documents they lack, and adds them to the batch. */
-function saveModels(models) {
+function saveModels(models, batchId = 'batch_structure_shapes') {
+	const BATCH = path.join(BATCHES, `${batchId}.json`);
 	for (const [name, mesh] of models) {
 		const triangles = writeGlb(name, mesh);
 		const file = path.join(DOCS, `batched_${name}.json`);
 		if (!fs.existsSync(file)) {
 			fs.writeFileSync(file, formatJson({
 				_meta: { $schema: 'urn:skrot:world:BatchedBuilding', lineage: { author: 'skrot', createdAt: new Date().toISOString() }, status: 'DRAFT' },
-				data: { id: `batched_${name}`, size: [1, 1, 1], batch: 'batch_structure_shapes', model: name },
+				data: { id: `batched_${name}`, size: [1, 1, 1], batch: batchId, model: name },
 			}));
 		}
 		console.log(name, triangles, 'triangles');
@@ -141,4 +142,18 @@ function saveModels(models) {
 	fs.writeFileSync(BATCH, text.includes('\r\n') ? out.replace(/\n/g, '\r\n') : out);
 }
 
-export { CAPS, Mesh, SIDES, readGlb, saveModels, tile };
+/** Writes the corners of convex colliders ([name, points]) as models: the physics read only their points, three at a time. */
+function saveColliders(colliders) {
+	for (const [name, points] of colliders) {
+		const mesh = new Mesh();
+		for (let i = 0; i < Math.ceil(points.length / 3) * 3; i++) {
+			mesh.position.push(...points[Math.min(i, points.length - 1)]);
+			mesh.normal.push(0, 1, 0);
+			mesh.uv.push(0, 0);
+			mesh.index.push(i);
+		}
+		writeGlb(name, mesh);
+	}
+}
+
+export { CAPS, Mesh, SIDES, readGlb, saveColliders, saveModels, tile };

@@ -317,7 +317,10 @@ class CharacterBody {
         ground.steep = this.isSteep();
         if (this.takeoff > 0) return null;
 
-        const movable = !object.isStaticObject();
+        // Parts of a building that nothing has knocked loose are not simulated, and stay inactive when woken: they would
+        // only store up the pushes.
+        object.activate(true);
+        const movable = !object.isStaticObject() && object.isActive();
         const groundBody = movable ? Ammo.castObject(object, Ammo.btRigidBody) : null;
         const spin = this.velocityAt(groundBody, ground.point, target);
 
@@ -375,6 +378,17 @@ class CharacterBody {
         feetOut.set(below.x, y, below.z);
         this.velocityAt(body, feetOut, velocityOut);
         return true;
+    }
+
+    /** How far from a point of the character towards another one nothing is in the way, m: for a camera behind it. */
+    clearDistance(point, towards) {
+        const length = point.distanceTo(towards);
+        if (length < 0.001) return length;
+        this.bt.from.getOrigin().setValue(point.x, point.y, point.z);
+        this.bt.to.getOrigin().setValue(towards.x, towards.y, towards.z);
+        this.sweep.set_m_closestHitFraction(1);
+        getPhysicalWorld().convexSweepTest(this.probe, this.bt.from, this.bt.to, this.sweep, 0);
+        return length * this.sweep.get_m_closestHitFraction();
     }
 
     /** Sets it moving, with the ground it is put on. */

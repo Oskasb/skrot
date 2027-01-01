@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_cab_room__shapes_shape_interior_office_chair_2",
+    "entry_id": "shape_interior_office_chair",
+    "pos": [0, 45.9387, -4.5836],
+    "rot": [0, 1.5708, 0],
+    "scale": [0.6327, 1.1473, 0.61]
+  }
+}

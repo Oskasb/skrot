@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_cab_shell__shapes_shape_tower_railing_7",
+    "entry_id": "shape_tower_railing",
+    "pos": [0, 45.85, 7.85],
+    "rot": [0, 4.7124, 0],
+    "scale": [0.05, 1.1, 6.3]
+  }
+}

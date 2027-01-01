@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_shell__shapes_shape_tower_concrete_2",
+    "entry_id": "shape_tower_concrete",
+    "pos": [-12.15, 5.65, 0],
+    "rot": [0, 0, 0],
+    "scale": [0.3, 0.7, 24]
+  }
+}

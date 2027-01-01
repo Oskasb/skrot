@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_cab_shell__shapes_shape_tower_pane_right",
+    "entry_id": "shape_tower_pane_right",
+    "pos": [6.5363, 47.6, 1.7235],
+    "rot": [0, 0, -0.2094],
+    "scale": [0.04, 2.6581, 1.947]
+  }
+}

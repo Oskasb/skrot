@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_cab_room__shapes_shape_tower_console_2",
+    "entry_id": "shape_tower_console",
+    "pos": [0, 45.7955, -5.65],
+    "rot": [0, 1.5708, 0],
+    "scale": [0.902, 0.9509, 3.6]
+  }
+}

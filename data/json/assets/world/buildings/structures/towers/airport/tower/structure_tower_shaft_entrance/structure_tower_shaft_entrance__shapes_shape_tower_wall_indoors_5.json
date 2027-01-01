@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_5",
+    "entry_id": "shape_tower_wall_indoors",
+    "pos": [-4.05, 3.65, -3.05],
+    "rot": [0, 3.1416, 0],
+    "scale": [0.3, 2.7, 1.4]
+  }
+}

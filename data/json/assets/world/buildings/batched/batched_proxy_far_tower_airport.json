@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BatchedBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T16:45:52.070Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batched_proxy_far_tower_airport",
+    "size": [1, 1, 1],
+    "batch": "batch_structure_shapes",
+    "model": "proxy_far_tower_airport"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_tower_lamp_5",
+    "entry_id": "shape_tower_lamp",
+    "pos": [-1, 4.77, -8],
+    "rot": [0, 0, 0],
+    "scale": [0.5, 0.06, 2]
+  }
+}

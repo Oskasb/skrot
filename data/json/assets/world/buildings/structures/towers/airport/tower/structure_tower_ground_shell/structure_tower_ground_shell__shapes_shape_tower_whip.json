@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_shell__shapes_shape_tower_whip",
+    "entry_id": "shape_tower_whip",
+    "pos": [10.5, 7.8, 9],
+    "rot": [0, 0, 0],
+    "scale": [0.1386, 5, 0.16]
+  }
+}

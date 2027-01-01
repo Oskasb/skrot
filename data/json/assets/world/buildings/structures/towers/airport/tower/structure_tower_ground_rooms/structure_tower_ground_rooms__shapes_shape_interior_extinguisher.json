@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_extinguisher",
+    "entry_id": "shape_interior_extinguisher",
+    "pos": [4.4, 0.59, 3.2],
+    "rot": [0, 0, 0],
+    "scale": [0.1663, 0.58, 0.1663]
+  }
+}

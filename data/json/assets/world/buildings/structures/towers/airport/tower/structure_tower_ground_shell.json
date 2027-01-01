@@ -1,0 +1,106 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_shell",
+    "shapes": [
+      "structure_tower_ground_shell__shapes_shape_tower_floor_fixed",
+      "structure_tower_ground_shell__shapes_shape_tower_floor_fixed_2",
+      "structure_tower_ground_shell__shapes_shape_tower_band",
+      "structure_tower_ground_shell__shapes_shape_tower_band_2",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window",
+      "structure_tower_ground_shell__shapes_shape_tower_glass",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_2",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_2",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_3",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_3",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_4",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_4",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_5",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_5",
+      "structure_tower_ground_shell__shapes_shape_tower_band_3",
+      "structure_tower_ground_shell__shapes_shape_tower_band_4",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_6",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_6",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_7",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_7",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_8",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_8",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_9",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_9",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_10",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_10",
+      "structure_tower_ground_shell__shapes_shape_tower_band_5",
+      "structure_tower_ground_shell__shapes_shape_tower_band_6",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_11",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_11",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_12",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_12",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_13",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_13",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_14",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_14",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_window_15",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_15",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_front",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_16",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_front_2",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_17",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_door",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_18",
+      "structure_tower_ground_shell__shapes_shape_tower_steel",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_front_3",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_19",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_front_4",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_20",
+      "structure_tower_ground_shell__shapes_shape_tower_frame_door_2",
+      "structure_tower_ground_shell__shapes_shape_tower_glass_21",
+      "structure_tower_ground_shell__shapes_shape_tower_steel_2",
+      "structure_tower_ground_shell__shapes_shape_tower_wall",
+      "structure_tower_ground_shell__shapes_shape_tower_dark",
+      "structure_tower_ground_shell__shapes_shape_interior_sign_airport",
+      "structure_tower_ground_shell__shapes_shape_tower_lamp",
+      "structure_tower_ground_shell__shapes_shape_tower_roof_side",
+      "structure_tower_ground_shell__shapes_shape_tower_roof_middle",
+      "structure_tower_ground_shell__shapes_shape_tower_concrete",
+      "structure_tower_ground_shell__shapes_shape_tower_concrete_2",
+      "structure_tower_ground_shell__shapes_shape_tower_roof_side_2",
+      "structure_tower_ground_shell__shapes_shape_tower_roof_middle_2",
+      "structure_tower_ground_shell__shapes_shape_tower_concrete_3",
+      "structure_tower_ground_shell__shapes_shape_tower_concrete_4",
+      "structure_tower_ground_shell__shapes_shape_tower_aircon",
+      "structure_tower_ground_shell__shapes_shape_tower_aircon_2",
+      "structure_tower_ground_shell__shapes_shape_tower_aircon_3",
+      "structure_tower_ground_shell__shapes_shape_tower_whip",
+      "structure_tower_ground_shell__shapes_shape_tower_whip_2"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.16,
+        "shapes": [
+          {
+            "batched": "batched_proxy_windows_metal_1",
+            "pos": [0, 3, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 6, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-14.15, 3.1, 0],
+            "rot": [0, 0, 0],
+            "scale": [4.3, 0.3, 7]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -0.35, 0],
+            "rot": [0, 0, 0],
+            "scale": [24.6, 1.3, 24.6]
+          }
+        ]
+      }
+    ]
+  }
+}

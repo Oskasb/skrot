@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_tower_plaster_12",
+    "entry_id": "shape_tower_plaster",
+    "pos": [7.9, 3.7, 4.125],
+    "rot": [0, 0, 0],
+    "scale": [1.4, 2.2, 0.15]
+  }
+}

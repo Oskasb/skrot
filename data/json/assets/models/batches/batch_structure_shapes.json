@@ -58,7 +58,8 @@
       "proxy_far_city_stone_x60y21z40",
       "proxy_far_city_stone_x60y35z40",
       "proxy_far_city_tower_x72y112z48",
-      "proxy_far_flat_x60y14z40"
+      "proxy_far_flat_x60y14z40",
+      "proxy_far_tower_airport"
     ],
     "material": "material_props_opaque"
   }

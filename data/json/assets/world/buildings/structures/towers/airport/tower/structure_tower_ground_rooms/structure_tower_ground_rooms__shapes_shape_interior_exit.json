@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_exit",
+    "entry_id": "shape_interior_exit",
+    "pos": [-11.66, 3.225, 0],
+    "rot": [0, 0, 0],
+    "scale": [0.08, 0.25, 0.5]
+  }
+}

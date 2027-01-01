@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BatchedBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T16:45:26.444Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batched_interior_clock",
+    "size": [1, 1, 1],
+    "batch": "batch_interior",
+    "model": "interior_clock"
+  }
+}

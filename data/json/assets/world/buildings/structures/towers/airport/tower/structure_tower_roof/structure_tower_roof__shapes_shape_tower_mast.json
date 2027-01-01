@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_roof__shapes_shape_tower_mast",
+    "entry_id": "shape_tower_mast",
+    "pos": [-1.5, 57.4, 0],
+    "rot": [0, 0, 0],
+    "scale": [1.08, 14, 1.08]
+  }
+}

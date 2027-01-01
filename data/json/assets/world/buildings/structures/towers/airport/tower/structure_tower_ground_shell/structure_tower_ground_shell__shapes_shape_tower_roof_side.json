@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_shell__shapes_shape_tower_roof_side",
+    "entry_id": "shape_tower_roof_side",
+    "pos": [-8.25, 5.05, 0],
+    "rot": [0, 3.1416, 0],
+    "scale": [8.1, 0.5, 24.6]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_shaft_entrance",
+    "shapes": [
+      "structure_tower_shaft_entrance__shapes_shape_tower_landing",
+      "structure_tower_shaft_entrance__shapes_shape_tower_stairs",
+      "structure_tower_shaft_entrance__shapes_shape_tower_stairs_2",
+      "structure_tower_shaft_entrance__shapes_shape_tower_plaster",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_2",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_3",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_4",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_5",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_6",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_7",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_8",
+      "structure_tower_shaft_entrance__shapes_shape_tower_wall_indoors_9",
+      "structure_tower_shaft_entrance__shapes_shape_tower_glass",
+      "structure_tower_shaft_entrance__shapes_shape_tower_lamp",
+      "structure_tower_shaft_entrance__shapes_shape_tower_lamp_2"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 2.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [8.4, 5, 8.4]
+          }
+        ]
+      }
+    ]
+  }
+}

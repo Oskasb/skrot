@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_shaft_entrance__shapes_shape_tower_stairs",
+    "entry_id": "shape_tower_stairs",
+    "pos": [2.7, 1.6359, 0],
+    "rot": [0, 0, 0],
+    "scale": [2.4, 3.6717, 4.42]
+  }
+}

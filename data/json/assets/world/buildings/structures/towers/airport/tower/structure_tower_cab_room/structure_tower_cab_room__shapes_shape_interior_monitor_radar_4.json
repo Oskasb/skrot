@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_cab_room__shapes_shape_interior_monitor_radar_4",
+    "entry_id": "shape_interior_monitor_radar",
+    "pos": [3.6416, 46.5757, 4.7023],
+    "rot": [0, 8.6394, 0],
+    "scale": [0.24, 0.6113, 0.66]
+  }
+}

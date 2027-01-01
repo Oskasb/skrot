@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BuildingStructure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_tower_airport__structures_structure_tower_shaft_top",
+    "entry_id": "structure_tower_shaft_top",
+    "pos": [0, 40.3, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

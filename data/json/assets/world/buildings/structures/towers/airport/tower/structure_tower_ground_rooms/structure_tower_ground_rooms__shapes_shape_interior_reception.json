@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_reception",
+    "entry_id": "shape_interior_reception",
+    "pos": [-6.645, 0.85, 8.6],
+    "rot": [0, 3.1416, 0],
+    "scale": [0.97, 1.1, 3.1]
+  }
+}

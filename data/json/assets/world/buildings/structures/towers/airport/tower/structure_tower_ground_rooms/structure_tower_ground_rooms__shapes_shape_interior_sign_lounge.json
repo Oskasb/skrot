@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_sign_lounge",
+    "entry_id": "shape_interior_sign_lounge",
+    "pos": [-4.24, 2.97, 5.4],
+    "rot": [0, 3.1416, 0],
+    "scale": [0.06, 0.34, 1.5]
+  }
+}

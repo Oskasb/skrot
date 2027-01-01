@@ -148,6 +148,10 @@ class AmmoAPI {
             if (loadedBuffer) {
                 Bodies.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
             } else {
+                // The caller's arrays are its own again, for the next body, while the model loads.
+                pos = [...pos];
+                rot = [...rot];
+                scale = [...scale];
 
                 function onModel(model) {
                     console.log("physics buffer model", model.scene);

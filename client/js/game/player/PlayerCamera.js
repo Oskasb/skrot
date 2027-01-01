@@ -1,7 +1,7 @@
 import {OrbitControls} from "../../../../libs/jsm/controls/OrbitControls.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {evt} from "../../application/event/evt.js";
-import {cameraFunctions} from "../../3d/camera/CameraFunctions.js";
+import {cameraFunctions, isOnFoot} from "../../3d/camera/CameraFunctions.js";
 import {Vector3} from "three/webgpu";
 import {MATH} from "../../application/MATH.js";
 import {getCameraCursor} from "../../3d/three/ThreeContext.js";
@@ -37,6 +37,8 @@ class PlayerCamera {
                     return;
                 }
                 cameraFunctions[camFunction](target, orbitControls, selectedPoint, params)
+            } else if (isOnFoot(player.call.getPlayerControllable())) {
+                cameraFunctions['CAM_ORBIT'](player.call.getPlayerControllable(), orbitControls)
             } else {
                 cameraFunctions['CAM_WORLD'](player.call.getObj3d().position, orbitControls)
             }

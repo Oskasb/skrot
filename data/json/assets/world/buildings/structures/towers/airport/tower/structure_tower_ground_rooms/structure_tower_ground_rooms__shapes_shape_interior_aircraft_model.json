@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_aircraft_model",
+    "entry_id": "shape_interior_aircraft_model",
+    "pos": [-9.237, 1.1775, 4.5176],
+    "rot": [0, 2.6, 0],
+    "scale": [2.1637, 1.755, 1.7]
+  }
+}

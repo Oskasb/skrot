@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_bookshelf_2",
+    "entry_id": "shape_interior_bookshelf",
+    "pos": [10.5, 1.3, -3.85],
+    "rot": [0, -1.5708, 0],
+    "scale": [0.35, 2, 1.8]
+  }
+}

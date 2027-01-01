@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_vending",
+    "entry_id": "shape_interior_vending",
+    "pos": [-4.65, 1.25, -5.4],
+    "rot": [0, 3.1416, 0],
+    "scale": [0.8, 1.9, 0.95]
+  }
+}

@@ -196,6 +196,16 @@ function setBodyTransform(body, position, quaternion, friction, material) {
 
 }
 
+/**
+ * How much of a push moves a body: 1, or 0 while it is not simulated. Bullet lets such a body take its share of every
+ * contact, which adds up to a speed it never moves with: what leans on it goes through.
+ */
+function setMovable(body, factor) {
+    VECTOR_AUX.setValue(factor, factor, factor);
+    body.setLinearFactor(VECTOR_AUX);
+    body.setAngularFactor(VECTOR_AUX);
+}
+
 function clearBodyVelocity(body) {
     body.getLinearVelocity().setX(0);
     body.getLinearVelocity().setY(0);
@@ -455,6 +465,7 @@ function enableBodySimulation(body) {
     if (body.isStaticObject()) {
 
     } else {
+        setMovable(body, 1);
         body.forceActivationState(STATE.ACTIVE);
     }
 
@@ -482,6 +493,8 @@ function testDeactivation(body) {
 }
 
 function disableBodySimulation(body) {
+    clearBodyVelocity(body);
+    setMovable(body, 0);
     body.forceActivationState(STATE.DISABLE_SIMULATION);
 }
 

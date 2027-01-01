@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BuildingShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "shape_tower_plaster",
+    "batched": "batched_tower_plaster",
+    "physical": "physical_dynamic_box_1"
+  }
+}

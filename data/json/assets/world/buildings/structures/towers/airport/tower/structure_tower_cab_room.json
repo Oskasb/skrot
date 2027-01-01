@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_cab_room",
+    "shapes": [
+      "structure_tower_cab_room__shapes_shape_tower_cab_carpet",
+      "structure_tower_cab_room__shapes_shape_tower_console",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_data",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_radar",
+      "structure_tower_cab_room__shapes_shape_interior_office_chair",
+      "structure_tower_cab_room__shapes_shape_tower_console_2",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_radar_2",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_runway",
+      "structure_tower_cab_room__shapes_shape_interior_office_chair_2",
+      "structure_tower_cab_room__shapes_shape_tower_console_3",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_data_2",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_runway_2",
+      "structure_tower_cab_room__shapes_shape_interior_office_chair_3",
+      "structure_tower_cab_room__shapes_shape_tower_console_4",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_runway_3",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_data_3",
+      "structure_tower_cab_room__shapes_shape_interior_office_chair_4",
+      "structure_tower_cab_room__shapes_shape_tower_console_5",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_radar_3",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_data_4",
+      "structure_tower_cab_room__shapes_shape_interior_office_chair_5",
+      "structure_tower_cab_room__shapes_shape_tower_console_6",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_runway_4",
+      "structure_tower_cab_room__shapes_shape_interior_monitor_radar_4",
+      "structure_tower_cab_room__shapes_shape_interior_office_chair_6",
+      "structure_tower_cab_room__shapes_shape_interior_map_table",
+      "structure_tower_cab_room__shapes_shape_tower_railing",
+      "structure_tower_cab_room__shapes_shape_tower_railing_2",
+      "structure_tower_cab_room__shapes_shape_tower_railing_3",
+      "structure_tower_cab_room__shapes_shape_tower_lamp",
+      "structure_tower_cab_room__shapes_shape_tower_lamp_2",
+      "structure_tower_cab_room__shapes_shape_tower_lamp_3",
+      "structure_tower_cab_room__shapes_shape_tower_lamp_4",
+      "structure_tower_cab_room__shapes_shape_interior_exit"
+    ],
+    "lods": [{"screen_size": 0.2, "shapes": []}]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_rooms__shapes_shape_interior_plant_2",
+    "entry_id": "shape_interior_plant",
+    "pos": [-10.5181, 1.0472, 10.6663],
+    "rot": [0, 2, 0],
+    "scale": [1.7507, 1.4944, 0.8284]
+  }
+}

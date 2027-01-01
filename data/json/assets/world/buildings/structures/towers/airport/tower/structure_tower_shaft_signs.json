@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_shaft_signs",
+    "shapes": [
+      "structure_tower_shaft_signs__shapes_shape_interior_level_1",
+      "structure_tower_shaft_signs__shapes_shape_interior_level_2",
+      "structure_tower_shaft_signs__shapes_shape_interior_level_3",
+      "structure_tower_shaft_signs__shapes_shape_interior_level_4",
+      "structure_tower_shaft_signs__shapes_shape_interior_level_5",
+      "structure_tower_shaft_signs__shapes_shape_interior_level_6",
+      "structure_tower_shaft_signs__shapes_shape_interior_level_7",
+      "structure_tower_shaft_signs__shapes_shape_interior_level_8"
+    ],
+    "lods": [{"screen_size": 0.5, "shapes": []}]
+  }
+}

@@ -9,7 +9,7 @@
     "label": "Airport Alpha",
     "pos": [2250, 40, 2550],
     "buildings": [
-      "site_airport_alpha__buildings_building_tower_alpha",
+      "site_airport_alpha__buildings_building_tower_airport",
       "site_airport_alpha__buildings_building_block_alpha",
       "site_airport_alpha__buildings_building_block_alpha_2",
       "site_airport_alpha__buildings_building_block_alpha_3",

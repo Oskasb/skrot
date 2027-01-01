@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_ground_shell__shapes_shape_tower_glass_13",
+    "entry_id": "shape_tower_glass",
+    "pos": [11.82, 2.7, 0],
+    "rot": [0, 0, 0],
+    "scale": [0.03, 2.4, 4.68]
+  }
+}

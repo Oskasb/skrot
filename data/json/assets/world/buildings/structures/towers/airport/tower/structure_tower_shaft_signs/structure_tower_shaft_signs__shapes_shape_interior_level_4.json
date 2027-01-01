@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_tower_shaft_signs__shapes_shape_interior_level_4",
+    "entry_id": "shape_interior_level_4",
+    "pos": [0, 22.3, -2.22],
+    "rot": [0, 1.5708, 0],
+    "scale": [0.04, 0.6, 0.6]
+  }
+}
