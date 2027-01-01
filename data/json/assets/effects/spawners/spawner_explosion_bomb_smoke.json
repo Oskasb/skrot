@@ -31,7 +31,8 @@
       "pBurst": [8, 11],
       "pRotation": [0, 360],
       "pSpin": [-25, 25],
-      "pBrightness": [0.8, 1.2]
+      "pBrightness": [0.8, 1.2],
+      "pEmitRate": [4, 5]
     }
   }
 }

@@ -22,15 +22,16 @@
       "pVelInherit": [0, 0.5],
       "pVelVariance": [0, 0],
       "pLifeTime": [0.57, 1.14],
-      "pSizeFrom": [5.4, 0],
-      "pSizeTo": [1, 0],
-      "pSizeMod": [9, 16.2],
+      "pSizeFrom": [2, 0],
+      "pSizeTo": [2.3, 0],
+      "pSizeMod": [10.5, 16.2],
       "pIntensity": [4, 1],
       "pScaleExp": [0.4, 1],
       "pBurst": [9, 13],
       "pRotation": [0, 360],
       "pSpin": [-90, 90],
-      "pBrightness": [0.8, 1.3]
+      "pBrightness": [0.8, 1.3],
+      "pEmitRate": [8, 12]
     }
   }
 }
