@@ -100,9 +100,10 @@ function forEachContact(callback) {
     const count = dispatcher.getNumManifolds();
     for (let i = 0; i < count; i++) {
         const manifold = dispatcher.getManifoldByIndexInternal(i);
-        let impulse = 0;
+        if (manifold.getNumContacts() === 0) continue;
+        let impulse = 0; // stays so where one of them gives no resistance
         for (let j = manifold.getNumContacts() - 1; j >= 0; j--) impulse += manifold.getContactPoint(j).getAppliedImpulse();
-        if (impulse > 0) callback(Ammo.getPointer(manifold.getBody0()), Ammo.getPointer(manifold.getBody1()), impulse);
+        callback(Ammo.getPointer(manifold.getBody0()), Ammo.getPointer(manifold.getBody1()), impulse);
     }
 }
 

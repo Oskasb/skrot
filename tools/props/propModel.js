@@ -3,7 +3,8 @@
 //   building   world:Building {structures: [entry ids]}; entry world:BuildingStructure {entry_id: structure, pos, rot, scale}
 //   structure  world:Structure {shapes: [entry ids]};    entry world:StructureShape {entry_id: shape, pos, rot, scale}
 //   shape      world:BuildingShape {batched, physical}   (world:BatchedBuilding {batch, model}, physics:PhysicalShape)
-//   tree       world:Tree {size: [min, max], batch, trunks, branches, small_branches}
+//   tree       world:Tree {size: [min, max], batch, trunks, branches, small_branches}; its components are the small
+//              branches, in tree sizes: arranged by a few numbers until one is changed by hand, then listed one by one
 //   plant      world:Plant {size: [min, max], batch, model}
 //
 // Buildings and structures can hold simpler versions of themselves (lods, client/js/game/world/lod/PropLod.js):
@@ -15,6 +16,9 @@
 // back through the content API (validated against their schemas).
 
 import { docPath, fetchDoc, listDocIds, loadIndex } from '../shared/contentClient.js';
+
+import { smallBranches, toPlaced } from '../../client/js/game/world/woods/SmallBranches.js';
+import { Euler, Quaternion, Vector3 } from 'three';
 
 const KINDS = {
 	building: { label: 'Buildings', list: 'structures', child: 'structure', entrySchema: 'urn:skrot:world:BuildingStructure', entryPart: 'structures' },
@@ -60,6 +64,11 @@ async function listProxies() {
 	return [...ids.filter(isProxy), ...ids.filter((id) => !isProxy(id))];
 }
 
+const UP = new Vector3(0, 1, 0);
+const NEW_BRANCH = { pos: [0, 0.8, 0], rot: [1, 0, 0], scale: [0.5, 0.5, 0.5] }; // in tree sizes
+const NEW_PATTERN = { count: 8, heights: [0.55, 1.2], sizes: [0.5, 0.3], tilts: [75, 20] };
+const SAME = 0.00015; // values closer than this were only rounded
+
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 class PropModel {
@@ -88,6 +97,7 @@ class PropModel {
 
 	/** The components of the version being edited: [{name, data: {pos, rot, scale}}]. */
 	get items() {
+		if (this.kind === 'tree') return this.level > 0 ? [] : this.placed.map(({ model, pos, rot, size }) => ({ name: model, data: { pos, rot, scale: [size, size, size] } }));
 		if (this.level > 0) return (this.lods[this.level - 1].shapes || []).map((s) => ({ name: s.batched, data: s }));
 		return this.entries.map((e) => ({ name: e.doc.data.entry_id, data: e.doc.data }));
 	}
@@ -103,6 +113,10 @@ class PropModel {
 				const e = await fetchDoc(entryId);
 				this.entries.push({ id: entryId, path: e.path, doc: clone(e.doc) });
 			}
+		}
+		if (this.kind === 'tree') {
+			this.batch = await fetchData(doc.data.batch);
+			this.choice = { trunk: doc.data.trunks[0], branch: doc.data.branches[0] };
 		}
 		this.markSaved();
 		return this;
@@ -156,10 +170,47 @@ class PropModel {
 		this.level = 0;
 	}
 
+	// ------------------------------------------------------------------------------------------ small branches
+
+	/** The batch's models for small branches. */
+	get smallModels() {
+		return this.batch.geometries.filter((name) => name.includes('_small_'));
+	}
+
+	/** Where the small branches are on the trunk and branch chosen (choice), as smallBranches has them. */
+	get branches() {
+		return smallBranches(this.id, this.data.small_branches, [this.choice.trunk, this.choice.branch].map((name) => this.batch.trunks[name]));
+	}
+
+	/** The same as a list in the document. */
+	get placed() {
+		const spec = this.data.small_branches;
+		return (spec && spec.placed) || toPlaced(this.branches);
+	}
+
+	/** That list, from now on kept in the document. */
+	placeByHand() {
+		const placed = this.placed;
+		this.data.small_branches ||= { models: this.smallModels, ...clone(NEW_PATTERN) };
+		this.data.small_branches.placed = placed;
+		return placed;
+	}
+
+	/** Arranges all small branches again, by changed numbers. */
+	arrange(changes = {}) {
+		const spec = { models: this.smallModels, ...clone(NEW_PATTERN), ...this.data.small_branches, ...changes };
+		delete spec.placed;
+		this.data.small_branches = spec;
+	}
+
 	// ------------------------------------------------------------------------------------------ components
 
 	/** Add a component to the version being edited. Returns its index. */
 	addItem(name, transform = {}) {
+		if (this.kind === 'tree') {
+			const { pos, rot, scale } = { ...clone(NEW_BRANCH), ...transform };
+			return this.placeByHand().push({ model: name, pos, rot, size: scale[0] }) - 1;
+		}
 		if (this.level === 0) return this.addEntry(name, transform);
 		const { shapes } = this.lods[this.level - 1];
 		shapes.push({ batched: name, pos: transform.pos || [0, 5, 0], rot: transform.rot || [0, 0, 0], scale: transform.scale || [10, 10, 10] });
@@ -167,13 +218,22 @@ class PropModel {
 	}
 
 	duplicateItem(i) {
+		if (this.kind === 'tree') { // further around the stem
+			const { model, pos, rot, size } = this.placed[i];
+			const turn = new Quaternion().setFromAxisAngle(UP, 0.7);
+			const { x, y, z } = new Euler().setFromQuaternion(new Quaternion().setFromEuler(new Euler(...rot)).premultiply(turn));
+			const at = this.addItem(model, { pos: [...pos], scale: [size] });
+			this.setTransform(at, 'rot', [x, y, z]);
+			return at;
+		}
 		if (this.level === 0) return this.duplicateEntry(i);
 		const s = this.lods[this.level - 1].shapes[i];
 		return s ? this.addItem(s.batched, { pos: [s.pos[0] + 2, s.pos[1], s.pos[2] + 2], rot: [...s.rot], scale: [...s.scale] }) : -1;
 	}
 
 	removeItem(i) {
-		if (this.level === 0) this.removeEntry(i);
+		if (this.kind === 'tree') this.placeByHand().splice(i, 1);
+		else if (this.level === 0) this.removeEntry(i);
 		else this.lods[this.level - 1].shapes.splice(i, 1);
 	}
 
@@ -221,7 +281,18 @@ class PropModel {
 
 	setTransform(i, key, value) {
 		const item = this.items[i];
-		if (item) item.data[key] = value.map((v) => Math.round(v * 10000) / 10000);
+		if (!item) return;
+		const rounded = value.map((v) => Math.round(v * 10000) / 10000);
+		if (this.kind !== 'tree') {
+			item.data[key] = rounded;
+			return;
+		}
+		const old = item.data[key];
+		const changed = rounded.reduce((most, v, n) => (Math.abs(v - old[n]) > Math.abs(rounded[most] - old[most]) ? n : most), 0);
+		if (Math.abs(rounded[changed] - old[changed]) < SAME) return;
+		const branch = this.placeByHand()[i];
+		if (key === 'scale') branch.size = Math.max(rounded[changed], 0.02); // the same in all directions
+		else branch[key] = rounded;
 	}
 }
 

@@ -7,9 +7,9 @@ import {getObj3dScaleKey} from "../utils/ModelUtils.js";
 import {isDev} from "../utils/UrlParams.js";
 import {MATH} from "../MATH.js";
 import {getPhysicsWorldConfig} from "./PhysicsConfig.js";
-import {ACTIVATION_STATE as STATE, PARK_POSITIONS} from "./AmmoConstants.js";
+import {ACTIVATION_STATE as STATE, COLLISION_FLAGS, COLLISION_GROUPS, PARK_POSITIONS} from "./AmmoConstants.js";
 import {
-    ammoBoxShape, ammoCompoundShape, ammoTrunkShape, createConvexHullFromBuffer, createTriMeshFromBuffer
+    ammoBoxShape, ammoCompoundShape, ammoTrunkShapes, createConvexHullFromBuffer, createTriMeshFromBuffer
 } from "./AmmoShapes.js";
 import {Ammo, QUAT_AUX, TRANSFORM_AUX, VECTOR_AUX, setBtOrigin, setQuatAux} from "./AmmoAux.js";
 
@@ -378,8 +378,8 @@ function getGeometryBuffer(id) {
 }
 
 // Trunk bodies are made and destroyed, not pooled: every tree has its own size.
-function createTrunkBody(trunk, position, quaternion, wood) {
-    const shape = ammoTrunkShape(trunk.shape, trunk.radius, trunk.length);
+function createTrunkBody(world, primitives, position, quaternion, wood, isYielding) {
+    const shape = ammoTrunkShapes(primitives);
     TRANSFORM_AUX.setIdentity();
     setBtOrigin(TRANSFORM_AUX, position);
     setQuatAux(quaternion);
@@ -394,7 +394,30 @@ function createTrunkBody(trunk, position, quaternion, wood) {
     body.setFriction(wood.friction);
     body.setRestitution(0.1);
     body.setDamping(wood.damping, wood.angular_damping);
+    if (isYielding) body.setCollisionFlags(body.getCollisionFlags() | COLLISION_FLAGS.CF_NO_CONTACT_RESPONSE);
+    addTrunkBody(world, body, false);
     return body;
+}
+
+function addTrunkBody(world, body, isBranch) {
+    const {ALL, STATIC, TREE, TRUNK, BRANCH} = COLLISION_GROUPS;
+    if (!body.mass) world.addRigidBody(body, TREE, ALL ^ STATIC ^ TREE ^ BRANCH);
+    else if (isBranch) world.addRigidBody(body, BRANCH, ALL ^ TREE ^ TRUNK);
+    else world.addRigidBody(body, TRUNK, ALL ^ BRANCH);
+}
+
+function destroyTrunkShape(shape) {
+    if (shape.parts) shape.parts.forEach((part) => Ammo.destroy(part));
+    Ammo.destroy(shape);
+}
+
+/** The body is out of the world's collisions with its old shape; setTrunkMass puts it back. */
+function setTrunkShapes(world, body, primitives) {
+    world.removeRigidBody(body);
+    const old = body.trunkShape;
+    body.trunkShape = ammoTrunkShapes(primitives);
+    body.setCollisionShape(body.trunkShape);
+    destroyTrunkShape(old);
 }
 
 function destroyTrunkBody(world, body) {
@@ -402,11 +425,12 @@ function destroyTrunkBody(world, body) {
     const motionState = body.getMotionState();
     Ammo.destroy(body);
     Ammo.destroy(motionState);
-    Ammo.destroy(body.trunkShape);
+    destroyTrunkShape(body.trunkShape);
 }
 
-function setBodyMass(world, body, mass) {
+function setTrunkMass(world, body, mass, isBranch) {
     world.removeRigidBody(body); // static and dynamic bodies are in different collision groups
+    body.setCollisionFlags(body.getCollisionFlags() & ~COLLISION_FLAGS.CF_NO_CONTACT_RESPONSE);
     VECTOR_AUX.setValue(0, 0, 0);
     if (mass) body.getCollisionShape().calculateLocalInertia(mass, VECTOR_AUX);
     body.setMassProps(mass, VECTOR_AUX);
@@ -414,8 +438,9 @@ function setBodyMass(world, body, mass) {
     body.mass = mass;
     clearBodyVelocity(body);
     body.clearForces();
-    world.addRigidBody(body);
-    body.forceActivationState(mass ? STATE.ACTIVE : STATE.ISLAND_SLEEPING);
+    addTrunkBody(world, body, isBranch);
+    // What starts to topple is slow at first: it must not go to sleep upright.
+    body.forceActivationState(mass ? STATE.DISABLE_DEACTIVATION : STATE.ISLAND_SLEEPING);
 }
 
 function readBodyPose(body, position, quaternion) {
@@ -526,8 +551,9 @@ export {
     setGeometryBuffer,
     getGeometryBuffer,
     createTrunkBody,
+    setTrunkShapes,
     destroyTrunkBody,
-    setBodyMass,
+    setTrunkMass,
     readBodyPose,
     setBodyPosition,
     applyBodyTransform,

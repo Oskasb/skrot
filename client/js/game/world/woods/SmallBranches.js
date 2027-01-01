@@ -1,7 +1,10 @@
 // Where the small branches of a tree are (world:Tree small_branches): around its stem from the lowest to the highest,
 // each turned a golden angle from the one below, so that they cover all sides whatever their number. Every tree of a
-// document has them in the same places, as its picture far away shows them. Only imports TrunkShape: tests use it.
+// document has them in the same places, as its picture far away shows them. Once one is moved by hand in the props tool,
+// the document lists them all instead ("placed"). Imports nothing of the game: tests use it.
 
+import {Euler} from "../../../../../libs/three/math/Euler.js";
+import {Quaternion} from "../../../../../libs/three/math/Quaternion.js";
 import {JOINT} from "./TrunkShape.js";
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -21,6 +24,24 @@ function stemAt({from, to}, height) {
     return [between([from[0], to[0]], part), height, between([from[2], to[2]], part)];
 }
 
+function fromPlaced({model, pos, rot, size}) {
+    const part = pos[1] < JOINT ? 0 : 1;
+    return {
+        model, part, size,
+        position: [pos[0], pos[1] - part * JOINT, pos[2]],
+        quaternion: new Quaternion().setFromEuler(new Euler(...rot)).toArray()
+    };
+}
+
+/** Small branches as a document lists them (small_branches placed): pos from the tree's foot, rot in rad (XYZ). */
+function toPlaced(branches) {
+    const rounded = (values) => values.map((value) => Math.round(value * 10000) / 10000);
+    return branches.map(({model, part, position: [x, y, z], quaternion, size}) => {
+        const {x: rx, y: ry, z: rz} = new Euler().setFromQuaternion(new Quaternion(...quaternion));
+        return {model, pos: rounded([x, y + part * JOINT, z]), rot: rounded([rx, ry, rz]), size: rounded([size])[0]};
+    });
+}
+
 /**
  * @param id of the tree's document
  * @param spec its small_branches; it may have none
@@ -30,6 +51,7 @@ function stemAt({from, to}, height) {
  */
 function smallBranches(id, spec, stems) {
     if (!spec) return [];
+    if (spec.placed) return spec.placed.map(fromPlaced);
     const seed = [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 97;
     return Array.from({length: spec.count}, (_, i) => {
         const up = spec.count > 1 ? i / (spec.count - 1) : 1;
@@ -55,4 +77,4 @@ function placeSmallBranch(object, branch, part, treeSize) {
     object.scale.setScalar(treeSize * branch.size);
 }
 
-export {smallBranches, placeSmallBranch};
+export {smallBranches, toPlaced, placeSmallBranch};

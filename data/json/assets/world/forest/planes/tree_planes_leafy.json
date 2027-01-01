@@ -16,19 +16,19 @@
         "tree": "lod_tree_large",
         "trunk": "leafy_trunk_1",
         "branch": "leafy_branch_2",
-        "middle": 0.894,
-        "radius": 0.978,
-        "metalness": 0.038,
-        "roughness": 0.709
+        "middle": 0.954,
+        "radius": 1.208,
+        "metalness": 0.041,
+        "roughness": 0.702
       },
       {
         "tree": "lod_tree_large_2",
         "trunk": "leafy_branch_2",
         "branch": "leafy_crown_1",
-        "middle": 0.795,
-        "radius": 0.931,
-        "metalness": 0.043,
-        "roughness": 0.699
+        "middle": 0.832,
+        "radius": 1.069,
+        "metalness": 0.045,
+        "roughness": 0.695
       },
       {
         "tree": "lod_tree_medium",

@@ -217,11 +217,20 @@ class AmmoAPI {
     };
 
 
-    /** A static body around a tree trunk (TrunkShape) with the wood's friction and damping. */
-    createTrunkBody(trunk, position, quaternion, wood) {
-        const body = Bodies.createTrunkBody(trunk, position, quaternion, wood);
-        this.includeBody(body);
+    /**
+     * A static body of a tree (TrunkShape) with the wood's friction and damping.
+     * primitives: its own, then those on it, each with its position and quaternion from the body.
+     * isYielding: it is felt (forEachContact) but stops nothing, until setTrunkMass.
+     */
+    createTrunkBody(primitives, position, quaternion, wood, isYielding = false) {
+        const body = Bodies.createTrunkBody(world, primitives, position, quaternion, wood, isYielding);
+        bodyIndex.push(body);
         return body;
+    }
+
+    /** Other primitives for the same body; setTrunkMass has to follow. */
+    setTrunkShapes(body, primitives) {
+        Bodies.setTrunkShapes(world, body, primitives);
     }
 
     removeTrunkBody(body) {
@@ -230,9 +239,9 @@ class AmmoAPI {
         Bodies.destroyTrunkBody(world, body);
     }
 
-    /** Makes a static body dynamic, or with mass 0 a dynamic one static where it is. */
-    setBodyMass(body, mass) {
-        Bodies.setBodyMass(world, body, mass);
+    /** Makes a static body of a tree dynamic, or with mass 0 a dynamic one static where it is. */
+    setTrunkMass(body, mass, isBranch = false) {
+        Bodies.setTrunkMass(world, body, mass, isBranch);
     }
 
     forEachContact(callback) {

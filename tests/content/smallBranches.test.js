@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {Object3D} from '../../libs/three/core/Object3D.js';
-import {placeSmallBranch, smallBranches} from '../../client/js/game/world/woods/SmallBranches.js';
+import {placeSmallBranch, smallBranches, toPlaced} from '../../client/js/game/world/woods/SmallBranches.js';
 import {JOINT} from '../../client/js/game/world/woods/TrunkShape.js';
+import {addComponents, addSmallBranches, allParts, isBroken, standTree} from '../../client/js/game/world/woods/TreeParts.js';
 
 const assets = fileURLToPath(new URL('../../data/json/assets/', import.meta.url));
 const read = (path) => JSON.parse(readFileSync(assets + path, 'utf8')).data;
@@ -52,4 +53,42 @@ test('a small branch keeps its place on a stem that falls', () => {
     stem.rotateZ(Math.PI / 2);
     placeSmallBranch(branch, small, stem, 10);
     assert.ok(Math.abs(branch.position.distanceTo(stem.position) - before) < 1e-6);
+});
+
+test('every small branch has a physics primitive that starts outside the stem', () => {
+    for (const tree of trees) {
+        const {trunks} = read(`models/batches/${tree.batch}.json`);
+        for (const {model} of branchesOf(tree)) {
+            assert.ok(trunks[model], `${tree.id}: ${model}`);
+            assert.ok(trunks[model].from[1] > 0.1);
+        }
+    }
+});
+
+test('small branches placed by hand are where the document lists them', () => {
+    for (const tree of trees) {
+        const arranged = branchesOf(tree);
+        const listed = branchesOf({...tree, small_branches: {...tree.small_branches, placed: toPlaced(arranged)}});
+        assert.equal(listed.length, arranged.length);
+        listed.forEach((branch, i) => {
+            assert.equal(branch.model, arranged[i].model);
+            assert.equal(branch.part, arranged[i].part);
+            branch.position.forEach((v, n) => assert.ok(Math.abs(v - arranged[i].position[n]) < 1e-3));
+            const same = branch.quaternion.reduce((sum, v, n) => sum + v * arranged[i].quaternion[n], 0);
+            assert.ok(Math.abs(same) > 0.99999);
+        });
+    }
+});
+
+test('a tree that lost a small branch is broken until it stands again', () => {
+    const origin = new Object3D();
+    const tree = {position: origin.position, quaternion: origin.quaternion, size: 10, parts: [], small: null};
+    addComponents(tree, 'a', 'b');
+    addSmallBranches(tree, branchesOf(trees[0]));
+    assert.equal(tree.parts[1].position.y, 10 * JOINT);
+    assert.equal(allParts(tree).length, 2 + tree.small.length);
+    tree.small[0].broken = true;
+    assert.ok(isBroken(tree));
+    standTree(tree);
+    assert.ok(!isBroken(tree));
 });

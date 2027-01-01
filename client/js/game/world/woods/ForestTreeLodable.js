@@ -5,6 +5,7 @@ import {addLodPropInTurns, removeLodProp} from "../lod/PropLodView.js";
 import {lodLevelFor} from "../lod/PropLod.js";
 import {forestDoc, resolveTree, treeBranches} from "./ForestLayout.js";
 import {placeSmallBranch} from "./SmallBranches.js";
+import {isBroken, placeBranchPart} from "./TreeParts.js";
 import {treeLook, treePlanes} from "./TreePlanes.js";
 
 const tempObj = new Object3D();
@@ -49,7 +50,7 @@ class ForestTreeLodable {
             }
             const lods = forestDoc(tree.file)['lods'];
             let level = 0;
-            if (lods && !tree.parts.some((part) => part.broken)) {
+            if (lods && !isBroken(tree)) {
                 planes = treePlanes(lods[0].planes);
                 const extent = planes.call.extentOf(look(), tree.size);
                 if (extent > 0) level = lodLevelFor(lods, eye.sizeAt(tree.position, extent), Math.max(drawn, 0));
@@ -95,6 +96,8 @@ class ForestTreeLodable {
                     tempObj.position.copy(parts[i].position);
                     tempObj.quaternion.copy(parts[i].quaternion);
                     tempObj.scale.setScalar(tree.size);
+                } else if (tree.small) {
+                    placeBranchPart(tempObj, tree.small[i - parts.length]);
                 } else {
                     const branch = branches[i - parts.length];
                     placeSmallBranch(tempObj, branch, parts[branch.part], tree.size);

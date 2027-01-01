@@ -39,6 +39,8 @@
 .xyz-grid { display: grid; grid-template-columns: 74px 1fr 1fr 1fr; gap: 4px 6px; align-items: center; margin: 6px 0; }
 .xyz-grid.two { grid-template-columns: 74px 1fr 1fr; }
 #gizmo-mode, #kind, #impulse-dir { margin-bottom: 6px; }
+#branches-section .branch-slider input { width: 100%; accent-color: var(--accent); }
+#branches-section .branch-slider .head { display: flex; justify-content: space-between; }
 #plant-section .row span { width: 64px; }
 #plant-section .row { margin: 4px 0; }
 #plant-section select { flex: 1; }

@@ -5,7 +5,8 @@
 // inheritAsParent; a shape is a box whose composed scale is its size). A shape with a physical document gets a box body
 // (bodyForObj3dByParams, as StructureShape does): size = physical scale x shape scale, mass = physical mass x volume
 // (0 = static). A simpler version (LOD) is drawn only, without bodies. Trees (trunk + branch at +size / 2, or as a LOD
-// a plane with their picture) and plants (one model) are visual only, as in the game.
+// a plane with their picture) have the game's own bodies (TreeBodies), which break and fall. Plants (one model) are
+// visual only.
 
 import { Euler, Object3D, Quaternion, Ray, Vector3, Matrix4, Box3 } from 'three';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
@@ -14,7 +15,10 @@ import { MATH } from '../../client/js/application/MATH.js';
 import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometries.js';
 import { bodyForObj3dByParams, bodyTransformToObj3d } from '../../client/js/application/utils/PhysicsUtils.js';
 import { lodLevelFor, screenSize } from '../../client/js/game/world/lod/PropLod.js';
-import { placeSmallBranch, smallBranches } from '../../client/js/game/world/woods/SmallBranches.js';
+import { placeSmallBranch } from '../../client/js/game/world/woods/SmallBranches.js';
+import { trunkShape } from '../../client/js/game/world/woods/TrunkShape.js';
+import { addComponents, addSmallBranches, placeBranchPart } from '../../client/js/game/world/woods/TreeParts.js';
+import { hitPart, makeTreeBodies, removeTreeBodies, startTreeBodies } from '../../client/js/game/world/woods/TreeBodies.js';
 import { treeLook, treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { fetchData } from './propModel.js';
 
@@ -42,6 +46,9 @@ function fromConfig(cfg) {
 
 const EDGES = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
 const tmpV = new Vector3(), tmpQ = new Quaternion(), tmpM = new Matrix4(), tmpRay = new Ray(), tmpBox = new Box3();
+
+const RING = 8; // lines around a capsule or cylinder
+const UP = new Vector3(0, 1, 0);
 
 /** Box around the boxes of parts. */
 function boxAround(parts) {
@@ -87,11 +94,8 @@ class PropView {
 			const trunk = options.trunk ?? d.trunks[0], branch = options.branch ?? d.branches[0];
 			const base = new Object3D(); base.scale.set(size, size, size);
 			const top = base.clone(); top.position.y += size * 0.5;
-			this.tree = { trunk, branch, size, look: treeLook(d.id, trunk, branch), small: [] };
-			if (d.small_branches) {
-				const { trunks } = await fetchData(d.batch);
-				this.tree.small = smallBranches(d.id, d.small_branches, [trunk, branch].map((name) => trunks[name]));
-			}
+			const { trunks } = model.batch;
+			this.tree = { model, trunk, branch, size, look: treeLook(d.id, trunk, branch), small: model.branches, wood: null };
 			if (model.lods.length) await treePlanes(model.lods[0].planes).ready;
 			const level = options.levels ? options.levels.whole : 0;
 			const planes = level > 0 && treePlanes(model.lods[level - 1].planes);
@@ -99,13 +103,13 @@ class PropView {
 			if (extent > 0) parts.push({ entry: -1, kind: 'plane', name: 'plane', planes, authored: base.clone(), live: base.clone() });
 			if (level === 0 || options.compare) {
 				if (level > 0) for (const o of [base, top]) o.position.x -= extent * 0.9;
-				parts.push({ entry: -1, kind: 'trunk', name: trunk, batch: d.batch, model: trunk, authored: base, live: base.clone() });
-				parts.push({ entry: -1, kind: 'branch', name: branch, batch: d.batch, model: branch, authored: top, live: top.clone() });
-				for (const small of this.tree.small) {
+				parts.push({ entry: -1, kind: 'trunk', name: trunk, trunk: trunks[trunk], lower: true, batch: d.batch, model: trunk, authored: base, live: base.clone() });
+				parts.push({ entry: -1, kind: 'branch', name: branch, trunk: trunks[branch], batch: d.batch, model: branch, authored: top, live: top.clone() });
+				this.tree.small.forEach((small, i) => {
 					const o = new Object3D();
 					placeSmallBranch(o, small, small.part ? top : base, size);
-					parts.push({ entry: -1, kind: 'branch', name: small.model, batch: d.batch, model: small.model, authored: o, live: o.clone() });
-				}
+					parts.push({ entry: level === 0 ? i : -1, kind: 'branch', small: i, name: small.model, trunk: trunks[small.model], batch: d.batch, model: small.model, authored: o, live: o.clone() });
+				});
 			}
 		} else if (model.kind === 'plant') {
 			const d = model.data;
@@ -287,6 +291,18 @@ class PropView {
 
 	/** Recompute the authored transforms from the model without reloading (during a drag); visuals follow. */
 	relayout() {
+		if (this.tree && this.isTree) {
+			this.tree.small = this.tree.model.branches;
+			const [base, top] = this.parts.map((p) => p.authored);
+			for (const p of this.parts) {
+				if (p.small === undefined) continue;
+				const small = this.tree.small[p.small];
+				placeSmallBranch(p.authored, small, small.part ? top : base, this.tree.size);
+				p.live.copy(p.authored);
+				if (p.instance) p.instance.call.transformObj(p.live);
+			}
+			return;
+		}
 		for (const p of this.parts) {
 			if (p.kind !== 'shape') continue;
 			const entry = p.own;
@@ -323,6 +339,7 @@ class PropView {
 
 	createBodies() {
 		this.removeBodies();
+		if (this.isTree) this.createTree();
 		for (const p of this.parts) {
 			if (!p.physical) continue;
 			const params = {
@@ -338,7 +355,31 @@ class PropView {
 		this.syncVisuals();
 	}
 
+	/** Whether a tree itself is shown, and not its picture. */
+	get isTree() {
+		return this.parts.length > 0 && this.parts[0].kind === 'trunk';
+	}
+
+	/** The tree as the game's physics has it, on the ground slab. */
+	createTree() {
+		const { model, trunk, branch, size, small } = this.tree;
+		const wood = { file: model.id, position: new Vector3(), quaternion: new Quaternion(), size, ground: 0, view: null };
+		addComponents(wood, trunk, branch);
+		addSmallBranches(wood, small);
+		startTreeBodies();
+		makeTreeBodies(wood, model.batch);
+		for (const p of this.parts) {
+			p.live.copy(p.authored);
+			p.woodPart = p.small === undefined ? wood.parts[p.lower ? 0 : 1] : wood.small[p.small];
+		}
+		this.tree.wood = wood;
+	}
+
 	removeBodies() {
+		if (this.tree && this.tree.wood) {
+			removeTreeBodies(this.tree.wood);
+			this.tree.wood = null;
+		}
 		for (const p of this.parts) {
 			if (p.body) window.AmmoAPI.excludeBody(p.body);
 			p.body = null;
@@ -361,6 +402,14 @@ class PropView {
 	/** After a physics step: dynamic visuals follow their bodies. */
 	syncVisuals() {
 		for (const p of this.parts) {
+			if (p.woodPart && this.running) {
+				if (p.small === undefined) {
+					p.live.position.copy(p.woodPart.position);
+					p.live.quaternion.copy(p.woodPart.quaternion);
+				} else {
+					placeBranchPart(p.live, p.woodPart);
+				}
+			}
 			if (p.body && p.mass && this.running) {
 				bodyTransformToObj3d(p.body, p.live);
 				p.live.scale.copy(p.authored.scale);
@@ -371,6 +420,7 @@ class PropView {
 
 	/** Apply an impulse (N s, world vector). At a world point on one part, or split by mass over parts. */
 	impulse(parts, vec, point = null) {
+		if (this.isTree) return this.hitTree(parts.filter((p) => p.woodPart && p.woodPart.body), vec, point);
 		const dynamic = parts.filter((p) => p.body && p.mass > 0);
 		const total = dynamic.reduce((s, p) => s + p.mass, 0);
 		if (!total) return 0;
@@ -386,7 +436,36 @@ class PropView {
 		return dynamic.length;
 	}
 
+	/** The same on parts of a tree: how many of them fall then. */
+	hitTree(parts, vec, point) {
+		const total = parts.reduce((s, p) => s + p.woodPart.mass, 0);
+		let falling = 0;
+		for (const p of parts) {
+			const part = p.woodPart;
+			if (!part.body) continue; // fell with what it is on
+			const { from, to } = this.capsuleOf(p);
+			const middle = from.clone().add(to).multiplyScalar(0.5);
+			// Without a point: above its middle, so that it topples.
+			const at = (point || middle.clone().lerp(to, 0.5)).clone().sub(middle);
+			const push = vec.clone().multiplyScalar(point ? 1 : part.mass / total);
+			if (hitPart(part, push.length(), push, at)) falling++;
+		}
+		return falling;
+	}
+
 	// ------------------------------------------------------------------------------------------ shapes in space
+
+	/** The physics primitive of a tree's part where it is drawn: {from, to: the ends of its axis, radius, axis}. */
+	capsuleOf(p) {
+		const { center, axis, length, radius } = trunkShape(p.trunk, p.live.scale.x, !!p.lower);
+		const along = new Vector3(...axis).applyQuaternion(p.live.quaternion);
+		const middle = new Vector3(...center).applyQuaternion(p.live.quaternion).add(p.live.position);
+		return {
+			from: middle.clone().addScaledVector(along, -length / 2),
+			to: middle.clone().addScaledVector(along, length / 2),
+			axis: along, radius,
+		};
+	}
 
 	/** Box of a part: its transform and full size (physical size when it has a physical shape). */
 	boxOf(p) {
@@ -397,6 +476,18 @@ class PropView {
 	/** The part a ray hits first: {part, point, distance} or null. */
 	pick(ray, filter = () => true) {
 		let best = null;
+		if (this.isTree) {
+			for (const p of this.parts) {
+				if (!p.trunk) continue;
+				const { from, to, radius } = this.capsuleOf(p);
+				const point = new Vector3();
+				const reach = Math.max(radius, from.distanceTo(to) * 0.06); // small branches are thin: their leaves count too
+				if (ray.distanceSqToSegment(from, to, null, point) > reach * reach) continue;
+				const distance = point.distanceTo(ray.origin);
+				if (!best || distance < best.distance) best = { part: p, point, distance };
+			}
+			return best;
+		}
 		for (const p of this.parts) {
 			if (p.kind !== 'shape' || !filter(p)) continue;
 			const { o, size } = this.boxOf(p);
@@ -416,6 +507,13 @@ class PropView {
 	/** Wireframes of the physical shapes (and of the selected component's shapes). */
 	draw(selectedEntry) {
 		const line = { from: new Vector3(), to: new Vector3(), color: 'GREEN' };
+		if (this.isTree) {
+			for (const p of this.parts) {
+				const selected = p.entry >= 0 && p.entry === selectedEntry;
+				if (p.trunk && (this.showPhysical || selected)) this.drawCapsule(p, line, selected);
+			}
+			return;
+		}
 		for (const p of this.parts) {
 			if (p.kind !== 'shape') continue;
 			const selected = p.entry === selectedEntry;
@@ -433,6 +531,30 @@ class PropView {
 				line.color = color;
 				evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, line);
 			}
+		}
+	}
+
+	drawCapsule(p, line, selected) {
+		const { from, to, axis, radius } = this.capsuleOf(p);
+		line.color = selected ? 'YELLOW' : p.woodPart && p.woodPart.broken ? 'GREEN' : 'CYAN';
+		tmpQ.setFromUnitVectors(UP, axis);
+		const round = p.trunk.shape === 'capsule' ? radius : 0;
+		const rim = (end, n, inwards) => tmpV.set(Math.cos(n / RING * Math.PI * 2), 0, Math.sin(n / RING * Math.PI * 2))
+			.multiplyScalar(radius).applyQuaternion(tmpQ).add(end).addScaledVector(axis, inwards);
+		const send = () => evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, line);
+		for (let n = 0; n < RING; n++) {
+			for (const [end, inwards] of [[from, round], [to, -round]]) {
+				line.from.copy(rim(end, n, inwards));
+				line.to.copy(rim(end, n + 1, inwards));
+				send();
+				if (n % 2 || !round) continue;
+				line.to.copy(end);
+				send();
+			}
+			if (n % 2) continue;
+			line.from.copy(rim(from, n, round));
+			line.to.copy(rim(to, n, -round));
+			send();
 		}
 	}
 
@@ -456,6 +578,10 @@ class PropView {
 	}
 
 	stats() {
+		if (this.isTree) {
+			const wood = this.parts.filter((p) => p.woodPart && p.woodPart.shape);
+			return { shapes: this.parts.length, physical: wood.length, dynamic: wood.length, mass: wood.reduce((s, p) => s + p.woodPart.mass, 0) };
+		}
 		const shapes = this.parts.filter((p) => p.kind === 'shape');
 		const physical = shapes.filter((p) => p.physical);
 		const mass = physical.reduce((s, p) => s + p.mass, 0);

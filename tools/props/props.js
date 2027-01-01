@@ -4,8 +4,9 @@
 // numbers, add / duplicate / remove them, open a structure from a building. Each shape shows its batched visual and
 // its physical shape (wireframe). Their simpler versions (LODs) are viewed, generated and edited the same way.
 // Simulate runs the physics on a ground plane and the impulse controls push the
-// selected component (or, with Shift+click, a shape at the clicked point). Trees and plants: view them, set their size
-// range, preview a size and (trees) a trunk / branch combination. Save writes the changed documents through the
+// selected component (or, with Shift+click, a shape at the clicked point). Trees: arrange their small branches with
+// sliders or move them one by one, and break them in the simulation. Trees and plants: set their size range, preview a
+// size and (trees) a trunk / branch combination. Save writes the changed documents through the
 // content API.
 
 import { Color, DirectionalLight, GridHelper, HemisphereLight, MOUSE, Object3D, Raycaster, Timer, Vector2, Vector3, Euler, MathUtils } from 'three';
@@ -288,6 +289,10 @@ async function makePictures(always) {
 	const { batch, trunks, branches } = model.data;
 	const planes = treePlanes(planesId(batch), !!docPath(planesId(batch)));
 	if (!always && planes.call.extentOf(treeLook(model.data.id, trunks[0], branches[0]), 1) > 0) return true;
+	if (pendingFiles().length) { // they are made of the saved trees
+		setStatus('Save the tree first: its pictures are made of what is saved.', 'error');
+		return false;
+	}
 	setStatus('Making the pictures...');
 	$('lod-generate').disabled = $('lod-add').disabled = true;
 	try {
@@ -371,8 +376,7 @@ function frameProp() {
 function select(i) {
 	selected = model && model.items[i] && settings.version !== 'auto' ? i : -1;
 	if (selected >= 0) {
-		const d = model.items[selected].data;
-		MATH.obj3dFromConfig(proxy, d);
+		entryToProxy();
 		gizmo.attach(proxy);
 	} else {
 		gizmo.detach();
@@ -380,13 +384,23 @@ function select(i) {
 	updatePanel();
 }
 
+/** How many m one unit of an entry's position and scale is: a tree's small branches are in tree sizes. */
+const entryUnit = () => (model.kind === 'tree' ? view.tree.size : 1);
+
+function entryToProxy() {
+	MATH.obj3dFromConfig(proxy, model.items[selected].data);
+	proxy.position.multiplyScalar(entryUnit());
+	proxy.scale.multiplyScalar(entryUnit());
+}
+
 /** The proxy's transform into the selected entry (degrees of freedom the game uses: pos, rot XYZ, scale). */
 function proxyToEntry() {
 	if (selected < 0) return;
 	const e = new Euler().setFromQuaternion(proxy.quaternion, 'XYZ');
-	model.setTransform(selected, 'pos', proxy.position.toArray());
+	const unit = entryUnit();
+	model.setTransform(selected, 'pos', proxy.position.toArray().map((v) => v / unit));
 	model.setTransform(selected, 'rot', [e.x, e.y, e.z]);
-	model.setTransform(selected, 'scale', proxy.scale.toArray());
+	model.setTransform(selected, 'scale', proxy.scale.toArray().map((v) => v / unit));
 }
 
 function editTransform(key, index, value) {
@@ -396,7 +410,7 @@ function editTransform(key, index, value) {
 	const arr = [...d[key]];
 	arr[index] = key === 'rot' ? MathUtils.degToRad(value) : value;
 	model.setTransform(selected, key, arr);
-	MATH.obj3dFromConfig(proxy, model.items[selected].data);
+	entryToProxy();
 	view.relayout();
 	view.reset();
 	pushUndo(before);
@@ -432,6 +446,11 @@ function impulseVector() {
 function push(parts, point = null) {
 	if (!view.running) setRunning(true);
 	const n = view.impulse(parts, impulseVector(), point);
+	if (model.kind === 'tree') {
+		const strength = formatImpulse(Math.pow(10, settings.impulseLog));
+		setStatus(n ? `Hit with ${strength}: ${n} part${n === 1 ? '' : 's'} came loose.` : `The wood holds ${strength}: try more.`, n ? 'ok' : '');
+		return;
+	}
 	setStatus(n ? `Pushed ${n} dynamic shape${n === 1 ? '' : 's'} with ${formatImpulse(Math.pow(10, settings.impulseLog))}.` : 'Nothing dynamic to push (static shapes and shapes without a physical shape do not move).', n ? 'ok' : '');
 }
 
@@ -445,12 +464,16 @@ function updatePanel() {
 	if (!model) return;
 	const meta = model.meta;
 	const hasEntries = !!meta.list;
-	const level = model.level, auto = hasEntries && settings.version === 'auto';
+	const level = model.level, auto = model.kind !== 'plant' && settings.version === 'auto';
+	const isTree = model.kind === 'tree', hasItems = (hasEntries || (isTree && level === 0)) && !auto;
 	$('lod-section').style.display = model.kind === 'plant' ? 'none' : '';
 	if (model.kind === 'tree') updateLodPanel();
-	$('components-section').style.display = hasEntries && !auto ? '' : 'none';
-	$('transform-section').style.display = hasEntries && !auto ? '' : 'none';
-	$('physics-section').style.display = hasEntries && !auto && level === 0 ? '' : 'none';
+	$('components-section').style.display = $('transform-section').style.display = hasItems ? '' : 'none';
+	$('physics-section').style.display = hasItems && level === 0 ? '' : 'none';
+	$('branches-section').style.display = isTree && hasItems ? '' : 'none';
+	$('tree-physics-hint').style.display = isTree ? '' : 'none';
+	$('open-entry').style.display = isTree ? 'none' : '';
+	if (isTree && hasItems) updateBranchPanel();
 	$('plant-section').style.display = hasEntries ? 'none' : '';
 	$('tree-parts').style.display = model.kind === 'tree' ? '' : 'none';
 	const st = view.stats();
@@ -458,9 +481,9 @@ function updatePanel() {
 		? `${model.entries.length} ${meta.child}${model.entries.length === 1 ? '' : 's'} · ${st.shapes} shapes (${st.physical} physical, ${st.dynamic} dynamic)`
 		: `${model.data.batch} · ${model.kind === 'tree' ? `${model.data.trunks.length} trunks, ${model.data.branches.length} branches` : model.data.model}`;
 
-	if (hasEntries) {
-		updateLodPanel();
-		$('components-title').textContent = level > 0 ? `Shapes of LOD ${level}` : model.kind === 'building' ? 'Structures' : 'Shapes';
+	if (hasEntries) updateLodPanel();
+	if (hasItems) {
+		$('components-title').textContent = isTree ? 'Small branches, one by one' : level > 0 ? `Shapes of LOD ${level}` : model.kind === 'building' ? 'Structures' : 'Shapes';
 		fillChildSelect();
 		const list = $('component-list');
 		list.innerHTML = '';
@@ -469,29 +492,34 @@ function updatePanel() {
 			const b = document.createElement('button');
 			b.innerHTML = '<span></span><span class="muted"></span>';
 			b.firstChild.textContent = name;
-			b.lastChild.textContent = d.pos.map((v) => +v.toFixed(1)).join(', ');
+			b.lastChild.textContent = d.pos.map((v) => +v.toFixed(isTree ? 2 : 1)).join(', ');
 			b.classList.toggle('active', i === selected);
 			b.addEventListener('click', () => select(i));
 			list.appendChild(b);
 		});
-		if (!items.length) list.innerHTML = `<div class="muted empty">No ${level > 0 ? 'shape' : meta.child}s yet: add one below.</div>`;
+		if (!items.length) list.innerHTML = `<div class="muted empty">No ${isTree ? 'small branche' : level > 0 ? 'shape' : meta.child}s yet: add one below.</div>`;
 		$('dup-entry').disabled = selected < 0;
 		$('remove-entry').disabled = selected < 0;
 		$('open-entry').disabled = selected < 0 || level > 0 || model.kind !== 'building';
 		const d = selected >= 0 ? items[selected].data : null;
 		document.querySelectorAll('.xyz-grid input[data-t]').forEach((inp) => {
 			inp.disabled = !d;
+			inp.step = inp.dataset.t === 'rot' ? 5 : isTree ? 0.01 : inp.dataset.t === 'pos' ? 0.5 : 0.1;
 			if (!d || document.activeElement === inp) return;
 			const v = d[inp.dataset.t][+inp.dataset.i];
 			inp.value = inp.dataset.t === 'rot' ? +MathUtils.radToDeg(v).toFixed(2) : +v.toFixed(3);
 		});
 		const parts = view.parts.filter((p) => p.entry === selected);
 		const mass = parts.reduce((s, p) => s + (p.physical ? p.mass : 0), 0);
-		$('component-info').textContent = !d ? 'Select a component.' : level > 0 ? `${d.batched}: drawn only` : model.kind === 'structure' && parts[0]
+		const wood = isTree && parts[0] && parts[0].woodPart;
+		$('component-info').textContent = !d ? 'Select a component.' : isTree
+			? `Position and scale are in tree sizes (now ${view.tree.size.toFixed(1)} m). ${wood && wood.shape ? `${(wood.shape.length).toFixed(1)} m of wood, ${Math.round(wood.mass)} kg, snaps at ${formatImpulse(wood.strength)}.` : 'Its model has no physics primitive.'}`
+			: level > 0 ? `${d.batched}: drawn only` : model.kind === 'structure' && parts[0]
 			? `${d.entry_id}: model ${parts[0].model || '—'} · physical ${parts[0].physical ? `${parts[0].physical.shape}, ${parts[0].mass ? `${Math.round(parts[0].mass)} kg` : 'static'}` : 'none'}`
 			: `${d.entry_id}: ${parts.length} shapes, ${Math.round(mass)} kg dynamic`;
-		$('physics-info').textContent = `${st.dynamic} dynamic shape${st.dynamic === 1 ? '' : 's'}, ${Math.round(st.mass).toLocaleString()} kg in all.`;
-	} else {
+		$('physics-info').textContent = isTree ? `${st.physical} primitives, ${Math.round(st.mass).toLocaleString()} kg of wood in all.` : `${st.dynamic} dynamic shape${st.dynamic === 1 ? '' : 's'}, ${Math.round(st.mass).toLocaleString()} kg in all.`;
+	}
+	if (!hasEntries) {
 		const d = model.data;
 		if (document.activeElement !== $('size-min')) $('size-min').value = d.size[0];
 		if (document.activeElement !== $('size-max')) $('size-max').value = d.size[1];
@@ -503,9 +531,19 @@ function updatePanel() {
 	updateButtons();
 }
 
+/** The sliders that arrange a tree's small branches. */
+function updateBranchPanel() {
+	const spec = model.data.small_branches;
+	document.querySelectorAll('.branch-slider').forEach((el) => el.refresh(spec));
+	$('arrange').disabled = !spec || !spec.placed;
+	$('branches-info').textContent = spec && spec.placed
+		? 'Placed by hand. A slider, or the button below, arranges all of them again (Undo brings them back).'
+		: 'From the lowest to the highest, around the stem. Heights and lengths are in tree sizes, lean is from upright. Move one below to place them by hand. Save, then make new pictures (LOD 1) for the trees far away.';
+}
+
 /** What can be added to the version shown. */
 function fillChildSelect() {
-	const ids = model.level > 0 ? proxyIds : childIds;
+	const ids = model.kind === 'tree' ? model.smallModels : model.level > 0 ? proxyIds : childIds;
 	const select = $('child-select');
 	if (select.dataset.ids === ids.join()) return;
 	select.dataset.ids = ids.join();
@@ -567,6 +605,29 @@ function buildSidebar() {
 		if (key === 'previewSize') range.addEventListener('change', () => model && rebuild());
 		el.refresh = (move) => { if (move) range.value = settings[key]; show(); };
 	});
+	document.querySelectorAll('.branch-slider').forEach((el) => {
+		const { key, i, label, min, max, step, unit = '' } = el.dataset;
+		el.innerHTML = `<div class="head"><span>${label}</span><span class="value muted"></span></div><input type="range" min="${min}" max="${max}" step="${step}" aria-label="${label}">`;
+		const range = el.querySelector('input');
+		let before = null;
+		el.refresh = (spec) => {
+			const value = spec ? (i === undefined ? spec[key] : spec[key][i]) : 0;
+			if (document.activeElement !== range || before === null) range.value = value;
+			el.querySelector('.value').textContent = value + unit;
+		};
+		range.addEventListener('input', () => {
+			if (!model || model.kind !== 'tree') return;
+			before ||= snapshot();
+			model.arrange();
+			const pattern = model.data.small_branches;
+			const value = i === undefined ? +range.value : pattern[key].map((v, n) => (n === +i ? +range.value : v));
+			model.arrange({ [key]: value });
+			selected = -1;
+			rebuild();
+		});
+		range.addEventListener('change', () => { pushUndo(before); before = null; });
+	});
+	$('arrange').addEventListener('click', () => model && structural(() => { model.arrange(); return -1; }));
 	document.querySelectorAll('#kind button').forEach((b) => b.addEventListener('click', () => setKind(b.dataset.kind)));
 	$('prop-filter').addEventListener('input', fillPropSelect);
 	$('prop').addEventListener('change', () => openProp(settings.kind, $('prop').value));
@@ -599,8 +660,8 @@ function buildSidebar() {
 	$('apply-impulse').addEventListener('click', () => push(selected >= 0 ? view.parts.filter((p) => p.entry === selected) : view.parts));
 	$('size-min').addEventListener('change', () => editSize(0, parseFloat($('size-min').value)));
 	$('size-max').addEventListener('change', () => editSize(1, parseFloat($('size-max').value)));
-	$('tree-trunk').addEventListener('change', (e) => { treeChoice.trunk = e.target.value; rebuild(); });
-	$('tree-branch').addEventListener('change', (e) => { treeChoice.branch = e.target.value; rebuild(); });
+	$('tree-trunk').addEventListener('change', (e) => { treeChoice.trunk = model.choice.trunk = e.target.value; rebuild(); });
+	$('tree-branch').addEventListener('change', (e) => { treeChoice.branch = model.choice.branch = e.target.value; rebuild(); });
 	$('undo').addEventListener('click', undo);
 	$('redo').addEventListener('click', redo);
 	$('save').addEventListener('click', save);
@@ -711,7 +772,7 @@ function initScene() {
 		else if (e.key === 'e') setGizmoMode('rotate');
 		else if (e.key === 'r') setGizmoMode('scale');
 		else if (e.key === ' ') { setRunning(!view.running); e.preventDefault(); }
-		else if ((e.key === 'Delete' || e.key === 'Backspace') && model && selected >= 0 && model.meta.list) structural(() => { model.removeItem(selected); return -1; });
+		else if ((e.key === 'Delete' || e.key === 'Backspace') && model && selected >= 0 && model.kind !== 'plant') structural(() => { model.removeItem(selected); return -1; });
 		else if (e.key === 'Escape') select(-1);
 	});
 	window.addEventListener('resize', () => {

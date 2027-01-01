@@ -29,11 +29,15 @@ const PARK_POSITIONS = Object.freeze({
 
 // Broadphase groups: Bullet's own (btBroadphaseProxy), which addRigidBody(body) picks from, and TERRAIN for the
 // heightfields. Terrain collides with everything the static group does; characters leave it out and follow it with rays.
+// A small branch that broke off (BRANCH) falls through standing trees and trunks: it starts amid its own tree's.
 const COLLISION_GROUPS = {
     DEFAULT:1,
     STATIC:2,
     CHARACTER:32,
     TERRAIN:64,
+    TREE:128,
+    TRUNK:256,
+    BRANCH:512,
     ALL:-1
 };
 

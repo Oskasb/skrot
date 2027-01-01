@@ -7,8 +7,8 @@ import {isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {positionBoxAtIndexPos} from "../../../application/utils/GridUtils.js";
 import {MATH} from "../../../application/MATH.js";
-import {JOINT} from "./TrunkShape.js";
 import {smallBranches} from "./SmallBranches.js";
+import {addComponents, allParts} from "./TreeParts.js";
 
 // Which trees stand where. Both the drawn forest (TerrainForestSection) and its physics (ForestPhysics) take their trees
 // from here, so they agree, and a felled tree stays felled while its section is out of view.
@@ -103,7 +103,8 @@ function plantSection(index, box, forest) {
                 size: 0,
                 batch: null,
                 stands: null,   // whether the ground there suits it; null: not looked at yet
-                parts: [],      // its two components
+                parts: [],      // its two components ...
+                small: null,    // ... and small branches, once it has had bodies (TreeParts)
                 view: null,     // the ForestTreeLodable that draws it
                 lastProbe: 0    // ForestPhysics
             });
@@ -119,7 +120,7 @@ function refine(section) {
     if (coarseness >= section.coarseness) return;
     section.coarseness = coarseness;
     for (const tree of section.planted) {
-        if (!tree.parts.some((part) => part.broken || part.body)) tree.stands = null;
+        if (!allParts(tree).some((part) => part.broken || part.body)) tree.stands = null;
     }
     section.trees = isForest(section.box) ? section.planted : [];
 }
@@ -155,30 +156,6 @@ function forestSquare(x, y) {
     return section;
 }
 
-function createPart(tree, geometry, height) {
-    return {
-        tree: tree,
-        geometry: geometry,
-        height: height,             // of its origin up the standing tree, m
-        position: new Vector3(),    // of its drawn origin
-        quaternion: tree.quaternion.clone(),
-        broken: false,
-        damage: 0,
-        body: null
-    };
-}
-
-/** Puts a tree's components back where they grew. */
-function standTree(tree) {
-    for (const part of tree.parts) {
-        part.position.copy(tree.position);
-        part.position.y += part.height;
-        part.quaternion.copy(tree.quaternion);
-        part.broken = false;
-        part.damage = 0;
-    }
-}
-
 /** Gives a tree its height, size and components, the first time: false if the ground there does not suit it. */
 function resolveTree(tree) {
     if (tree.stands !== null) return tree.stands;
@@ -191,11 +168,8 @@ function resolveTree(tree) {
     if (tree.parts.length) return true; // decided again
     tree.size = MATH.sillyRandomBetween(json.size[0], json.size[1], tree.seed);
     tree.batch = json.batch;
-    tree.parts = [
-        createPart(tree, MATH.getSillyRandomArrayEntry(json['trunks'], tree.seed + 1), 0),
-        createPart(tree, MATH.getSillyRandomArrayEntry(json['branches'], tree.seed + 2), tree.size * JOINT)
-    ];
-    standTree(tree);
+    addComponents(tree, MATH.getSillyRandomArrayEntry(json['trunks'], tree.seed + 1),
+        MATH.getSillyRandomArrayEntry(json['branches'], tree.seed + 2));
     return true;
 }
 
@@ -221,5 +195,5 @@ function clearForestLayout() {
 }
 
 export {
-    setForestGrid, getForestSide, forestDoc, forestSection, forestSquare, resolveTree, standTree, treeBranches, forEachPlantedTree, clearForestLayout
+    setForestGrid, getForestSide, forestDoc, forestSection, forestSquare, resolveTree, treeBranches, forEachPlantedTree, clearForestLayout
 };

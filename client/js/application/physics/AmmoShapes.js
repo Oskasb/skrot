@@ -23,6 +23,28 @@ function ammoTrunkShape(shape, radius, length) {
     return new Ammo.btCylinderShape(new Ammo.btVector3(radius, length * 0.5, radius));
 }
 
+/** Primitives of a tree as one shape: the first at its origin, the others at their position and quaternion. */
+function ammoTrunkShapes(primitives) {
+    const parts = primitives.map(({shape, radius, length}) => ammoTrunkShape(shape, radius, length));
+    if (parts.length === 1) return parts[0];
+    const compound = new Ammo.btCompoundShape();
+    const transform = new Ammo.btTransform();
+    const origin = new Ammo.btVector3(0, 0, 0), rotation = new Ammo.btQuaternion(0, 0, 0, 1);
+    primitives.forEach(({position, quaternion}, i) => {
+        transform.setIdentity();
+        if (i > 0) {
+            origin.setValue(position.x, position.y, position.z);
+            rotation.setValue(quaternion.x, quaternion.y, quaternion.z, quaternion.w);
+            transform.setOrigin(origin);
+            transform.setRotation(rotation);
+        }
+        compound.addChildShape(transform, parts[i]);
+    });
+    for (const made of [transform, origin, rotation]) Ammo.destroy(made);
+    compound.parts = parts;
+    return compound;
+}
+
 function ammoSphereShape(r) {
     return new Ammo.btSphereShape(r);
 }
@@ -156,7 +178,7 @@ export {
     setShapesAmmo,
     ammoBoxShape,
     ammoCompoundShape,
-    ammoTrunkShape,
+    ammoTrunkShapes,
     createPrimitiveShape,
     createConvexHullFromBuffer,
     createTriMeshFromBuffer,
