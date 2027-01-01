@@ -80,13 +80,12 @@ What was built, and where it differs from the proposal below:
 - `client/js/3d/three/terrain/TerrainChunks.js`: the pure layout, cut, chunk file format, CPU lookup and ground page
   cut. Node and the client share it.
 - `tools/content/terrainChunks.js` with `npm run gen:terrain-chunks` (`--check` reports stale files) writes every
-  streaming file. Saving an `.r32` or a ground/map PNG under data/assets through the content API regenerates the files
+  streaming file. Saving an `.r32` or a ground PNG under data/assets through the content API regenerates the files
   cut from it; only changed files are rewritten:
   - height chunks: `<heights>.chunks/<level>_<x>_<z>.hchunk` (world:TerrainHeights `chunks`);
   - ground chunks: `<ground>.chunks/<level>_<x>_<z>.gchunk`, the chunk's ground page zlib-compressed (world:Terrain
     `groundChunks`; 12 MB for the main island against the 9.6 MB PNG);
-  - map tiles: `<map>.tiles/<level>_<x>_<y>.png`, 512 px tiles of the map image halved level by level
-    (world:Terrain `mapTiles`; 85 tiles for the 4096 px main island map).
+  - map tiles are not cut but photographed (below).
 - Files are one per chunk or tile, not packs. The server has no Range support, and separate files keep git diffs to
   what an edit changed. The content index skips `.chunks` and `.tiles` folders (generated, found by path).
 - `TerrainResidency.js` (pure, tested in node) decides which chunks hold pages:
@@ -117,13 +116,12 @@ What was built, and where it differs from the proposal below:
   2048^2 heightfield per instance.
 - The terrain tool still loads the whole `.r32` and ground PNG (`setTerrainGridSource(true)`), so edits and saves stay
   exact. A stroke re-cuts only the loaded pages that read the edited texels, for heights and ground.
-- The map's tiles are photographs of the world (`tools/worldmap`, `mapTiles.format` "webp", 2.5 m per pixel): the page
+- The map's tiles are photographs of the world (`tools/worldmap`, `<map>.tiles/<level>_<x>_<y>.webp`, 2.5 m per pixel): the page
   loads the saved world, draws it from above square by square and posts the pyramid to `/api/content/map-tiles`
   (`writeMapTiles`), which rewrites only the tiles that changed. The terrain tool runs it in a corner frame after a save
-  of heights, ground or roads; after edits in other tools, open the page and press "Make the map". The painted
-  `<map>.png` is no longer cut into tiles then (`gen:terrain-chunks` skips it).
+  of heights, ground or roads; after edits in other tools, open the page and press "Make the map".
 - Maps (`MapProjection.js`): each terrain layer draws its single coarsest tile under the tiles of the level that
-  matches its size on screen, only those in view, so the browser loads only those images instead of the 32 MB map.
+  matches its size on screen, only those in view, so the browser loads only those images.
   The world map can zoom out until the world's bounds (all its terrains) fit. `MAP_REFERENCE_SIZE` is only the zoom
   scale now.
 - Non-square height grids work everywhere now (the physics chunks are square heightfields of 129^2 samples each).

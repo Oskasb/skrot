@@ -1,13 +1,10 @@
-// The world map images placed like the terrains of the loaded world (world:World instances, world:Terrain `map`):
-// one layer per terrain instance whose dataset has a map image. The minimap draws them under its indicators.
-// Until a world loads, the layer is the main island's map at the origin (what the minimap always showed).
+// The maps placed like the terrains of the loaded world (world:World instances, world:Terrain `map`):
+// one layer per terrain instance whose dataset has a map. The minimap draws them under its indicators.
 
-const DEFAULT_LAYERS = [{ map: 'worldmap_w01_20', origin: [0, 0], extent: 20480 }];
-
-let layers = DEFAULT_LAYERS;
+let layers = [];
 let version = 0;
 
-/** layers: [{ map: image asset id, origin: [x, z] (m), extent: side the image covers (m) }] */
+/** layers: [{ map: its name, tiles: world:Terrain mapTiles, origin: [x, z] (m), extent: side it covers (m) }] */
 function setWorldMapLayers(list) {
     layers = list;
     version++;

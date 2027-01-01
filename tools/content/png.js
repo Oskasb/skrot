@@ -1,5 +1,4 @@
-// Minimal PNG codec for the content tools (node zlib only): 8-bit RGBA or RGB, non-interlaced. Decodes to RGBA bytes;
-// encodes RGBA bytes with a per-row filter choice.
+// Minimal PNG reader for the content tools (node zlib only): 8-bit RGBA or RGB, non-interlaced, to RGBA bytes.
 
 import zlib from 'node:zlib';
 
@@ -41,40 +40,4 @@ export function decodePng(buf) {
 		rgba[p * 4] = rows[p * 3]; rgba[p * 4 + 1] = rows[p * 3 + 1]; rgba[p * 4 + 2] = rows[p * 3 + 2]; rgba[p * 4 + 3] = 255;
 	}
 	return { width, height, rgba };
-}
-
-function chunk(name, data) {
-	const head = Buffer.alloc(8);
-	head.writeUInt32BE(data.length, 0);
-	head.write(name, 4, 'latin1');
-	const crc = Buffer.alloc(4);
-	crc.writeUInt32BE(zlib.crc32(Buffer.concat([head.subarray(4), data])) >>> 0, 0);
-	return Buffer.concat([head, data, crc]);
-}
-
-/** PNG bytes of width x height RGBA bytes. */
-export function encodePng(width, height, rgba) {
-	const stride = width * 4;
-	const out = Buffer.alloc(height * (stride + 1));
-	const trial = Buffer.alloc(stride);
-	for (let y = 0; y < height; y++) {
-		const row = y * stride;
-		let bestFilter = 0, bestSum = Infinity, best = null;
-		for (const filter of [0, 1, 2, 4]) {
-			let sum = 0;
-			for (let i = 0; i < stride; i++) {
-				const x = rgba[row + i];
-				const a = i >= 4 ? rgba[row + i - 4] : 0, b = y > 0 ? rgba[row - stride + i] : 0, c = y > 0 && i >= 4 ? rgba[row - stride + i - 4] : 0;
-				const v = (filter === 0 ? x : filter === 1 ? x - a : filter === 2 ? x - b : x - paeth(a, b, c)) & 255;
-				trial[i] = v;
-				sum += v < 128 ? v : 256 - v;
-			}
-			if (sum < bestSum) { bestSum = sum; bestFilter = filter; best = Buffer.from(trial); }
-		}
-		out[y * (stride + 1)] = bestFilter;
-		best.copy(out, y * (stride + 1) + 1);
-	}
-	const ihdr = Buffer.alloc(13);
-	ihdr.writeUInt32BE(width, 0); ihdr.writeUInt32BE(height, 4); ihdr[8] = 8; ihdr[9] = 6;
-	return Buffer.concat([SIGNATURE, chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(out, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }

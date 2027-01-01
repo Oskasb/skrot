@@ -38,39 +38,24 @@ function worldZoomMin(zoomCfg) {
     return Math.min(zoomCfg.min, MAP_REFERENCE_SIZE / (worldMapBounds().size * 1.2));
 }
 
-function pngUrl(mapId) {
-    const png = getConfigs().files['png'];
-    const cfg = png && png[mapId];
-    if (!cfg) {
-        console.warn("Map: no image asset", mapId);
+/** The URL of a map's tile folder (world:Terrain mapTiles), or null. */
+function tileFolder(map) {
+    const entry = getConfigs().files['folder']?.[map + '.tiles'];
+    if (!entry) {
+        console.warn("Map: no tiles of", map);
         return null;
     }
-    return assetFileUrl(cfg.url);
+    return assetFileUrl(entry.url.slice(0, entry.url.lastIndexOf('/') + 1));
 }
 
-/** The tile folder of a map image URL (world:Terrain mapTiles): <map>.tiles/ next to <map>.png. */
-function tileFolder(imageUrl) {
-    return imageUrl.replace(/\.png$/i, '') + '.tiles/';
-}
-
-/** The file of a tile (world:Terrain mapTiles). */
-function tileFile(tiles, level, tx, ty) {
-    return `${level}_${tx}_${ty}.${tiles.format || 'png'}`;
-}
-
-/** The image layers of the loaded world for a tiled map view; an image without tiles is one tile. */
+/** The layers of the loaded world whose tiles exist, for a tiled map view. */
 function mapTileLayers() {
-    return getWorldMapLayers().map((layer) => {
-        const url = pngUrl(layer.map);
-        if (!url) return null;
-        const folder = layer.tiles ? tileFolder(url) : null;
-        return {
-            origin: layer.origin,
-            extent: layer.extent,
-            tiles: layer.tiles || { size: 512, levels: 1, width: 512, height: 512 },
-            urlOf: (level, tx, ty) => (folder ? folder + tileFile(layer.tiles, level, tx, ty) : url)
-        };
-    }).filter(Boolean);
+    const layers = [];
+    for (const { map, tiles, origin, extent } of getWorldMapLayers()) {
+        const folder = tiles && tileFolder(map);
+        if (folder) layers.push({ origin, extent, tiles, urlOf: (level, tx, ty) => `${folder}${level}_${tx}_${ty}.webp` });
+    }
+    return layers;
 }
 
 function styleTile(div, url, left, top, width, height) {
@@ -86,9 +71,8 @@ function styleTile(div, url, left, top, width, height) {
 
 /**
  * The world map images of the loaded world (one layer per terrain, WorldMapLayers) drawn into an element, under its
- * other children. A layer with a tile pyramid (world:Terrain mapTiles) shows its single coarsest tile under the
- * tiles of the level that matches its size on screen, only those in view, so the browser loads and keeps only those
- * images; a layer without tiles shows its whole image.
+ * other children. A layer shows its single coarsest tile under the tiles of the level that matches its size on screen,
+ * only those in view, so the browser loads and keeps only those images.
  * update(element) rebuilds the layers when the world changed (true then); place(element, zoom, centre) lays them out
  * for a view centred on centre (x, z) at that zoom, on the same scale as metresToPercent.
  */
@@ -119,10 +103,7 @@ class MapImageLayers {
         }
         this.container.replaceChildren();
         this.divs.clear();
-        this.layers = getWorldMapLayers().map((layer) => {
-            const url = pngUrl(layer.map);
-            return { origin: layer.origin, extent: layer.extent, url, tiles: url && layer.tiles ? layer.tiles : null, folder: url && layer.tiles ? tileFolder(url) : null };
-        });
+        this.layers = mapTileLayers();
         return true;
     }
 
@@ -144,18 +125,13 @@ class MapImageLayers {
         const w = element.clientWidth, h = element.clientHeight;
         for (const div of this.divs.values()) div.used = false;
         this.layers.forEach((layer, n) => {
-            if (!layer.url) return;
             const sizeX = layer.extent * s * w, sizeY = layer.extent * s * h; // the whole image on screen (px)
             const left = w * (0.5 + (layer.origin[0] - centerPos.x) * s);
             const top = h * (0.5 + (layer.origin[1] - centerPos.z) * s);
             if (left > w || top > h || left + sizeX < 0 || top + sizeY < 0) return;
-            if (!layer.tiles) {
-                styleTile(this.tile(n + '_full'), layer.url, left, top, sizeX, sizeY);
-                return;
-            }
             const t = layer.tiles;
             const top0 = t.levels - 1;
-            styleTile(this.tile(n + '_top'), layer.folder + tileFile(t, top0, 0, 0), left, top, sizeX, sizeY);
+            styleTile(this.tile(n + '_top'), layer.urlOf(top0, 0, 0), left, top, sizeX, sizeY);
             // The level whose pixels are about one per screen pixel.
             const level = Math.max(0, Math.min(top0, Math.floor(Math.log2(t.width / Math.max(1, sizeX)))));
             if (level === top0) return;
@@ -167,7 +143,7 @@ class MapImageLayers {
             for (let ty = ty0; ty <= ty1; ty++) {
                 for (let tx = tx0; tx <= tx1; tx++) {
                     const tw = Math.min(t.size, levelW - tx * t.size), th = Math.min(t.size, levelH - ty * t.size);
-                    styleTile(this.tile(`${n}_${level}_${tx}_${ty}`), layer.folder + tileFile(t, level, tx, ty),
+                    styleTile(this.tile(`${n}_${level}_${tx}_${ty}`), layer.urlOf(level, tx, ty),
                         left + tx * t.size * pxX, top + ty * t.size * pxY, tw * pxX, th * pxY);
                 }
             }

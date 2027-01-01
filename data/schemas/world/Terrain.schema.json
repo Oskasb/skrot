@@ -12,7 +12,7 @@
         "label": {"type": "string"},
         "heights": {"description": "The height grid (world:TerrainHeights descriptor).", "type": "string", "$refSchema": "urn:skrot:world:TerrainHeights"},
         "ground": {"description": "Basename of the ground map image (R biome, G vegetation, B paved; two texels per height texel).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
-        "map": {"description": "Basename of the world map image (the minimap and world map draw it).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "map": {"description": "Name of its map, which the minimap and world map draw: the tiles are in <map>.tiles/ (mapTiles).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
         "roads": {"description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.", "type": "string", "$refSchema": "urn:skrot:world:TerrainRoads"},
         "groundChunks": {
           "description": "The ground map cut along the height chunks for streaming, generated from the ground map (npm run gen:terrain-chunks; saving the map in the terrain tool regenerates it): <ground>.chunks/<level>_<x>_<z>.gchunk next to the PNG. Without it the game loads the whole PNG.",
@@ -27,14 +27,13 @@
           "additionalProperties": false
         },
         "mapTiles": {
-          "description": "The map as a tile pyramid: <map>.tiles/<level>_<x>_<y>.<format> next to the map image. WebP: the world photographed (tools/worldmap, also after a save in the terrain tool). PNG: cut from the map image (npm run gen:terrain-chunks); level 0 is the full image, each next level half the size, the last one a single tile. Without it the maps draw the whole image.",
+          "description": "The map as a tile pyramid, <map>.tiles/<level>_<x>_<y>.webp: photographs of the world (tools/worldmap, also after a save in the terrain tool). Level 0 is the full image, each next level half the size, the last one a single tile.",
           "type": "object",
           "properties": {
             "size": {"description": "Tile side (px).", "const": 512},
             "levels": {"type": "integer", "minimum": 1, "maximum": 12},
             "width": {"description": "Full image width (px).", "type": "integer", "minimum": 1},
-            "height": {"description": "Full image height (px).", "type": "integer", "minimum": 1},
-            "format": {"description": "File type of the tiles.", "enum": ["png", "webp"], "default": "png"}
+            "height": {"description": "Full image height (px).", "type": "integer", "minimum": 1}
           },
           "required": ["size", "levels", "width", "height"],
           "additionalProperties": false

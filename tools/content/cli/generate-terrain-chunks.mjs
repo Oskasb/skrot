@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Terrain streaming file generator CLI (see tools/content/terrainChunks.js): height chunks, ground chunks, map tiles.
+// Terrain streaming file generator CLI (see tools/content/terrainChunks.js): height chunks, ground chunks.
 //
-//   npm run gen:terrain-chunks                 cut every height grid, ground map and map image into its streaming files
+//   npm run gen:terrain-chunks                 cut every height grid and ground map into its streaming files
 //   npm run gen:terrain-chunks -- <id>...      only these height descriptors / terrains
 //   npm run gen:terrain-chunks -- --check      only report stale files; exit 1 if any
 

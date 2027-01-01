@@ -3,12 +3,11 @@
 //   heights  world:TerrainHeights, <heights>.r32  ->  <heights>.chunks/<level>_<x>_<z>.hchunk      (descriptor "chunks")
 //   ground   world:Terrain ground, <ground>.png   ->  <ground>.chunks/<level>_<x>_<z>.gchunk       (doc "groundChunks")
 //   map      the world photographed               ->  <map>.tiles/<level>_<x>_<y>.webp             (doc "mapTiles")
-//            by tools/worldmap, or else <map>.png ->  <map>.tiles/<level>_<x>_<y>.png
+//            by tools/worldmap
 //
 // client/js/3d/three/terrain/TerrainChunks.js has the chunk layouts and the height file format. A ground chunk is the
 // chunk's ground page (GROUND_PAGE_SIDE^2 RGBA, cutGroundChunk) compressed with zlib (the browser inflates it with
-// DecompressionStream('deflate')). Map tiles are MAP_TILE x MAP_TILE PNGs of the map image halved level by level (box
-// filter) down to one tile.
+// DecompressionStream('deflate')). Map tiles are MAP_TILE x MAP_TILE pictures, halved level by level down to one tile.
 //
 // Each file goes next to its source. A file whose bytes are unchanged is not rewritten, so a save touches only what
 // the edit changed; files of a pyramid that no longer has them are removed.
@@ -18,7 +17,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { DEFAULTS } from './audit.js';
 import { writeContent } from './contentWrite.js';
-import { decodePng, encodePng } from './png.js';
+import { decodePng } from './png.js';
 import {
 	chunkLevels, chunkDescriptor, cutChunk, encodeChunk, chunkFileName, chunkFolder, PAGE_AREA,
 	GROUND_RATIO, GROUND_CHUNK, GROUND_BORDER, GROUND_PAGE_BYTES, cutGroundChunk, groundChunkFileName, groundChunkFolder
@@ -28,7 +27,8 @@ const REPO_ROOT = path.resolve(DEFAULTS.contentRoot, '../..');
 const DATA_ASSETS = path.join(REPO_ROOT, 'data', 'assets');
 const HEIGHTS_URN = 'urn:skrot:world:TerrainHeights';
 const TERRAIN_URN = 'urn:skrot:world:Terrain';
-export const MAP_TILE = 512;
+const MAP_TILE = 512;
+const MAP_FOLDER = path.join(DATA_ASSETS, 'images', 'textures');
 export const GROUND_CHUNK_FORMAT = 'rgba8-deflate';
 
 function listJson(dir, out = []) {
@@ -182,33 +182,6 @@ export function exportGroundChunks(entry, { check = false } = {}) {
 
 // ---------------------------------------------------------------------------------------------------------------- map
 
-/** The map tile file name inside its folder. */
-export function mapTileFileName(level, tx, ty) {
-	return `${level}_${tx}_${ty}.png`;
-}
-
-/** The map tile folder of a map image path or URL: <dir>/<basename>.tiles/ next to <basename>.png. */
-export function mapTileFolder(mapFile) {
-	return mapFile.replace(/\.png$/i, '') + '.tiles/';
-}
-
-/** An image halved (2 x 2 box filter; an odd last row or column is kept as is). */
-function halve(img) {
-	const w = Math.ceil(img.width / 2), h = Math.ceil(img.height / 2);
-	const out = new Uint8Array(w * h * 4);
-	for (let y = 0; y < h; y++) {
-		for (let x = 0; x < w; x++) {
-			const xs = [2 * x, Math.min(img.width - 1, 2 * x + 1)], ys = [2 * y, Math.min(img.height - 1, 2 * y + 1)];
-			for (let c = 0; c < 4; c++) {
-				let sum = 0;
-				for (const sy of ys) for (const sx of xs) sum += img.rgba[(sy * img.width + sx) * 4 + c];
-				out[(y * w + x) * 4 + c] = Math.round(sum / 4);
-			}
-		}
-	}
-	return { width: w, height: h, rgba: out };
-}
-
 /**
  * The files of a photographed map, by name (<level>_<x>_<y>.webp); throws unless the pyramid is complete.
  * @param {{width: number, height: number, levels: number, tiles: Object<string, string>}} body tiles: base64-encoded WebP
@@ -235,64 +208,26 @@ export function writeMapTiles(body) {
 	const entry = terrainDocs().find((e) => e.doc.data.id === body?.terrain);
 	if (!entry) throw new Error(`no terrain ${body?.terrain}`);
 	const files = photographedTiles(body);
-	const source = findAsset(entry.doc.data.map, '.png');
-	if (!source) throw new Error(`${entry.rel}: no map image ${entry.doc.data.map}.png under data/assets`);
-	const folder = mapTileFolder(source);
-	const r = syncFolder(folder, files, '.webp');
-	syncFolder(folder, new Map(), '.png'); // cut from the map image before
+	if (!entry.doc.data.map) throw new Error(`${entry.rel} names no map`);
+	const r = syncFolder(path.join(MAP_FOLDER, `${entry.doc.data.map}.tiles`), files, '.webp');
 	const { levels, width, height } = body;
-	setField(entry, 'mapTiles', { size: MAP_TILE, levels, width, height, format: 'webp' });
+	setField(entry, 'mapTiles', { size: MAP_TILE, levels, width, height });
 	return { id: entry.doc.data.id, ...r };
-}
-
-/** Whether a terrain's map tiles are photographs of the world: they are not cut from the map image. */
-const isPhotographed = (entry) => entry.doc.data.mapTiles?.format === 'webp';
-
-/** Cut a terrain's map image into a tile pyramid and set its "mapTiles" field. */
-export function exportMapTiles(entry, { check = false } = {}) {
-	const data = entry.doc.data;
-	const file = findAsset(data.map, '.png');
-	if (!file) throw new Error(`${entry.rel}: no map image ${data.map}.png under data/assets`);
-	let img = decodePng(fs.readFileSync(file));
-	const full = { width: img.width, height: img.height };
-	const files = new Map();
-	let level = 0;
-	for (;;) {
-		const tilesX = Math.ceil(img.width / MAP_TILE), tilesY = Math.ceil(img.height / MAP_TILE);
-		for (let ty = 0; ty < tilesY; ty++) {
-			for (let tx = 0; tx < tilesX; tx++) {
-				const w = Math.min(MAP_TILE, img.width - tx * MAP_TILE), h = Math.min(MAP_TILE, img.height - ty * MAP_TILE);
-				const tile = new Uint8Array(w * h * 4);
-				for (let y = 0; y < h; y++) {
-					const src = ((ty * MAP_TILE + y) * img.width + tx * MAP_TILE) * 4;
-					tile.set(img.rgba.subarray(src, src + w * 4), y * w * 4);
-				}
-				files.set(mapTileFileName(level, tx, ty), encodePng(w, h, tile));
-			}
-		}
-		if (tilesX === 1 && tilesY === 1) break;
-		img = halve(img);
-		level++;
-	}
-	const r = syncFolder(mapTileFolder(file), files, '.png', check);
-	const descriptor = setField(entry, 'mapTiles', { size: MAP_TILE, levels: level + 1, width: full.width, height: full.height }, check);
-	return { id: data.id, kind: 'map', ...r, descriptor };
 }
 
 // ---------------------------------------------------------------------------------------------------------------- all
 
-/** Every export: heights of every descriptor, ground and map of every terrain that has them. */
+/** Every export: heights of every descriptor, ground of every terrain that has it. */
 export function exportAll({ check = false, ids = [] } = {}) {
 	const pick = (e) => !ids.length || ids.includes(e.doc.data.id);
 	const results = heightDescriptors().filter(pick).map((e) => exportHeightChunks(e, { check }));
 	for (const e of terrainDocs().filter(pick)) {
 		if (e.doc.data.ground) results.push(exportGroundChunks(e, { check }));
-		if (e.doc.data.map && !isPhotographed(e)) results.push(exportMapTiles(e, { check }));
 	}
 	return results;
 }
 
-/** The exports fed by an asset file just written (absolute path): .r32 heights, .png ground maps and map images. */
+/** The exports fed by an asset file just written (absolute path): .r32 heights, .png ground maps. */
 export function exportForAssetFile(absFile) {
 	const ext = path.extname(absFile).toLowerCase();
 	const base = path.basename(absFile, path.extname(absFile));
@@ -303,7 +238,6 @@ export function exportForAssetFile(absFile) {
 		const results = [];
 		for (const e of terrainDocs()) {
 			if (e.doc.data.ground === base) results.push(exportGroundChunks(e));
-			if (e.doc.data.map === base && !isPhotographed(e)) results.push(exportMapTiles(e));
 		}
 		return results;
 	}
