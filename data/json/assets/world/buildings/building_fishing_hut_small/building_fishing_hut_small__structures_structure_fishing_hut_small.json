@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BuildingStructure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_fishing_hut_small__structures_structure_fishing_hut_small",
+    "entry_id": "structure_fishing_hut_small",
+    "pos": [0, 0, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

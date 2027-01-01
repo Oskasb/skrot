@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_lantern_bay__buildings_building_drying_rack_2",
+    "entry_id": "building_drying_rack",
+    "pos": [49.191, 0, 99.863],
+    "rot": [0, -1.0208, 0],
+    "scale": [1, 1, 1]
+  }
+}

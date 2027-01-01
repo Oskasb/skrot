@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_lantern_bay__buildings_building_jetty_40_2",
+    "entry_id": "building_jetty_40",
+    "pos": [-84.537, -3, 26.146],
+    "rot": [0, -1.2921, 0],
+    "scale": [1, 1, 1]
+  }
+}

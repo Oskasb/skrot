@@ -8,6 +8,7 @@
     "id": "site_airport_city",
     "label": "Airport City",
     "category": "airport",
+    "terrain": "terrain_w01_20",
     "pos": [9550, 150, 14500],
     "area": [
       [9026, 14467],

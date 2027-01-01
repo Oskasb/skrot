@@ -18,9 +18,9 @@ let sinceCheck = 0;
 let candidate = null;
 let stayed = 0;
 
-/** The document of a site has loaded or changed. id: its file name; the data does not carry it. */
-function setSiteArea(id, site) {
-    finder.set(`site/${id}`, {id, label: site.label, kind: 'site', type: site.category || 'other'}, site.area);
+/** A site has loaded or changed. id: its file name; the data does not carry it. origin: [x, z] of its terrain. */
+function setSiteArea(id, site, origin) {
+    finder.set(`site/${id}`, {id, label: site.label, kind: 'site', type: site.category || 'other'}, site.area, origin);
 }
 
 function placeTerrainAreas() {

@@ -1,0 +1,185 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:TerrainRoads",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "terrain_roads_atoll",
+    "heights": "terrain_heights_atoll",
+    "ground": "terrainmap_atoll",
+    "roads": [
+      {
+        "name": "Taxiway",
+        "width": 14,
+        "shoulder": 2,
+        "paved": 202,
+        "grade": false,
+        "bank": 10,
+        "centerline": true,
+        "nodes": [[4980, 5, 7843.7], [4980, 5, 7939.7], [4980, 5, 8046.7]]
+      },
+      {
+        "name": "Taxiway",
+        "width": 14,
+        "shoulder": 2,
+        "paved": 202,
+        "grade": false,
+        "bank": 10,
+        "centerline": true,
+        "nodes": [[5210, 5, 7843.7], [5210, 5, 7939.7], [5210, 5, 8046.7]]
+      },
+      {
+        "name": "Fort road",
+        "width": 7,
+        "shoulder": 2,
+        "paved": 140,
+        "grade": false,
+        "bank": 10,
+        "centerline": false,
+        "nodes": [
+          [5235, 5, 7814.7],
+          [5290, 5, 7831.7],
+          [5350, 5, 7823.7],
+          [5350, 5, 7759.7],
+          [5345, 5, 7727.7]
+        ]
+      },
+      {
+        "name": "Bunker track",
+        "width": 5,
+        "shoulder": 2,
+        "paved": 40,
+        "grade": false,
+        "bank": 10,
+        "centerline": false,
+        "nodes": [[5350, 5, 7827.7], [5420, 5, 7835.7], [5468, 5, 7839.7]]
+      },
+      {
+        "name": "Driftwood track",
+        "width": 4,
+        "shoulder": 2,
+        "paved": 40,
+        "grade": false,
+        "bank": 10,
+        "centerline": false,
+        "nodes": [
+          [5169.2, 8.5, 2180],
+          [5243.6, 8.4, 2168.2],
+          [5317, 8.7, 2182.1],
+          [5394.6, 9.3, 2148],
+          [5473, 9.4, 2125.1],
+          [5546.9, 9.3, 2143.8],
+          [5627.2, 8.6, 2123.3],
+          [5711.2, 8.7, 2094.2],
+          [5786.1, 8.9, 2114.7],
+          [5866.8, 9.2, 2112.5],
+          [5956.1, 9.8, 2084.2],
+          [6032.9, 9.3, 2104.6],
+          [6110.7, 9.1, 2122.8],
+          [6203, 9.2, 2103.3],
+          [6282.5, 9, 2122.8],
+          [6354.7, 8.6, 2160.3],
+          [6446, 8.9, 2156.5],
+          [6528.2, 9.3, 2175.6],
+          [6593.6, 9.3, 2228.6],
+          [6678.9, 9.1, 2244.7]
+        ]
+      },
+      {
+        "name": "Lantern Bay track",
+        "width": 4,
+        "shoulder": 2,
+        "paved": 40,
+        "grade": false,
+        "bank": 10,
+        "centerline": false,
+        "nodes": [
+          [8036.2, 6.1, 3577.7],
+          [8099.5, 8.1, 3642.2],
+          [8115.6, 7.5, 3728.5],
+          [8143.1, 7.8, 3809.2],
+          [8202.9, 8.3, 3877.9],
+          [8218.8, 7.6, 3963.2],
+          [8226, 7.7, 4050.4],
+          [8275.4, 7.4, 4124.9],
+          [8292.7, 7.7, 4209],
+          [8281.6, 7.9, 4299.1],
+          [8314.3, 7.9, 4379.1],
+          [8333.3, 8.2, 4462.3],
+          [8308.5, 7.5, 4551.9]
+        ]
+      },
+      {
+        "name": "Netmenders track",
+        "width": 4,
+        "shoulder": 2,
+        "paved": 40,
+        "grade": false,
+        "bank": 10,
+        "centerline": false,
+        "nodes": [
+          [1757.1, 8.2, 4705.8],
+          [1742.2, 8.6, 4615.2],
+          [1778.9, 8.5, 4530.4],
+          [1814.6, 8.6, 4446.9],
+          [1811.8, 8.3, 4357],
+          [1850.4, 8.6, 4275.1],
+          [1908.4, 8.7, 4199.2],
+          [1922.7, 8.9, 4113.3],
+          [1961.1, 9, 4034.2],
+          [2035.4, 8.8, 3967.9],
+          [2069.5, 8.6, 3889.7],
+          [2106.9, 8.9, 3813.1],
+          [2189.4, 8.8, 3756.1],
+          [2242.8, 8.3, 3688.8],
+          [2279.6, 8.4, 3614.6],
+          [2362.2, 8.8, 3564.4],
+          [2431.6, 8.9, 3509.8],
+          [2469.3, 4.7, 3438.6],
+          [2545.2, 0.5, 3391.1]
+        ]
+      }
+    ],
+    "surfaces": [
+      {
+        "type": "runway",
+        "name": "Tern runway",
+        "x0": 1750,
+        "z0": 3220,
+        "x1": 2349,
+        "z1": 3231,
+        "designators": ["09", "27"],
+        "thresholds": true,
+        "centerline": true,
+        "edgeLines": true,
+        "touchdown": true,
+        "overrun": [16, 16],
+        "shoulder": 3,
+        "grade": false,
+        "bank": 40,
+        "padWiden": 1
+      },
+      {
+        "type": "apron",
+        "name": "Tern apron",
+        "x0": 1978,
+        "z0": 3105,
+        "x1": 2097,
+        "z1": 3141,
+        "edgeLines": true,
+        "shoulder": 1,
+        "grade": false,
+        "bank": 20
+      }
+    ],
+    "sites": [
+      {"site": "site_driftwood", "paved": 10, "margin": 0.5, "grade": false, "bank": 15},
+      {"site": "site_lantern_bay", "paved": 10, "margin": 0.5, "grade": false, "bank": 15},
+      {"site": "site_netmenders", "paved": 10, "margin": 0.5, "grade": false, "bank": 15},
+      {"site": "site_smoker_landing", "paved": 10, "margin": 0.5, "grade": false, "bank": 15},
+      {"site": "site_fort_tern", "paved": 140, "margin": 2, "grade": true, "bank": 15},
+      {"site": "site_airport_tern", "paved": 202, "margin": 5, "grade": true, "bank": 15}
+    ]
+  }
+}

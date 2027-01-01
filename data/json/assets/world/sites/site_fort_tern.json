@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_fort_tern",
+    "label": "Fort Tern",
+    "category": "compound",
+    "terrain": "terrain_atoll",
+    "pos": [5350, 5, 7750],
+    "area": [[5260, 7680], [5495, 7680], [5505, 7865], [5260, 7820]],
+    "design": {"density": 0.3, "buildingHeight": [4, 22], "seed": 11},
+    "buildings": [
+      "site_fort_tern__buildings_building_wall_40",
+      "site_fort_tern__buildings_building_wall_40_2",
+      "site_fort_tern__buildings_building_wall_40_3",
+      "site_fort_tern__buildings_building_wall_40_4",
+      "site_fort_tern__buildings_building_wall_40_5",
+      "site_fort_tern__buildings_building_wall_40_6",
+      "site_fort_tern__buildings_building_wall_40_7",
+      "site_fort_tern__buildings_building_wall_40_8",
+      "site_fort_tern__buildings_building_wall_40_9",
+      "site_fort_tern__buildings_building_wall_40_10",
+      "site_fort_tern__buildings_building_wall_40_11",
+      "site_fort_tern__buildings_building_wall_40_12",
+      "site_fort_tern__buildings_building_radar_station",
+      "site_fort_tern__buildings_building_barracks",
+      "site_fort_tern__buildings_building_barracks_2",
+      "site_fort_tern__buildings_building_barracks_3",
+      "site_fort_tern__buildings_building_block_alpha",
+      "site_fort_tern__buildings_building_bunker",
+      "site_fort_tern__buildings_building_bunker_2",
+      "site_fort_tern__buildings_building_bunker_3"
+    ]
+  }
+}

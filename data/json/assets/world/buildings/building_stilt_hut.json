@@ -1,0 +1,77 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_stilt_hut",
+    "structures": ["building_stilt_hut__structures_structure_stilt_hut"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 3, 0],
+            "rot": [0, 0, 0],
+            "scale": [10, 0.3, 10]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 4.3, -0.8],
+            "rot": [0, 0, 0],
+            "scale": [7, 2.6, 6]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 6.84, 1.05],
+            "rot": [0.6747, 0, 0],
+            "scale": [8.4, 0.4, 4.84]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 6.84, -2.65],
+            "rot": [-0.6747, 0, 0],
+            "scale": [8.4, 0.4, 4.84]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [-4.3, 0, -4.3],
+            "rot": [0, 0, 0],
+            "scale": [0.4, 6, 0.4]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [4.3, 0, -4.3],
+            "rot": [0, 0, 0],
+            "scale": [0.4, 6, 0.4]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [-4.3, 0, 4.3],
+            "rot": [0, 0, 0],
+            "scale": [0.4, 6, 0.4]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [4.3, 0, 4.3],
+            "rot": [0, 0, 0],
+            "scale": [0.4, 6, 0.4]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.025,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 4.8, -0.8],
+            "rot": [0, 0, 0],
+            "scale": [8, 3.8, 7]
+          }
+        ]
+      }
+    ]
+  }
+}

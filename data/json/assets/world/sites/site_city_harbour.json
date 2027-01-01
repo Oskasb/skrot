@@ -8,6 +8,7 @@
     "id": "site_city_harbour",
     "label": "City Harbour",
     "category": "harbour",
+    "terrain": "terrain_w01_20",
     "pos": [6440, 20, 12960],
     "area": [
       [6315, 12762],

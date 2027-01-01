@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_fort_tern__buildings_building_wall_40_7",
+    "entry_id": "building_wall_40",
+    "pos": [-80, 0, -40.29],
+    "rot": [0, 1.5708, 0],
+    "scale": [1, 1, 1]
+  }
+}

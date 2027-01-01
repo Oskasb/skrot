@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_fishing_boat",
+    "structures": ["building_fishing_boat__structures_structure_fishing_boat"],
+    "lods": [
+      {
+        "screen_size": 0.04,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 0.65, 0],
+            "rot": [0, 0, 0],
+            "scale": [1.9, 0.95, 7]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.4, 1],
+            "rot": [0, 0, 0],
+            "scale": [0.16, 4.2, 0.16]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.015,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 0.65, 0],
+            "rot": [0, 0, 0],
+            "scale": [1.9, 0.95, 7]
+          }
+        ]
+      }
+    ]
+  }
+}

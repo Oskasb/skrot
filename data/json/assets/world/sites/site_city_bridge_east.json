@@ -8,6 +8,7 @@
     "id": "site_city_bridge_east",
     "label": "Bridge East",
     "category": "bridge",
+    "terrain": "terrain_w01_20",
     "pos": [6200, 50, 13418],
     "area": [[6048, 13362], [6253, 13361], [6253, 13475], [6048, 13476]],
     "buildings": ["site_city_bridge_east__buildings_building_bridge_city"]

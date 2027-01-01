@@ -1,0 +1,65 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_hangar_small",
+    "structures": ["building_hangar_small__structures_structure_hangar_small"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 3.5, -12],
+            "rot": [0, 0, 0],
+            "scale": [26, 7, 0.5]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-13, 3.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [0.5, 7, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [13, 3.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [0.5, 7, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-6.6, 8.6, 0],
+            "rot": [0, 0, 0.2414],
+            "scale": [14.29, 0.4, 24.6]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [6.6, 8.6, 0],
+            "rot": [0, 0, -0.2414],
+            "scale": [14.29, 0.4, 24.6]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 0, 1],
+            "rot": [0, 0, 0],
+            "scale": [27, 0.4, 26]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 4.3, 0],
+            "rot": [0, 0, 0],
+            "scale": [26, 8.6, 24]
+          }
+        ]
+      }
+    ]
+  }
+}

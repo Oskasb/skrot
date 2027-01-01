@@ -4,5 +4,15 @@
   "description": "Kinds of terrain area (world:TerrainAreas areas[].type): what the land in the outline is.",
   "$comment": "Generated from data/json/enums/enums_master.json by tools/content/cli/generate-enums.mjs; do not edit.",
   "type": "string",
-  "enum": ["forest", "fields", "grassland", "hills", "mountains", "cliffs", "beach", "wetland"]
+  "enum": [
+    "forest",
+    "fields",
+    "grassland",
+    "hills",
+    "mountains",
+    "cliffs",
+    "beach",
+    "reef",
+    "wetland"
+  ]
 }

@@ -8,6 +8,7 @@
     "id": "site_airport_south",
     "label": "Airport South",
     "category": "airport",
+    "terrain": "terrain_w01_20",
     "pos": [3100, 30, 19600],
     "area": [
       [1025, 19935],

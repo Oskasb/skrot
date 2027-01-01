@@ -7,19 +7,25 @@ import { runwayApproach, approachGround, glideHeight } from '../../client/js/app
 
 const read = (path) => fs.readFileSync(new URL('../../data/' + path, import.meta.url));
 const setup = JSON.parse(read('json/assets/game/landing/landing_setup.json')).data;
-const terrain = JSON.parse(read('json/assets/world/terrain/terrain_heights_w01_20.json')).data;
-const bytes = read(`assets/terrain/${terrain.heights}.r32`);
-const heights = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
+const doc = (id) => JSON.parse(read(`json/assets/world/terrain/${id}.json`)).data;
+// Every terrain of the world, at its origin.
+const terrains = JSON.parse(read('json/assets/world/world_main.json')).data.terrains.map(({ terrain, origin }) => {
+	const grid = doc(doc(terrain).heights);
+	const bytes = read(`assets/terrain/${grid.heights}.r32`);
+	return { ...grid, origin, samples: new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)) };
+});
 
 const HALF_WIDTH = 60;     // m to each side of the centreline
 const FINAL = 600;         // m before the touchdown point, from where on it is close to the ground
 const CLEARANCE = 25;      // m over the ground (its trees) or the sea before that
 
-/** Height of the ground, or of the sea over it and beyond the edge of the map. */
+/** Height of the ground, or of the sea over it and between the terrains. */
 function surfaceAt(x, z) {
-	const i = Math.round(x / terrain.spacing), j = Math.round(z / terrain.spacing);
-	if (i < 0 || j < 0 || i >= terrain.width || j >= terrain.height) return 0;
-	return Math.max(0, heights[j * terrain.width + i]);
+	for (const { origin, spacing, width, height, samples } of terrains) {
+		const i = Math.round((x - origin[0]) / spacing), j = Math.round((z - origin[1]) / spacing);
+		if (i >= 0 && j >= 0 && i < width && j < height) return Math.max(0, samples[j * width + i]);
+	}
+	return 0;
 }
 
 const approaches = setup.runways.flatMap((runway) => runway.over.map((over) => ({ name: `${runway.label} over end ${over}`, runway, over, approach: runwayApproach(runway, over, setup.touchdown) })));
@@ -33,6 +39,10 @@ test('an approach comes in over its threshold and lands towards the other', () =
 	assert.deepEqual([west.aim, west.bearing, west.compass], [[2700, 500], 270, 'west']);
 	assert.equal(runwayApproach({ ends: [[0, 0], [0, 1000]] }, 1, 0).compass, 'north');
 	assert.ok(Math.abs(glideHeight(1000, 45) - 1000) < 1e-6);
+});
+
+test('the offered runways are on land', () => {
+	for (const { name, approach } of approaches) assert.ok(surfaceAt(...approach.aim) > 1, name);
 });
 
 test('the offered runways are level from threshold to threshold', () => {

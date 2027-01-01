@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_radar_station",
+    "shapes": [
+      "structure_radar_station__shapes_shape_box_static_stone_1",
+      "structure_radar_station__shapes_shape_box_dynamic_stone_1",
+      "structure_radar_station__shapes_shape_box_dynamic_window_metal_1",
+      "structure_radar_station__shapes_shape_box_dynamic_metal_1",
+      "structure_radar_station__shapes_shape_tower_radome",
+      "structure_radar_station__shapes_shape_box_dynamic_metal_1_2"
+    ]
+  }
+}

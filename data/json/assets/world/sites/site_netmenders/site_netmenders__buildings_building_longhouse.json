@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_netmenders__buildings_building_longhouse",
+    "entry_id": "building_longhouse",
+    "pos": [7.017, 0, -3.248],
+    "rot": [0, 1.2198, 0],
+    "scale": [1, 1, 1]
+  }
+}

@@ -105,7 +105,7 @@ const TABS = ['sculpt', 'paint', 'roads', 'areas', 'ocean', 'settings'];
 
 const STATE_KEY = 'skrot.terrain.state';
 const SCULPT_MODES = ['raise', 'lower', 'flatten', 'smooth'];
-const START = { target: new Vector3(1402, 41, 3565), camera: new Vector3(900, 700, 2700) }; // the game's start area
+const START = { terrain: 'terrain_w01_20', target: new Vector3(1402, 41, 3565), camera: new Vector3(900, 700, 2700) }; // the game's start area
 
 const settings = {
 	tab: 'settings', // 'sculpt' | 'paint' | 'roads' | 'settings'
@@ -707,7 +707,7 @@ function areaKey(key) {
 async function loadAreas() {
 	const ids = await listDocIds((id) => id.startsWith('site_'));
 	const docs = await Promise.all(ids.map((id) => fetchDoc(id).catch(() => null)));
-	const sites = docs.filter((d) => d && d.doc._meta.$schema === 'urn:skrot:world:Site');
+	const sites = docs.filter((d) => d && d.doc._meta.$schema === 'urn:skrot:world:Site' && d.doc.data.terrain === selection.terrainId);
 	const id = selection.terrain?.areas || `terrain_areas_${selection.terrainId.replace(/^terrain_/, '')}`;
 	let terrain = null;
 	if (docPath(id)) terrain = await fetchDoc(id);
@@ -725,7 +725,7 @@ async function loadAreas() {
 	areaEditor = new AreaEditor({ toScreen, heightAt: (x, z) => brush.heightAt(x, z), onEdit: pushAreaEdit, onChange: queueUpdate, onStatus: setStatus });
 	areaPanel = new AreaPanel(areaEditor, {
 		edit: areaEdit,
-		newSite: (label, category) => areaEditor.addSite(label, category, (siteId) => !!docPath(siteId), (siteId) => `data/json/assets/world/sites/${siteId}.json`),
+		newSite: (label, category) => areaEditor.addSite(label, category, selection.terrainId, (siteId) => !!docPath(siteId), (siteId) => `data/json/assets/world/sites/${siteId}.json`),
 		suggest: async (siteId) => {
 			const { buildings } = await siteEditor.ensure(siteId).catch(() => ({ buildings: [] })); // a new site has no document yet
 			if (areaEditor.selected?.id !== siteId) return;
@@ -1110,7 +1110,7 @@ async function loadSiteList() {
 	for (const id of ids) {
 		try {
 			const d = await fetchData(id);
-			if (Array.isArray(d.buildings)) siteList.push({ id, label: d.label || id, count: d.buildings.length, pos: d.pos });
+			if (Array.isArray(d.buildings) && d.terrain === selection.terrainId) siteList.push({ id, label: d.label || id, count: d.buildings.length, pos: d.pos });
 		} catch (e) { /* not a site */ }
 	}
 	siteList.sort((a, b) => a.label.localeCompare(b.label));
@@ -1199,6 +1199,17 @@ function goToSite(siteId) {
 	const info = siteList && siteList.find((s) => s.id === siteId);
 	if (!info) return;
 	lookAt(...info.pos, 600);
+}
+
+/** The game's start area; of another terrain than the main island, all of it. */
+function viewStart() {
+	if (selection.terrainId !== START.terrain && layers) {
+		const middle = (layers.side - 1) * layers.spacing / 2;
+		lookAt(middle, 0, middle, middle * 1.6);
+		return;
+	}
+	controls.target.copy(START.target);
+	store.camera.position.copy(START.camera);
 }
 
 /** Centre the view on a point, from a distance, at least 30 degrees down. */
@@ -1513,8 +1524,7 @@ function buildSidebar() {
 		location.reload();
 	});
 	document.getElementById('goto-start').addEventListener('click', () => {
-		controls.target.copy(START.target);
-		store.camera.position.copy(START.camera);
+		viewStart();
 	});
 	buildToggles();
 	buildGroundControls();
@@ -1737,6 +1747,8 @@ startEngine({
 				surfaceEditor = new SurfaceEditor(layers, { onChange: queueRoadPanel });
 				surfaceEditor.newType = settings.surfaceType;
 				await loadAreas();
+				if ((settings.cameraTerrain || START.terrain) !== selection.terrainId) viewStart(); // the kept view is of another one
+				settings.cameraTerrain = selection.terrainId;
 				updateLayersInfo();
 				updateRoadPanel();
 				updateUndoButtons();

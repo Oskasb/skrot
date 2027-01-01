@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_barracks__shapes_shape_box_static_stone_1",
+    "entry_id": "shape_box_static_stone_1",
+    "pos": [0, -1, 0.6],
+    "rot": [0, 0, 0],
+    "scale": [24.6, 2.6, 9.8]
+  }
+}

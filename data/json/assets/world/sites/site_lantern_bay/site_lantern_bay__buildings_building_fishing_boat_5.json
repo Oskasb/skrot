@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_lantern_bay__buildings_building_fishing_boat_5",
+    "entry_id": "building_fishing_boat",
+    "pos": [-55.316, 0, -41.777],
+    "rot": [0, -0.8835, 0],
+    "scale": [1, 1, 1]
+  }
+}

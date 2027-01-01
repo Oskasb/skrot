@@ -1,4 +1,4 @@
-// Minimal PNG reader for the content tools (node zlib only): 8-bit RGBA or RGB, non-interlaced, to RGBA bytes.
+// Minimal PNG reader and writer for the content tools (node zlib only). Reads 8-bit RGBA or RGB, non-interlaced, to RGBA bytes.
 
 import zlib from 'node:zlib';
 
@@ -40,4 +40,36 @@ export function decodePng(buf) {
 		rgba[p * 4] = rows[p * 3]; rgba[p * 4 + 1] = rows[p * 3 + 1]; rgba[p * 4 + 2] = rows[p * 3 + 2]; rgba[p * 4 + 3] = 255;
 	}
 	return { width, height, rgba };
+}
+
+const crcTable = Array.from({ length: 256 }, (_, n) => {
+	for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+	return n >>> 0;
+});
+
+function chunk(type, data) {
+	const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+	let crc = 0xffffffff;
+	for (const byte of body) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+	const out = Buffer.alloc(body.length + 8);
+	out.writeUInt32BE(data.length, 0);
+	body.copy(out, 4);
+	out.writeUInt32BE((crc ^ 0xffffffff) >>> 0, body.length + 4);
+	return out;
+}
+
+/** PNG bytes of an RGBA image. */
+export function encodePng(width, height, rgba) {
+	const stride = width * 4;
+	const raw = Buffer.alloc((stride + 1) * height);
+	for (let y = 0; y < height; y++) {
+		const at = y * (stride + 1);
+		raw[at] = 2; // each byte less the one above it
+		for (let i = 0; i < stride; i++) raw[at + 1 + i] = rgba[y * stride + i] - (y ? rgba[(y - 1) * stride + i] : 0);
+	}
+	const header = Buffer.alloc(13);
+	header.writeUInt32BE(width, 0);
+	header.writeUInt32BE(height, 4);
+	header.set([8, 6, 0, 0, 0], 8);
+	return Buffer.concat([SIGNATURE, chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }

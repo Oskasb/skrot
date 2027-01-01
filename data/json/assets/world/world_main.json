@@ -11,10 +11,10 @@
     "terrains": [
       {"id": "main", "label": "Main island", "terrain": "terrain_w01_20", "origin": [0, 0]},
       {
-        "id": "copy_east",
-        "label": "Main island copy (east)",
-        "terrain": "terrain_w01_20",
-        "origin": [30720, 0]
+        "id": "atoll",
+        "label": "Amber Atoll",
+        "terrain": "terrain_atoll",
+        "origin": [30720, 5120]
       }
     ]
   }

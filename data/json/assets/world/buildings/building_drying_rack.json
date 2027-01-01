@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_drying_rack",
+    "structures": ["building_drying_rack__structures_structure_drying_rack"],
+    "lods": [
+      {
+        "screen_size": 0.05,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.3, 0],
+            "rot": [0, 0, 0],
+            "scale": [6.6, 0.15, 1.8]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [-3, 1.1, 0],
+            "rot": [0, 0, 0],
+            "scale": [0.2, 2.4, 1.6]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [3, 1.1, 0],
+            "rot": [0, 0, 0],
+            "scale": [0.2, 2.4, 1.6]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.03,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.3, 0],
+            "rot": [0, 0, 0],
+            "scale": [6.6, 0.2, 1.8]
+          }
+        ]
+      }
+    ]
+  }
+}

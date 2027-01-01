@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_driftwood__buildings_building_jetty_40_5",
+    "entry_id": "building_jetty_40",
+    "pos": [26.984, -2, 78.956],
+    "rot": [0, -0.2788, 0],
+    "scale": [1, 1, 1]
+  }
+}

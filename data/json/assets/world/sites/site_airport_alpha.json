@@ -8,6 +8,7 @@
     "id": "site_airport_alpha",
     "label": "Airport Alpha",
     "category": "airport",
+    "terrain": "terrain_w01_20",
     "pos": [2250, 40, 2550],
     "area": [
       [345, 1545],

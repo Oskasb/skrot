@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_drying_rack__shapes_shape_box_dynamic_wood_borders_1_2",
+    "entry_id": "shape_box_dynamic_wood_borders_1",
+    "pos": [0.7, 1.75, 0.8],
+    "rot": [0, 0, 0],
+    "scale": [0.9, 1, 0.05]
+  }
+}

@@ -54,7 +54,7 @@ function makeEditor() {
 test('editor: drawing a site, undo and redo, and what there is to save', () => {
 	const { editor, undo, click } = makeEditor();
 	assert.equal(editor.changed().length, 0);
-	editor.addSite('New Village', 'village', () => false, (id) => `${id}.json`);
+	editor.addSite('New Village', 'village', 'terrain_a', () => false, (id) => `${id}.json`);
 	assert.equal(editor.changed().length, 0, 'nothing to save before it has an outline');
 	for (const [x, z] of [[200, 200], [300, 200], [300, 300]]) click(x, z);
 	assert.equal(undo.length, 0);

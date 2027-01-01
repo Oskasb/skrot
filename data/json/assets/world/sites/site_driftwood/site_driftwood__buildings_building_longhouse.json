@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_driftwood__buildings_building_longhouse",
+    "entry_id": "building_longhouse",
+    "pos": [4.741, 0, 3.172],
+    "rot": [0, -0.2637, 0],
+    "scale": [1, 1, 1]
+  }
+}

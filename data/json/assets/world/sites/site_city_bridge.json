@@ -8,6 +8,7 @@
     "id": "site_city_bridge",
     "label": "Bridge West",
     "category": "bridge",
+    "terrain": "terrain_w01_20",
     "pos": [5800, 50, 13418],
     "area": [
       [5466, 13244],

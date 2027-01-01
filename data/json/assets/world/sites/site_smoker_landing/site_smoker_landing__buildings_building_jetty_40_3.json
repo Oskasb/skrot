@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_smoker_landing__buildings_building_jetty_40_3",
+    "entry_id": "building_jetty_40",
+    "pos": [88.837, -3, 92.127],
+    "rot": [0, 0.742, 0],
+    "scale": [1, 1, 1]
+  }
+}

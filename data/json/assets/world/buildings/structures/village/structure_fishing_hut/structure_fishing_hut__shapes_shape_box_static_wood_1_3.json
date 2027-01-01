@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_fishing_hut__shapes_shape_box_static_wood_1_3",
+    "entry_id": "shape_box_static_wood_1",
+    "pos": [3.45, -0.8, -2.7],
+    "rot": [0, 0, 0],
+    "scale": [0.35, 3.4, 0.35]
+  }
+}

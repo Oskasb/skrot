@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_driftwood",
+    "label": "Driftwood",
+    "category": "village",
+    "terrain": "terrain_atoll",
+    "pos": [5845, 2, 2294],
+    "area": [
+      [5622, 2599],
+      [5790, 2498],
+      [5978, 2389],
+      [6053, 2221],
+      [6013, 2143],
+      [5722, 2313],
+      [5640, 2434]
+    ],
+    "design": {"density": 0.25, "buildingHeight": [3, 8], "seed": 11},
+    "buildings": [
+      "site_driftwood__buildings_building_jetty_40",
+      "site_driftwood__buildings_building_jetty_40_2",
+      "site_driftwood__buildings_building_jetty_40_3",
+      "site_driftwood__buildings_building_stilt_hut",
+      "site_driftwood__buildings_building_stilt_hut_2",
+      "site_driftwood__buildings_building_stilt_hut_3",
+      "site_driftwood__buildings_building_jetty_40_4",
+      "site_driftwood__buildings_building_jetty_40_5",
+      "site_driftwood__buildings_building_jetty_40_6",
+      "site_driftwood__buildings_building_stilt_hut_4",
+      "site_driftwood__buildings_building_stilt_hut_5",
+      "site_driftwood__buildings_building_stilt_hut_6",
+      "site_driftwood__buildings_building_longhouse",
+      "site_driftwood__buildings_building_fishing_hut",
+      "site_driftwood__buildings_building_fishing_hut_small",
+      "site_driftwood__buildings_building_fishing_hut_small_2",
+      "site_driftwood__buildings_building_fishing_hut_2",
+      "site_driftwood__buildings_building_fishing_hut_3",
+      "site_driftwood__buildings_building_fishing_hut_4",
+      "site_driftwood__buildings_building_fishing_hut_5",
+      "site_driftwood__buildings_building_fishing_hut_6",
+      "site_driftwood__buildings_building_fishing_hut_small_3",
+      "site_driftwood__buildings_building_fishing_hut_7",
+      "site_driftwood__buildings_building_fishing_hut_8",
+      "site_driftwood__buildings_building_fishing_hut_small_4",
+      "site_driftwood__buildings_building_fishing_hut_9",
+      "site_driftwood__buildings_building_fishing_hut_10",
+      "site_driftwood__buildings_building_fishing_hut_11",
+      "site_driftwood__buildings_building_drying_rack",
+      "site_driftwood__buildings_building_drying_rack_2",
+      "site_driftwood__buildings_building_drying_rack_3",
+      "site_driftwood__buildings_building_drying_rack_4",
+      "site_driftwood__buildings_building_drying_rack_5",
+      "site_driftwood__buildings_building_drying_rack_6"
+    ]
+  }
+}

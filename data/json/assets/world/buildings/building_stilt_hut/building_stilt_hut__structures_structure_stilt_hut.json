@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BuildingStructure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_stilt_hut__structures_structure_stilt_hut",
+    "entry_id": "structure_stilt_hut",
+    "pos": [0, 0, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

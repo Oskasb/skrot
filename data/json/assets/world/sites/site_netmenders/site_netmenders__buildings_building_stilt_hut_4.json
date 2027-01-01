@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_netmenders__buildings_building_stilt_hut_4",
+    "entry_id": "building_stilt_hut",
+    "pos": [145.317, -6, 5.309],
+    "rot": [0, 2.7771, 0],
+    "scale": [1, 1, 1]
+  }
+}

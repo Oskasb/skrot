@@ -8,6 +8,7 @@
     "id": "site_airport_island",
     "label": "Airport Island",
     "category": "airport",
+    "terrain": "terrain_w01_20",
     "pos": [13900, 200, 4100],
     "area": [
       [13200, 4213],

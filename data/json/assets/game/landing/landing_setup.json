@@ -15,7 +15,8 @@
       {"label": "City", "ends": [[9692.5, 13120], [9692.5, 15725]], "over": [1]},
       {"label": "East", "ends": [[16190, 10687.5], [19375, 10687.5]], "over": [1]},
       {"label": "Island", "ends": [[13792.5, 2580], [13792.5, 5210]], "over": [0]},
-      {"label": "South", "ends": [[1370, 20022.5], [4000, 20022.5]], "over": [0, 1]}
+      {"label": "South", "ends": [[1370, 20022.5], [4000, 20022.5]], "over": [0, 1]},
+      {"label": "Tern (atoll)", "ends": [[35130, 13180], [36550, 13180]], "over": [0, 1]}
     ],
     "planes": [
       {"label": "F14", "piece": "controllable_f14", "speedKnots": 170, "inputs": {"INPUT_POWER": 0.25, "INPUT_GEAR": 1, "INPUT_BRAKE": 1}, "camera": "CAM_PILOT"},

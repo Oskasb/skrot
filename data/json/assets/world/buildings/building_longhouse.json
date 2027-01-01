@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_longhouse",
+    "structures": ["building_longhouse__structures_structure_longhouse"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.65, 0],
+            "rot": [0, 0, 0],
+            "scale": [17, 3.5, 8]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 1.1, 0.9],
+            "rot": [0, 0, 0],
+            "scale": [17.4, 0.3, 10.2]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 6, 2.35],
+            "rot": [0.7328, 0, 0],
+            "scale": [18.4, 0.4, 6.42]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 6, -2.35],
+            "rot": [-0.7328, 0, 0],
+            "scale": [18.4, 0.4, 6.42]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.025,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 3.18, 0],
+            "rot": [0, 0, 0],
+            "scale": [17, 6.36, 8]
+          }
+        ]
+      }
+    ]
+  }
+}

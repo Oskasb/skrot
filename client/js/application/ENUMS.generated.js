@@ -139,6 +139,7 @@ export const TerrainAreaType = Object.freeze({
     mountains: 'mountains',
     cliffs: 'cliffs',
     beach: 'beach',
+    reef: 'reef',
     wetland: 'wetland'
 });
 

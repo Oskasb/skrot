@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_barracks__shapes_shape_box_dynamic_metal_1_8",
+    "entry_id": "shape_box_dynamic_metal_1",
+    "pos": [11.875, 3.813, 0],
+    "rot": [0, 0, 0],
+    "scale": [0.25, 0.627, 5.933]
+  }
+}

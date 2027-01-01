@@ -8,6 +8,7 @@
     "id": "site_city_center",
     "label": "City Center",
     "category": "city",
+    "terrain": "terrain_w01_20",
     "pos": [7350, 20, 13500],
     "area": [
       [7068, 13238],

@@ -8,6 +8,8 @@ import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {registerLowFrequencySpatialCallback} from "../../player/PlayerCamera.js";
 import {streamScope} from "../../../application/load/LoadTracker.js";
 import {setSiteArea} from "../areas/AreaSystem.js";
+import {terrainOrigin} from "../../../3d/three/terrain/TerrainInstances.js";
+import {once} from "../../../application/utils/ObjectUtils.js";
 
 const tempObj3d = new Object3D();
 
@@ -64,15 +66,26 @@ class WorldSite {
             }
         }
 
+        /** The document has loaded or changed: the site goes to its terrain, and nowhere if the world has none like it. */
         function setJson(jsn) {
+            const place = (terrain) => {
+                const origin = terrainOrigin(terrain.heights);
+                if (origin) setPlaced(jsn, origin);
+            };
+            jsonAsset(jsn['terrain'], once(place));
+        }
+
+        function setPlaced(jsn, origin) {
             const wasActive = info.isActive; // the document changed on disk: its buildings stand again at once
             deactivateSite();
             info.states = [];
             info.label = jsn['label'];
             MATH.vec3FromArray(info.pos, jsn['pos'])
+            info.pos.x += origin[0];
+            info.pos.z += origin[1];
             MATH.posToLowResPoint(info.pos, info.lowResPoint)
             info.json = jsn;
-            setSiteArea(fileName, jsn);
+            setSiteArea(fileName, jsn, origin);
             registerLowFrequencySpatialCallback(onLowResSpatialUpdate)
             if (wasActive) activateSite();
         }

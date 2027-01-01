@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_fishing_hut",
+    "structures": ["building_fishing_hut__structures_structure_fishing_hut"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.25, 0],
+            "rot": [0, 0, 0],
+            "scale": [7.5, 3.1, 6]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 0.9, 0.9],
+            "rot": [0, 0, 0],
+            "scale": [7.9, 0.3, 8.2]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 4.92, 1.85],
+            "rot": [0.7141, 0, 0],
+            "scale": [8.9, 0.4, 5]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 4.92, -1.85],
+            "rot": [-0.7141, 0, 0],
+            "scale": [8.9, 0.4, 5]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.025,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.58, 0],
+            "rot": [0, 0, 0],
+            "scale": [7.5, 5.16, 6]
+          }
+        ]
+      }
+    ]
+  }
+}

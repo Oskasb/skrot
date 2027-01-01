@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_lantern_bay__buildings_building_stilt_hut_3",
+    "entry_id": "building_stilt_hut",
+    "pos": [-121.631, -3, 30.493],
+    "rot": [0, 0.2807, 0],
+    "scale": [1, 1, 1]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_hangar_small",
+    "shapes": [
+      "structure_hangar_small__shapes_shape_box_static_stone_1",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1",
+      "structure_hangar_small__shapes_shape_box_dynamic_window_metal_1",
+      "structure_hangar_small__shapes_shape_box_dynamic_window_metal_1_2",
+      "structure_hangar_small__shapes_shape_box_dynamic_window_metal_1_3",
+      "structure_hangar_small__shapes_shape_box_dynamic_window_metal_1_4",
+      "structure_hangar_small__shapes_shape_box_dynamic_stone_1",
+      "structure_hangar_small__shapes_shape_box_dynamic_stone_1_2",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1_2",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1_3",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1_4",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1_5",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1_6",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1_7",
+      "structure_hangar_small__shapes_shape_box_dynamic_metal_1_8"
+    ]
+  }
+}

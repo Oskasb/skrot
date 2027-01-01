@@ -8,6 +8,7 @@
     "id": "site_city_west",
     "label": "City West",
     "category": "city",
+    "terrain": "terrain_w01_20",
     "pos": [4960, 20, 13440],
     "area": [
       [4498, 13546],

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_smoker_landing__buildings_building_fishing_hut_2",
+    "entry_id": "building_fishing_hut",
+    "pos": [-76.458, 0, -26.016],
+    "rot": [0, 0.7233, 0],
+    "scale": [1, 1, 1]
+  }
+}

@@ -8,6 +8,7 @@
     "id": "site_city_north",
     "label": "City North",
     "category": "city",
+    "terrain": "terrain_w01_20",
     "pos": [7430, 20, 12310],
     "area": [
       [6276, 12242],

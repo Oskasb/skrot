@@ -8,6 +8,7 @@
     "id": "site_bridge_north",
     "label": "Bridge North",
     "category": "bridge",
+    "terrain": "terrain_w01_20",
     "pos": [9292, 120, 4654],
     "area": [[9227, 4687], [9263, 4587], [9507, 4676], [9471, 4776]],
     "buildings": ["site_bridge_north__buildings_building_bridge_160"]

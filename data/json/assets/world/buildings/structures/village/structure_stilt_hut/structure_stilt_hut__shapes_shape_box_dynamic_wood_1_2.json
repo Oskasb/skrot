@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_stilt_hut__shapes_shape_box_dynamic_wood_1_2",
+    "entry_id": "shape_box_dynamic_wood_1",
+    "pos": [0, 5.52, 2.075],
+    "rot": [0, 0, 0],
+    "scale": [1.3, 0.4, 0.25]
+  }
+}

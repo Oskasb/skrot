@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_airport_tern__buildings_building_hangar_small_3",
+    "entry_id": "building_hangar_small",
+    "pos": [-85, 0, -38.29],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

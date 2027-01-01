@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_jetty_40__shapes_shape_box_static_wood_1",
+    "entry_id": "shape_box_static_wood_1",
+    "pos": [-1.5, -1.75, 2],
+    "rot": [0, 0, 0],
+    "scale": [0.35, 10.5, 0.35]
+  }
+}

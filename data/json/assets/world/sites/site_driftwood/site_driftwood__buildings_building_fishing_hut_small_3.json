@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_driftwood__buildings_building_fishing_hut_small_3",
+    "entry_id": "building_fishing_hut_small",
+    "pos": [-58.296, 0, -11.742],
+    "rot": [0, -0.4324, 0],
+    "scale": [1, 1, 1]
+  }
+}

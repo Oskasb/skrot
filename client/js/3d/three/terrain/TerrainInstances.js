@@ -67,6 +67,13 @@ function datasetList() {
     return terrainDatasets || [{ heights: HEIGHTS_DOC, ground: GROUND_MAP }];
 }
 
+/** World [x, z] of the first terrain with these heights (a world:TerrainHeights id); null: the world has none. */
+function terrainOrigin(heightsDoc) {
+    const dataset = datasetList().findIndex((d) => d.heights === heightsDoc);
+    const instance = terrainInstances.find((o) => o.dataset === dataset);
+    return instance ? [instance.x, instance.z] : null;
+}
+
 function getTerrainInstances() {
     return terrainInstances;
 }
@@ -120,6 +127,6 @@ function setTerrainDataset(heightsDoc, groundMap) {
 export {
     MAX_TERRAIN_INSTANCES, MAX_TERRAIN_DATASETS,
     setTerrainInstances, setTerrainDatasets, setTerrainDataset, setDatasetExtents, setTerrainGridSource, isTerrainGridSource,
-    datasetList, getTerrainInstances,
+    datasetList, getTerrainInstances, terrainOrigin,
     worldToTerrainLocal, instanceAt, toTerrainLocal
 };

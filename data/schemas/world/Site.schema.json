@@ -14,6 +14,11 @@
           "description": "Name shown to the player: on the minimap and when they come into the area.",
           "type": "string"
         },
+        "terrain": {
+          "description": "The terrain it stands on: pos and area are in that terrain's own frame.",
+          "type": "string",
+          "$refSchema": "urn:skrot:world:Terrain"
+        },
         "pos": {"$ref": "urn:skrot:shared:Vec3"},
         "buildings": {
           "type": "array",
@@ -55,7 +60,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["id", "label", "pos"],
+      "required": ["id", "label", "pos", "terrain"],
       "additionalProperties": false
     }
   },

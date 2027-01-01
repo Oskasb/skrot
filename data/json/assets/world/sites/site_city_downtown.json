@@ -8,6 +8,7 @@
     "id": "site_city_downtown",
     "label": "City Downtown",
     "category": "city",
+    "terrain": "terrain_w01_20",
     "pos": [7320, 20, 13460],
     "area": [
       [6427, 13274],

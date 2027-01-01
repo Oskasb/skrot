@@ -8,6 +8,7 @@
     "id": "site_compound_one",
     "label": "Compound 1",
     "category": "compound",
+    "terrain": "terrain_w01_20",
     "pos": [4130, 275, 17700],
     "area": [[3798, 17309], [4463, 17309], [4463, 18091], [3798, 18091]],
     "buildings": [

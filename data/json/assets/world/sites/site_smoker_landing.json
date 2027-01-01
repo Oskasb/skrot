@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_smoker_landing",
+    "label": "Smoker's Landing",
+    "category": "village",
+    "terrain": "terrain_atoll",
+    "pos": [4595, 3, 4622],
+    "area": [
+      [4867, 4633],
+      [4737, 4780],
+      [4565, 4865],
+      [4486, 4713],
+      [4472, 4582],
+      [4595, 4513],
+      [4726, 4537]
+    ],
+    "design": {"density": 0.25, "buildingHeight": [3, 8], "seed": 11},
+    "buildings": [
+      "site_smoker_landing__buildings_building_jetty_40",
+      "site_smoker_landing__buildings_building_jetty_40_2",
+      "site_smoker_landing__buildings_building_jetty_40_3",
+      "site_smoker_landing__buildings_building_stilt_hut",
+      "site_smoker_landing__buildings_building_stilt_hut_2",
+      "site_smoker_landing__buildings_building_stilt_hut_3",
+      "site_smoker_landing__buildings_building_longhouse",
+      "site_smoker_landing__buildings_building_fishing_hut_small",
+      "site_smoker_landing__buildings_building_fishing_hut",
+      "site_smoker_landing__buildings_building_fishing_hut_small_2",
+      "site_smoker_landing__buildings_building_fishing_hut_2",
+      "site_smoker_landing__buildings_building_fishing_hut_3",
+      "site_smoker_landing__buildings_building_fishing_hut_small_3",
+      "site_smoker_landing__buildings_building_fishing_hut_small_4",
+      "site_smoker_landing__buildings_building_fishing_hut_small_5",
+      "site_smoker_landing__buildings_building_fishing_boat",
+      "site_smoker_landing__buildings_building_fishing_boat_2",
+      "site_smoker_landing__buildings_building_fishing_boat_3",
+      "site_smoker_landing__buildings_building_fishing_boat_4",
+      "site_smoker_landing__buildings_building_fishing_boat_5",
+      "site_smoker_landing__buildings_building_fishing_boat_6",
+      "site_smoker_landing__buildings_building_fishing_boat_7",
+      "site_smoker_landing__buildings_building_drying_rack",
+      "site_smoker_landing__buildings_building_drying_rack_2",
+      "site_smoker_landing__buildings_building_drying_rack_3",
+      "site_smoker_landing__buildings_building_drying_rack_4",
+      "site_smoker_landing__buildings_building_drying_rack_5",
+      "site_smoker_landing__buildings_building_drying_rack_6"
+    ]
+  }
+}

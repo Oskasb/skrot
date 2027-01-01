@@ -8,6 +8,7 @@
     "id": "site_mountain_peak",
     "label": "Mountain Top",
     "category": "landmark",
+    "terrain": "terrain_w01_20",
     "pos": [13300, 2635, 12880],
     "area": [
       [13050, 12880],

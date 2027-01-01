@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_jetty_40",
+    "structures": ["building_jetty_40__structures_structure_jetty_40"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.6, 20],
+            "rot": [0, 0, 0],
+            "scale": [3, 0.3, 40]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, -1, 2],
+            "rot": [0, 0, 0],
+            "scale": [3.2, 7.6, 0.35]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, -1, 20],
+            "rot": [0, 0, 0],
+            "scale": [3.2, 7.6, 0.35]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, -1, 38],
+            "rot": [0, 0, 0],
+            "scale": [3.2, 7.6, 0.35]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 2.6, 20],
+            "rot": [0, 0, 0],
+            "scale": [3, 0.5, 40]
+          }
+        ]
+      }
+    ]
+  }
+}

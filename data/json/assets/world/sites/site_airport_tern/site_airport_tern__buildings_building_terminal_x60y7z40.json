@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_airport_tern__buildings_building_terminal_x60y7z40",
+    "entry_id": "building_terminal_x60y7z40",
+    "pos": [80, 0, -44.29],
+    "rot": [0, 1.5708, 0],
+    "scale": [0.7, 0.7, 0.7]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_netmenders__buildings_building_fishing_hut_small_3",
+    "entry_id": "building_fishing_hut_small",
+    "pos": [35.737, 0, -61.669],
+    "rot": [0, 1.1349, 0],
+    "scale": [1, 1, 1]
+  }
+}

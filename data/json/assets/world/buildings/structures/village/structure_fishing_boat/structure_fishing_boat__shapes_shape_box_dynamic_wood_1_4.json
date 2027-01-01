@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_fishing_boat__shapes_shape_box_dynamic_wood_1_4",
+    "entry_id": "shape_box_dynamic_wood_1",
+    "pos": [-0.52, 0.78, 2.95],
+    "rot": [0, 0.5, 0.192],
+    "scale": [0.14, 1.05, 2.1]
+  }
+}

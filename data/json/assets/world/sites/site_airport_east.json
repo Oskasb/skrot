@@ -8,6 +8,7 @@
     "id": "site_airport_east",
     "label": "Airport East",
     "category": "airport",
+    "terrain": "terrain_w01_20",
     "pos": [17000, 500, 11000],
     "area": [
       [15845, 10600],

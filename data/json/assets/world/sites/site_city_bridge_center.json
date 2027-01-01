@@ -8,6 +8,7 @@
     "id": "site_city_bridge_center",
     "label": "City Bridge",
     "category": "bridge",
+    "terrain": "terrain_w01_20",
     "pos": [6000, 58, 13418],
     "area": [[5696, 13359], [6304, 13359], [6304, 13477], [5696, 13477]],
     "buildings": ["site_city_bridge_center__buildings_building_bridge_city_center"]

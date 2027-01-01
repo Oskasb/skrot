@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_lantern_bay",
+    "label": "Lantern Bay",
+    "category": "village",
+    "terrain": "terrain_atoll",
+    "pos": [8091, 3, 4148],
+    "area": [
+      [7889, 4037],
+      [7887, 4207],
+      [8005, 4344],
+      [8178, 4325],
+      [8262, 4238],
+      [8157, 3992],
+      [8054, 3958]
+    ],
+    "design": {"density": 0.25, "buildingHeight": [3, 8], "seed": 11},
+    "buildings": [
+      "site_lantern_bay__buildings_building_jetty_40",
+      "site_lantern_bay__buildings_building_jetty_40_2",
+      "site_lantern_bay__buildings_building_jetty_40_3",
+      "site_lantern_bay__buildings_building_stilt_hut",
+      "site_lantern_bay__buildings_building_stilt_hut_2",
+      "site_lantern_bay__buildings_building_stilt_hut_3",
+      "site_lantern_bay__buildings_building_stilt_hut_4",
+      "site_lantern_bay__buildings_building_longhouse",
+      "site_lantern_bay__buildings_building_fishing_hut_small",
+      "site_lantern_bay__buildings_building_fishing_hut",
+      "site_lantern_bay__buildings_building_fishing_hut_small_2",
+      "site_lantern_bay__buildings_building_fishing_hut_2",
+      "site_lantern_bay__buildings_building_fishing_hut_3",
+      "site_lantern_bay__buildings_building_fishing_hut_4",
+      "site_lantern_bay__buildings_building_fishing_hut_5",
+      "site_lantern_bay__buildings_building_fishing_hut_small_3",
+      "site_lantern_bay__buildings_building_fishing_hut_6",
+      "site_lantern_bay__buildings_building_fishing_hut_small_4",
+      "site_lantern_bay__buildings_building_fishing_hut_7",
+      "site_lantern_bay__buildings_building_fishing_boat",
+      "site_lantern_bay__buildings_building_fishing_boat_2",
+      "site_lantern_bay__buildings_building_fishing_boat_3",
+      "site_lantern_bay__buildings_building_fishing_boat_4",
+      "site_lantern_bay__buildings_building_fishing_boat_5",
+      "site_lantern_bay__buildings_building_fishing_boat_6",
+      "site_lantern_bay__buildings_building_fishing_boat_7",
+      "site_lantern_bay__buildings_building_drying_rack",
+      "site_lantern_bay__buildings_building_drying_rack_2",
+      "site_lantern_bay__buildings_building_drying_rack_3",
+      "site_lantern_bay__buildings_building_drying_rack_4",
+      "site_lantern_bay__buildings_building_drying_rack_5",
+      "site_lantern_bay__buildings_building_drying_rack_6"
+    ]
+  }
+}

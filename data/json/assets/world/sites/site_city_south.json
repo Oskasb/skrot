@@ -8,6 +8,7 @@
     "id": "site_city_south",
     "label": "City South",
     "category": "city",
+    "terrain": "terrain_w01_20",
     "pos": [7790, 20, 14560],
     "area": [
       [7098, 14560],

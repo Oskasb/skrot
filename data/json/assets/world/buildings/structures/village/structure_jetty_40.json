@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_jetty_40",
+    "shapes": [
+      "structure_jetty_40__shapes_shape_box_static_wood_1",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_2",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_3",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_4",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_5",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_6",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_7",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_8",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_9",
+      "structure_jetty_40__shapes_shape_box_static_wood_1_10",
+      "structure_jetty_40__shapes_shape_box_dynamic_wood_borders_1",
+      "structure_jetty_40__shapes_shape_box_dynamic_wood_borders_1_2",
+      "structure_jetty_40__shapes_shape_box_dynamic_wood_borders_1_3",
+      "structure_jetty_40__shapes_shape_box_dynamic_wood_borders_1_4"
+    ]
+  }
+}

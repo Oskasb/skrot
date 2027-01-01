@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_radar_station",
+    "structures": ["building_radar_station__structures_structure_radar_station"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 3.4, 0],
+            "rot": [0, 0, 0],
+            "scale": [10, 6, 10]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 8.2, 0],
+            "rot": [0, 0, 0],
+            "scale": [7, 3.8, 7]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 9.9, 0],
+            "rot": [0, 0, 0],
+            "scale": [10, 0.6, 10]
+          },
+          {
+            "batched": "batched_tower_radome",
+            "pos": [0, 14.4, 0],
+            "rot": [0, 0, 0],
+            "scale": [8.4, 8.4, 8.4]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 8.8, 0],
+            "rot": [0, 0, 0],
+            "scale": [8.5, 17.6, 8.5]
+          }
+        ]
+      }
+    ]
+  }
+}

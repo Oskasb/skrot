@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_hangar_small__shapes_shape_box_dynamic_metal_1_6",
+    "entry_id": "shape_box_dynamic_metal_1",
+    "pos": [6.6, 8.6, 6],
+    "rot": [0, 0, -0.2414],
+    "scale": [14.288, 0.35, 12.3]
+  }
+}

@@ -22,7 +22,7 @@ const MAX_STEPS = 24;   // per side
 
 const SITE_KEYS = ['pos', 'label', 'category', 'area', 'design']; // what this editor changes of a site
 // The order of the keys in the documents, so that the same content is always the same text.
-const SITE_ORDER = ['id', 'label', 'category', 'pos', 'area', 'design'];
+const SITE_ORDER = ['id', 'label', 'category', 'terrain', 'pos', 'area', 'design'];
 const AREA_ORDER = ['id', 'label', 'type', 'area', 'blend', 'design'];
 const clone = (v) => (v === undefined ? undefined : structuredClone(v));
 
@@ -136,15 +136,15 @@ class AreaEditor {
 		return id;
 	}
 
-	/** A new site, selected, its outline to be drawn; it gets its position then. path(id): where its document goes. */
-	addSite(label, category, taken, path) {
+	/** A new site on a terrain, selected, its outline to be drawn; it gets its position then. path(id): where its document goes. */
+	addSite(label, category, terrain, taken, path) {
 		this.stopDrawing();
 		const before = this.snapshot();
 		const name = label.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || category;
 		const id = this.freeId(`site_${name}`, (x) => this.sites.has(x) || taken(x));
 		const doc = {
 			_meta: { $schema: 'urn:skrot:world:Site', lineage: { author: 'skrot', createdAt: new Date().toISOString() }, status: 'DRAFT' },
-			data: { id, label, pos: null, category },
+			data: { id, label, category, terrain, pos: null },
 		};
 		this.sites.set(id, { path: path(id), doc, saved: null });
 		this.selected = { kind: 'site', id };

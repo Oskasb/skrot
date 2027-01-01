@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:TerrainHeights",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "terrain_heights_atoll",
+    "heights": "heights_atoll",
+    "format": "float32le",
+    "units": "m",
+    "width": 1024,
+    "height": 1024,
+    "spacing": 10,
+    "range": [-198.6, 110.5],
+    "chunks": {"size": 128, "border": 1, "levels": 4, "format": "u16q"}
+  }
+}

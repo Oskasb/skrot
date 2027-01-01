@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_bunker",
+    "structures": ["building_bunker__structures_structure_bunker"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 1.9, 0],
+            "rot": [0, 0, 0],
+            "scale": [12.4, 4.2, 10.4]
+          }
+        ]
+      }
+    ]
+  }
+}

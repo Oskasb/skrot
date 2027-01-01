@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_airport_tern",
+    "label": "Tern Airfield",
+    "category": "airport",
+    "terrain": "terrain_atoll",
+    "pos": [5120, 5, 7780],
+    "area": [
+      [4270, 8170],
+      [4270, 7970],
+      [4910, 7690],
+      [5258, 7690],
+      [5270, 7840],
+      [5970, 7970],
+      [5970, 8170]
+    ],
+    "design": {"density": 0.1, "buildingHeight": [7, 30], "seed": 11},
+    "buildings": [
+      "site_airport_tern__buildings_building_hangar_small",
+      "site_airport_tern__buildings_building_hangar_small_2",
+      "site_airport_tern__buildings_building_hangar_small_3",
+      "site_airport_tern__buildings_building_tower_alpha",
+      "site_airport_tern__buildings_building_terminal_x60y7z40"
+    ]
+  }
+}

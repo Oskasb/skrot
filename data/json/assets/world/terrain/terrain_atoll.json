@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Terrain",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "terrain_atoll",
+    "label": "Amber Atoll",
+    "heights": "terrain_heights_atoll",
+    "ground": "terrainmap_atoll",
+    "map": "worldmap_atoll",
+    "roads": "terrain_roads_atoll",
+    "areas": "terrain_areas_atoll",
+    "groundChunks": {"size": 256, "border": 2, "levels": 5, "format": "rgba8-deflate"},
+    "mapTiles": {"size": 512, "levels": 4, "width": 4096, "height": 4096}
+  }
+}

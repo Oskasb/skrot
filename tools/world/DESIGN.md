@@ -11,7 +11,7 @@ Status: tooling and data design. The game still loads the single terrain as befo
 { "id": "world_main", "ocean": "ocean_default",
   "terrains": [
     { "id": "main",      "terrain": "terrain_w01_20", "origin": [0, 0] },
-    { "id": "copy_east", "terrain": "terrain_w01_20", "origin": [30720, 0] } ] }
+    { "id": "atoll",     "terrain": "terrain_atoll",  "origin": [30720, 5120] } ] }
 ```
 
 **world:Terrain** (`data/json/assets/world/terrain/terrain_w01_20.json`): one terrain dataset, everything authored on
@@ -37,6 +37,9 @@ that island, in the terrain's local frame:
 
 - **Add copy** (World editor) places another instance of the same dataset: the island, its runways and its sites
   appear again at the new origin. Editing the dataset changes every instance of it.
+- **Amber Atoll** (`terrain_atoll`) is generated: `node tools/content/terrain/atoll.mjs` makes its heights, ground map,
+  buildings, sites and areas from the design numbers at the top of the file. Running it again (`--force`) replaces
+  edits made in the tools.
 - **Duplicate data** gives an instance a dataset of its own: the height grid and ground map (runtime files in `data/`
   and the terrain tool's base layers in `resources/`) and the heights and roads documents are copied under a new key
   (`terrain_<key>`, `terrain_heights_<key>`, `terrain_roads_<key>`, `heights_<key>.r32`, `terrainmap_<key>.png`).
@@ -63,8 +66,8 @@ What assumes one terrain at (0, 0) today, and the change each needs:
    it.
 4. **Ocean depth and shore foam** sample the terrain height texture; with several terrains they sample the terrain
    under the fragment (or a coarse world depth map baked from all instances).
-5. **Sites**: a site's position is local to the terrain whose roads document lists it; activation places it at the
-   instance origin, once per instance.
+5. **Sites** (done): a site names its terrain (world:Site `terrain`), and its position and area are in that terrain's
+   frame. The game places it at the terrain's first instance; further instances of the same terrain have no sites.
 6. **Vegetation and forests** already follow the camera; their placement only needs the dispatching queries.
 7. **Minimap / worldmap** sizes (20 480 m) come from the world bounds instead.
 8. **Terrain tool**: edits one dataset at a time, chosen from the world (it already works in local coordinates once its

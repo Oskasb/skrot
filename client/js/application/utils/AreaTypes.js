@@ -21,6 +21,7 @@ const TERRAIN_AREA_TYPES = {
     mountains: {label: 'Mountains', line: 'GREY'},
     cliffs:    {label: 'Cliffs',    line: 'RED'},
     beach:     {label: 'Beach',     line: 'WHITE'},
+    reef: {label: 'Coral reef', line: 'AQUA'},
     wetland:   {label: 'Wetland',   line: 'AQUA'}
 };
 

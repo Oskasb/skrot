@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_barracks",
+    "structures": ["building_barracks__structures_structure_barracks"],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 1.9, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 3.2, 8]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 4.53, 2.35],
+            "rot": [0.4636, 0, 0],
+            "scale": [25.4, 0.4, 5.35]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 4.53, -2.35],
+            "rot": [-0.4636, 0, 0],
+            "scale": [25.4, 0.4, 5.35]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 2.3, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 4.6, 8]
+          }
+        ]
+      }
+    ]
+  }
+}

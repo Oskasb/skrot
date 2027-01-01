@@ -8,6 +8,7 @@
     "id": "site_ledge_beta",
     "label": "Ledge Beta",
     "category": "landmark",
+    "terrain": "terrain_w01_20",
     "pos": [3590, 572, 10000],
     "area": [
       [3340, 10000],

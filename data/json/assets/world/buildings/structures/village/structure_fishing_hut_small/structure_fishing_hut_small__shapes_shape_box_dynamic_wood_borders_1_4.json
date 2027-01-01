@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_fishing_hut_small__shapes_shape_box_dynamic_wood_borders_1_4",
+    "entry_id": "shape_box_dynamic_wood_borders_1",
+    "pos": [0, 4.162, 1.6],
+    "rot": [0.7217, 0, 0],
+    "scale": [6.9, 0.3, 4.363]
+  }
+}

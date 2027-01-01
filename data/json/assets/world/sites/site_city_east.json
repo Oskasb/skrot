@@ -8,6 +8,7 @@
     "id": "site_city_east",
     "label": "City East",
     "category": "city",
+    "terrain": "terrain_w01_20",
     "pos": [8230, 20, 13430],
     "area": [
       [7841, 14215],

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_driftwood__buildings_building_stilt_hut_3",
+    "entry_id": "building_stilt_hut",
+    "pos": [-93.589, -2, 154.7],
+    "rot": [0, 1.3282, 0],
+    "scale": [1, 1, 1]
+  }
+}

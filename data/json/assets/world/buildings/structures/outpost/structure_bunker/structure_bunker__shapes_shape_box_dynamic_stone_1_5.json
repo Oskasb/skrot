@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_bunker__shapes_shape_box_dynamic_stone_1_5",
+    "entry_id": "shape_box_dynamic_stone_1",
+    "pos": [-5, 2.2, 4.4],
+    "rot": [0, 0, 0],
+    "scale": [2, 1.2, 1.2]
+  }
+}

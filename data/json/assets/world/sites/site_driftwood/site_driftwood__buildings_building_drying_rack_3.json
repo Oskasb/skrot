@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_driftwood__buildings_building_drying_rack_3",
+    "entry_id": "building_drying_rack",
+    "pos": [-22.251, 0, 34.342],
+    "rot": [0, -0.1783, 0],
+    "scale": [1, 1, 1]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureShape",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_longhouse__shapes_shape_box_dynamic_wood_borders_1_5",
+    "entry_id": "shape_box_dynamic_wood_borders_1",
+    "pos": [0, 5.955, -2.35],
+    "rot": [-0.7328, 0, 0],
+    "scale": [18.4, 0.3, 6.423]
+  }
+}

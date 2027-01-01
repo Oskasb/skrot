@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Structure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:59:36.424Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "structure_bunker",
+    "shapes": [
+      "structure_bunker__shapes_shape_box_static_stone_1",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1_2",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1_3",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1_4",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1_5",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1_6",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1_7",
+      "structure_bunker__shapes_shape_box_dynamic_stone_1_8"
+    ]
+  }
+}
