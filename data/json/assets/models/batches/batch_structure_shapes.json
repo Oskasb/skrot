@@ -33,7 +33,17 @@
       "proxy_windows_wood_8",
       "proxy_windows_metal_12",
       "proxy_windows_grey_12",
-      "proxy_windows_wood_12"
+      "proxy_windows_wood_12",
+      "proxy_panes_metal_1",
+      "proxy_panes_metal_2",
+      "proxy_panes_metal_4",
+      "proxy_panes_metal_8",
+      "proxy_panes_metal_12",
+      "proxy_panes_grey_1",
+      "proxy_panes_grey_2",
+      "proxy_panes_grey_4",
+      "proxy_panes_grey_8",
+      "proxy_panes_grey_12"
     ],
     "material": "material_props_opaque"
   }

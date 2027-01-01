@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureGroupStructure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_city_tower_x72y112z48__structures_structure_walls_x60y6z40_fn_9",
+    "entry_id": "structure_walls_x60y6z40_fn",
+    "pos": [0, 64, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

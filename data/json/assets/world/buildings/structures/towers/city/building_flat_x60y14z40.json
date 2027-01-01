@@ -12,6 +12,66 @@
       "building_flat_x60y14z40__structures_structure_floor_x60y1z40",
       "building_flat_x60y14z40__structures_structure_walls_x60y6z40_fn",
       "building_flat_x60y14z40__structures_structure_terminal_roof_x60y6z40"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_panes_metal_2",
+            "pos": [0, 5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 18, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 17.25, -10.75],
+            "rot": [-0.29, 0, 0],
+            "scale": [60, 1, 22.2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 17.25, 10.75],
+            "rot": [0.29, 0, 0],
+            "scale": [60, 1, 22.2]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [29.5, 17, 10],
+            "rot": [0, -1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [29.5, 17, -10],
+            "rot": [0, 1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-29.5, 17, 10],
+            "rot": [0, -1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-29.5, 17, -10],
+            "rot": [0, 1.5708, 0],
+            "scale": [20, 6, 0.5]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_windows_metal_2",
+            "pos": [0, 6.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 21, 40]
+          }
+        ]
+      }
     ]
   }
 }

@@ -38,7 +38,7 @@
         "screen_size": 0.1,
         "shapes": [
           {
-            "batched": "batched_proxy_windows_metal_2",
+            "batched": "batched_proxy_panes_metal_2",
             "pos": [0, 3, 0],
             "rot": [0, 0, 0],
             "scale": [24, 6, 24]

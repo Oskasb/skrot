@@ -1,0 +1,118 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureGroup",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_city_apartments_x24y50z24",
+    "structures": [
+      "building_city_apartments_x24y50z24__structures_structure_base_x20y2z20",
+      "building_city_apartments_x24y50z24__structures_structure_floor_x11y05z11",
+      "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11_f0",
+      "building_city_apartments_x24y50z24__structures_structure_floor_x11y05z11_2",
+      "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11",
+      "building_city_apartments_x24y50z24__structures_structure_floor_x11y05z11_3",
+      "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11_2",
+      "building_city_apartments_x24y50z24__structures_structure_floor_x11y05z11_4",
+      "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11_3",
+      "building_city_apartments_x24y50z24__structures_structure_floor_x11y05z11_5",
+      "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11_4",
+      "building_city_apartments_x24y50z24__structures_structure_floor_x11y05z11_6",
+      "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11_5",
+      "building_city_apartments_x24y50z24__structures_structure_floor_x11y05z11_7",
+      "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11_6",
+      "building_city_apartments_x24y50z24__structures_structure_roof_x12y5z12"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_panes_metal_8",
+            "pos": [0, 21.875, 0],
+            "rot": [0, 0, 0],
+            "scale": [25, 50.25, 25]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 49.135, 7.25],
+            "rot": [0.405, 0, 0],
+            "scale": [28, 0.5, 14.95]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 49.135, -7.25],
+            "rot": [-0.405, 0, 0],
+            "scale": [28, 0.5, 14.95]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-20, -0.85, 0],
+            "rot": [0, 0, 0.4],
+            "scale": [8.5, 2, 8]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [11.5, 49.5, 6],
+            "rot": [0, -1.57079, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [11.5, 49.5, -6],
+            "rot": [0, 1.57079, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-11.5, 49.5, 6],
+            "rot": [0, -1.57079, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-11.5, 49.5, -6],
+            "rot": [0, 1.57079, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [0, 49.5, 6],
+            "rot": [0, -1.57079, 0],
+            "scale": [10, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [0, 49.5, -6],
+            "rot": [0, 1.57079, 0],
+            "scale": [10, 5, 0.5]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-14.5, -0.75, 0],
+            "rot": [0, 0, 0],
+            "scale": [4, 5, 8]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 52.55, 0],
+            "rot": [0.78539, 0, 0],
+            "scale": [28, 0.9, 0.9]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.02,
+        "shapes": [
+          {
+            "batched": "batched_proxy_windows_metal_8",
+            "pos": [0, 23, 0],
+            "rot": [0, 0, 0],
+            "scale": [25, 54, 25]
+          }
+        ]
+      }
+    ]
+  }
+}

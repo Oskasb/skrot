@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_city_downtown__buildings_building_city_highrise_x60y90z40_4",
+    "entry_id": "building_city_highrise_x60y90z40",
+    "pos": [-32, 0, 743],
+    "rot": [0, 0, 0],
+    "scale": [1, 1.4, 1]
+  }
+}

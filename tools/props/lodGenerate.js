@@ -24,7 +24,7 @@ function lookOf(model) {
 	if (model.includes('wedge')) return { wedge: true };
 	const windows = model.match(/window_(\w+)$/);
 	if (windows) return { material: windows[1] === 'wood' ? 'wood' : 'metal', glass: windows[1], floors: 1 };
-	const proxy = model.match(/^proxy_windows_(\w+)_(\d+)$/);
+	const proxy = model.match(/^proxy_(?:windows|panes)_(\w+)_(\d+)$/);
 	if (proxy) return { material: proxy[1] === 'wood' ? 'wood' : 'metal', glass: proxy[1], floors: +proxy[2] };
 	return { material: model.replace(/^(proxy_)?box_/, ''), glass: null, floors: 0 };
 }

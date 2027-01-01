@@ -13,10 +13,10 @@
     ],
     "lods": [
       {
-        "screen_size": 0.055,
+        "screen_size": 0.1,
         "shapes": [
           {
-            "batched": "batched_proxy_windows_metal_1",
+            "batched": "batched_proxy_panes_metal_1",
             "pos": [0, 2, 0],
             "rot": [0, 0, 0],
             "scale": [60, 12, 40]

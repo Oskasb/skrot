@@ -15,8 +15,16 @@ import {getBaseGridSize, minLodLevelByBoxSize} from "../../../application/grids/
 import {lodLevelFor} from "../lod/PropLod.js";
 import {ProxyShapes} from "../lod/ProxyShapes.js";
 import {addLodProp, removeLodProp} from "../lod/PropLodView.js";
+import {physIndexForPos, registerPhysicsGridCallback, unregisterPhysicsGridCallback} from "../../../application/physics/PhysicsLodGrid.js";
+
+// A building with simpler versions has its structures, with hundreds of shapes, only while they are needed: near enough to
+// be drawn, close to something that moves (the physics grid), or moved by the physics. Else it is a few boxes.
+
+const KEEP_SECONDS = 10;    // it keeps them after the last need
 
 const tempObj3d = new Object3D();
+const tempIndex = new Vector2();
+const tempBox = new Box3();
 
 class SiteBuilding{
     constructor() {
@@ -35,7 +43,10 @@ class SiteBuilding{
             lods:null,          // versions that replace all its structures (PropLod)
             level:0,
             drawn:0,            // the version drawn as a whole; 0: the structures draw themselves
-            box:new Box3(),     // of its structures, empty until all have loaded
+            box:new Box3(),     // of its simplest version, if it has one
+            isPhysicsNear:false, // since the last frame
+            neededTime:0,       // when it last needed its structures
+            physCells:[],       // of the physics grid, those it stands in
             diagonal:0,
             lodMax:0,
             state:null,         // BuildingState, kept by the site
@@ -62,13 +73,75 @@ class SiteBuilding{
             for (const struct of info.structures) struct.call.setLod(lod);
         }
 
-        function measure() {
-            if (info.structures.some((struct) => struct.info.shapes.length === 0)) return;
-            for (const struct of info.structures) info.box.union(struct.info.box);
+        /** The box of a version's shapes, placed in the world. */
+        function measureVersion({shapes}) {
+            for (const shape of shapes) {
+                MATH.obj3dFromConfig(tempObj3d, shape);
+                inheritAsParent(tempObj3d, obj3d);
+                tempObj3d.updateMatrix();
+                tempBox.min.set(-0.5, -0.5, -0.5);
+                tempBox.max.set(0.5, 0.5, 0.5);
+                info.box.union(tempBox.applyMatrix4(tempObj3d.matrix));
+            }
+            setSize();
+        }
+
+        function setSize() {
             info.box.getSize(tempObj3d.scale);
             info.diagonal = tempObj3d.scale.length();
             info.lodMax = minLodLevelByBoxSize(tempObj3d.scale);
         }
+
+        /** Makes the structures it does not have yet: all, or those the frame has time for. */
+        function openStructures(eye = null) {
+            const structures = info.json['structures'];
+            for (let i = info.structures.length; i < structures.length; i++) {
+                if (eye !== null && !eye.hasTime()) return;
+                MATH.obj3dFromConfig(tempObj3d, structures[i])
+                inheritAsParent(tempObj3d, obj3d);
+                const struct = createStructure(structures[i].id, tempObj3d, building, i);
+                struct.call.setLod(info.lod);
+                info.structures.push(struct);
+            }
+        }
+
+        function closeStructures(eye = null) {
+            while (info.structures.length && (eye === null || eye.hasTime())) info.structures.pop().removeStructure();
+        }
+
+        /** Something that moves is near (value > 0): its shapes get their bodies. */
+        function physicsNear(value) {
+            if (value === 0) return;
+            info.isPhysicsNear = true;
+            openStructures();
+        }
+
+        function watchPhysics() {
+            physIndexForPos(info.box.min, tempIndex);
+            const {x, y} = tempIndex;
+            physIndexForPos(info.box.max, tempIndex);
+            for (let i = x; i <= tempIndex.x; i++) {
+                for (let j = y; j <= tempIndex.y; j++) info.physCells.push(new Vector2(i, j));
+            }
+            for (const cell of info.physCells) registerPhysicsGridCallback(cell, physicsNear);
+        }
+
+        function unwatchPhysics() {
+            while (info.physCells.length) unregisterPhysicsGridCallback(info.physCells.pop(), physicsNear);
+        }
+
+        /** Opens or closes the structures by need; isNear: they are to be drawn. */
+        function updateNeed(eye, isNear) {
+            if (isNear || info.isPhysicsNear || info.state.isDisturbed) {
+                info.neededTime = eye.time;
+                openStructures(eye);
+            } else if (eye.time - info.neededTime > KEEP_SECONDS) {
+                closeStructures(eye);
+            }
+            info.isPhysicsNear = false;
+        }
+
+        const isReady = () => info.structures.length === info.json['structures'].length && info.structures.every((struct) => struct.info.shapes.length > 0);
 
         function setDrawn(version) {
             if (info.drawn === version) return;
@@ -81,27 +154,30 @@ class SiteBuilding{
         function updateLod(eye) {
             // Knocked loose: its shapes are no longer where the simpler version has them.
             const disturbed = info.structures.some((struct) => struct.info.disturbed.size > 0);
-            if (info.lods !== null && info.box.isEmpty()) measure();
-            info.level = disturbed || info.lods === null || info.box.isEmpty() ? 0 :
+            info.level = disturbed || info.lods === null ? 0 :
                 lodLevelFor(info.lods, eye.sizeOf(info.box, info.diagonal), info.level);
+            const isShown = info.lodMax < info.lod;
+            if (info.lods !== null) {
+                updateNeed(eye, isShown && info.level === 0);
+                if (info.level === 0 && !isReady()) info.level = 1; // until they have loaded
+            }
             for (const struct of info.structures) {
                 if (info.level > 0) struct.call.cover();
                 else struct.call.updateLod(eye);
             }
-            setDrawn(info.lodMax < info.lod ? info.level : 0);
+            setDrawn(isShown ? info.level : 0);
         }
 
         function setJson(jsn) {
             clearBuilding()
             info.state.setDocument(jsn);
             info.lods = jsn['lods'] || null;
-            const structures = jsn['structures'];
-            for (let i = 0; i < structures.length; i++) {
-                MATH.obj3dFromConfig(tempObj3d, structures[i])
-                inheritAsParent(tempObj3d, obj3d);
-
-                const bStruct = createStructure(structures[i].id, tempObj3d, building, i)
-                info.structures.push(bStruct)
+            info.json = jsn;
+            if (info.lods === null) {
+                openStructures();
+            } else {
+                measureVersion(info.lods[info.lods.length - 1]);
+                watchPhysics();
             }
             registerGroundLodCallback(info.indexPos, lodUpdated)
             addLodProp(building);
@@ -129,14 +205,13 @@ class SiteBuilding{
         function clearBuilding() {
             unregisterGroundLodCallback(info.indexPos, lodUpdated)
             removeLodProp(building);
+            unwatchPhysics();
             setDrawn(0);
             info.level = 0;
             info.lod = 0;
             info.box.makeEmpty();
-            while (info.structures.length) {
-                const struct = info.structures.pop();
-                struct.removeStructure();
-            }
+            info.isPhysicsNear = false;
+            closeStructures();
         }
 
         /** Something hit it: all its shapes can move until they are at rest. */

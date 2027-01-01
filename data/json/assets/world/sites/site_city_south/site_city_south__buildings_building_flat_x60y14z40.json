@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_city_south__buildings_building_flat_x60y14z40",
+    "entry_id": "building_flat_x60y14z40",
+    "pos": [506, 0, 76],
+    "rot": [0, 0, 0],
+    "scale": [1, 1.15, 1]
+  }
+}

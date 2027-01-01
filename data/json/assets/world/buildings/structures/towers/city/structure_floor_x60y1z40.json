@@ -16,7 +16,7 @@
     ],
     "lods": [
       {
-        "screen_size": 0.1,
+        "screen_size": 0.18,
         "shapes": [
           {
             "batched": "batched_proxy_box_metal",

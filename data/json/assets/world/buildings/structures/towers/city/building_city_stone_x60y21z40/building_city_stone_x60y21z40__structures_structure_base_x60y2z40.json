@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureGroupStructure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_city_stone_x60y21z40__structures_structure_base_x60y2z40",
+    "entry_id": "structure_base_x60y2z40",
+    "pos": [0, 0.5, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

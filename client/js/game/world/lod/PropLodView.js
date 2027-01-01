@@ -7,6 +7,8 @@ import {screenSize} from "./PropLod.js";
 
 const TURNS = 4; // frames in which every tree is looked at once
 
+const WORK_MS = 1;
+
 const props = new Set();
 const inTurns = Array.from({length: TURNS}, () => new Set());
 let turn = 0;
@@ -16,7 +18,17 @@ let isRunning = false;
 const eye = {
     position: null,
     fov: 50,
+    time: 0,        // s
+    workStart: 0,   // ms: when a building first made or removed structures in this frame
     detail: 1,      // the Lod Bias setting: 1 is neutral, higher keeps detail further away
+    /** Whether a building may make or remove another structure in this frame: flying into a city brings in many. */
+    hasTime: function() {
+        if (eye.workStart === 0) {
+            eye.workStart = performance.now();
+            return true;
+        }
+        return performance.now() - eye.workStart < WORK_MS;
+    },
     /** Size on screen of what fills a box, its diagonal given. */
     sizeOf: function(box, diagonal) {
         return screenSize(diagonal, box.distanceToPoint(eye.position), eye.fov) * eye.detail;
@@ -31,6 +43,8 @@ function update() {
     const camera = ThreeAPI.getCamera();
     eye.position = camera.position;
     eye.fov = camera.fov / camera.zoom;
+    eye.time = performance.now() / 1000;
+    eye.workStart = 0;
     eye.detail = getSetting(ENUMS.Settings.LOD_BIAS) / 50;
     for (const prop of props) prop.call.updateLod(eye);
     turn = (turn + 1) % TURNS;

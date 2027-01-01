@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:StructureGroupStructure",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_city_apartments_x24y50z24__structures_structure_walls_x11y4z11_4",
+    "entry_id": "structure_walls_x11y4z11",
+    "pos": [0, 28, 0],
+    "rot": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

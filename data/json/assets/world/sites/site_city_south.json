@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_city_south",
+    "label": "City South",
+    "pos": [7790, 20, 14560],
+    "buildings": [
+      "site_city_south__buildings_building_city_apartments_x24y50z24",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_2",
+      "site_city_south__buildings_building_city_stone_x60y35z40",
+      "site_city_south__buildings_building_city_stone_x60y35z40_2",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_3",
+      "site_city_south__buildings_building_city_stone_x60y21z40",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_4",
+      "site_city_south__buildings_building_city_midrise_x60y42z40",
+      "site_city_south__buildings_building_city_stone_x60y21z40_2",
+      "site_city_south__buildings_building_city_stone_x60y35z40_3",
+      "site_city_south__buildings_building_city_stone_x60y35z40_4",
+      "site_city_south__buildings_building_city_midrise_x60y42z40_2",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_5",
+      "site_city_south__buildings_building_city_stone_x60y21z40_3",
+      "site_city_south__buildings_building_city_stone_x60y35z40_5",
+      "site_city_south__buildings_building_city_stone_x60y21z40_4",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_6",
+      "site_city_south__buildings_building_city_stone_x60y21z40_5",
+      "site_city_south__buildings_building_city_stone_x60y35z40_6",
+      "site_city_south__buildings_building_block_alpha",
+      "site_city_south__buildings_building_city_stone_x60y35z40_7",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_7",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_8",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_9",
+      "site_city_south__buildings_building_city_stone_x60y35z40_8",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_10",
+      "site_city_south__buildings_building_city_stone_x60y35z40_9",
+      "site_city_south__buildings_building_city_midrise_x60y42z40_3",
+      "site_city_south__buildings_building_city_stone_x60y35z40_10",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_11",
+      "site_city_south__buildings_building_city_apartments_x24y50z24_12",
+      "site_city_south__buildings_building_city_stone_x60y21z40_6",
+      "site_city_south__buildings_building_flat_x60y14z40",
+      "site_city_south__buildings_building_flat_x60y14z40_2",
+      "site_city_south__buildings_building_flat_x60y14z40_3"
+    ]
+  }
+}

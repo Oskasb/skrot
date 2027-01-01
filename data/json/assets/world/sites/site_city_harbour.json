@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_city_harbour",
+    "label": "City Harbour",
+    "pos": [6440, 20, 12960],
+    "buildings": [
+      "site_city_harbour__buildings_building_city_stone_x60y21z40",
+      "site_city_harbour__buildings_building_city_stone_x60y35z40",
+      "site_city_harbour__buildings_building_city_apartments_x24y50z24"
+    ]
+  }
+}
