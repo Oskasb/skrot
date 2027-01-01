@@ -5,7 +5,7 @@ import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, createDivElement, removeDivElement, transformElement3DPercent, translateElement3DPercent} from "./DomUtils.js";
-import {getGamePlayer} from "../../../Client.js";
+import {getGamePlayer} from "../../utils/GameUtils.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig} from "../config/UiConfig.js";

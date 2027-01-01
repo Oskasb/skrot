@@ -1,7 +1,7 @@
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {MapView, cssColor} from "../../../3d/three/map/MapView.js";
 import {gridLines, gridSpacingAt} from "../../../3d/three/map/MapTileGrid.js";
-import {getGamePlayer} from "../../../Client.js";
+import {getGamePlayer} from "../../utils/GameUtils.js";
 import {getWorldMapVersion} from "../../../game/world/WorldMapLayers.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {mapConfig} from "../config/UiConfig.js";

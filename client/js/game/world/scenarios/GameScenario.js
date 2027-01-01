@@ -2,7 +2,7 @@ import {Vector3} from "../../../../../libs/three/Three.Core.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {DomWorldButtonLayer} from "../../../application/ui/dom/DomWorldButtonLayer.js";
-import {getCameraControls, getGamePlayer} from "../../../Client.js";
+import {getCameraControls, getGamePlayer} from "../../../application/utils/GameUtils.js";
 import {getGameWorld} from "../../../application/utils/GameUtils.js";
 import {DomMinimap} from "../../../application/ui/dom/DomMinimap.js";
 import {ENUMS} from "../../../application/ENUMS.js";

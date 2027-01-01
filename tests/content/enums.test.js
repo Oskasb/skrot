@@ -56,7 +56,7 @@ const MIRRORS = {
 		const src = read('client/js/3d/three/textures/LightTexture.js');
 		return matches(src.slice(src.indexOf('switch (inst.type)')), /case '(\w+)':/g);
 	},
-	WeaponClass: () => matches(read('client/js/application/utils/PoolUtils.js'), /^ {8}(Weapon\w+),\r?$/gm),
+	WeaponClass: () => matches(read('client/js/startup/GamePools.js'), /^ {8}(Weapon\w+),\r?$/gm),
 	RoadSurfaceType: () => Object.keys(SURFACE_TYPES),
 	ParticleGeometryType: () => matches(read('client/js/3d/three/fx/NodeParticleGeometry.js'), /geometries\['(\w+)'\]\s*=/g),
 };

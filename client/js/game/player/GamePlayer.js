@@ -7,7 +7,6 @@ import "../../application/event/evt.js";
 import {bodyTransformToObj3d} from "../../application/utils/PhysicsUtils.js";
 import {getSetting} from "../../application/utils/StatusUtils.js";
 import {DomInspectAerodynamics} from "../../application/ui/dom/inspect/DomInspectAerodynamics.js";
-import "../../Client.js";
 import {Vector3} from "three/webgpu";
 
 let viewAerodynamics = false;

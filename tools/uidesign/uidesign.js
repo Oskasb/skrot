@@ -12,7 +12,7 @@ import { Object3D } from 'three';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
-import { initPools } from '../../client/js/application/utils/PoolUtils.js';
+import { initPools } from '../../client/js/startup/GamePools.js';
 import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
 import { GameScreen } from '../../client/js/application/ui/GameScreen.js';
 import { WIDGET_ANCHORS, applyWidgetLayout, applyWidgetStyles, clearWidgetLayout, setRefDiv } from '../../client/js/application/ui/dom/DomUtils.js';

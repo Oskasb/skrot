@@ -9,7 +9,7 @@ import {evt} from "../../event/evt.js";
 import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig, uiTiming} from "../config/UiConfig.js";
-import {getGamePlayer} from "../../../Client.js";
+import {getGamePlayer} from "../../utils/GameUtils.js";
 import {GpuWorldmap} from "./GpuMaps.js";
 import {mapsUseGpu} from "./MapRenderer.js";
 import {MAP_REFERENCE_SIZE, MapImageLayers, metresToPercent, stepZoom, worldZoomMin} from "./MapProjection.js";

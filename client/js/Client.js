@@ -5,7 +5,7 @@ import {
     Timer
 } from "../../libs/three/Three.Core.js";
 import {getFrame, loadEditIndex} from "./application/utils/DataUtils.js";
-import {initPools} from "./application/utils/PoolUtils.js";
+import {initPools} from "./startup/GamePools.js";
 import {ENUMS} from "./application/ENUMS.js";
 import {updateKeyboardFrame} from "./application/ui/input/KeyboardState.js";
 import {MATH} from "./application/MATH.js";
@@ -14,7 +14,7 @@ import {DomWorldHud} from "./application/ui/dom/DomWorldHud.js";
 import {ThreeBloom} from "./3d/three/fx/ThreeBloom.js";
 import {DebugLines} from "./application/debug/lines/DebugLines.js";
 import {GameWorld} from "./game/world/GameWorld.js";
-import {getGameWorld, setGameWorld} from "./application/utils/GameUtils.js";
+import {getGameWorld, setCameraControls, setGamePlayer, setGameReset, setGameWorld} from "./application/utils/GameUtils.js";
 import {GamePlayer} from "./game/player/GamePlayer.js";
 import {PlayerCamera} from "./game/player/PlayerCamera.js";
 import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
@@ -60,13 +60,8 @@ let gameWorld = new GameWorld();
 let player = new GamePlayer();
 let orbitControls;
 
-function getGamePlayer() {
-    return player;
-}
-
-function getCameraControls() {
-    return orbitControls;
-}
+setGamePlayer(player);
+setGameReset(resetGame);
 
 let time = 0;
 function loadTick() {
@@ -183,6 +178,7 @@ function init3d(onReady) {
     new DebugLines()
 
     orbitControls = new PlayerCamera(camera, renderer, player)
+    setCameraControls(orbitControls);
 
     setRefDiv(document.body)
 
@@ -213,8 +209,6 @@ function init3d(onReady) {
     //    pingTime+=frame.tpf;
 
         window.ThreeAPI.updateCamera();
-
-    //    GuiAPI.updateGui(frame.tpf, frame.elapsedTime);
 
         window.ThreeAPI.requestFrameRender(frame)
 
@@ -266,8 +260,5 @@ class Client{
 }
 
 export {
-    Client,
-    getGamePlayer,
-    getCameraControls,
-    resetGame
+    Client
 }

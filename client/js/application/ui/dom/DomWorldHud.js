@@ -2,7 +2,7 @@ import {poolFetch} from "../../utils/PoolUtils.js";
 import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, removeElementClass} from "./DomUtils.js";
 import {DomSettings} from "./DomSettings.js";
-import {resetGame} from "../../../Client.js";
+import {resetGame} from "../../utils/GameUtils.js";
 import {isFullscreen, needsFullscreenButton, onFullscreenChange, toggleFullscreen} from "../MobileKiosk.js";
 
 class DomWorldHud {

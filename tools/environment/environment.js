@@ -11,7 +11,7 @@ import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
 import { mergeInto } from '../../client/js/application/utils/ObjectUtils.js';
-import { initPools } from '../../client/js/application/utils/PoolUtils.js';
+import { initPools } from '../../client/js/startup/GamePools.js';
 import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
 import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
 import { skyConfig } from '../../client/js/3d/three/ThreeEnvironment.js';

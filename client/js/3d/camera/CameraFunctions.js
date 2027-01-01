@@ -3,7 +3,7 @@ import {getFrame} from "../../application/utils/DataUtils.js";
 import {MATH} from "../../application/MATH.js";
 import {Quaternion} from "../../../../libs/three/math/Quaternion.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
-import {getGamePlayer} from "../../Client.js";
+import {getGamePlayer} from "../../application/utils/GameUtils.js";
 import {cameraConfig} from "../three/RenderConfig.js";
 
 // Orbit limits and followed points per mode: config_camera modes.

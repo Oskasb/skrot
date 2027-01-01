@@ -1,7 +1,7 @@
 import {Object3D, Quaternion, Vector3} from "../../../../../libs/three/Three.Core.js";
 import {getBodyAngularVelocity, getBodyVelocity, transformBody} from "../../../application/utils/PhysicsUtils.js";
 import {MATH} from "../../../application/MATH.js";
-import {getCameraControls} from "../../../Client.js";
+import {getCameraControls} from "../../../application/utils/GameUtils.js";
 
 // Starts an aircraft on the landing approach to the carrier or a runway (the "approach" of a game:ScenarioControllable).
 //

@@ -15,7 +15,7 @@ import { TransformControls } from '../../libs/jsm/controls/TransformControls.js'
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
-import { initPools } from '../../client/js/application/utils/PoolUtils.js';
+import { initPools } from '../../client/js/startup/GamePools.js';
 import { getFrame, initPipelineAPI, loadEditIndex } from '../../client/js/application/utils/DataUtils.js';
 import { ThreeAPI } from '../../client/js/3d/three/ThreeAPI.js';
 import { GameScreen } from '../../client/js/application/ui/GameScreen.js';

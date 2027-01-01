@@ -8,7 +8,6 @@ import {createGeometryInstance} from "../../../3d/three/assets/GeometryInstance.
 import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
-import "../../../Client.js";
 import {stepShell} from "./Ballistics.js";
 import {explode} from "./MissileImpact.js";
 

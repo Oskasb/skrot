@@ -76,7 +76,6 @@ class GameScreen {
             let renderRatio = this.pxRatio / pxScale;
             if (isMobileDevice()) renderRatio = Math.min(renderRatio, MOBILE_MAX_PIXEL_RATIO);
             ThreeAPI.updateWindowParameters( this.width, this.height, this.getAspect(), renderRatio);
-        //    GuiAPI.setCameraAspect(this.getAspect())
         }
     };
 

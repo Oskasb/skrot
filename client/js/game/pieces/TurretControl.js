@@ -2,7 +2,7 @@ import {Quaternion, Vector3} from "../../../../libs/three/Three.Core.js";
 import {getAssetBoneByName} from "../../application/utils/AssetUtils.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {MATH} from "../../application/MATH.js";
-import {getGamePlayer} from "../../Client.js";
+import {getGamePlayer} from "../../application/utils/GameUtils.js";
 
 // The gun turrets of a ship (game:Turrets, a Piece doc's turrets), all laid on one aim: a compass bearing and an elevation
 // over the horizon that the player's stick moves (INPUT_YAW, INPUT_PITCH). The aim holds while the ship turns and rolls,

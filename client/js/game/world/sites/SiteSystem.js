@@ -1,7 +1,7 @@
 import {listJsonFilesByFirstSubstring} from "../../../application/utils/DataUtils.js";
 import {WorldSite} from "./WorldSite.js";
 import {DomWorldButtonLayer} from "../../../application/ui/dom/DomWorldButtonLayer.js";
-import {getGamePlayer} from "../../../Client.js";
+import {getGamePlayer} from "../../../application/utils/GameUtils.js";
 
 const siteList = []
 

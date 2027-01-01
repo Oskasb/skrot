@@ -1,4 +1,4 @@
-import {getGamePlayer} from "../../Client.js";
+import {getGamePlayer} from "../../application/utils/GameUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {getSetting} from "../../application/utils/StatusUtils.js";
