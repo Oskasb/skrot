@@ -23,6 +23,7 @@ class ThreeSetup {
 
         this.postProcesses = [];
         this.prerenderCallbacks = [];
+        this.prerenderIndex = -1; // of the callback that runs now
         this.postrenderCallbacks = [];
         this.onClearCallbacks = [];
         this.tpf = 0;
@@ -68,9 +69,11 @@ class ThreeSetup {
 
         this.avgTpf = this.tpf*0.2 + this.avgTpf*0.8;
 
-        for (let i = 0; i < this.prerenderCallbacks.length; i++) {
-            this.prerenderCallbacks[i](this.avgTpf);
+        // Callbacks remove themselves and others while this runs (removePrerenderCallback): none may be skipped by it.
+        for (this.prerenderIndex = 0; this.prerenderIndex < this.prerenderCallbacks.length; this.prerenderIndex++) {
+            this.prerenderCallbacks[this.prerenderIndex](this.avgTpf);
         }
+        this.prerenderIndex = -1;
 
 
         if (this.camera) {
@@ -338,7 +341,10 @@ class ThreeSetup {
 
 
     removePrerenderCallback(callback) {
-        MATH.splice(this.prerenderCallbacks, callback);
+        const index = this.prerenderCallbacks.indexOf(callback);
+        if (index === -1) return;
+        this.prerenderCallbacks.splice(index, 1);
+        if (index <= this.prerenderIndex) this.prerenderIndex--;
     };
 
 
