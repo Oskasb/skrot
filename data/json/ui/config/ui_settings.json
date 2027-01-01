@@ -446,6 +446,7 @@
         "max": 100,
         "default": 0
       },
+      {"key": "MAP_CSS", "label": "CSS Map", "type": "range", "min": 0, "max": 1, "default": 0},
       {"key": "OFFSET_ADVENTURES_X", "default": 0},
       {"key": "OFFSET_ADVENTURES_Y", "default": 0},
       {"key": "SCALE_ADVENTURES", "default": 0},
@@ -581,6 +582,7 @@
           "OFFSET_MINIMAP_X",
           "OFFSET_MINIMAP_Y",
           "SCALE_MINIMAP",
+          "MAP_CSS",
           "OFFSET_RBAR_X",
           "OFFSET_RBAR_Y",
           "SCALE_RBAR"

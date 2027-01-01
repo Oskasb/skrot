@@ -52,7 +52,6 @@ const LOG_CHANNELS = {
 
 // ui_map (urn:skrot:config:ui:Map): minimap and world map zoom, indicators and colours (DomMinimap, DomWorldmap).
 const MAP = {
-    renderer:"css",                                 // how the maps are drawn until the player switches: css or webgpu
     gpu:{                                           // the WebGPU maps (GpuMaps)
         maxPixelRatio:2,
         minimapFps:30,                              // most redraws of the minimap per second (a zoom has them all)

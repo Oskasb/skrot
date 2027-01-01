@@ -238,40 +238,9 @@ div.minimap_gpu {
     background: none;
 }
 
-/* Switches between the CSS and the WebGPU map. */
-div.anchor_map_renderer {
-    position: absolute;
-    bottom: 11em;
-    left: 2.4em;
-    width: 0;
-    height: 0;
-}
-
-div.button_map_renderer {
-    top: -1.6em;
-    left: -1.2em;
-    width: 3.2em;
-    height: 2.2em;
-    line-height: 2.2em;
-    font-size: 1.3em;
-    border: 0.08em solid #bebebe;
-    border-radius: 0.5em;
-    position: absolute;
-    background-color: rgba(20, 50, 62, 0.9);
-    box-shadow: 0 0 0 0.1em rgba(5, 0, 0, 0.5);
-    color: #e8fdff;
-    text-align: center;
-}
-
 /* The buttons of the WebGPU map are purple. */
 div.minimap_gpu ~ div .button_zoom {
     background-color: #b06bff;
-}
-
-div.minimap_gpu ~ div .button_map_renderer {
-    background-color: rgba(84, 40, 140, 0.9);
-    border-color: #c9a2ff;
-    color: #f3e8ff;
 }
 
 div.minimap_combat {

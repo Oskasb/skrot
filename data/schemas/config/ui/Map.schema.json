@@ -50,10 +50,6 @@
         "id": {
           "$ref": "urn:skrot:shared:DataId"
         },
-        "renderer": {
-          "description": "How the maps are drawn until the player switches with the button on the minimap.",
-          "enum": ["css", "webgpu"]
-        },
         "gpu": {
           "description": "The maps drawn with WebGPU (GpuMaps).",
           "type": "object",
@@ -208,7 +204,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["id", "renderer", "gpu", "minimap", "worldmap"],
+      "required": ["id", "gpu", "minimap", "worldmap"],
       "additionalProperties": false
     }
   },

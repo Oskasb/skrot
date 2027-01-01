@@ -75,6 +75,7 @@ const SETTINGS_FALLBACK = {
         {key:'OFFSET_MINIMAP_X', label:'Minimap pos X', type:'range', min:-100, max:100, default:0},
         {key:'OFFSET_MINIMAP_Y', label:'Minimap pos Y', type:'range', min:-100, max:100, default:0},
         {key:'SCALE_MINIMAP', label:'Minimap scale', type:'range', min:-100, max:100, default:0},
+        {key:'MAP_CSS', label:'CSS Map', type:'range', min:0, max:1, default:0},
         {key:'OFFSET_ADVENTURES_X', default:0},
         {key:'OFFSET_ADVENTURES_Y', default:0},
         {key:'SCALE_ADVENTURES', default:0},
@@ -94,7 +95,7 @@ const SETTINGS_FALLBACK = {
     ],
     pages:[
         {label:'GENERAL', icon:'icon_settings', keys:['ENVIRONMENT_INDEX', 'LOD_BIAS', 'VEGETATION_RANGE', 'VEGETATION_DENSITY', 'TORQUE_BOOST', 'SHOW_PIECE_POINTS', 'DEBUG_VIEW_WHEELS', 'SHOW_FLIGHT_FORCES', 'ADD_SURFACE_UP_FORCE']},
-        {label:'UI', icon:'CRAFT', keys:['OFFSET_MINIMAP_X', 'OFFSET_MINIMAP_Y', 'SCALE_MINIMAP', 'OFFSET_RBAR_X', 'OFFSET_RBAR_Y', 'SCALE_RBAR']},
+        {label:'UI', icon:'CRAFT', keys:['OFFSET_MINIMAP_X', 'OFFSET_MINIMAP_Y', 'SCALE_MINIMAP', 'MAP_CSS', 'OFFSET_RBAR_X', 'OFFSET_RBAR_Y', 'SCALE_RBAR']},
         {label:'WORLD CAMERA', icon:'icon_camera', keys:['CHARACTER_STIFFNESS', 'ABOVE_HEIGHT', 'LOOK_ABOVE', 'LOOK_AHEAD', 'RIG_STIFFNESS', 'CAMERA_TERRAIN_MIN', 'ROTATION_COMPENSATION', 'OBSTRUCTION_REACTIVITY', 'OBSTRUCTION_PENETRATION', 'ZOOM_MAX', 'ZOOM_MIN'], hidden:true},
         {label:'FLiGHT CAMERA', icon:'icon_camera_flight', keys:['FLIGHT_LOOK_ABOVE', 'FLIGHT_LOOK_AHEAD', 'FLIGHT_ELEVATION', 'FLIGHT_STIFFNESS', 'THROTTLE_INFLUENCE', 'ROLL_INFLUENCE', 'PITCH_INFLUENCE', 'YAW_INFLUENCE', 'FLIGHT_ROTATION_COMPENSATION'], hidden:true},
         {label:'DEBUG RENDER', icon:'icon_paper_note', keys:['DEBUG_VIEW_ACTIVE', 'DEBUG_VIEW_ATTACHMENTS', 'DEBUG_VIEW_LOD_TESTS', 'DEBUG_VIEW_TERRAIN_QUERIES', 'DEBUG_VIEW_SKELETONS', 'DEBUG_VIEW_RAYCASTS', 'DEBUG_VIEW_PHYSICS_KINEMATICS', 'DEBUG_VIEW_PHYSICS_SENSORS', 'DEBUG_VIEW_PHYSICS_AABBS', 'DEBUG_VIEW_PERFORMANCE', 'DEBUG_VIEW_STATUS'], hidden:true},

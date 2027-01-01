@@ -6,7 +6,6 @@
   },
   "data": {
     "id": "ui_map",
-    "renderer": "css",
     "gpu": {
       "maxPixelRatio": 2,
       "minimapFps": 30,

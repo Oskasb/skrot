@@ -10,7 +10,7 @@ import {getFrame} from "../../utils/DataUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig} from "../config/UiConfig.js";
 import {GpuMinimap} from "./GpuMaps.js";
-import {canDrawMaps, mapsUseGpu, toggleMapRenderer} from "./MapRenderer.js";
+import {mapsUseGpu} from "./MapRenderer.js";
 import {MapImageLayers, metresToPercent, stepZoom} from "./MapProjection.js";
 
 // Zoom range and steps, indicator constants and colours: the Map doc (ui_map, minimap).
@@ -239,7 +239,6 @@ class DomMinimap {
         // The map drawn the way that is chosen now (MapRenderer).
         function applyMapRenderer() {
             const mapDiv = htmlElement.call.getChildElement('minimap');
-            const button = htmlElement.call.getChildElement('map_renderer');
             if (gpuMap) gpuMap.close();
             gpuMap = null;
             clearCssMap(mapDiv);
@@ -247,15 +246,9 @@ class DomMinimap {
             mapDiv.classList.toggle('minimap_gpu', useGpu);
             if (useGpu) gpuMap = new GpuMinimap(mapDiv);
             else populateTravelPath(mapDiv);
-            button.style.display = canDrawMaps() ? '' : 'none';
-            button.textContent = useGpu ? 'GPU' : 'CSS';
             lastZoom = null; // lays the CSS map out again
         }
 
-        function switchMapRenderer() {
-            toggleMapRenderer();
-            applyMapRenderer();
-        }
         let closeMapCb = function() {
             worldmap = null;
             htmlElement.showHtmlElement()
@@ -285,7 +278,6 @@ class DomMinimap {
             addClickFunction(mapDiv, openWorldMap)
             addClickFunction(zoomInDiv, zoomIn)
             addClickFunction(zoomOutDiv, zoomOut)
-            addClickFunction(htmlElement.call.getChildElement('map_renderer'), switchMapRenderer)
             applyMapRenderer();
         }
 
@@ -335,6 +327,8 @@ class DomMinimap {
             if (minimapDiv) {
 
                 htmlElement.call.applyTransformSettings(ENUMS.Settings.OFFSET_MINIMAP_X, ENUMS.Settings.OFFSET_MINIMAP_Y, ENUMS.Settings.SCALE_MINIMAP)
+
+                if (mapsUseGpu() !== (gpuMap !== null)) applyMapRenderer(); // the setting changed
 
                 if (gpuMap) {
                     if (!worldmap) gpuMap.update(ThreeAPI.getCameraCursor().getPos(), statusMap.zoom);
