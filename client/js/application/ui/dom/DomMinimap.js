@@ -309,7 +309,7 @@ class DomMinimap {
         }
 
         htmlElement.initHtmlElement('minimap', null, statusMap, 'minimap', readyCb);
-        let centerPos = getCameraCursor().getLookAroundPoint()
+        let centerPos = new Vector3();
 
         let frameTravelDistance = 0;
         let travelTime = 0;

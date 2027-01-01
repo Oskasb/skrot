@@ -10,7 +10,7 @@ import {EnvironmentMaps} from "./environment/EnvironmentMaps.js";
 import {Ocean} from "./water/Ocean.js";
 import {EnvironmentClouds} from "./environment/EnvironmentClouds.js";
 import {ComputeTerrain} from "./terrain/ComputeTerrain.js";
-import {getCamera, getCameraCursor, getEnvironment, getSetup, setContextParts, worldSystems} from "./ThreeContext.js";
+import {getCamera, getEnvironment, getSetup, setContextParts, worldSystems} from "./ThreeContext.js";
 
 let envStore = null;
 
@@ -55,7 +55,6 @@ function initComputeTerrain(onReady) {
 }
 
 function requestFrameRender(frame) {
-    getCameraCursor().updateSpatialCursor();
     getSetup().callPrerender(frame);
 }
 

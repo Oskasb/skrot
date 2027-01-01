@@ -130,12 +130,6 @@ function savePlayerStatus(statusMap) {
     dbs['players'].set(id, statusMap);
 }
 
-function storePlayerStatus() {
-    let player = GameAPI.getPlayer();
-    let statusMap = player.status.statusMap;
-    savePlayerStatus(statusMap);
-}
-
 let imgTimeout;
 
 function storeBufferImage(id, bufferData) {
@@ -158,6 +152,5 @@ export {
     getLoadedAccount,
     saveActorStatus,
     savePlayerStatus,
-    storePlayerStatus,
     storeBufferImage
 }

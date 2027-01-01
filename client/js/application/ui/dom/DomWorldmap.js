@@ -4,8 +4,6 @@ import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {ENUMS} from "../../ENUMS.js";
 import {generateActiveWorldMap} from "./MapUtils.js";
-import {getPlayerStatus} from "../../utils/StatusUtils.js";
-import {evt} from "../../event/evt.js";
 import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";
 import {MATH} from "../../MATH.js";
 import {mapConfig, uiTiming} from "../config/UiConfig.js";
@@ -14,7 +12,7 @@ import {GpuWorldmap} from "./GpuMaps.js";
 import {mapsUseGpu} from "./MapRenderer.js";
 import {MAP_REFERENCE_SIZE, MapImageLayers, metresToPercent, stepZoom, worldZoomMin} from "./MapProjection.js";
 import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
-import {getCamera, getCameraCursor} from "../../../3d/three/ThreeContext.js";
+import {getCamera} from "../../../3d/three/ThreeContext.js";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../utils/FrameCallbacks.js";
 
 const tempVec3 = new Vector3();
@@ -188,7 +186,6 @@ class DomWorldmap {
         let destinationDiv = null;
         let posDiv = null;
         let cameraDiv = null;
-        let teleportDiv = null;
         let lineSpacing = mapConfig().worldmap.gridSpacing;
 
         let offsetXDiv = null;
@@ -289,22 +286,6 @@ class DomWorldmap {
             console.log("Map Transition Eneded", endPos);
             transition = null;
         }
-
-        let teleport = function(e) {
-            let selectedActor = GameAPI.getGamePieceSystem().selectedActor;
-            if (selectedActor) {
-            //    selectedActor.setStatusKey(ENUMS.ActorStatus.SELECTED_TARGET, "");
-            //    selectedActor.setStatusKey(ENUMS.ActorStatus.SELECTED_ADVENTURE, "");
-                getCameraCursor().getPos().copy(getCameraCursor().getLookAroundPoint())
-                setTimeout(function() {
-                    getCameraCursor().getPos().copy(getCameraCursor().getLookAroundPoint())
-                    evt.dispatch(ENUMS.Event.ENTER_PORTAL, {"world_level":getPlayerStatus(ENUMS.PlayerStatus.PLAYER_WORLD_LEVEL), pos:getCameraCursor().getLookAroundPoint(), prevent_transition:true})
-                }, 100);
-
-                // selectedActor.setSpatialPosition()
-            }
-        }
-
 
         let mapClick = function(e) {
             elemECoords(e);
@@ -421,7 +402,6 @@ class DomWorldmap {
 
             offsetXDiv = htmlElement.call.getChildElement('offset_x')
             offsetZDiv = htmlElement.call.getChildElement('offset_z')
-            teleportDiv = htmlElement.call.getChildElement('teleport')
 
             let reloadDiv = htmlElement.call.getChildElement('reload')
             let generateDiv = htmlElement.call.getChildElement('generate')
@@ -495,21 +475,6 @@ class DomWorldmap {
                     updateGridLines(mapDiv, cursorPos, lineSpacing, mapWidth, mapHeight, statusMap.offsetX, statusMap.offsetY, zoom)
                 }
             //    setElementClass()
-
-                /*
-
-                let selectedActor = GameAPI.getGamePieceSystem().selectedActor;
-                if (selectedActor) {
-                    teleportDiv.style.visibility = 'visible'
-                    let angle = selectedActor.getStatus(ENUMS.ActorStatus.STATUS_ANGLE_EAST);
-                    let headingDiv = htmlElement.call.getChildElement('heading');
-                    if (headingDiv) {
-                        headingDiv.style.rotate = -MATH.HALF_PI*0.5-angle+'rad';
-                    }
-                } else {
-                    teleportDiv.style.visibility = 'hidden'
-                }
-*/
 
                 if (worldLevel !== activeWorldLevel) {
                     mapDiv.style.backgroundColor = mapConfig().worldmap.background;

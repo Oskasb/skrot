@@ -217,8 +217,7 @@ function init3d(onReady) {
         evt.dispatch(ENUMS.Event.FRAME_READY, frame);
         requestAnimationFrame( triggerFrame );
 
-    //    GameAPI.getGameCamera().call.applyFrame(frame)
-        frame.gameTime = frame.systemTime // GameAPI.getGameTime();
+        frame.gameTime = frame.systemTime;
         frame.systemTime += frame.tpf;
 
 

@@ -56,18 +56,6 @@ function setCamera(camera) {
     setup.setCamera(camera);
 }
 
-function setCameraPos(x, y, z) {
-    setup.setCameraPosition(x, y, z);
-}
-
-function cameraLookAt(x, y, z) {
-    setup.setCameraLookAt(x, y, z);
-}
-
-function copyCameraLookAt(store) {
-    store.copy(setup.lookAt);
-}
-
 function updateCamera() {
     setup.updateCameraMatrix();
 }
@@ -120,9 +108,6 @@ export {
     addPostProcess,
     getCamera,
     setCamera,
-    setCameraPos,
-    cameraLookAt,
-    copyCameraLookAt,
     updateCamera,
     toScreenPosition,
     testPosIsVisible,

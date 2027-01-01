@@ -24,26 +24,6 @@ function getSettingsTable() {
     return settingsTable;
 }
 
-function getActorBySelectedTarget(actor) {
-    return GameAPI.getActorById(actor.getStatus(ENUMS.ActorStatus.SELECTED_TARGET))
-}
-
-function getPlayerStatus(key) {
-    return GameAPI.getPlayer().getStatus(key);
-}
-
-function setPlayerStatus(key, value) {
-    GameAPI.getPlayer().setStatusKey(key, value);
-}
-
-function getSelectedActorStatus(key) {
-    let selectedActor = GameAPI.getGamePieceSystem().getSelectedGameActor();
-    if (!selectedActor) {
-        return null;
-    }
-    return selectedActor.getStatus(key);
-}
-
 function getSetting(key) {
     if (!settingsDocRequested) {
         requestSettingsDoc();
@@ -66,10 +46,6 @@ function setSetting(key, value) {
 }
 
 export {
-    getActorBySelectedTarget,
-    setPlayerStatus,
-    getPlayerStatus,
-    getSelectedActorStatus,
     getSetting,
     setSetting,
     getSettingsTable
