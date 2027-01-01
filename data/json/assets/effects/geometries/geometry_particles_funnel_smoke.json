@@ -6,7 +6,6 @@
   },
   "data": {
     "id": "geometry_particles_funnel_smoke",
-    "max_instance_count": 1500,
     "geometry": "Sprite"
   }
 }

@@ -10,7 +10,6 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "count": {"type": "integer"},
         "geometries": {"type": "array", "items": {"type": "string"}},
         "material": {"type": "string", "$refSchema": "urn:skrot:materials:Material"},
         "trunks": {
@@ -42,7 +41,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["id", "count", "geometries", "material"],
+      "required": ["id", "geometries", "material"],
       "additionalProperties": false
     }
   },

@@ -2,7 +2,14 @@ import {MATH} from "../../../application/MATH.js";
 import {jsonAsset, loadAssetMaterial, loadModelGeometry} from "../../../application/utils/AssetUtils.js";
 import {BatchedMesh} from "three";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
+import {BufferCapacity} from "../BufferCapacity.js";
+import {Matrix4} from "../../../../../libs/three/math/Matrix4.js";
 
+const MIN_INSTANCES = 256;
+const tempMatrix = new Matrix4();
+
+// Geometries of one material drawn as a BatchedMesh. Its instance buffers are as large as the instances in use need: the
+// whole matrix texture goes to the GPU when any instance moves.
 
 class AssetBatchGeometry {
     constructor(fileName) {
@@ -14,9 +21,9 @@ class AssetBatchGeometry {
 
         let batchGeometries = {}
         let batchMaterial = null;
-        let count = 0;
-
         let batchedMesh = null;
+        let size = null;            // BufferCapacity of the mesh's instances
+        let instances = new Map();  // id in the mesh -> BatchInstance
 
         let geoIdMap = {};
 
@@ -47,8 +54,6 @@ class AssetBatchGeometry {
             console.log("batchDataLoaded", batchGeometries, batchMaterial, batchGeo, json)
 
             cleanup();
-            let geometryCount = json['count']
-
             let indexCount = 0;
             let vertexCount = 0;
 
@@ -70,7 +75,9 @@ class AssetBatchGeometry {
 
             }
             console.log("Geo: ", vertexCount, indexCount);
-            batchedMesh = new BatchedMesh(geometryCount, vertexCount, indexCount, batchMaterial);
+            size = new BufferCapacity(MIN_INSTANCES);
+            instances = new Map();
+            batchedMesh = new BatchedMesh(size.capacity, vertexCount, indexCount, batchMaterial);
             batchedMesh.frustumCulled = false;
             batchedMesh.sortObjects = false
             batchedMesh.perObjectFrustumCulled = false
@@ -82,6 +89,7 @@ class AssetBatchGeometry {
             }
         //    batchedMesh.optimize()
             ThreeAPI.addToScene(batchedMesh);
+            ThreeAPI.addPrerenderCallback(fitInstances);
             sendToSubscribers()
         }
 
@@ -123,21 +131,54 @@ class AssetBatchGeometry {
 
         }
 
+        /** Gives the mesh the instance capacity that `needed` instances ask for now. */
+        function fitTo(needed) {
+            const capacity = size.fit(needed, performance.now() / 1000);
+            if (capacity === size.capacity) return;
+            if (capacity < size.capacity) packInstances(capacity);
+            batchedMesh.setInstanceCount(capacity);
+            size.set(capacity);
+        }
+
+        function fitInstances() {
+            fitTo(instances.size);
+        }
+
+        /** Moves the instances with ids from `limit` on to free ones below it, so that the mesh can shrink. */
+        function packInstances(limit) {
+            for (const [id, instance] of [...instances]) {
+                if (id < limit) continue;
+                const packedId = batchedMesh.addInstance(batchedMesh.getGeometryIdAt(id)); // takes the lowest free id
+                batchedMesh.getMatrixAt(id, tempMatrix);
+                batchedMesh.setMatrixAt(packedId, tempMatrix);
+                batchedMesh.deleteInstance(id);
+                instances.delete(id);
+                instances.set(packedId, instance);
+                instance.call.activateInstance(packedId, batchedMesh);
+            }
+        }
+
         function activateBatchInstance(geoName) {
+            fitTo(instances.size + 1);
             let id = batchedMesh.addInstance(geoIdMap[geoName])
             let bInstance = poolFetch('BatchInstance')
             bInstance.call.activateInstance(id, batchedMesh)
+            instances.set(id, bInstance);
             return bInstance;
         }
 
         function deactivateBatchInstance(batchInstance) {
-            batchInstance.call.hide();
-            batchedMesh.deleteInstance(batchInstance.call.getId())
-            batchedMesh.needsUpdate = true;
+            // One from before a hot reload went with its mesh.
+            if (batchInstance.call.getMesh() === batchedMesh) {
+                const id = batchInstance.call.getId();
+                batchedMesh.deleteInstance(id);
+                instances.delete(id);
+            }
             poolReturn(batchInstance);
         }
 
         this.call = {
+            getInstanceCount: function() { return instances.size; },
             getBatchedMesh: function() { return batchedMesh; }, // recreated on hot reload: read it each time
             subscribe:subscribe,
             activateBatchInstance:activateBatchInstance,

@@ -9,7 +9,6 @@
   },
   "data": {
     "id": "batch_trees_leafy",
-    "count": 14000,
     "geometries": [
       "leafy_stump_1",
       "leafy_trunk_1",

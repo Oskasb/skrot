@@ -9,7 +9,6 @@
   },
   "data": {
     "id": "batch_vegetation",
-    "count": 20000,
     "geometries": [
       "ferns_1",
       "flower_red_1",

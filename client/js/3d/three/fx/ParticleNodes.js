@@ -10,11 +10,13 @@ import {
     vec3,
     varyingProperty, Loop, int
 } from "../../../../../libs/three/Three.TSL.js";
-import {Vector2, Vector4} from "three/webgpu";
+import {StorageInstancedBufferAttribute, Vector2, Vector4} from "three/webgpu";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {customSpriteUv8x8} from "./NodeParticleGeometry.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {MATH} from "../../../application/MATH.js";
+import {AttributeType} from "../../../../../libs/three/renderers/common/Constants.js";
+import {MAX_PER_UPDATE, ParticlePool, particlesPerSecond} from "./ParticlePool.js";
 
 // Velocity of the frame particles are drawn in, shared by every pool. The game draws in the world frame (0). A tool
 // that holds a vehicle still while giving its body a velocity (the windtunnel's mount) draws in the vehicle's frame:
@@ -70,13 +72,17 @@ const DEG = Math.PI / 180;
 // buffers; a compute pass writes the new ones each frame and the vertex / fragment nodes animate them from their
 // spawn data, so a particle costs nothing on the CPU after it is emitted.
 //
-// Emission. Every emitter (an Object3D fed through setParticleEmitterGain) emits `count` particles per frame,
+// The pool is as large as its live particles need (ParticlePool). To change its size the storage buffers are replaced and
+// the live particles copied over on the GPU; the shaders take buffers of any length, so nothing is compiled again.
+//
+// Emission. Every emitter (an Object3D fed through setParticleEmitterGain) emits `count` particles in a frame,
 // spread over the frame: particle i of n starts where the emitter was at sub-frame time (i+1)/n (interpolated
 // between its previous and current position) and is backdated by the rest of the frame, so it has already
 // travelled as far as it would have. Fast emitters and fast particles (jet flames) therefore form a continuous
 // stream instead of one clump per frame. The count comes from the spawner params:
 //   pEmitRate  [particles per second, max per frame]
 //   pSpacing   [max gap along the emitter's path (m), max gap along the particles' travel (m)]; 0 = off
+//              The max per frame and the gaps are meant for 60 fps; other frame rates get the same particles per second
 //   pBurst     [min, max] particles for one-shot emitters (activateWorldEffects)
 // With none of them set an emitter emits one particle per frame, as before these existed.
 //
@@ -111,7 +117,10 @@ function gainFactor(config, key, gain) {
 }
 
 class ParticleNodes {
-    constructor(material, maxInstanceCount, mesh, sharedUniforms) {
+    constructor(material, ceiling, mesh, sharedUniforms) {
+
+        const pool = new ParticlePool(ceiling);
+        const capacity = uniform( pool.capacity, 'uint' );
 
         const gravity = uniform( sharedUniforms['gravity'] || 0, 'float')
 
@@ -124,10 +133,12 @@ class ParticleNodes {
 
         const emitterCount = 10;
 
-        const positionBuffer = instancedArray( maxInstanceCount, 'vec4' );     // position, end size (pSizeTo)
-        const velocityBuffer = instancedArray( maxInstanceCount, 'vec4' );     // velocity, colour intensity (pIntensity)
-        const customTimeBuffer = instancedArray( maxInstanceCount, 'vec4' );   // spawn time, lifetime, size growth, start size (pSizeFrom)
-        const customParamBuffer = instancedArray( maxInstanceCount, 'vec4' );  // rotation, spin, brightness, seed
+        const positionBuffer = instancedArray( pool.capacity, 'vec4' );     // position, end size (pSizeTo)
+        const velocityBuffer = instancedArray( pool.capacity, 'vec4' );     // velocity, colour intensity (pIntensity)
+        const customTimeBuffer = instancedArray( pool.capacity, 'vec4' );   // spawn time, lifetime, size growth, start size (pSizeFrom)
+        const customParamBuffer = instancedArray( pool.capacity, 'vec4' );  // rotation, spin, brightness, seed
+        const buffers = [positionBuffer, velocityBuffer, customTimeBuffer, customParamBuffer];
+        mesh.count = pool.capacity;
 
         const ONE = uniform( 1);
         const ZERO = uniform( 0);
@@ -308,7 +319,7 @@ class ParticleNodes {
                 const emitLength = mix(ONE, emittParamsV4.w, pEmitterResponse.y);
 
                 Loop ( emitCount, ( { i } ) => {
-                    const particleIndex = pIndex.add(emitCountOffset).add(uint(i)).mod(uint(maxInstanceCount));
+                    const particleIndex = pIndex.add(emitCountOffset).add(uint(i)).mod(capacity);
 
                     // Sub-frame placement: where the emitter was at this particle's share of the frame, and how
                     // long ago that was.
@@ -346,41 +357,72 @@ class ParticleNodes {
 
         } );
 
-        let lastIndex = 0;
-
         let activeParticles = 0;
         let isActive = false;
         let clearEmitters = [];
 
         const updateEmitters = computeUpdate().compute( emitterCount )
 
+        /** Gives the pool another capacity: new buffers with the live particles of the old ones. */
+        function resizePool(size) {
+            const ranges = pool.resize(size);
+            const renderer = ThreeAPI.getRenderer();
+            const { backend, _attributes: attributes } = renderer;
+            const encoder = backend.device.createCommandEncoder({ label: 'particle pool' });
+            const replaced = [];
+            for (const buffer of buffers) {
+                const old = buffer.value;
+                const oldGpu = backend.get(old).buffer; // not there before the first use
+                const next = new StorageInstancedBufferAttribute(size, 4);
+                if (oldGpu) {
+                    attributes.update(next, AttributeType.STORAGE);
+                    const bytes = 4 * Float32Array.BYTES_PER_ELEMENT;
+                    for (const { from, to, count } of ranges) {
+                        encoder.copyBufferToBuffer(oldGpu, from * bytes, backend.get(next).buffer, to * bytes, count * bytes);
+                    }
+                    replaced.push(old);
+                }
+                buffer.value = next;
+            }
+            backend.device.queue.submit([encoder.finish()]);
+            for (const old of replaced) old.dispose();
+            capacity.value = size;
+            mesh.count = size;
+        }
+
+        /** Particles per second a running emitter adds, 0 for one that adds one per frame or a burst. */
+        function emissionOf(obj, st, dt) {
+            if (obj.userData.oneShot === true || dt <= 0) return 0;
+            if (emission.rate <= 0 && emission.spacingPath <= 0 && emission.spacingTravel <= 0) return 0;
+            const rateFactor = (obj.userData.emitRate ?? 1) * gainFactor(applyCfg, 'pEmitRate', obj.userData.gain);
+            return particlesPerSecond(emission, rateFactor, obj.position.distanceTo(st.prevPos) / dt, obj.up.length());
+        }
+
         /** Particles an emitter adds this frame (see the emission notes at the top). */
-        function emitCountFor(obj, st, dt) {
+        function emitCountFor(obj, st, dt, perSecond) {
             if (obj.userData.oneShot === true) {
                 return MATH.clamp(Math.round(MATH.randomBetween(emission.burstMin, emission.burstMax)), 1, emission.maxPerFrame);
             }
             if (emission.rate <= 0 && emission.spacingPath <= 0 && emission.spacingTravel <= 0) {
                 return 1;
             }
-            let count = 0;
-            if (emission.rate > 0) {
-                const due = st.accumulator + emission.rate * (obj.userData.emitRate ?? 1) * gainFactor(applyCfg, 'pEmitRate', obj.userData.gain) * dt;
-                const whole = Math.floor(due);
-                st.accumulator = due - whole;
-                count = whole;
-            }
-            if (emission.spacingPath > 0) {
-                count = Math.max(count, Math.ceil(obj.position.distanceTo(st.prevPos) / emission.spacingPath));
-            }
-            if (emission.spacingTravel > 0) {
-                count = Math.max(count, Math.ceil(obj.up.length() * dt / emission.spacingTravel));
-            }
-            return Math.min(count, emission.maxPerFrame);
+            const due = st.accumulator + perSecond * dt;
+            const count = Math.floor(due);
+            st.accumulator = due - count;
+            return Math.min(count, MAX_PER_UPDATE);
+        }
+
+        /** The longest an emitter's particles can live (s). */
+        function lifetimeOf(obj) {
+            const length = 1 + ((obj.userData.emitLength ?? 1) - 1) * pEmitterResponse.value.y;
+            return Math.max(pLifeTime.value.x, pLifeTime.value.y) * length * gainFactor(applyCfg, 'pLifeTime', obj.userData.gain) + EMIT_LEAD;
         }
 
         function update() {
 
             let applyCount = 0;
+            let lifetime = 0;
+            let steady = 0; // particles the running emitters keep alive
 
             while (emitterObjects.length > emitterCount) {
                 clearEmitters.push(emitterObjects.shift());
@@ -412,7 +454,11 @@ class ParticleNodes {
                         st.accumulator = 0;
                     }
 
-                    const emitCount = emitCountFor(obj, st, dt);
+                    const perSecond = emissionOf(obj, st, dt);
+                    const emitCount = emitCountFor(obj, st, dt, perSecond);
+                    const life = lifetimeOf(obj);
+                    steady += perSecond * life;
+                    lifetime = Math.max(lifetime, life);
                     emitterPrevPositions.array[i].set(st.prevPos.x, st.prevPos.y, st.prevPos.z, 0);
                     tempVec.set(0, 0, data.emitForce);
                     tempVec.applyQuaternion(obj.quaternion);
@@ -438,14 +484,18 @@ class ParticleNodes {
                 emitterParams.array[i].set(0, 0, 0, 0)
             }
 
-            pIndex.value = lastIndex;
-            lastIndex = (lastIndex + applyCount) % maxInstanceCount;
+            const now = particleTime.value;
+            pool.expire(now);
+            const size = pool.capacityFor(now, applyCount, steady);
+            const rendererReady = ThreeAPI.getSetup().rendererReady;
+            if (size !== pool.capacity && rendererReady) resizePool(size);
+            pIndex.value = pool.add(now, applyCount, now + lifetime);
             frameSeed.value = (frameSeed.value + 1) % 1000003;
 
             isActive = true;
             updateEnvironmentLight();
             tpf.value = dt;
-            if (emitterObjects.length !== 0) {
+            if (emitterObjects.length !== 0 && rendererReady) {
                 ThreeAPI.getRenderer().compute( updateEmitters );
             }
 
@@ -584,7 +634,8 @@ class ParticleNodes {
 
         this.call = {
             setParticleEmitterGain:setParticleEmitterGain,
-            applyParticleConfig:applyParticleConfig
+            applyParticleConfig:applyParticleConfig,
+            getPool:() => pool
         }
     }
 }

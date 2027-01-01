@@ -9,7 +9,6 @@
   },
   "data": {
     "id": "geometry_particles_muzzle_fire",
-    "max_instance_count": 400,
     "geometry": "Sprite"
   }
 }

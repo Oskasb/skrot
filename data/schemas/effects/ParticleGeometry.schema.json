@@ -10,7 +10,7 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "max_instance_count": {"type": "integer"},
+        "max_instance_count": {"type": "integer", "minimum": 0, "description": "The most particles the pool may hold; the newest then replace the oldest. Without it, or 0: 16384. The pool is only as large as its live particles need."},
         "geometry": {"$ref": "urn:skrot:enums:ParticleGeometryType"},
         "shared_uniforms": {
           "type": "object",
@@ -19,7 +19,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["id", "max_instance_count", "geometry"],
+      "required": ["id", "geometry"],
       "additionalProperties": false
     }
   },

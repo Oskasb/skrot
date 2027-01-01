@@ -1,11 +1,10 @@
 import {jsonAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
-import {DynamicDrawUsage, PlaneGeometry, Sprite} from "three";
+import {Mesh, PlaneGeometry, Sprite} from "three";
 import {uniform, vec2} from "three/tsl";
 import {positionGeometry, varyingProperty} from "../../../../../libs/three/Three.TSL.js";
 import {ParticleNodes} from "./ParticleNodes.js";
 import {ClampToEdgeWrapping, OneFactor, OneMinusSrcAlphaFactor, SRGBColorSpace} from "../../../../../libs/three/constants.js";
 import {TiledLambertNodeMaterial8x8, TiledSpriteNodeMaterial8x8} from "../assets/ModelMaterial.js";
-import {InstancedMesh} from "../../../../../libs/three/objects/InstancedMesh.js";
 
 const TILES_8 = uniform(8);
 
@@ -20,10 +19,8 @@ function customSpriteUv8x8() {
 
 let quadMesh = new PlaneGeometry(1, 1, 1, 1)
 
-function quad(mat, count) {
-    let mesh = new InstancedMesh(quadMesh, mat, count)
-    console.log("Make Quad for count", count)
-    mesh.instanceMatrix.setUsage( DynamicDrawUsage );
+function quad(mat) {
+    let mesh = new Mesh(quadMesh, mat)
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = false;
@@ -42,7 +39,8 @@ class NodeParticleGeometry {
         let particleMaterials = {};
         let geoMatEffects = {};
         let key = null;
-        let maxInstanceCount = 0;
+        let ceiling = 0; // max_instance_count; without one the pool's default
+        const boundMaterials = new Set();
 
         let geoSharedUnifs = {};
 
@@ -51,7 +49,7 @@ class NodeParticleGeometry {
         }
 
         function setJson(json) {
-            maxInstanceCount = json['max_instance_count']
+            ceiling = json['max_instance_count'] || 0;
             geoSharedUnifs = json['shared_uniforms'] || geoSharedUnifs;
 
             key = json['geometry']
@@ -124,19 +122,21 @@ class NodeParticleGeometry {
                 geoMatEffects[matName].material = material;
                 geoMatEffects[matName].needsUpdate = true;
             } else {
-                geoMatEffects[matName] = new geometries[key](material, maxInstanceCount)
+                geoMatEffects[matName] = new geometries[key](material)
                 geoMatEffects[matName].matrixWorldAutoUpdate = false;
                 ThreeAPI.addToScene(geoMatEffects[matName])
             }
 
-            geoMatEffects[matName].material.particleNodes = new ParticleNodes(material, maxInstanceCount, geoMatEffects[matName], geoSharedUnifs)
-            geoMatEffects[matName].count = maxInstanceCount;
+            geoMatEffects[matName].material.particleNodes = new ParticleNodes(material, ceiling, geoMatEffects[matName], geoSharedUnifs)
             geoMatEffects[matName].frustumCulled = false;
             geoMatEffects[matName].castShadow = false;
             geoMatEffects[matName].receiveShadow = false;
         }
 
         function bindParticleMaterial(matName) {
+            // Once: each call would build the pool again when the material has loaded.
+            if (boundMaterials.has(matName)) return;
+            boundMaterials.add(matName);
             function applyJson(matSettings) {
 
                 setEffectMaterial(matName, matSettings)

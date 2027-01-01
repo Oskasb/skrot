@@ -4,7 +4,7 @@
 //   effects:ParticleSpawner   geometry + material (the particle pool it draws into), sample_gain (emission speed
 //                             from the gain), gain_response (params that follow the gain), curves (colour / alpha rows of
 //                             the curve texture) and params
-//   effects:ParticleGeometry  max_instance_count, Sprite or Quad, shared_uniforms.gravity
+//   effects:ParticleGeometry  max_instance_count (ceiling of the pool), Sprite or Quad, shared_uniforms.gravity
 //
 // sample_gain, gain_response, curves and params apply to the running particles at once: the client caches one config object per
 // document, so editing it reaches the spawner, and refreshParticleEffectConfig re-applies it to the particle
@@ -35,7 +35,7 @@ const PARAMS = [
 // Optional params (ParticleNodes.js); a spawner without them behaves as before they existed. [key, tip, unused
 // components, step, default].
 const QUALITY_PARAMS = [
-	['pEmitRate', 'Particles per second · max particles per frame. Without this and pSpacing: one particle per frame.', [0, 0], 1, [0, 32]],
+	['pEmitRate', 'Particles per second · max particles per frame at 60 fps. Without this and pSpacing: one particle per frame.', [0, 0], 1, [0, 32]],
 	['pSpacing', 'Max gap along the emitter path (m) · max gap along the particle travel (m); 0 = off. Fills fast trails and flames with sub-frame particles.', [0, 0], 0.1, [0, 0]],
 	['pBurst', 'Particles at once for a one-shot emitter (bursts): min / max', [0, 0], 1, [1, 1]],
 	['pRotation', 'Start rotation, random between min and max (degrees)', [0, 0], 5, [0, 0]],
@@ -327,7 +327,7 @@ class EffectEditor {
 				<div class="fx-pair"><span title="Particle pool (effects:ParticleGeometry)">geometry</span><div style="grid-column: 2 / 4">${select('geometry', d.geometry, this.geometryIds.includes(d.geometry) ? this.geometryIds : [d.geometry, ...this.geometryIds])}</div></div>
 				<div class="fx-pair"><span title="Material (blending, atlas)">material</span><div style="grid-column: 2 / 4">${select('material', d.material, this.materialIds.includes(d.material) ? this.materialIds : [d.material, ...this.materialIds])}</div></div>
 				${g ? `
-				<div class="fx-pair"><span title="Sprite: camera-facing; Quad: flat instanced quads">${esc(s.geometry.id.replace('geometry_particles_', ''))}</span>${select('geo.geometry', g.geometry, ['Sprite', 'Quad'])}${num('geo.max_instance_count', g.max_instance_count ?? 0, 100, 'title="max_instance_count"')}</div>
+				<div class="fx-pair"><span title="Sprite: camera-facing; Quad: flat instanced quads">${esc(s.geometry.id.replace('geometry_particles_', ''))}</span>${select('geo.geometry', g.geometry, ['Sprite', 'Quad'])}${num('geo.max_instance_count', g.max_instance_count ?? 0, 100, 'title="max_instance_count: most particles the pool may hold; 0 = the default (16384). It is only as large as its live particles need"')}</div>
 				<div class="fx-pair"><span title="shared_uniforms.gravity: vertical velocity added to every particle in this pool (m/s)">gravity</span>${num('geo.shared_uniforms.gravity', g.shared_uniforms?.gravity ?? 0, 0.1)}<span></span></div>` : ''}
 			</div>
 		</details>`;

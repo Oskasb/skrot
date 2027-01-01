@@ -16,6 +16,10 @@ class BatchInstance {
             batchedMesh = bMesh;
         }
 
+        function getMesh() {
+            return batchedMesh;
+        }
+
         function transformObj(obj3d) {
 
         //    evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:obj3d.position, to:ThreeAPI.getCameraCursor().getPos(), color:"YELLOW"})
@@ -35,6 +39,7 @@ class BatchInstance {
             activateInstance:activateInstance,
             transformObj:transformObj,
             getId:getId,
+            getMesh:getMesh,
             hide:hide
         }
 

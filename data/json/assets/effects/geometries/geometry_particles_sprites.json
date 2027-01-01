@@ -9,7 +9,6 @@
   },
   "data": {
     "id": "geometry_particles_sprites",
-    "max_instance_count": 500,
     "geometry": "Sprite"
   }
 }

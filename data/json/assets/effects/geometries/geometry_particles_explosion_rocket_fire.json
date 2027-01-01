@@ -6,7 +6,6 @@
   },
   "data": {
     "id": "geometry_particles_explosion_rocket_fire",
-    "max_instance_count": 320,
     "geometry": "Sprite"
   }
 }

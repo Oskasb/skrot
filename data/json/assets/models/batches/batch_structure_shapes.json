@@ -9,7 +9,6 @@
   },
   "data": {
     "id": "batch_structure_shapes",
-    "count": 4000,
     "geometries": [
       "box_metal",
       "box_wood",
