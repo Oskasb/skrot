@@ -1,6 +1,5 @@
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
-import {setTerrainDatasets, setTerrainInstances} from "../../3d/three/terrain/ComputeTerrain.js";
-import {MAX_TERRAIN_DATASETS} from "../../3d/three/terrain/TerrainInstances.js";
+import {setTerrainDatasets, setTerrainInstances, MAX_TERRAIN_DATASETS} from "../../3d/three/terrain/TerrainInstances.js";
 import {setOceanDoc} from "../../3d/three/water/Ocean.js";
 import {setWorldMapLayers} from "../../application/utils/WorldMapLayers.js";
 import {once} from "../../application/utils/ObjectUtils.js";

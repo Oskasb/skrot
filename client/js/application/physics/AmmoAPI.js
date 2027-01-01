@@ -1,4 +1,10 @@
-import {AmmoFunctions} from "./AmmoFunctions.js";
+import * as World from "./AmmoWorld.js";
+import * as Forces from "./AmmoForces.js";
+import * as Raycast from "./AmmoRaycast.js";
+import * as Terrain from "./AmmoTerrain.js";
+import * as Bodies from "./AmmoBodies.js";
+import {TRANSFORM_AUX, VECTOR_AUX, setAmmo} from "./AmmoAux.js";
+import {setShapesAmmo} from "./AmmoShapes.js";
 import {evt} from "../event/evt.js";
 import {ENUMS} from "../ENUMS.js";
 import {loadModelAsset} from "../utils/AssetUtils.js";
@@ -8,7 +14,6 @@ import {requestPhysicsConfig} from "./PhysicsConfigLoader.js";
 
 "use strict";
 
-let ammoFunctions;
 let world;
 
 let bodyIndex = [];
@@ -25,9 +30,9 @@ let Ammo;
 let initApi = function(onReady) {
         window.AMMO.then(function(ammo) {
             Ammo = ammo
-        //    AMMO = Ammo
-        //    console.log("Ammo Ready", ammo);
-            ammoFunctions = new AmmoFunctions(ammo);
+            setAmmo(ammo);
+            setShapesAmmo(ammo);
+            Raycast.initRaycast();
             onReady()
         });
 };
@@ -43,55 +48,55 @@ class AmmoAPI {
     }
 
     initPhysics = function() {
-        world = ammoFunctions.createPhysicalWorld();
+        world = World.createPhysicalWorld();
         requestPhysicsConfig(); // the physics config docs, as soon as the data index has loaded
         return world;
     };
 
 
     registerPhysicsStepCallback(cb) {
-        ammoFunctions.addPhysStepCb(cb);
+        World.addPhysStepCb(cb);
     }
 
     getStepTime() {
-        return ammoFunctions.getSimModel().PhysicsStepTime;
+        return World.getSimModel().PhysicsStepTime;
     }
 
     /** Seconds the bodies have moved on for since the start. */
     getSimulatedTime() {
-        return ammoFunctions.getSimModel().SimulatedTime;
+        return World.getSimModel().SimulatedTime;
     }
 
     getStepFraction() {
-        return ammoFunctions.getStepFraction();
+        return World.getStepFraction();
     }
 
     unregisterPhysicsStepCallback(cb) {
-        ammoFunctions.removePhysStepC(cb);
+        World.removePhysStepC(cb);
     }
 
     getYGravity = function() {
-        return ammoFunctions.getYGravity();
+        return World.getYGravity();
     };
 
 
     // shapeKey: bodies with the same key share one heightfield shape (a terrain dataset placed several times).
     buildPhysicalTerrain = function(data, size, posx, posz, min_height, max_height, maxProp, shapeKey) {
-        let body = ammoFunctions.createPhysicalTerrain(world, data, size, posx, posz, min_height, max_height, maxProp, shapeKey);
+        let body = Terrain.createPhysicalTerrain(world, data, size, posx, posz, min_height, max_height, maxProp, shapeKey);
         return body;
     };
 
     removePhysicalTerrain = function(body, shapeKey, releaseShape) {
-        ammoFunctions.removePhysicalTerrain(world, body, shapeKey, releaseShape);
+        Terrain.removePhysicalTerrain(world, body, shapeKey, releaseShape);
     };
 
     registerGeoBuffer = function(id, buffer) {
-        ammoFunctions.setGeometryBuffer(id, buffer);
+        Bodies.setGeometryBuffer(id, buffer);
     };
 
     getGeoBuffer = function(assetId, cb) {
 
-        let buffer = ammoFunctions.getGeometryBuffer(assetId);
+        let buffer = Bodies.getGeometryBuffer(assetId);
 
         if (buffer) {
             cb(buffer)
@@ -100,7 +105,7 @@ class AmmoAPI {
         //        console.log("physics buffer model", model.scene);
                 let mesh = model.scene.children[0];
                 window.AmmoAPI.registerGeoBuffer(assetId, mesh.geometry.attributes.position.array)
-                cb(ammoFunctions.getGeometryBuffer(assetId))
+                cb(Bodies.getGeometryBuffer(assetId))
             }
             loadModelAsset(assetId, onModel)
         }
@@ -115,7 +120,7 @@ class AmmoAPI {
         let waiting = assets.length + 1;
         const loaded = () => {
             waiting--;
-            if (waiting === 0 && body.shapeRequest === request) ammoFunctions.replaceCompoundShape(world, body, children, mass);
+            if (waiting === 0 && body.shapeRequest === request) Bodies.replaceCompoundShape(world, body, children, mass);
         };
         for (const asset of assets) this.getGeoBuffer(asset, loaded);
         loaded();
@@ -135,39 +140,39 @@ class AmmoAPI {
 
         if (typeof (assetId) === "string") {
 
-            let loadedBuffer = ammoFunctions.getGeometryBuffer(assetId)
+            let loadedBuffer = Bodies.getGeometryBuffer(assetId)
 
             if (loadedBuffer) {
-                ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
+                Bodies.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
             } else {
 
                 function onModel(model) {
                     console.log("physics buffer model", model.scene);
                     let mesh = model.scene.children[0];
                     window.AmmoAPI.registerGeoBuffer(assetId, mesh.geometry.attributes.position.array)
-                    ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
+                    Bodies.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
                 }
                 loadModelAsset(assetId, onModel)
             }
 
 
         } else {
-            ammoFunctions.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
+            Bodies.createRigidBody(obj3d, shapeName, mass, friction, pos, rot, scale, assetId, convex, children, onReady, material);
         }
 
     };
 
 
     requestBodyDeactivation = function(body) {
-        ammoFunctions.relaxBodySimulation(body);
+        Bodies.relaxBodySimulation(body);
     };
 
     requestBodyActivation = function(body) {
-        ammoFunctions.enableBodySimulation(body);
+        Bodies.enableBodySimulation(body);
     };
 
     testBodyRelaxing(body) {
-        return ammoFunctions.testDeactivation(body)
+        return Bodies.testDeactivation(body)
     }
 
     includeBody = function(body) {
@@ -185,7 +190,7 @@ class AmmoAPI {
             world.addRigidBody(body);
             body.activate(true);
             bodyIndex.push(body);
-            ammoFunctions.enableBodySimulation(body);
+            Bodies.enableBodySimulation(body);
         }
 
     };
@@ -197,18 +202,17 @@ class AmmoAPI {
             return;
         }
 
-    //    ammoFunctions.disableBodySimulation(body);
         body.activate(false);
         unregisterBodyActivator(getBodyPointer(body))
         MATH.splice(bodyIndex, body);
-        ammoFunctions.returnBodyToPool(body);
+        Bodies.returnBodyToPool(body);
         world.removeRigidBody(body);
     };
 
 
     /** A static body around a tree trunk (TrunkShape) with the wood's friction and damping. */
     createTrunkBody(trunk, position, quaternion, wood) {
-        const body = ammoFunctions.createTrunkBody(trunk, position, quaternion, wood);
+        const body = Bodies.createTrunkBody(trunk, position, quaternion, wood);
         this.includeBody(body);
         return body;
     }
@@ -216,20 +220,20 @@ class AmmoAPI {
     removeTrunkBody(body) {
         unregisterBodyActivator(getBodyPointer(body));
         MATH.splice(bodyIndex, body);
-        ammoFunctions.destroyTrunkBody(world, body);
+        Bodies.destroyTrunkBody(world, body);
     }
 
     /** Makes a static body dynamic, or with mass 0 a dynamic one static where it is. */
     setBodyMass(body, mass) {
-        ammoFunctions.setBodyMass(world, body, mass);
+        Bodies.setBodyMass(world, body, mass);
     }
 
     forEachContact(callback) {
-        ammoFunctions.forEachContact(callback);
+        World.forEachContact(callback);
     }
 
     readBodyPose(body, position, quaternion) {
-        ammoFunctions.readBodyPose(body, position, quaternion);
+        Bodies.readBodyPose(body, position, quaternion);
     }
 
     getBodyByPointer(ptr) {
@@ -245,40 +249,37 @@ class AmmoAPI {
 
     updatePhysicsSimulation = function(dt) {
         requestPhysicsConfig(); // no-op once requested; the world is made before the data index loads
-        status.updateTime = ammoFunctions.updatePhysicalWorld(world, dt)
+        status.updateTime = World.updatePhysicalWorld(world, dt)
     };
 
     applyForceAndTorqueToBody = function(forceVec3, torqueVec, body) {
-        ammoFunctions.forceAndTorqueToBody(forceVec3, torqueVec, body)
+        Forces.forceAndTorqueToBody(forceVec3, torqueVec, body)
     };
 
     applyForceAtPointToBody = function(forceVec3, pointVec, body) {
-        ammoFunctions.forceAtPointToBody(forceVec3, pointVec, body)
+        Forces.forceAtPointToBody(forceVec3, pointVec, body)
     };
 
 
     setBodyPosition = function(body, posVec) {
-        ammoFunctions.setBodyPosition(body, posVec);
+        Bodies.setBodyPosition(body, posVec);
     };
 
     setBodyDamping(body, velFactor, angFactor) {
 
-        ammoFunctions.applyBodyDamping(body, velFactor, angFactor);
+        Bodies.applyBodyDamping(body, velFactor, angFactor);
     }
 
     setBodyTransform = function(body, posVec, quat) {
-        ammoFunctions.applyBodyTransform(body, posVec, quat);
+        Bodies.applyBodyTransform(body, posVec, quat);
     };
 
     setBodyVelocity = function(body, velVec) {
-
-        ammoFunctions.setBodyVel(body, velVec);
-
     };
 
     raycastPhysicsWorld = function(position, direction, hitPositionStore, hitNormalStore, debugDraw, staticOnly) {
 
-        let hit = ammoFunctions.physicsRayRange(world, position, direction, hitPositionStore, hitNormalStore, staticOnly);
+        let hit = Raycast.physicsRayRange(world, position, direction, hitPositionStore, hitNormalStore, staticOnly);
         if (hit) {
             if (debugDraw) {
                 evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, {from:position, to:hit.position, color:'RED'});
@@ -293,15 +294,15 @@ class AmmoAPI {
 
 
     raycastAllIntersectingBodies = function(position, direction, hitPositionStore, hitNormalStore) {
-        return ammoFunctions.physicsRayGetIntersections(world, position, direction);
+        return Raycast.physicsRayGetIntersections(world, position, direction);
     };
 
     getAuxTransform() {
-        return ammoFunctions.getAuxTransform();
+        return TRANSFORM_AUX;
     }
 
     getAuxVector3() {
-        return ammoFunctions.getAuxVector();
+        return VECTOR_AUX;
     }
 
 }

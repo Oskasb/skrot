@@ -50,11 +50,11 @@ x 30 720 m, the island spans 0 - 20 470 m).
 
 What assumes one terrain at (0, 0) today, and the change each needs:
 
-1. **ComputeTerrain** is a module singleton (one height array, ground map, textures, world box at 0..20470). Per
+1. **The terrain** (`3d/three/terrain/TerrainData.js`, drawn by `ComputeTerrain.js`) is a module singleton (one height array, ground map, textures, world box at 0..20470). Per
    instance: its own height and ground textures and an origin uniform; the shaders' global UV
    `x / 20480 + 1/4096` becomes `(x - origin.x) / 20480 + 1/4096` per terrain. The instanced LOD tiles either draw per
    terrain (clipped to its box, ocean floor outside) or sample a texture array indexed by the terrain under the tile.
-2. **Physics**: the Ammo heightfield buffer and shape are module singletons (`AmmoFunctions.js`), and the body is
+2. **Physics**: the Ammo heightfield buffer and shape are module singletons (`AmmoTerrain.js`), and the body is
    placed at the map centre. One heightfield body per instance, centred at `origin + extent / 2`; bodies of distant
    terrains can be created on approach.
 3. **Height and ground queries** (`terrainAt`, `groundAt`, `terrainHeightAtNode`, and the legacy `ThreeAPI.terrainAt`
@@ -143,7 +143,7 @@ and the world streams in chunks so memory and bandwidth stay bounded however man
 `world:TerrainHeights` already has `width`, `height` and `spacing` per dataset. The runtime ignores them after the
 first dataset:
 
-- `ComputeTerrain.heightsLoaded` takes `TILE_SIZE`, `width` and `height` from dataset 0. Any dataset that differs is
+- `TerrainLoader.js` takes `TILE_SIZE`, `width` and `height` from dataset 0. Any dataset that differs is
   loaded as sea (with an error).
 - The height and ground textures are a 2 x 2 atlas of equal tiles (`atlasUv`). One `MAP_TEXELS_SIDE` and
   `DATASET_TEXELS` serve every dataset, and `terrainInstanceExtent` is one uniform for all instances.

@@ -1,5 +1,6 @@
 import {Object3D, Vector3} from "../../../../libs/three/Three.Core.js";
-import {terrainAt, toTerrainLocal} from "../../3d/three/terrain/ComputeTerrain.js";
+import {toTerrainLocal} from "../../3d/three/terrain/TerrainInstances.js";
+import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
 import {CHUNK_SIZE} from "../../3d/three/terrain/TerrainChunks.js";
 import {addDetailListener, datasetSpacing} from "../../3d/three/terrain/TerrainStreaming.js";
 import {bodyTransformToObj3d} from "../../application/utils/PhysicsUtils.js";

@@ -14,7 +14,8 @@ import {InstanceAPI} from "./instancer/InstanceAPI.js";
 import {EnvironmentMaps} from "./environment/EnvironmentMaps.js";
 import {Ocean} from "./water/Ocean.js";
 import {EnvironmentClouds} from "./environment/EnvironmentClouds.js";
-import {ComputeTerrain, groundAt as computeGroundAt, terrainAt as computeTerrainAt} from "./terrain/ComputeTerrain.js";
+import {ComputeTerrain} from "./terrain/ComputeTerrain.js";
+import {groundAt as computeGroundAt, terrainAt as computeTerrainAt} from "./terrain/TerrainData.js";
 
 const groundSample = new Vector4();
 

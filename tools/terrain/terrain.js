@@ -22,7 +22,8 @@ import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometri
 import { initWorldTerrain } from '../../client/js/game/world/WorldTerrain.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
-import { getTerrainEditAccess, setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
+import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/TerrainEditing.js';
+import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/TerrainInstances.js';
 import { docPath, fetchDoc, filePath, listDocIds, loadIndex, writeContent } from '../shared/contentClient.js';
 import { TerrainBrush } from './terrainBrush.js';
 import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';

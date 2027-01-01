@@ -2,7 +2,7 @@ import {Vector2} from "three/webgpu";
 import {Box3} from "three";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
-import {groundAt, groundCoarsenessAt, terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {groundAt, groundCoarsenessAt, terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {positionBoxAtIndexPos} from "../../../application/utils/GridUtils.js";

@@ -2,7 +2,7 @@ import {Quaternion, Vector3} from "three/webgpu";
 import {addPhysicsProbeListener, activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
 import {getBodyAngularVelocity, getBodyPointer, getBodyVelocity, registerBodyActivationCB} from "../../../application/utils/PhysicsUtils.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
-import {terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {
     clearForestLayout, forestDoc, forestSection, forEachPlantedTree, getForestSide, resolveTree, standTree
 } from "./ForestLayout.js";

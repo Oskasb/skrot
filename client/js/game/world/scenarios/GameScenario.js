@@ -21,7 +21,7 @@ import {isPressed} from "../../../application/ui/input/KeyboardState.js";
 import {activatePhysicsProbe, debugDrawPhysLodGrid} from "../../../application/physics/PhysicsLodGrid.js";
 import {loadWorldTerrain} from "../WorldLoader.js";
 import {initWorldTerrain} from "../WorldTerrain.js";
-import {FOCUS_RADIUS, setTerrainFocus} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {FOCUS_RADIUS, setTerrainFocus} from "../../../3d/three/terrain/TerrainLoader.js";
 import {whenDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {enterState, openScope} from "../../../application/load/LoadTracker.js";
 

@@ -5,7 +5,7 @@ import {MATH} from "../../application/MATH.js";
 import {getSetting} from "../../application/utils/StatusUtils.js";
 import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {followDoc} from "../../application/load/ConfigDocs.js";
-import {getTerrainParams} from "./terrain/ComputeTerrain.js";
+import {getTerrainParams} from "./terrain/TerrainData.js";
 
 // world:Sky (sky_default): transition times, fog scaling, sun and moon placement, and the look of the sky (read by
 // EnvironmentMaps each frame). Fallback = the doc values.

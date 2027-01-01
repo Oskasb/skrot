@@ -39,7 +39,7 @@ globalThis.siteBuildingTest = {
 };
 const stubs = {
 	'PoolUtils.js': ['poolFetch', 'poolReturn'], 'AssetUtils.js': ['jsonAsset'], 'BuildingStructure.js': ['createStructure'], 'MATH.js': ['MATH'],
-	'ModelUtils.js': ['inheritAsParent'], 'ComputeTerrain.js': ['terrainAt'], 'TerrainStreaming.js': ['whenDetailed'],
+	'ModelUtils.js': ['inheritAsParent'], 'TerrainData.js': ['terrainAt'], 'TerrainStreaming.js': ['whenDetailed'],
 	'GroundBoundLodBox.js': ['registerGroundLodCallback', 'unregisterGroundLodCallback'], 'GridUtils.js': ['gridIndexForPos'],
 	'GroundBoundLodGrid.js': ['getBaseGridSize', 'minLodLevelByBoxSize'], 'ProxyShapes.js': ['ProxyShapes'],
 	'PropLodView.js': ['addLodProp', 'removeLodProp'], 'PhysicsLodGrid.js': ['physIndexForPos', 'registerPhysicsGridCallback', 'unregisterPhysicsGridCallback'],

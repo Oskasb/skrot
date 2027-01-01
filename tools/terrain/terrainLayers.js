@@ -7,7 +7,7 @@
 // surfaces (runways, aprons) on top. Saving writes the
 // base files and the composed runtime files. Without base files yet, the runtime files are the base.
 //
-// The live arrays are ComputeTerrain's (heightArray, the ground map bytes); the brush and painter get proxy access
+// The live arrays are the client's (TerrainData.js: dataset 0's heights, the ground map bytes); the brush and painter get proxy access
 // objects whose arrays are the base and whose commit recomposes before committing to the GPU.
 //
 // Change tracking: the layers keep what each file holds on disk (the runtime heights and ground map as loaded, the

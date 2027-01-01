@@ -11,7 +11,7 @@ import { startEngine } from '../../client/js/startup/Engine.js';
 import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { initWorldTerrain } from '../../client/js/game/world/WorldTerrain.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
-import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
+import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/TerrainInstances.js';
 import { fetchDoc } from '../shared/contentClient.js';
 import { WorldCamera } from './worldCamera.js';
 

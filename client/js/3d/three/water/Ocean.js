@@ -9,7 +9,7 @@ import {loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {loadGroundAtlas} from "../terrain/GroundAtlas.js";
 import {activateWorldEffects} from "../assets/WorldEffect.js";
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
-import {terrainHeightAtNode} from "../terrain/ComputeTerrain.js";
+import {terrainHeightAtNode} from "../terrain/TerrainNodes.js";
 import {applyOceanParams, createOceanUniforms, oceanColor, oceanDetail, oceanTextureColor, oceanTextureSlope, oceanWaveNoise, oceanWaves, oceanParams, registerOcean} from "./OceanWaves.js";
 
 // The ocean surface's look comes from a world:Ocean document (OceanWaves.js has the wave model); the editor can change

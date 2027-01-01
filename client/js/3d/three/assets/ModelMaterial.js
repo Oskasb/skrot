@@ -4,7 +4,7 @@ import {MATH} from "../../../application/MATH.js";
 import {jsonAsset, loadAssetTexture} from "../../../application/utils/AssetUtils.js";
 import * as constants from "../../../../../libs/three/constants.js";
 import {MeshLambertNodeMaterial, MeshStandardNodeMaterial, SpriteNodeMaterial} from "three/webgpu";
-import {customTerrainUv, customOceanUv} from "../terrain/ComputeTerrain.js";
+import {customTerrainUv, customOceanUv} from "../terrain/TerrainNodes.js";
 import {MeshBasicNodeMaterial, MeshPhongNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
 import {MeshBasicMaterial, MeshLambertMaterial} from "three";
 import {customSpriteUv8x8} from "../fx/SpriteTileUv.js";
@@ -32,7 +32,7 @@ class MeshSpecialTerrainNodeMaterial extends MeshStandardNodeMaterial {
     setup( builder ) {
         builder.setContext( { ...builder.context,
             getUV: ( /*reqNode*/ ) => {
-                // The terrain gives its own (ComputeTerrain terrainSurface): every texture shares one set of lookups.
+                // The terrain gives its own (TerrainNodes terrainSurface): every texture shares one set of lookups.
                 return this.terrainUv || customTerrainUv();
             }
         } );

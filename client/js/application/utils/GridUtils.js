@@ -14,7 +14,7 @@ function gridIndexForPos(pos, store, sizeSize) {
     store.y = Math.floor(pos.z / sizeSize);
 }
 
-/** terrainAt(pos): the height of the ground there (ComputeTerrain.js), for the middle of the box. */
+/** terrainAt(pos): the height of the ground there (TerrainData.js), for the middle of the box. */
 function positionBoxAtIndexPos(box, indexPos, sizeVec3, terrainAt) {
     let center = centerByIndexPos(indexPos, sizeVec3.x);
     let height = terrainAt(center)

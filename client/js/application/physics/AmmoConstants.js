@@ -21,7 +21,7 @@ const COLLISION_FLAGS = Object.freeze({
 });
 
 // Where things are parked out of sight while unused. They differ, and each stays what its code always used:
-// BODY a pooled physics body (AmmoFunctions), INSTANCE_Y a hidden instance (InstanceSpatial, ThreeSetup -100000),
+// BODY a pooled physics body (AmmoBodies), INSTANCE_Y a hidden instance (InstanceSpatial, ThreeSetup -100000),
 // MODEL_Y a loading model (ThreeModel -5000), EFFECT_Y an idle effect (GameEffect -1000).
 const PARK_POSITIONS = Object.freeze({
     BODY: Object.freeze([1000, 0, 1000]),

@@ -5,7 +5,7 @@ import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {createStructure} from "./BuildingStructure.js";
 import {MATH} from "../../../application/MATH.js";
 import {inheritAsParent} from "../../../application/utils/ModelUtils.js";
-import {terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {whenDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {registerGroundLodCallback, unregisterGroundLodCallback} from "../lod/GroundBoundLodBox.js";
 import {Vector2} from "../../../../../libs/three/math/Vector2.js";

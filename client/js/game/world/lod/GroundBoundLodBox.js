@@ -1,4 +1,4 @@
-import {terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {Box3} from "three";
 import {Vector2, Vector3} from "three/webgpu";
 import {centerByIndexPos, positionBoxAtIndexPos} from "../../../application/utils/GridUtils.js";

@@ -1,4 +1,4 @@
-import {getGroundDataArray, getHeightmapData, getTerrainParams} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {getGroundDataArray, getHeightmapData, getTerrainParams} from "../../../3d/three/terrain/TerrainData.js";
 
 
 function saveBufferAsPng(buffer, filenmae) {

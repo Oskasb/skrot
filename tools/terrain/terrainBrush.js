@@ -1,12 +1,12 @@
 // Terrain shaping brushes (raise, lower, flatten, smooth) on the loaded terrain's height grid.
 //
-// Heights are edited in the client's heightArray (stored heights: world - heightOffset) through ComputeTerrain's
+// Heights are edited in the client's height array (stored heights: world - heightOffset) through TerrainEditing's
 // edit access; every frame of a stroke commits the touched rectangle to the GPU height buffer, the height texture
 // (normals, AO, shoreline) is refreshed a few times a second and at the end of the stroke. Each stroke keeps the
 // original values of the texels it touched; the tool keeps the undo history (strokes are undone with swap).
 
 import { Vector3 } from 'three';
-import { terrainAt } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
+import { terrainAt } from '../../client/js/3d/three/terrain/TerrainData.js';
 
 const TEXTURE_REFRESH_S = 0.25;
 

@@ -1,245 +1,47 @@
+// Draws the terrain: every patch of ground in one draw call (TerrainPatches.js) from the pages (TerrainPages.js), and the
+// shadow on it. The data behind it: TerrainData.js, loaded by TerrainLoader.js.
 
-import {getConfigs} from "../../../application/utils/DataUtils.js";
-import {loadImageAsset, jsonAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
-import {assetFileUrl} from "../../../application/utils/LoaderUtils.js";
+import {loadImageAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {CanvasTexture, Mesh, Vector3} from "../../../../../libs/three/Three.Core.js";
-
-import {float, floor, Fn, instancedArray, instanceIndex, max, positionGeometry, positionLocal, time, transformNormalToView, varyingProperty, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
-import {GROUND_TILES, loadGroundAtlas} from "./GroundAtlas.js";
-import {renderConfig} from "../RenderConfig.js";
-import {
-    datasetList, getTerrainInstances, instanceAt, isTerrainGridSource, setDatasetExtents,
-    setTerrainDataset, setTerrainDatasets, setTerrainGridSource, setTerrainInstances, toTerrainLocal, worldToTerrainLocal
-} from "./TerrainInstances.js";
-import {
-    datasetInfoAt, layoutPages, loadPinnedPages, pageGroundAt, pageGroundCoarseness, pageGroundLocal, pageHeightLocal,
-    pageReader, setPageSource, streamPages, updateGroundPages, updateHeightPages
-} from "./TerrainPages.js";
-import {CHUNK_SIZE, GROUND_RATIO, chunkFolder, groundChunkFolder, groundOrigin, mostPaved} from "./TerrainChunks.js";
-import {addDetailListener, createHeightGrid, isChunkDetailed, layoutHeights, streamHeights, whenDetailed} from "./TerrainStreaming.js";
-import {TerrainBounds, groundRange} from "./TerrainBounds.js";
-import {FLOATS, listPatches, maxPatches, patchGrid} from "./TerrainPatches.js";
-import {currentScope, waitInScope} from "../../../application/load/LoadTracker.js";
-import {setTerrainPhysics, terrainPhysicsProbe} from "./TerrainPhysics.js";
+import {floor, Fn, instancedArray, instanceIndex, max, positionGeometry, positionLocal, transformNormalToView, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
 import {Box3, BufferAttribute, BufferGeometry, FrontSide, Frustum, Matrix4} from "three";
 import {min, texture, uniform, vec2} from "three/tsl";
-import "../../../application/event/evt.js";
-import * as TerrainFunctions from "./TerrainFunctions.js";
 import {MeshLambertNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
+import {loadGroundAtlas} from "./GroundAtlas.js";
+import {renderConfig} from "../RenderConfig.js";
+import {getTerrainInstances, instanceAt, worldToTerrainLocal} from "./TerrainInstances.js";
+import {pageHeightLocal, streamPages} from "./TerrainPages.js";
+import {streamHeights} from "./TerrainStreaming.js";
+import {FLOATS, listPatches, maxPatches, patchGrid} from "./TerrainPatches.js";
+import {terrainPhysicsProbe} from "./TerrainPhysics.js";
+import {HEIGHT_MIN, describeTerrain, groundRangeIn, terrainData, worldBox} from "./TerrainData.js";
+import {loadTerrainData} from "./TerrainLoader.js";
+import {customTerrainUv, encodedHeight, terrainSurface} from "./TerrainNodes.js";
 
-
-const terrainParams = {}
-let terrainScale = new Vector3(1, 1, 1);
-terrainParams.tx_width = null;
-terrainParams.unitScale = 1;
-terrainParams.minHeight = 0;
-terrainParams.maxHeight = 1;
-
-let heightArray = null;    // dataset 0's grid of stored heights (world - HEIGHT_MIN): what the terrain tool edits
-let loadedWorldHeights = null; // the grid as loaded, so saving writes untouched texels back bit for bit
-let groundDataArray = null;
-let terrainGeometry;
-let terrainMaterial;
 let tilesMaterial;
 let terrainMesh;       // every patch of ground, one draw call
 let shadowMesh;
 // m between the vertices of the centre tiles: the height spacing of the terrain under the camera (each ring 3x more).
 let VERTEX_SPACING = 10;
-// m: the ground tile textures repeat on this scale, whatever the height spacing of the terrain.
-const GROUND_TEXTURE_UNIT = 10;
-// Per dataset: { id, width, height, spacing, extent } from its world:TerrainHeights descriptor.
-let datasetParams = [];
-
-const factorR = 0.1;
-const factorG = 1;
-const factorB = 10;
-
-// Heights: the terrain stores world - HEIGHT_MIN on the CPU (physics, the terrain tool). HEIGHT_DIFF is the range the
-// old RGB height texture held; the ambient occlusion and shoreline below were tuned on its channel steps.
-const HEIGHT_MIN = -200;
-const clrRng = 255;
-const HEIGHT_DIFF = clrRng*factorR+clrRng*factorG+clrRng*factorB
-const HEIGHT_MAX = HEIGHT_DIFF+HEIGHT_MIN;
-
-/** TSL: a height (m) in units of the old height texture's B channel step (255 * factorB m) above HEIGHT_MIN. */
-function encodedHeight(h) {
-    return h.sub(HEIGHT_MIN).div(clrRng * factorB);
-}
-
 // Ground detail layers repeat every this many metres (900 and 7900 times across the 20 480 m main island).
 const DETAIL_PERIOD = 20480 / 900;
 const CRACKS_PERIOD = 20480 / 7900;
-// Fragment normals: three height lookups this many height samples around the fragment; heights count this share of
-// their metres (the slope the old height texture gave on the 10 m main island, softer than the true one).
-const NORMAL_SHIFT_SAMPLES = 0.35;
-const NORMAL_HEIGHT_SCALE = 0.2625;
 
 
 // Live tile rings: config_render terrainLod (read when the terrain is created).
 let centerSize = renderConfig.terrainLod.centerSize;
 let lodLayers = renderConfig.terrainLod.layers;
-const COARSE_MARGIN = 60;  // m the ground may be off where its detail has not loaded (TerrainBounds)
 const camPos = new Vector3();
 
 const shadowTile = uniform( new Vector3() ); // the shadow mesh's centre x, z and cell size
 const ONE = uniform(1);
-const ZERO = uniform(0);
-const worldBox = new Box3();
 const CAMERA_POS = uniform(new Vector3()).setName('CAMERA_POS');
 const camLookPoint = new Vector3();
 const WORLD_BOX_MAX = uniform(worldBox.max).setName('WORLD_BOX_MAX');
 
 
-let heightGrids = [];       // per dataset: its HeightGrid when streamed from chunk files
-const FOCUS_RADIUS = 300;  // m around them: past the reach of a physics probe (TerrainPhysics)
-let focusPositions = [];    // where height detail is needed first (setTerrainFocus)
-let heightViews = [];       // per dataset: its grid of stored heights
-let heightBounds = [];      // per dataset: { bounds: TerrainBounds, spacing }
-let groundViews = [];       // per dataset: its ground map RGBA bytes
-const instanceLocalPos = new Vector3();
-
-let groundSide = 0;             // texels a side of dataset 0's ground map (groundDataArray)
-
-/** World positions ({x, z}) whose height detail loads first, e.g. where the scenario's pieces stand. Before loading. */
-function setTerrainFocus(positions) {
-    focusPositions = positions;
-}
-
 function getWorldBoxMax() {
     return WORLD_BOX_MAX;
-}
-
-/** TSL: the ground map RGBA (R biome, G vegetation, B paved) at a world x / z, from the ground pages. */
-function terrainGroundAtNode(worldX, worldZ) {
-    const local = worldToTerrainLocal(worldX, worldZ);
-    return pageGroundLocal(local.x, local.y, local.z);
-}
-
-/**
- * World terrain height (m) at a world x / z, from the height pages (TSL; for shaders that need the ground under them,
- * such as the ocean's water depth). Bilinear between the height samples of the instance there.
- */
-function terrainHeightAtNode(worldX, worldZ) {
-    const local = worldToTerrainLocal(worldX, worldZ);
-    return pageHeightLocal(local.x, local.y, local.z);
-}
-
-function customOceanUv() {
-
-    const tileSize = ZERO.add(GROUND_TEXTURE_UNIT);
-    const tileFraction = tileSize.div(GROUND_TILES).mul(4);
-
-    const pxScale = ONE.div(4096).mul(4)
-
-    const scalePxInverse = tileFraction.mul(4);
-    const modBy = tileFraction;
-    const scaleDiv = GROUND_TILES.add(2.2)
-    const scaleTile = GROUND_TILES.mul(0.55)
-    const vPosition = varyingProperty( 'vec3', 'v_positionFinal' );
-    const vFoam = varyingProperty( 'float', 'foam' );
-
-    const posx = vPosition.x //.sub(positionWorld.x)
-    const posy = vPosition.y //.sub(positionWorld.z)
-    const offsetX = time.mul(0.3).add(posx.add(posy.mul(0.01)).mul(0.02)).sin().sub(0.5)
-    const offsetY = time.mul(0.5).add(posy.add(posx.mul(0.01)).mul(0.02)).cos().sub(0.5)
-    const timeSin = offsetX.add(offsetY).mul(0.5);
-
-    const foam = vFoam.add(timeSin);
-
-    const posXLoc = vPosition.x;
-    const posZLoc = vPosition.y.mul(-1);
-
-    const txXy = vec2(posXLoc.div(scalePxInverse).mod(modBy).div(scaleDiv).add(pxScale), posZLoc.div(scalePxInverse).mod(modBy).div(scaleDiv)).div(scaleTile).add(pxScale);
-
-    const rgbSum = encodedHeight(terrainHeightAtNode(posXLoc, posZLoc));
-  //  const shoreline =  max(0, min(1, height.pow(4)));
-    const shoreline = max(0, floor(rgbSum.mul(99).add(foam)));
-//
-//    const terrainRGBA = terrainTx.sample(globalUV);
-
-   //  If( height > 1.5).discard()
-
-    const offsetXSum = min(shoreline, 7);
-
-    const uvOffsetted = vec2(txXy.x.add(offsetXSum.div(GROUND_TILES)), txXy.y.add(ONE.sub(ONE.div(GROUND_TILES))));
-
-    return uvOffsetted // .add(addUv) // globalUV // .mul(elevXYZA.x.div(244));
-}
-/** TSL: the terrain's texture uv at a fragment; surface: its lookups there (terrainSurface), shared with other nodes. */
-function customTerrainUv(surface = terrainSurface()) {
-
-    const tileSize = ZERO.add(GROUND_TEXTURE_UNIT);
-
-    const scaleFactor = 4;
-
-    const resFactor = 4;
-
-    const tileFraction = tileSize.div(GROUND_TILES).mul(scaleFactor) // .div(resFactor);
-    const pxScale = ONE.div(4096).mul(scaleFactor).div(resFactor)
-    const scalePxInverse = tileFraction.mul(scaleFactor).div(resFactor);
-
-    const modBy = tileFraction;
-    const scaleDiv = GROUND_TILES.add(2.2)
-    const scaleTile = GROUND_TILES.mul(0.55)
-    const posXLoc = positionLocal.x;
-    const posZLoc = positionLocal.z;
-
-    const txXy = vec2(posXLoc.div(scalePxInverse).mod(modBy).div(scaleDiv).add(pxScale), posZLoc.div(scalePxInverse).mod(modBy).div(scaleDiv)).div(scaleTile).add(pxScale);
-
-
-    const terrainRGBA = surface.ground;
-
-    const biomeRowIndex = floor(terrainRGBA.r.div(0.5)).mul(3);
-
-    const civIndex = floor(terrainRGBA.b.mul(GROUND_TILES).mul(0.99));
-    const civRowAdd = min(1, civIndex);
-
-    const blockByCiv = ONE.sub(civRowAdd)
-
-    const vegetationIndex = floor(terrainRGBA.g.mul(GROUND_TILES).mul(0.99)).mul(blockByCiv);
-    const vegRowAdd = min(1, vegetationIndex);
-    const blockByVeg = ONE.sub(vegRowAdd);
-
-    const vNormal = surface.normal;
- //   const modulate = positionLocal.x.add(positionLocal.z.mul(0.8)).mul(0.05).sin().add(1).mul(0.02)
-    const slope = min(0.99, max(0, ONE.sub(vNormal.y.pow(4)))) // .add(modulate)));
-
-    const slopeIndex = floor(slope.mul(GROUND_TILES)).mul(blockByCiv).mul(blockByVeg);
-    const offsetRow = biomeRowIndex.add(vegRowAdd).add(civRowAdd.mul(2));
-    const offsetXSum = slopeIndex.add(civIndex).add(vegetationIndex);
-
-    const uvOffsetted = vec2(txXy.x.add(offsetXSum.div(GROUND_TILES)), txXy.y.add(offsetRow.div(GROUND_TILES)));
-
-    return uvOffsetted // .add(addUv) // globalUV // .mul(elevXYZA.x.div(244));
-}
-
-/**
- * TSL: what the terrain's fragment nodes read from the pages, each once, whatever number of textures and nodes use it:
- * { normal, ground (the ground map RGBA), height (m) }.
- */
-function terrainSurface() {
-    const local = worldToTerrainLocal(positionLocal.x, positionLocal.z).toVar();
-    const page = pageReader(local.x, local.y, local.z);
-    return {
-        normal: terrainNormal(page, datasetInfoAt(local.z).x.mul(NORMAL_SHIFT_SAMPLES)).toVar(),
-        ground: page.ground().toVar(),
-        height: page.heightAt(float(0), float(0))
-    };
-}
-
-/** TSL: from three heights e metres around the fragment. */
-function terrainNormal(page, e) {
-    const h0 = page.heightAt(e, e).mul(NORMAL_HEIGHT_SCALE);
-    const h1 = page.heightAt(e.negate(), e).mul(NORMAL_HEIGHT_SCALE);
-    const h2 = page.heightAt(e, e.negate()).mul(NORMAL_HEIGHT_SCALE);
-
-    const point0 = vec3(e, h0, e);
-    const point1 = vec3(e.negate(), h1, e);
-    const point2 = vec3(e, h2, e.negate());
-
-    const tangent = point2.sub(point0);
-    const biTangent = point1.sub(point0);
-    return tangent.cross(biTangent).normalize();
 }
 
 class ComputeTerrain {
@@ -247,8 +49,6 @@ class ComputeTerrain {
     constructor(store, onReadyCB) {
         centerSize = renderConfig.terrainLod.centerSize;
         lodLayers = renderConfig.terrainLod.layers;
-
-   //     return;
 
         let patchBuffer;    // per patch drawn: x, z, cell size (TerrainPatches)
         let patchList;      // the same on the CPU, this frame's
@@ -258,7 +58,7 @@ class ComputeTerrain {
 
         const view = {
             look: camLookPoint,
-            range: (x0, z0, x1, z1, out) => groundRange(getTerrainInstances(), heightBounds, x0, z0, x1, z1, out),
+            range: groundRangeIn,
             isVisible: function(x0, low, z0, x1, high, z1) {
                 patchBox.min.set(x0, low, z0);
                 patchBox.max.set(x1, high, z1);
@@ -277,7 +77,7 @@ class ComputeTerrain {
             camLookPoint.add(camera.position);
 
             // The centre tiles take the height spacing of the terrain under the look point.
-            const under = datasetParams[instanceAt(camLookPoint).dataset] || datasetParams[0];
+            const under = terrainData.datasets[instanceAt(camLookPoint).dataset] || terrainData.datasets[0];
             if (under) VERTEX_SPACING = under.spacing;
 
             view.camera = camera.position;
@@ -328,14 +128,7 @@ class ComputeTerrain {
 
         function setupTerrain() {
 
-            // Dataset 0 is the terrain the CPU-side parameters describe (the terrain tool's dataset, the fog scale).
-            const first = datasetParams[0];
-            worldBox.min.set(0, HEIGHT_MIN, 0);
-            worldBox.max.set((first.width - 1) * first.spacing, HEIGHT_MAX, (first.height - 1) * first.spacing);
-            terrainParams.unitScale = first.spacing;
-            terrainParams.tx_width = first.width;
-            terrainParams.minHeight = HEIGHT_MIN;
-            terrainParams.maxHeight = HEIGHT_MAX;
+            describeTerrain();
             const capacity = maxPatches(lodLayers);
             patchList = new Float32Array(capacity * FLOATS);
             patchBuffer = instancedArray(new Float32Array(capacity * FLOATS), 'vec4').setName('TerrainPatches');
@@ -421,10 +214,7 @@ class ComputeTerrain {
                 terrainMesh.castShadow = false;
                 terrainMesh.receiveShadow = false;
 
-                heightArray = heightViews[0];
-
-                // Terrain collision: heightfield chunks around the physics probes (TerrainPhysics, set in groundsLoaded).
-
+                terrainData.ready = true;
 
                 function setupShadowTerrain(shadowGeo) {
 
@@ -486,158 +276,10 @@ class ComputeTerrain {
         let terrainDetailTx;
         let terrainCracksTx;
 
-        // Heights: each dataset's world:TerrainHeights descriptor, then its heights into the page pool (TerrainPages):
-        // from its chunk files where the descriptor has them, else (and in the terrain tool, which edits the grid) from
-        // the whole .r32 grid, cut into pages here. The CPU keeps each dataset's full grid of stored heights
-        // (world - HEIGHT_MIN) for terrainAt and the physics heightfields. Then the ground maps.
-        function loadHeights() {
-            const list = datasetList();
-            const descs = [];
-            let pending = list.length;
-            list.forEach(function(entry, d) {
-                let descDone = false;
-                jsonAsset(entry.heights, function(desc) {
-                    if (descDone) return; // jsonAsset calls again when the doc changes on disk
-                    descDone = true;
-                    descs[d] = desc;
-                    if (--pending === 0) descriptorsLoaded(list, descs);
-                });
-            });
-        }
-
-        function descriptorsLoaded(list, descs) {
-            datasetParams = descs.map(function(desc) {
-                const spacing = desc.spacing || 10;
-                return { id: desc.id, width: desc.width, height: desc.height, spacing, extent: desc.width * spacing };
-            });
-            layoutPages(datasetParams);
-            setDatasetExtents(datasetParams.map((p) => p.extent));
-            layoutHeights(datasetParams, getTerrainInstances());
-            heightGrids = [];
-            heightViews = [];
-            loadedWorldHeights = null;
-            let pending = descs.length;
-            function datasetDone() {
-                if (--pending === 0) loadGrounds(list);
-            }
-            descs.forEach(function(desc, d) {
-                const p = datasetParams[d];
-                // The game starts from a coarse level of the chunk files and streams the detail in (TerrainStreaming); the
-                // terrain tool reads the .r32 it edits.
-                const url = desc.chunks && !isTerrainGridSource() ? heightFileUrl(desc.heights) : null;
-                if (url) {
-                    const scope = currentScope();
-                    heightGrids[d] = createHeightGrid(d, chunkFolder(url), HEIGHT_MIN);
-                    heightViews[d] = heightGrids[d].data; // the same array throughout: the detail is written into it
-                    heightGrids[d].loadCoarse(scope).then(waitInScope('coarse heights', datasetDone));
-                    return;
-                }
-                loadAsset(desc.heights, 'r32', function(buffer) {
-                    const world = new Float32Array(buffer);
-                    const texels = p.width * p.height;
-                    const fits = world.length === texels;
-                    if (!fits) {
-                        console.error("Terrain heights:", desc.id, "has", world.length, "values, not", p.width, "x", p.height, "- loaded as sea");
-                    }
-                    const stored = new Float32Array(texels);
-                    for (let i = 0; i < texels; i++) {
-                        stored[i] = (fits ? (world[i] || 0) : 0) - HEIGHT_MIN;
-                    }
-                    if (d === 0 && fits) loadedWorldHeights = world;
-                    heightViews[d] = stored;
-                    datasetDone();
-                });
-            });
-            whenDetailed(focusPositions, FOCUS_RADIUS, function() {}); // starts them now, next to the coarse level
-        }
-
-        function heightSource(d) {
-            const grid = heightGrids[d];
-            return grid ? { heightGrid: grid, heightsFolder: grid.folder } : { heights: heightViews[d], heightOffset: HEIGHT_MIN };
-        }
-
-        // Ground maps, one per dataset.
-        // The game streams a ground map from its chunk files (world:Terrain groundChunks); the terrain tool, and a map
-        // without chunk files, loads the whole image.
-        function loadGrounds(list) {
-            const images = [];
-            let pending = list.length;
-            list.forEach(function(entry, d) {
-                const folder = entry.groundChunks && !isTerrainGridSource() ? groundFolderUrl(entry.ground) : null;
-                if (folder) {
-                    images[d] = { folder };
-                    if (--pending === 0) groundsLoaded(images);
-                    return;
-                }
-                loadImageAsset(entry.ground, function(img) {
-                    if (images[d]) return;
-                    images[d] = img;
-                    if (--pending === 0) groundsLoaded(images);
-                });
-            });
-        }
-
-        // Each dataset's ground: streamed from its chunk folder, or its whole map at GROUND_RATIO texels per height cell
-        // (a map of another size is scaled to that), kept as RGBA bytes for groundAt and cut into the ground pages.
-        // The terrain tool edits dataset 0's bytes and saves them. The heights pages are cut from the CPU grids. Then the pinned pages load, the physics chunks get their source and the terrain is built.
-        function groundsLoaded(images) {
-            groundViews = [];
-            images.forEach(function(img, d) {
-                if (img.folder) {
-                    groundViews[d] = null;
-                    setPageSource(d, { ...heightSource(d), groundFolder: img.folder });
-                    return;
-                }
-                const p = datasetParams[d];
-                const w = p.width * GROUND_RATIO, h = p.height * GROUND_RATIO;
-                if (img.width !== w || img.height !== h) {
-                    console.warn("Terrain ground map of", p.id, "is", img.width, "x", img.height, "- scaled to", w, "x", h);
-                }
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.imageSmoothingEnabled = false; // the channels are indices: no blending when scaled
-                ctx.drawImage(img, 0, 0, w, h);
-                const bytes = ctx.getImageData(0, 0, w, h).data;
-                canvas.width = canvas.height = 1; // frees its copy: a map is 256 MB at 8192 x 8192
-                groundViews[d] = bytes;
-                if (d === 0) {
-                    groundSide = w;
-                    groundDataArray = bytes;
-                }
-                setPageSource(d, { ...heightSource(d), ground: bytes, groundWidth: w, groundHeight: h });
-            });
-            setTerrainPhysics(datasetParams, heightViews, getTerrainInstances(), HEIGHT_MIN, HEIGHT_MAX);
-            measureHeights();
-            loadPinnedPages(setupTerrain);
-        }
-
-
-        /** The range of the ground everywhere, for culling; where the detail has not loaded, with a margin. */
-        function measureHeights() {
-            heightBounds = datasetParams.map((p, d) => ({
-                bounds: new TerrainBounds(heightViews[d], { width: p.width, height: p.height, offset: HEIGHT_MIN }),
-                spacing: p.spacing
-            }));
-            heightGrids.forEach(function(grid, d) {
-                for (let cz = 0; cz < grid.chunksZ; cz++) {
-                    for (let cx = 0; cx < grid.chunksX; cx++) measureChunk(d, cx, cz);
-                }
-            });
-            addDetailListener(measureChunk);
-        }
-
-        function measureChunk(d, cx, cz) {
-            if (!heightBounds[d]) return;
-            const x = cx * CHUNK_SIZE, z = cz * CHUNK_SIZE;
-            heightBounds[d].bounds.update(x, z, x + CHUNK_SIZE, z + CHUNK_SIZE, isChunkDetailed(d, cx, cz) ? 0 : COARSE_MARGIN);
-        }
-
         function cracksLoaded(img) {
             terrainCracksTx = new CanvasTexture(img);
         //    terrainCracksTx.generateMipmaps = false;
-            loadHeights();
+            loadTerrainData(setupTerrain);
         }
 
         function detailLoaded(img) {
@@ -653,192 +295,13 @@ class ComputeTerrain {
 
 }
 
-
-/** Full URL of a height grid file (.r32) from the content index; its chunk folder sits next to it. */
-function heightFileUrl(heightsId) {
-    const files = getConfigs().files['r32'];
-    const cfg = files && files[heightsId];
-    return cfg ? assetFileUrl(cfg.url) : null;
-}
-
-/** URL of a ground map's chunk folder (next to its PNG, from the content index), or null. */
-function groundFolderUrl(groundId) {
-    const files = getConfigs().files['png'];
-    const cfg = files && files[groundId];
-    return cfg ? groundChunkFolder(assetFileUrl(cfg.url)) : null;
-}
-
-/** The CPU height array: of one dataset when given its index, else of all of them (one dataset: the same). */
-function getHeightmapData(dataset) {
-    if (dataset !== undefined && heightViews[dataset]) {
-        return heightViews[dataset];
-    }
-    return heightArray;
-}
-
-function getGroundDataArray() {
-    return groundDataArray;
-}
-
-// ---------------------------------------------------------------------------------------------- editing
-//
-// heightArray holds dataset 0's stored heights (world - HEIGHT_MIN), texel (x, z) at local (x, z) * spacing, index
-// z * side + x. terrainAt and physics read it; the terrain draws from the height pages. An edit changes heightArray and
-// commits a region: the pages that read it are cut again from the grid.
-
-/**
- * Commit heightArray changes in the texel rectangle [x0..x1] x [z0..z1] to the height pages (only the pages that read
- * those texels are cut again and uploaded). Returns false if the terrain has not loaded.
- */
-function commitTerrainHeights(x0, z0, x1, z1) {
-    if (heightArray === null || !terrainMesh) {
-        return false;
-    }
-    const side = terrainParams.tx_width;
-    x0 = Math.max(0, Math.floor(x0)); z0 = Math.max(0, Math.floor(z0));
-    x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(side - 1, Math.ceil(z1));
-    if (x1 >= x0 && z1 >= z0) {
-        updateHeightPages(0, x0, z0, x1, z1);
-        heightBounds[0].bounds.update(x0, z0, x1, z1);
-    }
-    return true;
-}
-
-/**
- * World heights (m) as a new Float32Array, for saving the height grid (world:TerrainHeights). A texel whose stored
- * height still matches the loaded value is written as loaded: converting world -> stored -> world in Float32 can
- * move a value by one ulp, which would otherwise touch every texel on each save.
- */
-function exportTerrainHeights() {
-    if (heightArray === null) {
-        return null;
-    }
-    const out = new Float32Array(heightArray.length);
-    for (let i = 0; i < heightArray.length; i++) {
-        const loaded = loadedWorldHeights ? loadedWorldHeights[i] : undefined;
-        if (loaded !== undefined && heightArray[i] === Math.fround(loaded - HEIGHT_MIN)) {
-            out[i] = loaded;
-        } else {
-            out[i] = heightArray[i] + HEIGHT_MIN;
-        }
-    }
-    return out;
-}
-
-/**
- * Commit ground map changes (groundDataArray, RGBA bytes) in the texel rectangle [x0..x1] x [z0..z1] to the ground pages
- * that read those texels.
- */
-function commitGroundData(x0, z0, x1, z1) {
-    if (groundDataArray === null) {
-        return false;
-    }
-    const side = groundSide;
-    x0 = Math.max(0, Math.floor(x0)); z0 = Math.max(0, Math.floor(z0));
-    x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(side - 1, Math.ceil(z1));
-    if (x1 >= x0 && z1 >= z0) {
-        updateGroundPages(0, x0, z0, x1, z1);
-    }
-    return true;
-}
-
-/** What a terrain editor needs, or null before the terrain has loaded. */
-function getTerrainEditAccess() {
-    if (heightArray === null || !terrainMesh) {
-        return null;
-    }
-    return {
-        heights: heightArray,
-        side: terrainParams.tx_width,
-        unitScale: terrainParams.unitScale,
-        heightOffset: HEIGHT_MIN,       // world height = stored height + heightOffset
-        maxStoredHeight: HEIGHT_DIFF,
-        commit: commitTerrainHeights,
-        heightsDoc: datasetList()[0].heights,        // world:TerrainHeights descriptor of the height grid
-        ground: groundDataArray === null ? null : {
-            data: groundDataArray,          // RGBA bytes: R biome, G vegetation, B paved, A unused (255)
-            side: groundSide,
-            texelSize: terrainParams.unitScale / GROUND_RATIO, // m per ground texel
-            origin: groundOrigin(terrainParams.unitScale), // world x (and z) where ground texel 0 starts
-            commit: commitGroundData,
-            file: datasetList()[0].ground
-        },
-        exportHeights: exportTerrainHeights,
-        meshes: { terrain: terrainMesh, shadow: shadowMesh }
-    };
-}
-
-function getTerrainParams() {
-    return terrainParams;
-}
-
-function terrainAt(pos, normalStore) {
-    if (heightArray === null)  {
-        return pos.y;
-    }
-    const dataset = toTerrainLocal(pos, instanceLocalPos);
-    const d = heightViews[dataset] ? dataset : 0;
-    const p = datasetParams[d];
-    return TerrainFunctions.getHeightAt(instanceLocalPos, heightViews[d], p.spacing, p.width, p.width - 1, normalStore, terrainScale, worldBox.min);
-}
-
-/** How coarse the ground is that groundAt reads at a position now: 0 is its best, which comes with the camera. */
-function groundCoarsenessAt(pos) {
-    const dataset = toTerrainLocal(pos, instanceLocalPos);
-    const d = datasetParams[dataset] ? dataset : 0;
-    return groundViews[d] ? 0 : pageGroundCoarseness(d, instanceLocalPos.x, instanceLocalPos.z);
-}
-
-function groundAt(pos, dataStore) {
-    if (!datasetParams.length || !groundViews.length)  {
-        dataStore.x = 0;
-        dataStore.y = 0;
-        dataStore.z = 0;
-        dataStore.w = 0;
-        return dataStore;
-    }
-    const dataset = toTerrainLocal(pos, instanceLocalPos);
-    const d = datasetParams[dataset] ? dataset : 0;
-    if (!groundViews[d]) {
-        // A streamed ground map: the loaded ground page there (the finest loaded level; callers are near the camera).
-        pageGroundAt(d, instanceLocalPos.x, instanceLocalPos.z, dataStore);
-        return dataStore;
-    }
-    // The whole map, at half resolution as pageGroundAt reads it, so the tools grow the plants and trees of the game.
-    const p = datasetParams[d], view = groundViews[d];
-    const width = p.width * GROUND_RATIO, height = p.height * GROUND_RATIO; // groundsLoaded scales every map to this
-    const halfTexel = p.spacing / GROUND_RATIO * 2, origin = groundOrigin(p.spacing);
-    const texel = (local, side) => Math.min(side / 2 - 1, Math.max(0, Math.floor((local - origin) / halfTexel))) * 2;
-    const at = mostPaved(view, width, height, texel(instanceLocalPos.x, width), texel(instanceLocalPos.z, height));
-    dataStore.x = view[at] / 255;
-    dataStore.y = view[at + 1] / 255;
-    dataStore.z = view[at + 2] / 255;
-    dataStore.w = view[at + 3] / 255;
-    return dataStore;
+/** The ground and the shadow on it, for the terrain tool. */
+function getTerrainMeshes() {
+    return { terrain: terrainMesh, shadow: shadowMesh };
 }
 
 export {
     ComputeTerrain,
-    getTerrainEditAccess,
-    setTerrainDataset,
-    setTerrainInstances,
-    setTerrainDatasets,
-    toTerrainLocal,
-    getTerrainInstances,
-    commitTerrainHeights,
-    exportTerrainHeights,
-    setTerrainGridSource,
-    setTerrainFocus,
-    FOCUS_RADIUS,
-    getWorldBoxMax,
-    customTerrainUv,
-    customOceanUv,
-    terrainHeightAtNode,
-    getHeightmapData,
-    getGroundDataArray,
-    getTerrainParams,
-    terrainAt,
-    groundAt,
-    groundCoarsenessAt,
-    terrainGroundAtNode
+    getTerrainMeshes,
+    getWorldBoxMax
 }

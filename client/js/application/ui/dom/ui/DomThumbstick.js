@@ -2,7 +2,7 @@ import {translateElement3DPercent} from "../DomUtils.js";
 import {dragConfig, InputDragPointer} from "../pointer/InputDragPointer.js";
 import {MATH} from "../../../MATH.js";
 import {getFrame} from "../../../utils/DataUtils.js";
-import {terrainAt} from "../../../../3d/three/terrain/ComputeTerrain.js";
+import {terrainAt} from "../../../../3d/three/terrain/TerrainData.js";
 import {Vector3} from "../../../../../../libs/three/Three.Core.js";
 import {widgetShell} from "./WidgetShell.js";
 import "../../input/KeyboardState.js";

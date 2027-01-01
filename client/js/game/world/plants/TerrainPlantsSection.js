@@ -4,7 +4,7 @@ import {Object3D, Vector2} from "three/webgpu";
 import {centerByIndexPos} from "../../../application/utils/GridUtils.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {evt} from "../../../application/event/evt.js";
-import {groundAt, terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
+import {groundAt, terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {MATH} from "../../../application/MATH.js";
 import {getSetting} from "../../../application/utils/StatusUtils.js";
 import {poolFetch} from "../../../application/utils/PoolUtils.js";

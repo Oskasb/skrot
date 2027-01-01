@@ -1,7 +1,7 @@
 import {MATH} from "../MATH.js";
 
 // Ammo collision shapes: primitives, compounds, convex hulls and triangle meshes from model buffers, and terrain
-// heightfields. AmmoFunctions hands the Ammo module over with setShapesAmmo once it is loaded.
+// heightfields. AmmoAPI hands the Ammo module over with setShapesAmmo once it is loaded.
 
 let Ammo;
 

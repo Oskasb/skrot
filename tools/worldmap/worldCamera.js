@@ -10,7 +10,7 @@ import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometri
 import { activeScopes } from '../../client/js/application/load/LoadTracker.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { pageStats } from '../../client/js/3d/three/terrain/TerrainPages.js';
-import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
+import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/TerrainEditing.js';
 
 const SUPERSAMPLE = 2;
 const CAMERA_HEIGHT = 200;              // m; what loads around the camera goes by its distance
