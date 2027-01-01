@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:TerrainAreas",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T18:34:24.991Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "terrain_areas_w01_20", "areas": []}
+}

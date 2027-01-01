@@ -7,7 +7,25 @@
   "data": {
     "id": "site_city_west",
     "label": "City West",
+    "category": "city",
     "pos": [4960, 20, 13440],
+    "area": [
+      [4498, 13546],
+      [4498, 13394],
+      [4518, 12879],
+      [4642, 12879],
+      [4725, 12879],
+      [5004, 12879],
+      [5306, 13046],
+      [5415, 13322],
+      [5415, 13440],
+      [5396, 13546],
+      [5306, 13801],
+      [4817, 13978],
+      [4699, 13978],
+      [4625, 13953],
+      [4593, 13887]
+    ],
     "buildings": [
       "site_city_west__buildings_building_block_alpha",
       "site_city_west__buildings_building_city_stone_x60y21z40",

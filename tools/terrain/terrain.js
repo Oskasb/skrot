@@ -1,7 +1,8 @@
 // Terrain: the game world (environment, terrain, ocean, plants, forests, buildings) with switches for each part,
 // brushes that shape the terrain heights (raise, lower, flatten, smooth) and save them as the Float32 height grid, and
 // a ground painter for the ground map (biome, vegetation, paved) that decides the ground texture, plants and forests,
-// road splines and axis-aligned surfaces (runways with their markings, aprons) paved and graded into the terrain. Sculpt and Paint edit base layers; the terrain the game loads is
+// road splines and axis-aligned surfaces (runways with their markings, aprons) paved and graded into the terrain, and the
+// areas of sites and kinds of land (areaEditor.js). Sculpt and Paint edit base layers; the terrain the game loads is
 // base + roads (terrainLayers.js).
 //
 // The world is started the way a scenario with terrain starts it (GameScenario): initEnvironment, shadows,
@@ -33,6 +34,9 @@ import { ROAD_DEFAULTS, sampleRoad } from './roads.js';
 import { SurfaceEditor } from './surfaceEditor.js';
 import { SiteEditor } from './siteEditor.js';
 import { SITE_DEFAULTS } from './sites.js';
+import { AreaEditor, textOf, written } from './areaEditor.js';
+import { AreaPanel } from './areaPanel.js';
+import { suggestOutline } from './areaOutline.js';
 import { OceanEditor } from './oceanEditor.js';
 import { WorldMapUpdate } from './worldMapUpdate.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
@@ -97,7 +101,7 @@ function buildTerrainSelect() {
 		info.textContent = `No world ${worldId}: editing ${terrainId}.`;
 	}
 }
-const TABS = ['sculpt', 'paint', 'roads', 'ocean', 'settings'];
+const TABS = ['sculpt', 'paint', 'roads', 'areas', 'ocean', 'settings'];
 
 const STATE_KEY = 'skrot.terrain.state';
 const SCULPT_MODES = ['raise', 'lower', 'flatten', 'smooth'];
@@ -243,6 +247,8 @@ let roadEditor = null;
 let surfaceEditor = null;
 let siteEditor = null;
 let oceanEditor = null;
+let areaEditor = null;
+let areaPanel = null;
 let controls = null;
 const history = { undo: [], redo: [] }; // {tool, stroke}: sculpt and paint strokes in one history
 let store = null;
@@ -257,7 +263,7 @@ function setTab(tab) {
 	settings.tab = tab;
 	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
 	document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.tab === tab));
-	setMode(tab === 'sculpt' ? settings.sculptMode : tab === 'paint' ? 'paint' : tab === 'roads' ? 'roads' : 'off'); // ocean, settings: navigate
+	setMode(tab === 'sculpt' ? settings.sculptMode : tab === 'paint' ? 'paint' : tab === 'roads' || tab === 'areas' ? tab : 'off'); // ocean, settings: navigate
 }
 
 function setMode(mode) {
@@ -365,7 +371,8 @@ function currentRoadsData() {
  * runtime file the first time that changes, so the hand-made terrain is kept.
  */
 function savePlan() {
-	if (!layers || !roadEditor || !surfaceEditor || !siteEditor) return { baseHeights: false, heights: false, baseGround: false, ground: false, roads: false, ocean: !!(oceanEditor && oceanEditor.dirty) };
+	const areas = !!areaEditor && areaEditor.changed().length > 0;
+	if (!layers || !roadEditor || !surfaceEditor || !siteEditor) return { baseHeights: false, heights: false, baseGround: false, ground: false, roads: false, areas, ocean: !!(oceanEditor && oceanEditor.dirty) };
 	const c = layers.changes();
 	const roads = roadsOnDisk === null
 		? currentRoadsData().roads.length + currentRoadsData().surfaces.length + currentRoadsData().sites.length > 0
@@ -376,11 +383,12 @@ function savePlan() {
 		baseGround: !!layers.ground && (c.baseGround || (c.ground && !layers.hasBaseGround)),
 		ground: !!layers.ground && c.ground,
 		roads,
+		areas,
 		ocean: !!(oceanEditor && oceanEditor.dirty),
 	};
 }
 
-const PLAN_LABELS = { baseHeights: 'base heights', heights: 'heights', baseGround: 'base ground map', ground: 'ground map', roads: 'roads document', ocean: 'ocean document' };
+const PLAN_LABELS = { baseHeights: 'base heights', heights: 'heights', baseGround: 'base ground map', ground: 'ground map', roads: 'roads document', areas: 'areas', ocean: 'ocean document' };
 
 /** The files with unsaved changes, by name. */
 function unsaved() {
@@ -396,6 +404,15 @@ function bindPointer(canvas) {
 	});
 	canvas.addEventListener('pointerleave', () => { pointerInside = false; });
 	canvas.addEventListener('pointerdown', (e) => {
+		if (settings.mode === 'areas') {
+			if (!areaEditor || e.button !== 0) return;
+			const r = canvas.getBoundingClientRect();
+			if (areaEditor.down(e.clientX - r.left, e.clientY - r.top, pickUnderPointer(), { shift: e.shiftKey, alt: e.altKey })) {
+				painting = areaEditor;
+				canvas.setPointerCapture(e.pointerId);
+			}
+			return;
+		}
 		if (settings.mode === 'roads' && siteEditor && settings.roadsSub === 'sites' && e.button === 0) {
 			const hit = pickUnderPointer();
 			if (hit) siteEditor.select(siteEditor.siteAt(hit));
@@ -438,6 +455,7 @@ function bindPointer(canvas) {
 		if (!painting) return;
 		const tool = painting;
 		painting = false;
+		if (tool === areaEditor) { areaEditor.up(); return; }
 		if (tool === roadEditor || tool === surfaceEditor) {
 			pushHistory(tool, tool.up());
 			layers.update(0, true);
@@ -449,6 +467,7 @@ function bindPointer(canvas) {
 	canvas.addEventListener('pointerup', stop);
 	canvas.addEventListener('pointercancel', stop);
 	canvas.addEventListener('dblclick', () => {
+		if (areaEditor && areaEditor.drawing) return; // two corners quickly after each other
 		const hit = pickUnderPointer();
 		if (!hit) return;
 		const delta = hit.clone().sub(controls.target);
@@ -457,6 +476,7 @@ function bindPointer(canvas) {
 	});
 	window.addEventListener('keydown', (e) => {
 		const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox';
+		if (settings.mode === 'areas' && areaEditor && !typing && !painting && areaKey(e.key)) { e.preventDefault(); return; }
 		if (settings.mode === 'roads' && roadEditor && !typing && !painting) {
 			if (settings.roadsSub === 'runways' && surfaceEditor) {
 				if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -627,7 +647,7 @@ function drawBrushCursor(point) {
 		}
 		return;
 	}
-	if (settings.mode === 'roads') {
+	if (settings.mode === 'roads' || settings.mode === 'areas') {
 		const dist = store.camera.position.distanceTo(point);
 		evt.dispatch(ENUMS.Event.DEBUG_DRAW_CROSS, { pos: point, color: 'WHITE', size: Math.max(1, dist * 0.006) });
 		return;
@@ -650,6 +670,95 @@ function drawBrushCursor(point) {
 	lineEvt.to.copy(point).y += Math.max(5, settings.radius * 0.15);
 	lineEvt.color = color;
 	evt.dispatch(ENUMS.Event.DEBUG_DRAW_LINE, lineEvt);
+}
+
+// ---------------------------------------------------------------------------------------------- areas
+
+/** An area edit as one undo step. */
+function areaEdit(fn) {
+	const before = areaEditor.snapshot();
+	fn();
+	pushAreaEdit(before);
+}
+
+function pushAreaEdit(before) {
+	if (AreaEditor.key(before) !== AreaEditor.key(areaEditor.snapshot())) pushHistory(areaEditor, before);
+	else updateUndoButtons();
+}
+
+/** A key in the Areas tab. Returns true when it did something. */
+function areaKey(key) {
+	const back = key === 'Delete' || key === 'Backspace';
+	if (areaEditor.drawing) {
+		if (key === 'Enter') areaEditor.finishDrawing();
+		else if (key === 'Escape') areaEditor.stopDrawing();
+		else if (back) areaEditor.drawing.pop();
+		else return false;
+		areaPanel.update();
+		return true;
+	}
+	if (back) areaEdit(() => areaEditor.removeCorner());
+	else if (key === 'Escape') areaEditor.select(null);
+	else return false;
+	return true;
+}
+
+/** The documents of the sites, and the terrain's areas (a new document when it has none). */
+async function loadAreas() {
+	const ids = await listDocIds((id) => id.startsWith('site_'));
+	const docs = await Promise.all(ids.map((id) => fetchDoc(id).catch(() => null)));
+	const sites = docs.filter((d) => d && d.doc._meta.$schema === 'urn:skrot:world:Site');
+	const id = selection.terrain?.areas || `terrain_areas_${selection.terrainId.replace(/^terrain_/, '')}`;
+	let terrain = null;
+	if (docPath(id)) terrain = await fetchDoc(id);
+	terrain = terrain || {
+		isNew: true,
+		path: ROADS_DOC_PATH.replace(/[^/]+$/, `${id}.json`),
+		doc: { _meta: { $schema: 'urn:skrot:world:TerrainAreas', lineage: { author: 'skrot', createdAt: new Date().toISOString() }, status: 'DRAFT' }, data: { id, areas: [] } },
+	};
+	let queued = false;
+	const queueUpdate = () => { // drags change the areas every frame
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(() => { queued = false; areaPanel.update(); updateUndoButtons(); });
+	};
+	areaEditor = new AreaEditor({ toScreen, heightAt: (x, z) => brush.heightAt(x, z), onEdit: pushAreaEdit, onChange: queueUpdate, onStatus: setStatus });
+	areaPanel = new AreaPanel(areaEditor, {
+		edit: areaEdit,
+		newSite: (label, category) => areaEditor.addSite(label, category, (siteId) => !!docPath(siteId), (siteId) => `data/json/assets/world/sites/${siteId}.json`),
+		suggest: async (siteId) => {
+			const { buildings } = await siteEditor.ensure(siteId).catch(() => ({ buildings: [] })); // a new site has no document yet
+			if (areaEditor.selected?.id !== siteId) return;
+			const outline = suggestOutline(areaEditor.data(), buildings, surfaceEditor.surfaces, surfaceEditor.texel, surfaceEditor.origin);
+			areaEdit(() => { areaEditor.stopDrawing(); areaEditor.setOutline(outline); });
+		},
+		goTo: (x, z, size) => lookAt(x, brush.heightAt(x, z), z, Math.max(600, size * 1.3)),
+	});
+	areaEditor.load(sites, terrain);
+}
+
+/** Writes the area documents that differ from disk. */
+async function saveAreas() {
+	const problems = areaEditor.problems();
+	if (problems.length) throw new Error(`The outline of ${problems.join(', ')} crosses itself. Move a corner, then save.`);
+	const entries = areaEditor.changed();
+	for (const e of entries) {
+		const id = e.doc.data.id;
+		const disk = docPath(id) ? (await fetchDoc(id)).doc : null;
+		if ((disk ? textOf(disk) : null) !== e.saved) {
+			throw new Error(`${id} changed on disk since this tab loaded it (another tab or tool saved it). No areas were saved: saving now would overwrite those changes. Reload the tool to pick them up.`);
+		}
+	}
+	const writes = entries.map((e) => ({ path: e.path, doc: written(e.doc) }));
+	if (entries.includes(areaEditor.terrain) && selection.terrain && !selection.terrain.areas) { // the terrain names its areas document
+		const { path, doc } = await fetchDoc(selection.terrainId);
+		doc.data.areas = areaEditor.terrain.doc.data.id;
+		writes.push({ path, doc });
+	}
+	await writeContent({ writes });
+	if (selection.terrain && entries.includes(areaEditor.terrain)) selection.terrain.areas = areaEditor.terrain.doc.data.id;
+	areaEditor.markSaved(entries);
+	return entries.length;
 }
 
 // ---------------------------------------------------------------------------------------------- saving
@@ -775,6 +884,11 @@ async function saveAll(auto = false) {
 			roadsOnDisk = roadsKey(doc.data);
 			const n = roadEditor.roads.length, m = surfaceEditor.surfaces.length, k = siteEditor.configs.length;
 			done.push(`roads document (${n} road${n === 1 ? '' : 's'}, ${m} runway / apron${m === 1 ? '' : 's'}, ${k} site${k === 1 ? '' : 's'})`);
+		}
+		if (plan.areas) {
+			setStatus('Saving areas…');
+			const n = await saveAreas();
+			done.push(`areas (${n} document${n === 1 ? '' : 's'})`);
 		}
 		if (plan.ocean) {
 			setStatus('Saving the ocean…');
@@ -1084,13 +1198,17 @@ function siteSliderCommit() {
 function goToSite(siteId) {
 	const info = siteList && siteList.find((s) => s.id === siteId);
 	if (!info) return;
-	const target = new Vector3(info.pos[0], info.pos[1], info.pos[2]);
-	// 600 m away, at least 30 degrees down.
+	lookAt(...info.pos, 600);
+}
+
+/** Centre the view on a point, from a distance, at least 30 degrees down. */
+function lookAt(x, y, z, distance) {
+	const target = new Vector3(x, y, z);
 	const offset = store.camera.position.clone().sub(controls.target);
 	if (offset.lengthSq() < 1) offset.set(0, 1, 1);
 	offset.normalize();
 	offset.y = Math.max(offset.y, 0.5);
-	offset.normalize().multiplyScalar(600);
+	offset.normalize().multiplyScalar(distance);
 	controls.target.copy(target);
 	store.camera.position.copy(target).add(offset);
 }
@@ -1438,7 +1556,7 @@ function initScene() {
 
 /** Auto-save once edits have been quiet for the set delay (not during a stroke, drag or slider drag). */
 function maybeAutoSave() {
-	if (!settings.autoSave || saving || autoSaveBlocked || painting || roadPropBefore || surfPropBefore || sitePropBefore || !layers) return;
+	if (!settings.autoSave || saving || autoSaveBlocked || painting || roadPropBefore || surfPropBefore || sitePropBefore || !layers || (areaEditor && areaEditor.drawing)) return;
 	if (!unsaved().length) return;
 	if (performance.now() - lastEdit < settings.autoSaveDelay * 1000) return;
 	saveAll(true);
@@ -1472,7 +1590,7 @@ function startLoop() {
 
 		if (brush) {
 			hoverPoint = pointerInside && settings.mode !== 'off' ? pickUnderPointer() : null;
-			if (painting === roadEditor || painting === surfaceEditor) painting.move(hoverPoint);
+			if (painting === roadEditor || painting === surfaceEditor || painting === areaEditor) painting.move(hoverPoint);
 			else if (painting && hoverPoint) painting.apply(hoverPoint, frame.tpf);
 			layers.update(frame.tpf);
 			if (settings.mode === 'roads') {
@@ -1480,6 +1598,7 @@ function startLoop() {
 				surfaceEditor.draw(store.camera, (x, z) => brush.heightAt(x, z));
 				siteEditor.draw(store.camera, (x, z) => brush.heightAt(x, z));
 			}
+			if (settings.mode === 'areas' && areaEditor) areaEditor.draw(store.camera, hoverPoint);
 			if (hoverPoint) drawBrushCursor(hoverPoint);
 			if (settings.mode === 'paint') drawGroundPreview(hoverPoint, performance.now());
 		}
@@ -1495,7 +1614,8 @@ function startLoop() {
 			if (layers && !saving) updateUndoButtons();
 			maybeAutoSave();
 			const p = hoverPoint;
-			document.getElementById('cursor-info').textContent = p ? `Cursor ${p.x.toFixed(0)}, ${p.z.toFixed(0)} · height ${p.y.toFixed(1)} m` : '';
+			const area = p && settings.mode === 'areas' && areaEditor ? areaEditor.areaAt(p) : null;
+			document.getElementById('cursor-info').textContent = p ? `Cursor ${p.x.toFixed(0)}, ${p.z.toFixed(0)} · height ${p.y.toFixed(1)} m${area ? ` · ${area.data.label || area.id}` : ''}` : '';
 			const c = store.camera.position;
 			document.getElementById('camera-info').textContent = `Camera ${c.x.toFixed(0)}, ${c.y.toFixed(0)}, ${c.z.toFixed(0)}`;
 			settings.camera = { position: c.toArray(), target: controls.target.toArray() };
@@ -1616,6 +1736,7 @@ startEngine({
 				Object.assign(roadEditor.defaults, { width: settings.roadWidth, shoulder: settings.roadShoulder, paved: settings.roadPaved, bank: settings.roadBank, grade: settings.roadGrade });
 				surfaceEditor = new SurfaceEditor(layers, { onChange: queueRoadPanel });
 				surfaceEditor.newType = settings.surfaceType;
+				await loadAreas();
 				updateLayersInfo();
 				updateRoadPanel();
 				updateUndoButtons();

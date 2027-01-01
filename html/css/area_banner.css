@@ -1,0 +1,32 @@
+/* The name of the area the player comes into (client/js/application/ui/dom/DomAreaBanner.js). */
+
+.area_banner {
+    position: fixed;
+    top: 27%;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 80vw;
+    z-index: 90;
+    pointer-events: none;
+    text-align: center;
+    font-family: 'Russo One', sans-serif;
+    color: #ffe9b0;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 2px 3px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 1s ease-in;
+}
+
+.area_banner.shown {
+    opacity: 1;
+    transition: opacity 0.5s ease-out;
+}
+
+.area_banner_name {
+    font-size: clamp(22px, 5.5vmin, 48px);
+    line-height: 1.15;
+}
+
+.area_banner_type {
+    font-size: clamp(12px, 2.2vmin, 20px);
+    color: #cfe7f5;
+}

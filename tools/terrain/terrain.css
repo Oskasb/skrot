@@ -91,3 +91,26 @@
 
 /* The map being made after a save (worldMapUpdate.js). */
 .world-map-frame { position: fixed; right: 10px; bottom: 10px; width: 280px; height: 300px; border: 1px solid #8d5bd0; border-radius: 6px; z-index: 5; }
+
+/* Areas */
+.area-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; max-height: 230px; overflow-y: auto; }
+.area-list button { flex: none; text-align: left; display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; }
+.area-list button .muted { font-size: 11px; white-space: nowrap; }
+.area-list button.active { background: var(--accent); border-color: var(--accent-hover); }
+.area-list button.active .muted { color: inherit; opacity: 0.85; }
+.area-list .empty { font-size: 11px; }
+.area-new, .area-field { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+.area-new input, .area-new select, .area-field input, .area-field select {
+	flex: 1;
+	min-width: 0;
+	background: var(--field);
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	border-radius: 4px;
+	padding: 3px 5px;
+	font: inherit;
+}
+.area-field > span:first-child { width: 64px; flex: none; }
+.area-field > .small { flex: none; width: 88px; }
+#area-warning { color: #ffb45a; }
+#area-warning:empty { display: none; }

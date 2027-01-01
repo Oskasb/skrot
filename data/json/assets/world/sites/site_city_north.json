@@ -7,7 +7,23 @@
   "data": {
     "id": "site_city_north",
     "label": "City North",
+    "category": "city",
     "pos": [7430, 20, 12310],
+    "area": [
+      [6276, 12242],
+      [7130, 11980],
+      [8129, 11928],
+      [8281, 11928],
+      [8353, 11930],
+      [8575, 12104],
+      [8606, 12378],
+      [8606, 12624],
+      [8500, 12694],
+      [8382, 12694],
+      [7098, 12665],
+      [6421, 12419],
+      [6276, 12360]
+    ],
     "buildings": [
       "site_city_north__buildings_building_city_stone_x60y35z40",
       "site_city_north__buildings_building_city_stone_x60y35z40_2",

@@ -28,5 +28,8 @@ Where to find the most used parts:
 - **Something to run every frame:** `application/utils/FrameCallbacks.js`.
 - **Terrain** (`3d/three/terrain/`): heights and ground at a position `TerrainData.js`, loading `TerrainLoader.js`,
   drawing `ComputeTerrain.js` with the shader parts in `TerrainNodes.js`, editing `TerrainEditing.js`.
+- **Areas** (`game/world/areas/`): which named site or terrain area the player is in. `AreaFinder.js` looks it up by
+  outline, `AreaSystem.js` follows the player, and the minimap and the banner read `application/utils/CurrentArea.js`.
+  Outlines are drawn in the terrain tool (Areas) and saved in the `world:Site` and `world:TerrainAreas` documents.
 - **Physics** (`application/physics/`): the rest of the code calls `window.AmmoAPI` (`AmmoAPI.js`), which uses
   `AmmoWorld.js` (steps, contacts), `AmmoBodies.js`, `AmmoTerrain.js`, `AmmoForces.js` and `AmmoRaycast.js`.

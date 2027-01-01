@@ -41,6 +41,7 @@
 			<button data-tab="sculpt" title="Shape the heights">Sculpt</button>
 			<button data-tab="paint" title="Paint the ground map: biome, vegetation, paved">Paint</button>
 			<button data-tab="roads" title="Roads, runways and site pads: paved (and graded) into the terrain">Surfaces</button>
+			<button data-tab="areas" title="Sites and terrain areas: outline, kind and design settings">Areas</button>
 			<button data-tab="ocean" title="The ocean surface: colours, waves and foam">Ocean</button>
 			<button data-tab="settings" title="World switches and view; the mouse only navigates">Settings</button>
 		</div>
@@ -224,6 +225,54 @@
 		<div class="muted small">A building on the ground stands at the base terrain height at its position; levelling brings the ground under its pad to that height. Refresh after editing the site data or sculpting under it.</div>
 	</section>
 	</div>
+	</div>
+
+	<div class="tab-panel" data-tab="areas">
+	<section>
+		<h2>Sites</h2>
+		<div id="area-site-list" class="area-list"></div>
+		<div class="area-new">
+			<input id="area-new-name" type="text" spellcheck="false" placeholder="Name of a new site" aria-label="Name of a new site">
+			<select id="area-new-category" aria-label="Kind of the new site"></select>
+			<button id="area-add-site" title="Then click its corners on the ground">Add</button>
+		</div>
+	</section>
+
+	<section>
+		<h2>Terrain areas</h2>
+		<div id="area-terrain-list" class="area-list"></div>
+		<div class="area-new">
+			<select id="area-new-type" aria-label="Type of the new terrain area"></select>
+			<button id="area-add-terrain" title="Then click its corners on the ground">Add</button>
+		</div>
+	</section>
+
+	<section id="area-drawing">
+		<div class="small">Click the corners on the ground. Click the first one again, or press Enter, to close the outline. Backspace takes the last corner back, Escape stops.</div>
+	</section>
+
+	<section id="area-props">
+		<h2>Area</h2>
+		<div class="muted small" id="area-info"></div>
+		<div class="small warning" id="area-warning"></div>
+		<div class="area-field"><span>Name</span><input id="area-label" type="text" spellcheck="false"></div>
+		<div class="area-field"><span>Kind</span><select id="area-type"></select></div>
+		<div class="area-field" id="area-blend-row"><span>Blend</span><input id="area-blend" type="number" min="0" step="5" placeholder="not set"><span class="muted small">m, edge into the land around</span></div>
+		<div id="area-design"></div>
+		<div class="se-actions">
+			<button id="area-draw">Draw outline</button>
+			<button id="area-suggest" title="An outline round the site's buildings; for an airport, round its runways too">From buildings</button>
+		</div>
+		<div class="se-actions">
+			<button id="area-goto" title="Centre the view on the area">Go to</button>
+			<button id="area-remove">Delete</button>
+		</div>
+		<div class="muted small">The game shows the name on the minimap and announces it when the player comes in; where areas overlap, the smaller one counts. The numbers are for generating sites and terrain later: nothing reads them yet.</div>
+	</section>
+
+	<section>
+		<div class="muted small">Click an area to select it. Drag a corner to move it, drag inside to move the outline. Shift+click a side adds a corner; Alt+click or Delete removes one. Moving an outline does not move the buildings. Right drag orbits around the cursor, wheel zooms toward it, middle drag pans.</div>
+	</section>
 	</div>
 
 	<div class="tab-panel" data-tab="ocean">

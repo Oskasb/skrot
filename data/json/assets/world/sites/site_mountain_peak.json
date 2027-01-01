@@ -1,15 +1,27 @@
 {
   "_meta": {
     "$schema": "urn:skrot:world:Site",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-13T20:46:18.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-13T20:46:18.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "site_mountain_peak",
     "label": "Mountain Top",
-    "pos": [13300, 2635, 12880]
+    "category": "landmark",
+    "pos": [13300, 2635, 12880],
+    "area": [
+      [13050, 12880],
+      [13083, 12755],
+      [13175, 12663],
+      [13300, 12630],
+      [13425, 12663],
+      [13517, 12755],
+      [13550, 12880],
+      [13517, 13005],
+      [13425, 13097],
+      [13300, 13130],
+      [13175, 13097],
+      [13083, 13005]
+    ]
   }
 }

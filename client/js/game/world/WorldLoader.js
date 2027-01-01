@@ -2,6 +2,7 @@ import {jsonAsset} from "../../application/utils/AssetUtils.js";
 import {setTerrainDatasets, setTerrainInstances, MAX_TERRAIN_DATASETS} from "../../3d/three/terrain/TerrainInstances.js";
 import {setOceanDoc} from "../../3d/three/water/Ocean.js";
 import {setWorldMapLayers} from "../../application/utils/WorldMapLayers.js";
+import {setTerrainAreas} from "./areas/AreaSystem.js";
 import {once} from "../../application/utils/ObjectUtils.js";
 
 // Loads a world (world:World) for the terrain: each distinct terrain dataset (world:Terrain) its instances use, and
@@ -51,6 +52,9 @@ function loadWorldTerrain(worldId, onReady) {
                             const terrain = terrains[datasetOf(inst)];
                             return { map: terrain.map, tiles: terrain.mapTiles || null, origin: inst.origin, extent: desc.width * desc.spacing };
                         }));
+                    setTerrainAreas(instances
+                        .filter((inst) => used.includes(datasetOf(inst)) && terrains[datasetOf(inst)].areas)
+                        .map((inst) => ({ areas: terrains[datasetOf(inst)].areas, origin: inst.origin })));
                     onReady(world);
                 }));
             }));

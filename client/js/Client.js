@@ -10,6 +10,7 @@ import {ENUMS} from "./application/ENUMS.js";
 import {updateKeyboardFrame} from "./application/ui/input/KeyboardState.js";
 import {MATH} from "./application/MATH.js";
 import {setupSocket} from "./application/utils/SocketUtils.js";
+import {showAreaNames} from "./application/ui/dom/DomAreaBanner.js";
 import {DomWorldHud} from "./application/ui/dom/DomWorldHud.js";
 import {ThreeBloom} from "./3d/three/fx/ThreeBloom.js";
 import {DebugLines} from "./application/debug/lines/DebugLines.js";
@@ -134,6 +135,7 @@ function startGameWorld() {
     clearTimeout(tickTO);
     startScope.seal();
     new DomWorldHud();
+    showAreaNames();
     setGameWorld(gameWorld);
     gameWorld.initGameWorld();
     new VehicleBoarding(player);

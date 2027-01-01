@@ -7,7 +7,9 @@
   "data": {
     "id": "site_bridge_south",
     "label": "South Bridge",
+    "category": "bridge",
     "pos": [5160, 58, 14360],
+    "area": [[5100, 14056], [5218, 14056], [5220, 14664], [5102, 14664]],
     "buildings": [
       "site_bridge_south__buildings_building_bridge_city_center",
       "site_bridge_south__buildings_building_bridge_city",

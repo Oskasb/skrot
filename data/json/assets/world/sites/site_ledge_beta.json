@@ -1,18 +1,28 @@
 {
   "_meta": {
     "$schema": "urn:skrot:world:Site",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-14T09:43:04.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T09:43:04.000Z"},
     "status": "DRAFT"
   },
   "data": {
     "id": "site_ledge_beta",
     "label": "Ledge Beta",
+    "category": "landmark",
     "pos": [3590, 572, 10000],
-    "buildings": [
-
-    ]
+    "area": [
+      [3340, 10000],
+      [3373, 9875],
+      [3465, 9783],
+      [3590, 9750],
+      [3715, 9783],
+      [3807, 9875],
+      [3840, 10000],
+      [3807, 10125],
+      [3715, 10217],
+      [3590, 10250],
+      [3465, 10217],
+      [3373, 10125]
+    ],
+    "buildings": []
   }
 }

@@ -7,6 +7,7 @@ import {BuildingState} from "./BuildingState.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {registerLowFrequencySpatialCallback} from "../../player/PlayerCamera.js";
 import {streamScope} from "../../../application/load/LoadTracker.js";
+import {setSiteArea} from "../areas/AreaSystem.js";
 
 const tempObj3d = new Object3D();
 
@@ -64,13 +65,16 @@ class WorldSite {
         }
 
         function setJson(jsn) {
+            const wasActive = info.isActive; // the document changed on disk: its buildings stand again at once
             deactivateSite();
             info.states = [];
             info.label = jsn['label'];
             MATH.vec3FromArray(info.pos, jsn['pos'])
             MATH.posToLowResPoint(info.pos, info.lowResPoint)
             info.json = jsn;
+            setSiteArea(fileName, jsn);
             registerLowFrequencySpatialCallback(onLowResSpatialUpdate)
+            if (wasActive) activateSite();
         }
 
         /** Takes the buildings away; those that come back stand as built. */

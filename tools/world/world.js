@@ -87,7 +87,7 @@ async function loadTerrain(id) {
 	const doc = (await fetchDoc(id)).doc;
 	const heightsDoc = (await fetchDoc(doc.data.heights)).doc;
 	const h = heightsDoc.data;
-	const t = { doc, heightsDoc, roadsDoc: null, spacing: h.spacing, extent: (h.width - 1) * h.spacing, thumb: null, sites: [] };
+	const t = { doc, heightsDoc, roadsDoc: null, areasDoc: null, spacing: h.spacing, extent: (h.width - 1) * h.spacing, thumb: null, sites: [] };
 	state.terrains[id] = t;
 	if (!reliefCache[h.id]) {
 		const path = filePath(h.heights);
@@ -99,6 +99,7 @@ async function loadTerrain(id) {
 	t.thumb = reliefCache[h.id].thumb;
 	t.grid = reliefCache[h.id].grid;
 	t.gridSize = GRID3D;
+	if (doc.data.areas) t.areasDoc = (await fetchDoc(doc.data.areas)).doc;
 	if (doc.data.roads) {
 		t.roadsDoc = (await fetchDoc(doc.data.roads)).doc;
 		for (const s of t.roadsDoc.data.sites || []) {
@@ -239,7 +240,7 @@ async function renderSelected() {
 	const inst = selectedInstance();
 	if (!inst) { box.innerHTML = '<div class="muted small">Select a terrain on the map or in the list.</div>'; return; }
 	const t = state.terrains[inst.terrain];
-	const datasets = await listDocIds((id) => id.startsWith('terrain_') && !id.startsWith('terrain_heights_') && !id.startsWith('terrain_roads_'));
+	const datasets = await listDocIds((id) => id.startsWith('terrain_') && !id.startsWith('terrain_heights_') && !id.startsWith('terrain_roads_') && !id.startsWith('terrain_areas_'));
 	const shared = instances().filter((x) => x.terrain === inst.terrain).length;
 	const overlap = overlapIds().has(inst.id);
 	box.innerHTML = `
@@ -340,7 +341,7 @@ const meta = (urn, from) => ({ ...(from || {}), $schema: urn, lineage: { author:
 
 /**
  * The selected instance gets a dataset of its own: its height grid and ground map (runtime files and the terrain
- * tool's base layers) and its heights and roads documents are copied under the new key; road nodes, surfaces and
+ * tool's base layers) and its heights, roads and areas documents are copied under the new key; road nodes, surfaces and
  * sites come along unchanged (they are in the terrain's local frame).
  */
 async function duplicateData() {
@@ -350,9 +351,9 @@ async function duplicateData() {
 	const key = (prompt('Name of the new terrain dataset (its files and documents are named after it):', `${inst.id}`) || '').trim();
 	if (!key) return;
 	if (!/^[a-z0-9_]+$/.test(key)) { alert('Use lower-case letters, digits and underscores.'); return; }
-	const ids = { terrain: `terrain_${key}`, heights: `terrain_heights_${key}`, roads: `terrain_roads_${key}`, heightsFile: `heights_${key}`, groundFile: `terrainmap_${key}` };
+	const ids = { terrain: `terrain_${key}`, heights: `terrain_heights_${key}`, roads: `terrain_roads_${key}`, areas: `terrain_areas_${key}`, heightsFile: `heights_${key}`, groundFile: `terrainmap_${key}` };
 	await loadIndex();
-	for (const id of [ids.terrain, ids.heights, ids.roads, ids.heightsFile, ids.groundFile]) {
+	for (const id of [ids.terrain, ids.heights, ids.roads, ids.areas, ids.heightsFile, ids.groundFile]) {
 		if (filePath(id)) { alert(`"${id}" exists already; choose another name.`); return; }
 	}
 	try {
@@ -375,17 +376,21 @@ async function duplicateData() {
 			{ path: `${dir(h.id)}${ids.heights}.json`, doc: { _meta: meta('urn:skrot:world:TerrainHeights'), data: { ...h, id: ids.heights, heights: ids.heightsFile } } },
 			{ path: `${dir(src.doc.data.id)}${ids.terrain}.json`, doc: { _meta: meta('urn:skrot:world:Terrain'), data: {
 				id: ids.terrain, label: `${src.doc.data.label || src.doc.data.id} (${key})`, heights: ids.heights, ground: ids.groundFile,
-				...(src.roadsDoc ? { roads: ids.roads } : {}) } } },
+				...(src.roadsDoc ? { roads: ids.roads } : {}), ...(src.areasDoc ? { areas: ids.areas } : {}) } } },
 		];
 		if (src.roadsDoc) {
 			writes.push({ path: `${dir(src.roadsDoc.data.id)}${ids.roads}.json`, doc: { _meta: meta('urn:skrot:world:TerrainRoads'), data: {
 				...structuredClone(src.roadsDoc.data), id: ids.roads, heights: ids.heights, ground: ids.groundFile } } });
 		}
+		if (src.areasDoc) {
+			writes.push({ path: `${dir(src.areasDoc.data.id)}${ids.areas}.json`, doc: { _meta: meta('urn:skrot:world:TerrainAreas'), data: { ...structuredClone(src.areasDoc.data), id: ids.areas } } });
+		}
 		setSaveState('Writing the dataset documents …');
 		await writeContent({ writes });
 		inst.terrain = ids.terrain;
 		// The new documents are indexed by the server on its own; read them straight from their paths meanwhile.
-		state.terrains[ids.terrain] = { ...src, doc: writes[1].doc, heightsDoc: writes[0].doc, roadsDoc: src.roadsDoc ? writes[2].doc : null };
+		state.terrains[ids.terrain] = { ...src, doc: writes[1].doc, heightsDoc: writes[0].doc, roadsDoc: src.roadsDoc ? writes[2].doc : null,
+			areasDoc: src.areasDoc ? writes[writes.length - 1].doc : null };
 		setSaveState(`Dataset ${ids.terrain} written. Save the world to keep the instance on it.`, '');
 		changed();
 	} catch (e) {

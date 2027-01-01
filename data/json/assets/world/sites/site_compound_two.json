@@ -7,7 +7,9 @@
   "data": {
     "id": "site_compound_two",
     "label": "Compound 2",
+    "category": "compound",
     "pos": [1180, 175, 14750],
+    "area": [[848, 14359], [1513, 14359], [1513, 15141], [848, 15141]],
     "buildings": [
       "site_compound_two__buildings_building_compound_walls_500",
       "site_compound_two__buildings_building_compound_walls_500_2",

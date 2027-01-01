@@ -7,7 +7,19 @@
   "data": {
     "id": "site_airport_island",
     "label": "Airport Island",
+    "category": "airport",
     "pos": [13900, 200, 4100],
+    "area": [
+      [13200, 4213],
+      [13200, 4047],
+      [13705, 2235],
+      [13870, 2235],
+      [14040, 4140],
+      [14040, 4260],
+      [13870, 5550],
+      [13705, 5550],
+      [13200, 4573]
+    ],
     "buildings": [
       "site_airport_island__buildings_building_tower_alpha",
       "site_airport_island__buildings_building_block_alpha",

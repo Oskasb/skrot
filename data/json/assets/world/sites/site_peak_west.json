@@ -7,7 +7,9 @@
   "data": {
     "id": "site_peak_west",
     "label": "Peak West",
+    "category": "landmark",
     "pos": [1890, 1800, 10630],
+    "area": [[1795, 10551], [1925, 10551], [1925, 10705], [1795, 10705]],
     "buildings": ["site_peak_west__buildings_building_tower_alpha"]
   }
 }

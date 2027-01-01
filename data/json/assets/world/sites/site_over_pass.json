@@ -7,7 +7,9 @@
   "data": {
     "id": "site_over_pass",
     "label": "Overpass",
+    "category": "bridge",
     "pos": [9560, 300, 8120],
+    "area": [[9496, 7523], [9622, 7523], [9624, 8237], [9498, 8237]],
     "buildings": [
       "site_over_pass__buildings_building_bridge_city_center",
       "site_over_pass__buildings_building_bridge_city",

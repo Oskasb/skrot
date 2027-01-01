@@ -7,7 +7,16 @@
   "data": {
     "id": "site_city_bridge",
     "label": "Bridge West",
+    "category": "bridge",
     "pos": [5800, 50, 13418],
+    "area": [
+      [5466, 13244],
+      [5584, 13244],
+      [5952, 13361],
+      [5952, 13475],
+      [5747, 13475],
+      [5466, 13432]
+    ],
     "buildings": [
       "site_city_bridge__buildings_building_bridge_city",
       "site_city_bridge__buildings_building_block_alpha",

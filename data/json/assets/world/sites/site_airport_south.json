@@ -7,7 +7,19 @@
   "data": {
     "id": "site_airport_south",
     "label": "Airport South",
+    "category": "airport",
     "pos": [3100, 30, 19600],
+    "area": [
+      [1025, 19935],
+      [3031, 19504],
+      [3108, 19500],
+      [3208, 19500],
+      [3260, 19500],
+      [3380, 19500],
+      [4340, 19935],
+      [4340, 20100],
+      [1025, 20100]
+    ],
     "buildings": [
       "site_airport_south__buildings_building_tower_alpha",
       "site_airport_south__buildings_building_block_alpha",

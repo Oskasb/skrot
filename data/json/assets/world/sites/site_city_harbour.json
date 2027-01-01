@@ -7,7 +7,17 @@
   "data": {
     "id": "site_city_harbour",
     "label": "City Harbour",
+    "category": "harbour",
     "pos": [6440, 20, 12960],
+    "area": [
+      [6315, 12762],
+      [6315, 12638],
+      [6419, 12626],
+      [6571, 12626],
+      [6571, 12746],
+      [6539, 13287],
+      [6421, 13287]
+    ],
     "buildings": [
       "site_city_harbour__buildings_building_city_stone_x60y21z40",
       "site_city_harbour__buildings_building_city_stone_x60y35z40",

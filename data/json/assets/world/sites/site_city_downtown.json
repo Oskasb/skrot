@@ -7,7 +7,26 @@
   "data": {
     "id": "site_city_downtown",
     "label": "City Downtown",
+    "category": "city",
     "pos": [7320, 20, 13460],
+    "area": [
+      [6427, 13274],
+      [7098, 12610],
+      [7208, 12589],
+      [7326, 12589],
+      [7757, 12646],
+      [8084, 12897],
+      [8121, 13029],
+      [8198, 13549],
+      [8198, 13701],
+      [8068, 14020],
+      [7896, 14183],
+      [7386, 14335],
+      [7250, 14337],
+      [7070, 14337],
+      [6563, 13805],
+      [6427, 13398]
+    ],
     "buildings": [
       "site_city_downtown__buildings_building_city_highrise_x60y90z40",
       "site_city_downtown__buildings_building_city_midrise_x60y42z40",

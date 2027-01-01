@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Terrain Areas",
+  "description": "What the land of a terrain is, area by area: forest, fields, cliffs and so on. Drawn in the terrain tool (Areas). Design input for generating terrain; in the game, areas with a label are named to the player like sites. Where areas overlap, the smaller one counts.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Unique in this document.",
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "label": {
+                "description": "Name shown to the player; without one the area is not announced.",
+                "type": "string"
+              },
+              "type": {
+                "description": "What the land is.",
+                "$ref": "urn:skrot:enums:TerrainAreaType"
+              },
+              "area": {
+                "description": "Outline [x, z] in the terrain's own frame (m): at least three corners, the last joined to the first, sides not crossing.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {"type": "number"},
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3
+              },
+              "blend": {
+                "description": "Width over which it passes into the land around it (m). No code reads it yet.",
+                "type": "number",
+                "minimum": 0
+              },
+              "design": {
+                "description": "Design input for generating the land. No code reads it yet.",
+                "type": "object",
+                "properties": {
+                  "density": {
+                    "description": "How densely it is grown, 0..1.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "height": {
+                    "description": "Lowest and highest ground (m above the sea).",
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "roughness": {
+                    "description": "0 smooth .. 1 broken ground.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "seed": {
+                    "description": "Another number gives another arrangement.",
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": ["id", "type", "area"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "areas"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

@@ -120,6 +120,28 @@ export const RoadSurfaceType = Object.freeze({
     apron: 'apron'
 });
 
+export const SiteCategory = Object.freeze({
+    city: 'city',
+    village: 'village',
+    airport: 'airport',
+    compound: 'compound',
+    harbour: 'harbour',
+    bridge: 'bridge',
+    landmark: 'landmark',
+    other: 'other'
+});
+
+export const TerrainAreaType = Object.freeze({
+    forest: 'forest',
+    fields: 'fields',
+    grassland: 'grassland',
+    hills: 'hills',
+    mountains: 'mountains',
+    cliffs: 'cliffs',
+    beach: 'beach',
+    wetland: 'wetland'
+});
+
 export const ModuleApplyState = Object.freeze({
     applyForce: 'applyForce',
     applyModuleTargetState: 'applyModuleTargetState',
@@ -141,4 +163,4 @@ export const ParticleGeometryType = Object.freeze({
     Quad: 'Quad'
 });
 
-export const GENERATED_ENUMS = Object.freeze({InstanceStatus, ControllableStatus, PointStatus, JointCall, LightTextureValue, LightTextureInstrument, WeaponClass, RoadSurfaceType, ModuleApplyState, ParticleGeometryType});
+export const GENERATED_ENUMS = Object.freeze({InstanceStatus, ControllableStatus, PointStatus, JointCall, LightTextureValue, LightTextureInstrument, WeaponClass, RoadSurfaceType, SiteCategory, TerrainAreaType, ModuleApplyState, ParticleGeometryType});

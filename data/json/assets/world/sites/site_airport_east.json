@@ -7,7 +7,19 @@
   "data": {
     "id": "site_airport_east",
     "label": "Airport East",
+    "category": "airport",
     "pos": [17000, 500, 11000],
+    "area": [
+      [15845, 10600],
+      [19715, 10600],
+      [19715, 10765],
+      [17280, 11240],
+      [17160, 11240],
+      [17108, 11240],
+      [17008, 11240],
+      [16749, 11236],
+      [15845, 10765]
+    ],
     "buildings": [
       "site_airport_east__buildings_building_tower_alpha",
       "site_airport_east__buildings_building_block_alpha",

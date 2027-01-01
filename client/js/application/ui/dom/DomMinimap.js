@@ -8,6 +8,7 @@ import {addClickFunction, createDivElement, removeDivElement, transformElement3D
 import {getGamePlayer} from "../../utils/GameUtils.js";
 import {getFrame} from "../../utils/DataUtils.js";
 import {MATH} from "../../MATH.js";
+import {getCurrentArea} from "../../utils/CurrentArea.js";
 import {mapConfig} from "../config/UiConfig.js";
 import {GpuMinimap} from "./GpuMaps.js";
 import {mapsUseGpu} from "./MapRenderer.js";
@@ -221,6 +222,13 @@ function clearCssMap(mapDiv) {
     actorIndicators.length = tenMeterIndicators.length = 0;
 }
 
+/** The name of the area the player is in, over the map. */
+function showAreaTitle(titleDiv) {
+    const area = getCurrentArea();
+    const title = area ? area.label : '';
+    if (titleDiv && titleDiv.textContent !== title) titleDiv.textContent = title;
+}
+
 class DomMinimap {
     constructor() {
         let htmlElement = new HtmlElement();
@@ -329,6 +337,8 @@ class DomMinimap {
             if (minimapDiv) {
 
                 htmlElement.call.applyTransformSettings(ENUMS.Settings.OFFSET_MINIMAP_X, ENUMS.Settings.OFFSET_MINIMAP_Y, ENUMS.Settings.SCALE_MINIMAP)
+
+                showAreaTitle(htmlElement.call.getChildElement('area_title'));
 
                 if (mapsUseGpu() !== (gpuMap !== null)) applyMapRenderer(); // the setting changed
 

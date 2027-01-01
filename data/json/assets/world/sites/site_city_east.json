@@ -7,7 +7,23 @@
   "data": {
     "id": "site_city_east",
     "label": "City East",
+    "category": "city",
     "pos": [8230, 20, 13430],
+    "area": [
+      [7841, 14215],
+      [7841, 14063],
+      [7852, 12656],
+      [7966, 12646],
+      [8084, 12646],
+      [8192, 12646],
+      [8574, 12649],
+      [8606, 12816],
+      [8626, 13549],
+      [8626, 13701],
+      [8486, 14215],
+      [8260, 14223],
+      [8142, 14223]
+    ],
     "buildings": [
       "site_city_east__buildings_building_city_midrise_x60y42z40",
       "site_city_east__buildings_building_city_stone_x60y35z40",

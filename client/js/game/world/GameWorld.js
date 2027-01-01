@@ -4,6 +4,8 @@ import {restoreSites} from "./sites/SiteSystem.js";
 import {restoreForest} from "./woods/ForestPhysics.js";
 import {closeLandingSetup} from "../../application/ui/dom/DomLandingSetup.js";
 import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
+import {updateCurrentArea} from "./areas/AreaSystem.js";
+import {getFrame} from "../../application/utils/DataUtils.js";
 import {addPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
 
 let pieces = []
@@ -33,7 +35,7 @@ class GameWorld {
         }
 
         function update() {
-
+            updateCurrentArea(getFrame().tpf);
         }
 
         /** chosen: controllables instead of the scenario's own (GameScenario). */

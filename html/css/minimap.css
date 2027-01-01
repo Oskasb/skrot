@@ -243,6 +243,31 @@ div.minimap_gpu ~ div .button_zoom {
     background-color: #b06bff;
 }
 
+/* The area the player is in, over the upper rim, clear of the zoom buttons; empty outside every named area. */
+div.area_title {
+    position: absolute;
+    left: 50%;
+    top: 0.2em;
+    transform: translateX(-50%);
+    max-width: 96%;
+    box-sizing: border-box;
+    padding: 0.15em 0.6em;
+    font-size: 2.1em;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #ffe9b0;
+    background-color: rgba(8, 20, 32, 0.8);
+    border-radius: 0.5em;
+    text-shadow: 0 0 0.3em rgba(0, 0, 0, 1);
+}
+
+div.area_title:empty {
+    display: none;
+}
+
 div.minimap_combat {
     mask-image: radial-gradient(rgba(255, 255, 255, 0.9) 45%, rgba(255, 255, 255, 0.6) 70%, rgba(255, 255, 255, 0.9) 100%);
     border-radius: 6%;

@@ -7,7 +7,22 @@
   "data": {
     "id": "site_city_south",
     "label": "City South",
+    "category": "city",
     "pos": [7790, 20, 14560],
+    "area": [
+      [7098, 14560],
+      [7098, 14440],
+      [7130, 14278],
+      [7490, 14236],
+      [8350, 14147],
+      [8502, 14147],
+      [8502, 14390],
+      [8502, 14514],
+      [8366, 14698],
+      [7358, 14972],
+      [7206, 14972],
+      [7098, 14942]
+    ],
     "buildings": [
       "site_city_south__buildings_building_city_apartments_x24y50z24",
       "site_city_south__buildings_building_city_apartments_x24y50z24_2",

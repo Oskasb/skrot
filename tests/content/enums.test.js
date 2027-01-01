@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { readMasterGroups, checkEnumOutputs, buildEnumOutputs } from '../../tools/content/enums.js';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { SURFACE_TYPES } from '../../tools/terrain/surfaces.js';
+import { SITE_CATEGORIES, TERRAIN_AREA_TYPES } from '../../client/js/application/utils/AreaTypes.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const groups = readMasterGroups();
@@ -58,6 +59,8 @@ const MIRRORS = {
 	},
 	WeaponClass: () => matches(read('client/js/startup/GamePools.js'), /^ {8}(Weapon\w+),\r?$/gm),
 	RoadSurfaceType: () => Object.keys(SURFACE_TYPES),
+	SiteCategory: () => Object.keys(SITE_CATEGORIES),
+	TerrainAreaType: () => Object.keys(TERRAIN_AREA_TYPES),
 	ParticleGeometryType: () => matches(read('client/js/3d/three/fx/NodeParticleGeometry.js'), /geometries\['(\w+)'\]\s*=/g),
 };
 

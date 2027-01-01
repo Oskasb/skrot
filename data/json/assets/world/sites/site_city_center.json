@@ -7,7 +7,19 @@
   "data": {
     "id": "site_city_center",
     "label": "City Center",
+    "category": "city",
     "pos": [7350, 20, 13500],
+    "area": [
+      [7068, 13238],
+      [7220, 13238],
+      [7420, 13240],
+      [7420, 13460],
+      [7334, 13754],
+      [7250, 13760],
+      [7098, 13760],
+      [7077, 13670],
+      [7068, 13462]
+    ],
     "buildings": [
       "site_city_center__buildings_building_flat_x60y7z40",
       "site_city_center__buildings_building_flat_x60y7z40_2",

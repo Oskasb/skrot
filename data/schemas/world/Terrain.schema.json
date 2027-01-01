@@ -10,18 +10,50 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "label": {"type": "string"},
-        "heights": {"description": "The height grid (world:TerrainHeights descriptor).", "type": "string", "$refSchema": "urn:skrot:world:TerrainHeights"},
-        "ground": {"description": "Basename of the ground map image (R biome, G vegetation, B paved; two texels per height texel).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
-        "map": {"description": "Name of its map, which the minimap and world map draw: the tiles are in <map>.tiles/ (mapTiles).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
-        "roads": {"description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.", "type": "string", "$refSchema": "urn:skrot:world:TerrainRoads"},
+        "heights": {
+          "description": "The height grid (world:TerrainHeights descriptor).",
+          "type": "string",
+          "$refSchema": "urn:skrot:world:TerrainHeights"
+        },
+        "ground": {
+          "description": "Basename of the ground map image (R biome, G vegetation, B paved; two texels per height texel).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "map": {
+          "description": "Name of its map, which the minimap and world map draw: the tiles are in <map>.tiles/ (mapTiles).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "roads": {
+          "description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.",
+          "type": "string",
+          "$refSchema": "urn:skrot:world:TerrainRoads"
+        },
+        "areas": {
+          "description": "What its land is, area by area (world:TerrainAreas).",
+          "type": "string",
+          "$refSchema": "urn:skrot:world:TerrainAreas"
+        },
         "groundChunks": {
           "description": "The ground map cut into chunks for streaming: level 0 the whole map in chunks half as wide as the height chunks, level l + 1 along height level l, generated from the ground map (npm run gen:terrain-chunks; saving the map in the terrain tool regenerates it): <ground>.chunks/<level>_<x>_<z>.gchunk next to the PNG. Without it the game loads the whole PNG.",
           "type": "object",
           "properties": {
-            "size": {"description": "Ground texels per chunk side (level 0: 4 per height cell).", "const": 256},
+            "size": {
+              "description": "Ground texels per chunk side (level 0: 4 per height cell).",
+              "const": 256
+            },
             "border": {"description": "Extra texels on each side of a chunk.", "const": 2},
-            "levels": {"description": "Levels: one more than the height chunks.", "type": "integer", "minimum": 1, "maximum": 8},
-            "format": {"description": "Chunk file format: zlib-compressed RGBA bytes.", "enum": ["rgba8-deflate"]}
+            "levels": {
+              "description": "Levels: one more than the height chunks.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "format": {
+              "description": "Chunk file format: zlib-compressed RGBA bytes.",
+              "enum": ["rgba8-deflate"]
+            }
           },
           "required": ["size", "border", "levels", "format"],
           "additionalProperties": false
