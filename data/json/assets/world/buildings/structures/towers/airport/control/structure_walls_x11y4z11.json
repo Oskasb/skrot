@@ -76,6 +76,19 @@
       "structure_walls_x11y4z11__shapes_shape_box_dynamic_wood_1_7",
       "structure_walls_x11y4z11__shapes_shape_box_dynamic_wood_1_8",
       "structure_walls_x11y4z11__shapes_shape_box_dynamic_wood_1_9"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_windows_metal_1",
+            "pos": [0, 3, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 6, 24]
+          }
+        ]
+      }
     ]
   }
 }

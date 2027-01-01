@@ -12,6 +12,37 @@
       "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1_3",
       "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1_4",
       "structure_mast_x3y20z3__shapes_shape_box_dynamic_metal_1_5"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 16.25, 0],
+            "rot": [0, 0.7854, 0],
+            "scale": [6.5, 0.25, 6.5]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 26, 0],
+            "rot": [0, 0, 0],
+            "scale": [1.2, 20, 1.2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 11, 0],
+            "rot": [0, 0, 0],
+            "scale": [2, 10, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 3, 0],
+            "rot": [0, 0.7854, 0],
+            "scale": [2.5, 6, 2.5]
+          }
+        ]
+      }
     ]
   }
 }

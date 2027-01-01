@@ -12,6 +12,19 @@
       "building_compound_walls_500__structures_structure_compound_wall_gate_100",
       "building_compound_walls_500__structures_structure_compound_wall_100_3",
       "building_compound_walls_500__structures_structure_compound_wall_100_4"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.055,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 5, 0],
+            "rot": [0, 0, 0],
+            "scale": [3, 12, 500]
+          }
+        ]
+      }
     ]
   }
 }

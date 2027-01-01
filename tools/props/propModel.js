@@ -6,6 +6,10 @@
 //   tree       world:Tree {size: [min, max], batch, trunks, branches}
 //   plant      world:Plant {size: [min, max], batch, model}
 //
+// Buildings and structures can hold simpler versions of themselves (lods, client/js/game/world/lod/PropLod.js):
+// [{screen_size, shapes: [{batched, pos, rot, scale}]}]. The model edits one version at a time (level): 0 is the prop
+// itself, whose components are its entries, n is lods[n-1], whose components are its shapes.
+//
 // Entries are documents of their own, in a folder named after their parent next to it
 // (<parent dir>/<parent id>/<parent id>__structures_<entry>.json). The model edits the raw envelopes and writes them
 // back through the content API (validated against their schemas).
@@ -26,6 +30,11 @@ function fetchData(id) {
 	return dataCache.get(id);
 }
 
+/** Reads these documents anew the next time: they were saved. */
+function forgetData(ids) {
+	for (const id of ids) dataCache.delete(id);
+}
+
 /** Ids of the props of a kind. */
 async function listProps(kind) {
 	const index = await loadIndex();
@@ -44,6 +53,13 @@ async function listChildren(kind) {
 	return [];
 }
 
+/** What a simpler version can be made of: batched models, the low poly ones first. */
+async function listProxies() {
+	const ids = await listDocIds((id) => id.startsWith('batched_'));
+	const isProxy = (id) => id.startsWith('batched_proxy_');
+	return [...ids.filter(isProxy), ...ids.filter((id) => !isProxy(id))];
+}
+
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 class PropModel {
@@ -55,6 +71,7 @@ class PropModel {
 		this.saved = null; // JSON of the state as loaded / saved, per document path
 		this.entries = []; // building / structure: [{id, path, doc}]
 		this.removed = []; // paths of entry documents to delete on save
+		this.level = 0; // the version being edited
 	}
 
 	get meta() {
@@ -63,6 +80,16 @@ class PropModel {
 
 	get data() {
 		return this.doc.data;
+	}
+
+	get lods() {
+		return this.data.lods || [];
+	}
+
+	/** The components of the version being edited: [{name, data: {pos, rot, scale}}]. */
+	get items() {
+		if (this.level > 0) return this.lods[this.level - 1].shapes.map((s) => ({ name: s.batched, data: s }));
+		return this.entries.map((e) => ({ name: e.doc.data.entry_id, data: e.doc.data }));
 	}
 
 	async load() {
@@ -100,6 +127,7 @@ class PropModel {
 		this.doc = clone(s.doc);
 		this.entries = clone(s.entries);
 		this.removed = [...s.removed];
+		this.level = Math.min(this.level, this.lods.length);
 	}
 
 	/** Documents that differ from disk: {writes: [{path, doc}], deletes: [path]}. */
@@ -112,6 +140,41 @@ class PropModel {
 		const keep = new Set(this.entries.map((e) => e.path));
 		const deletes = this.removed.filter((p) => this.savedEntries.has(p) && !keep.has(p));
 		return { writes, deletes };
+	}
+
+	// ------------------------------------------------------------------------------------------ simpler versions
+
+	/** Adds a version after the others. Returns its level. */
+	addLod(screenSize, shapes) {
+		this.data.lods = [...this.lods, { screen_size: screenSize, shapes }];
+		return this.lods.length;
+	}
+
+	removeLod(level) {
+		this.lods.splice(level - 1, 1);
+		if (!this.lods.length) delete this.data.lods;
+		this.level = 0;
+	}
+
+	// ------------------------------------------------------------------------------------------ components
+
+	/** Add a component to the version being edited. Returns its index. */
+	addItem(name, transform = {}) {
+		if (this.level === 0) return this.addEntry(name, transform);
+		const { shapes } = this.lods[this.level - 1];
+		shapes.push({ batched: name, pos: transform.pos || [0, 5, 0], rot: transform.rot || [0, 0, 0], scale: transform.scale || [10, 10, 10] });
+		return shapes.length - 1;
+	}
+
+	duplicateItem(i) {
+		if (this.level === 0) return this.duplicateEntry(i);
+		const s = this.lods[this.level - 1].shapes[i];
+		return s ? this.addItem(s.batched, { pos: [s.pos[0] + 2, s.pos[1], s.pos[2] + 2], rot: [...s.rot], scale: [...s.scale] }) : -1;
+	}
+
+	removeItem(i) {
+		if (this.level === 0) this.removeEntry(i);
+		else this.lods[this.level - 1].shapes.splice(i, 1);
 	}
 
 	// ------------------------------------------------------------------------------------------ entries
@@ -157,8 +220,8 @@ class PropModel {
 	}
 
 	setTransform(i, key, value) {
-		const e = this.entries[i];
-		if (e) e.doc.data[key] = value.map((v) => Math.round(v * 10000) / 10000);
+		const item = this.items[i];
+		if (item) item.data[key] = value.map((v) => Math.round(v * 10000) / 10000);
 	}
 }
 
@@ -168,4 +231,4 @@ async function isIndexed(id) {
 	return !!docPath(id);
 }
 
-export { KINDS, PropModel, fetchData, listProps, listChildren, isIndexed };
+export { KINDS, PropModel, fetchData, forgetData, listProps, listProxies, listChildren, isIndexed };

@@ -38,6 +38,109 @@
       "structure_base_bridge_center__shapes_shape_box_dynamic_metal_1_24",
       "structure_base_bridge_center__shapes_shape_box_dynamic_metal_1_25",
       "structure_base_bridge_center__shapes_shape_box_dynamic_metal_1_26"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-48.5, 53, 0],
+            "rot": [0, 0, 0.23],
+            "scale": [76, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [37.3, 65.5, 0],
+            "rot": [0, 0, 0.054],
+            "scale": [54, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 0, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 41.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [82.5, 67, 0],
+            "rot": [0, 0, 0],
+            "scale": [35, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-90, 21.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [18, 20, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 63, 0],
+            "rot": [0, 0, 0.1],
+            "scale": [20, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [100, 119, 14],
+            "rot": [0, 0, 0],
+            "scale": [200, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 80, 14],
+            "rot": [0, 0, 0],
+            "scale": [4, 74, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 80, -14],
+            "rot": [0, 0, 0],
+            "scale": [4, 74, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-84, 60, 14],
+            "rot": [0, 0, 0],
+            "scale": [4, 64, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-84, 60, -14],
+            "rot": [0, 0, 0],
+            "scale": [4, 64, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 118, 0],
+            "rot": [0, 0, 0],
+            "scale": [6, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-84, 92, 0],
+            "rot": [0, 0, 0],
+            "scale": [6, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-43, 106.5, 14],
+            "rot": [0, 0, 0.3],
+            "scale": [88, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-43, 106.5, -14],
+            "rot": [0, 0, 0.3],
+            "scale": [88, 2, 2]
+          }
+        ]
+      }
     ]
   }
 }

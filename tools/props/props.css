@@ -44,3 +44,7 @@
 #plant-section select { flex: 1; }
 h2.sub { margin-top: 10px; }
 #viewport canvas { cursor: default; }
+
+#lod-level { margin-bottom: 4px; }
+#lod-size-row { margin: 4px 0; align-items: center; }
+#lod-size { width: 64px; background: var(--field); color: var(--text); border: 1px solid var(--panel-border); border-radius: 4px; padding: 3px 5px; font: inherit; }

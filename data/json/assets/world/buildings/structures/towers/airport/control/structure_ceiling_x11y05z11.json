@@ -11,6 +11,19 @@
       "structure_ceiling_x11y05z11__shapes_shape_box_dynamic_metal_1_2",
       "structure_ceiling_x11y05z11__shapes_shape_box_dynamic_metal_1_3",
       "structure_ceiling_x11y05z11__shapes_shape_box_dynamic_metal_1_4"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 0.25, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 0.5, 24]
+          }
+        ]
+      }
     ]
   }
 }

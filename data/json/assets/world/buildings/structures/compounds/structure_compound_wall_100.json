@@ -33,6 +33,19 @@
       "structure_compound_wall_100__shapes_shape_box_dynamic_stone_1_18",
       "structure_compound_wall_100__shapes_shape_box_dynamic_stone_1_19",
       "structure_compound_wall_100__shapes_shape_box_dynamic_stone_1_20"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 3, 0],
+            "rot": [0, 0, 0],
+            "scale": [3, 10, 100]
+          }
+        ]
+      }
     ]
   }
 }

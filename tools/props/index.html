@@ -55,6 +55,22 @@
 		<div class="muted small" id="prop-info"></div>
 	</section>
 
+	<section id="lod-section">
+		<h2>Level of detail</h2>
+		<div class="segmented" id="lod-level"></div>
+		<div class="muted small" id="lod-info"></div>
+		<div class="slider" data-key="distanceLog" data-min="0.7" data-max="3.9" data-step="0.01" data-label="Camera distance" data-format="distance"></div>
+		<label class="check"><input type="checkbox" id="lod-compare"> Full version beside it</label>
+		<div class="row" id="lod-size-row"><span>Use below</span><input id="lod-size" type="number" min="0.1" max="200" step="0.5"><span class="muted">% of the view's height</span></div>
+		<div class="muted small" id="lod-size-info"></div>
+		<div class="se-actions">
+			<button id="lod-add" title="Add a simpler version, generated from the full one">Add</button>
+			<button id="lod-generate" disabled title="Replace this version's shapes with generated ones">Generate</button>
+			<button id="lod-remove" disabled title="Remove this version">Remove</button>
+		</div>
+		<div class="muted small">Auto shows what the game draws from where the camera is. Simpler versions have no physics: the full one's stay.</div>
+	</section>
+
 	<section id="components-section">
 		<h2 id="components-title">Components</h2>
 		<div id="component-list"></div>

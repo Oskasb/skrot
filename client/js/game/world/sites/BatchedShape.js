@@ -9,49 +9,64 @@ class BatchedShape {
     constructor() {
         const batchedShape = this;
         const obj3d = new Object3D();
-        let assetBatchGeometry = null;
+        let assetBatchGeometry = null; // the one its instance is in
         let json = null;
-        let fileName = null;
+        let fileName = null;    // the document shown; null: in the pool
         const batchInstances = [];
-        let shapeIsActive = false;
 
-        function activateInstance() {
+        // Shapes are pooled, and a document or batch can arrive after its shape was closed or reused for another one.
+        // So each is listened to once, and only what the shape shows now is acted on.
+        const documents = new Map(); // file name -> its latest data, null until it arrives
+        const batches = new Map();   // the same for batch geometries
 
-            shapeIsActive = true;
-                if (batchInstances.length === 0) {
-                    let modelName = json['model'];
-                    let modelInstance = assetBatchGeometry.call.activateBatchInstance(modelName);
-                    modelInstance.call.transformObj(obj3d);
-                    batchInstances.push(modelInstance);
-                }
-        }
-
-        function activateBatchGeometries(batchGeo) {
-            assetBatchGeometry = batchGeo;
-            activateInstance();
-        }
-
-        function setJson(jsn) {
-            if (shapeIsActive) {
-                closeShape()
+        function removeInstances() {
+            while (batchInstances.length) {
+                assetBatchGeometry.call.deactivateBatchInstance(batchInstances.pop());
             }
-            json = jsn;
-            loadBatchGeometry(json.batch, activateBatchGeometries);
+        }
+
+        function latest(known, name, load, onArrived) {
+            if (known.has(name)) {
+                if (known.get(name) !== null) onArrived();
+                return;
+            }
+            known.set(name, null);
+            load(name, (data) => {
+                known.set(name, data);
+                onArrived();
+            });
+        }
+
+        function showInstance(batchName) {
+            if (fileName === null || json === null || json.batch !== batchName) return;
+            removeInstances();
+            assetBatchGeometry = batches.get(batchName);
+            const modelInstance = assetBatchGeometry.call.activateBatchInstance(json['model']);
+            modelInstance.call.transformObj(obj3d);
+            batchInstances.push(modelInstance);
+        }
+
+        function showDocument(name) {
+            if (fileName !== name) return;
+            removeInstances();
+            json = documents.get(name);
+            const batchName = json.batch;
+            latest(batches, batchName, loadBatchGeometry, () => showInstance(batchName));
         }
 
         function init(fName, trxObj3d) {
             fileName = fName;
+            json = null;
             obj3d.position.copy(trxObj3d.position);
             obj3d.quaternion.copy(trxObj3d.quaternion);
             obj3d.scale.copy(trxObj3d.scale)
-            jsonAsset(fileName, setJson);
+            latest(documents, fName, jsonAsset, () => showDocument(fName));
         }
 
         function closeShape() {
-            shapeIsActive = false;
-            while( batchInstances.length) {
-                assetBatchGeometry.call.deactivateBatchInstance(batchInstances.pop());
-            }
+            fileName = null;
+            json = null;
+            removeInstances();
             poolReturn(batchedShape);
         }
 

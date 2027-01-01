@@ -32,6 +32,19 @@
       "structure_walls_x11y4z11_f0__shapes_shape_box_dynamic_metal_1_11",
       "structure_walls_x11y4z11_f0__shapes_shape_box_dynamic_metal_1_12",
       "structure_walls_x11y4z11_f0__shapes_shape_box_dynamic_metal_1_13"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_windows_metal_2",
+            "pos": [0, 3, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 6, 24]
+          }
+        ]
+      }
     ]
   }
 }

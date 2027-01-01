@@ -13,6 +13,49 @@
       "structure_base_bridge_160__shapes_shape_box_static_stone_1_4",
       "structure_base_bridge_160__shapes_shape_box_static_stone_1_5",
       "structure_base_bridge_160__shapes_shape_box_static_stone_1_6"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -42.5, 130],
+            "rot": [0, 0, 0],
+            "scale": [20, 5, 30]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -42.5, 30],
+            "rot": [0, 0, 0],
+            "scale": [20, 5, 30]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 1, 0],
+            "rot": [0, 0, 0],
+            "scale": [26, 2, 20]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 1, 160],
+            "rot": [0, 0, 0],
+            "scale": [26, 2, 20]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -30, 140],
+            "rot": [0, 0, 0],
+            "scale": [20, 20, 10]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -30, 20],
+            "rot": [0, 0, 0],
+            "scale": [20, 20, 10]
+          }
+        ]
+      }
     ]
   }
 }

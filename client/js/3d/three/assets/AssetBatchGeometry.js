@@ -1,6 +1,6 @@
 import {MATH} from "../../../application/MATH.js";
 import {jsonAsset, loadAssetMaterial, loadModelGeometry} from "../../../application/utils/AssetUtils.js";
-import {BatchedMesh} from "three";
+import {GroupedBatchedMesh} from "./GroupedBatchedMesh.js";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {BufferCapacity} from "../BufferCapacity.js";
 import {Matrix4} from "../../../../../libs/three/math/Matrix4.js";
@@ -77,10 +77,8 @@ class AssetBatchGeometry {
             console.log("Geo: ", vertexCount, indexCount);
             size = new BufferCapacity(MIN_INSTANCES);
             instances = new Map();
-            batchedMesh = new BatchedMesh(size.capacity, vertexCount, indexCount, batchMaterial);
+            batchedMesh = new GroupedBatchedMesh(size.capacity, vertexCount, indexCount, batchMaterial);
             batchedMesh.frustumCulled = false;
-            batchedMesh.sortObjects = false
-            batchedMesh.perObjectFrustumCulled = false
 
             for (let key in batchGeometries) {
                 let geo = batchGeometries[key].call.getGeometry();
@@ -177,7 +175,12 @@ class AssetBatchGeometry {
             poolReturn(batchInstance);
         }
 
+        function getTriangleCount(geoName) {
+            return batchedMesh.getGeometryRangeAt(geoIdMap[geoName]).count / 3;
+        }
+
         this.call = {
+            getTriangleCount:getTriangleCount,
             getInstanceCount: function() { return instances.size; },
             getBatchedMesh: function() { return batchedMesh; }, // recreated on hot reload: read it each time
             subscribe:subscribe,

@@ -15,6 +15,19 @@
       "structure_walls_x5y4z5__shapes_shape_box_dynamic_metal_1_6",
       "structure_walls_x5y4z5__shapes_shape_box_dynamic_metal_1_7",
       "structure_walls_x5y4z5__shapes_shape_box_dynamic_metal_1_8"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 3, 0],
+            "rot": [0, 0, 0],
+            "scale": [11.5, 6, 11.5]
+          }
+        ]
+      }
     ]
   }
 }

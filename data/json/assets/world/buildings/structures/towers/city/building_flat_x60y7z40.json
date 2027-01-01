@@ -10,6 +10,31 @@
       "building_flat_x60y7z40__structures_structure_base_x60y2z40",
       "building_flat_x60y7z40__structures_structure_walls_x60y6z40_f0",
       "building_flat_x60y7z40__structures_structure_floor_x60y1z40"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.055,
+        "shapes": [
+          {
+            "batched": "batched_proxy_windows_metal_1",
+            "pos": [0, 2, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 12, 40]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-37.5, -1.6, 0],
+            "rot": [0, 0, 0.4],
+            "scale": [8.5, 2, 8]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-32, -1.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [4, 5, 8]
+          }
+        ]
+      }
     ]
   }
 }

@@ -12,6 +12,109 @@
       "building_bridge_160__structures_structure_stands_bridge_160_2",
       "building_bridge_160__structures_structure_uphold_bridge_160",
       "building_bridge_160__structures_structure_core_bridge_160"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.055,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 4.6, 61],
+            "rot": [-0.17, 0, 0],
+            "scale": [24, 1, 38.2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 4.6, 99],
+            "rot": [0.17, 0, 0],
+            "scale": [24, 1, 38.2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 1.5, 26],
+            "rot": [0, 0, 0],
+            "scale": [24, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 1.5, 134],
+            "rot": [0, 0, 0],
+            "scale": [24, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -42.5, 130],
+            "rot": [0, 0, 0],
+            "scale": [20, 5, 30]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -42.5, 30],
+            "rot": [0, 0, 0],
+            "scale": [20, 5, 30]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 1, 160],
+            "rot": [0, 0, 0],
+            "scale": [26, 2, 20]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, 1, 0],
+            "rot": [0, 0, 0],
+            "scale": [26, 2, 20]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -30, 20],
+            "rot": [0, 0, 0],
+            "scale": [20, 20, 10]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -30, 140],
+            "rot": [0, 0, 0],
+            "scale": [20, 20, 10]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 6.4, 80],
+            "rot": [0, 0, 0],
+            "scale": [21, 1, 8]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -17, 99.3],
+            "rot": [2.52, 0, 0],
+            "scale": [3, 55.4, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -17, 60.7],
+            "rot": [-2.52, 0, 0],
+            "scale": [3, 55.4, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 0.5, 22],
+            "rot": [0, 0, 0],
+            "scale": [22, 1, 4]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 0.5, 138],
+            "rot": [0, 0, 0],
+            "scale": [22, 1, 4]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 0.5, 42],
+            "rot": [0, 0, 0],
+            "scale": [22, 1, 4]
+          }
+        ]
+      }
     ]
   }
 }

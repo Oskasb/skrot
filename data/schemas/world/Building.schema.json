@@ -13,7 +13,8 @@
         "structures": {
           "type": "array",
           "items": {"type": "string", "$refSchema": "urn:skrot:world:BuildingStructure"}
-        }
+        },
+        "lods": {"$ref": "urn:skrot:world:PropLods"}
       },
       "required": ["id", "structures"],
       "additionalProperties": false

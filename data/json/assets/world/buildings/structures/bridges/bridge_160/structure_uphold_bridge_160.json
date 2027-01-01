@@ -9,6 +9,25 @@
     "shapes": [
       "structure_uphold_bridge_160__shapes_shape_box_dynamic_metal_1",
       "structure_uphold_bridge_160__shapes_shape_box_dynamic_metal_1_2"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -17, 60.7],
+            "rot": [-2.52, 0, 0],
+            "scale": [3, 55.4, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -17, 99.3],
+            "rot": [2.52, 0, 0],
+            "scale": [3, 55.4, 2]
+          }
+        ]
+      }
     ]
   }
 }

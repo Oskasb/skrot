@@ -11,6 +11,37 @@
       "structure_stands_bridge_160__shapes_shape_box_dynamic_metal_1_2",
       "structure_stands_bridge_160__shapes_shape_box_dynamic_metal_1_3",
       "structure_stands_bridge_160__shapes_shape_box_dynamic_metal_1_4"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -20, 118],
+            "rot": [0, 0, 0],
+            "scale": [2, 40, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -20, 42],
+            "rot": [0, 0, 0],
+            "scale": [2, 40, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -10, 22],
+            "rot": [0, 0, 0],
+            "scale": [2, 20, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, -10, 138],
+            "rot": [0, 0, 0],
+            "scale": [2, 20, 2]
+          }
+        ]
+      }
     ]
   }
 }

@@ -9,6 +9,25 @@
     "shapes": [
       "structure_base_bridge_20__shapes_shape_box_static_stone_1",
       "structure_base_bridge_20__shapes_shape_box_static_stone_1_2"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [100, -100.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 200, 34]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -0.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [26, 2, 20]
+          }
+        ]
+      }
     ]
   }
 }

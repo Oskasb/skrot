@@ -30,6 +30,91 @@
       "building_tower_alpha__structures_structure_walls_x5y4z5_lookout",
       "building_tower_alpha__structures_structure_floor_x6y05z6_6",
       "building_tower_alpha__structures_structure_mast_x3y20z3"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.055,
+        "shapes": [
+          {
+            "batched": "batched_proxy_windows_metal_2",
+            "pos": [0, 2.625, 0],
+            "rot": [0, 0, 0],
+            "scale": [25, 11.75, 25]
+          },
+          {
+            "batched": "batched_proxy_windows_metal_1",
+            "pos": [0, 51, 0],
+            "rot": [0, 0, 0],
+            "scale": [24, 7, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 27.75, 0],
+            "rot": [0, 0, 0],
+            "scale": [12, 38.5, 12]
+          },
+          {
+            "batched": "batched_proxy_windows_metal_1",
+            "pos": [0, 57.75, 0],
+            "rot": [0, 0.7854, 0],
+            "scale": [12, 6.5, 12]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-20, -0.85, 0],
+            "rot": [0, 0, 0.4],
+            "scale": [8.5, 2, 8]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 82, 0],
+            "rot": [0, 0, 0],
+            "scale": [2, 30, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 47.25, 0],
+            "rot": [0, 0.7854, 0],
+            "scale": [30, 0.5, 1.5]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 47.25, 0],
+            "rot": [0, 0.7854, 0],
+            "scale": [1.5, 0.5, 30]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 77.25, 0],
+            "rot": [0, 0.7854, 0],
+            "scale": [6.5, 0.25, 6.5]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-14.5, -0.75, 0],
+            "rot": [0, 0, 0],
+            "scale": [4, 5, 8]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 47.25, 0],
+            "rot": [0, 0, 0],
+            "scale": [24.8, 0.5, 1.24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 47.25, 0],
+            "rot": [0, 0, 0],
+            "scale": [1.24, 0.5, 24.8]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 64, 0],
+            "rot": [0, 0.7854, 0],
+            "scale": [2.5, 6, 2.5]
+          }
+        ]
+      }
     ]
   }
 }

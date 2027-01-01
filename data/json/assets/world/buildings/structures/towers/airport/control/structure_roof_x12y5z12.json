@@ -19,6 +19,67 @@
       "structure_roof_x12y5z12__shapes_shape_box_dynamic_metal_1_4",
       "structure_roof_x12y5z12__shapes_shape_box_dynamic_metal_1_5",
       "structure_roof_x12y5z12__shapes_shape_box_dynamic_metal_1_6"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 2.135, -7.25],
+            "rot": [-0.405, 0, 0],
+            "scale": [28, 0.5, 14.95]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 2.135, 7.25],
+            "rot": [0.405, 0, 0],
+            "scale": [28, 0.5, 14.95]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [11.5, 2.5, 6],
+            "rot": [0, -1.5708, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [11.5, 2.5, -6],
+            "rot": [0, 1.5708, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-11.5, 2.5, 6],
+            "rot": [0, -1.5708, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-11.5, 2.5, -6],
+            "rot": [0, 1.5708, 0],
+            "scale": [12, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [0, 2.5, 6],
+            "rot": [0, -1.5708, 0],
+            "scale": [10, 5, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [0, 2.5, -6],
+            "rot": [0, 1.5708, 0],
+            "scale": [10, 5, 0.5]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 5.55, 0],
+            "rot": [0.78539, 0, 0],
+            "scale": [28, 0.9, 0.9]
+          }
+        ]
+      }
     ]
   }
 }

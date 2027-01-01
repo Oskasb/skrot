@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Prop LODs",
+  "description": "The simpler versions of a building or structure, the finest first (client/js/game/world/lod/PropLod.js). They are drawn only: the physics stay those of the prop itself. Edited and generated in the props tool.",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 4,
+  "items": {
+    "type": "object",
+    "properties": {
+      "screen_size": {
+        "description": "The version is used while the prop (its box's diagonal) takes a smaller part of the view's height than this.",
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 2
+      },
+      "shapes": {
+        "description": "What it is made of, placed like the prop's own components.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "batched": {"type": "string", "$refSchema": "urn:skrot:world:BatchedBuilding"},
+            "pos": {"$ref": "urn:skrot:shared:Vec3"},
+            "rot": {"$ref": "urn:skrot:shared:Vec3"},
+            "scale": {"$ref": "urn:skrot:shared:Vec3"}
+          },
+          "required": ["batched", "pos", "rot", "scale"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["screen_size", "shapes"],
+    "additionalProperties": false
+  }
+}

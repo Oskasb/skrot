@@ -4,14 +4,15 @@
 // Building / structure shapes are placed as the client does (entry transforms composed with MATH.obj3dFromConfig and
 // inheritAsParent; a shape is a box whose composed scale is its size). A shape with a physical document gets a box body
 // (bodyForObj3dByParams, as StructureShape does): size = physical scale x shape scale, mass = physical mass x volume
-// (0 = static). Trees (trunk + branch at +size / 2) and plants (one model) are visual only, as in the game.
+// (0 = static). A simpler version (LOD) is drawn only, without bodies. Trees (trunk + branch at +size / 2) and plants (one model) are visual only, as in the game.
 
-import { Object3D, Quaternion, Ray, Vector3, Matrix4, Box3 } from 'three';
+import { Euler, Object3D, Quaternion, Ray, Vector3, Matrix4, Box3 } from 'three';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
 import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.js';
 import { bodyForObj3dByParams, bodyTransformToObj3d } from '../../client/js/application/utils/PhysicsUtils.js';
+import { lodLevelFor, screenSize } from '../../client/js/game/world/lod/PropLod.js';
 import { fetchData } from './propModel.js';
 
 const batchGeos = new Map(); // batch name -> Promise<AssetBatchGeometry>
@@ -39,6 +40,18 @@ function fromConfig(cfg) {
 const EDGES = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
 const tmpV = new Vector3(), tmpQ = new Quaternion(), tmpM = new Matrix4(), tmpRay = new Ray(), tmpBox = new Box3();
 
+/** Box around the boxes of parts. */
+function boxAround(parts) {
+	const box = new Box3();
+	for (const { authored: o } of parts) {
+		for (let k = 0; k < 8; k++) {
+			tmpV.set(k & 1 ? 0.5 : -0.5, k & 2 ? 0.5 : -0.5, k & 4 ? 0.5 : -0.5).multiply(o.scale);
+			box.expandByPoint(tmpV.applyQuaternion(o.quaternion).add(o.position));
+		}
+	}
+	return box;
+}
+
 class PropView {
 	constructor() {
 		this.parts = []; // [{entry, kind, name, authored: Object3D, live: Object3D, visual, physical, size, mass, body}]
@@ -52,26 +65,19 @@ class PropView {
 
 	// ------------------------------------------------------------------------------------------ building
 
-	/** Build the scene for a model (async: loads the documents it needs). */
+	/**
+	 * Build the scene for a model (async: loads the documents it needs).
+	 * options.levels: the version to show (see levelsAt), the prop itself if not given; options.compare: the prop
+	 * itself next to it; size, trunk and branch: of a tree or plant.
+	 */
 	async build(model, options = {}) {
 		const gen = ++this.generation;
 		this.clear();
 		const parts = [];
 		if (model.kind === 'building' || model.kind === 'structure') {
-			for (let i = 0; i < model.entries.length; i++) {
-				const entry = model.entries[i].doc.data;
-				if (model.kind === 'building') {
-					const structure = await fetchData(entry.entry_id).catch(() => null);
-					if (!structure) continue;
-					for (const shapeEntryId of structure.shapes || []) {
-						const se = await fetchData(shapeEntryId).catch(() => null);
-						if (se) parts.push(await this.shapePart(i, se, entry));
-					}
-				} else {
-					parts.push(await this.shapePart(i, entry, null));
-				}
-				if (gen !== this.generation) return false;
-			}
+			const levels = options.levels || { whole: 0, structures: [] };
+			parts.push(...await this.versionParts(model, levels));
+			if (options.compare) parts.push(...await this.comparedParts(model, parts));
 		} else if (model.kind === 'tree') {
 			const d = model.data;
 			const size = options.size ?? (d.size[0] + d.size[1]) / 2;
@@ -93,6 +99,109 @@ class PropView {
 		return true;
 	}
 
+	/** The parts of a version: {whole: level of the prop, structures: [level of each structure of a building at whole 0]}. */
+	async versionParts(model, { whole, structures }) {
+		if (whole > 0) return Promise.all(model.lods[whole - 1].shapes.map((shape, i) => this.proxyPart(i, shape, null)));
+		const parts = await Promise.all(model.entries.map(async (e, i) => {
+			const entry = e.doc.data;
+			if (model.kind !== 'building') return [await this.shapePart(i, entry, null)];
+			const structure = await fetchData(entry.entry_id).catch(() => null);
+			if (!structure) return [];
+			const level = structures[i] || 0;
+			if (level > 0) return Promise.all(structure.lods[level - 1].shapes.map((shape) => this.proxyPart(i, shape, entry)));
+			return Promise.all((structure.shapes || []).map(async (id) => {
+				const shape = await fetchData(id).catch(() => null);
+				return shape && this.shapePart(i, shape, entry);
+			}));
+		}));
+		return parts.flat().filter(Boolean);
+	}
+
+	/** The prop itself, drawn beside these parts. */
+	async comparedParts(model, parts) {
+		const full = await this.versionParts(model, { whole: 0, structures: [] });
+		const box = boxAround([...parts.filter(Boolean), ...full]);
+		const shift = (box.max.x - box.min.x) * 1.15;
+		for (const p of full) {
+			p.kind = 'compare';
+			p.entry = -1;
+			p.physical = null;
+			p.authored.position.x -= shift;
+			p.live.copy(p.authored);
+		}
+		return full;
+	}
+
+	/** A shape of a simpler version. */
+	async proxyPart(entryIndex, shape, structureEntry) {
+		const batched = await fetchData(shape.batched).catch(() => null);
+		const local = fromConfig(shape);
+		const authored = structureEntry ? inherit(local, fromConfig(structureEntry)) : local;
+		return {
+			entry: entryIndex, kind: 'shape', proxy: true, name: shape.batched, batched: shape.batched, own: structureEntry || shape,
+			shapeLocal: shape, structureEntry: !!structureEntry, batch: batched && batched.batch, model: batched && batched.model,
+			authored, live: authored.clone(), physical: null, mass: 0,
+		};
+	}
+
+	/** The versions the game draws of a prop seen by a camera; current: those drawn now; detail: the Lod Bias setting. */
+	async levelsAt(model, camera, detail, current = { whole: 0, structures: [] }) {
+		const full = await this.fullLayout(model);
+		const levelOf = (lods, parts, level) => {
+			if (!lods || !lods.length || !parts.length) return 0;
+			const box = boxAround(parts);
+			const size = box.getSize(new Vector3()).length();
+			return lodLevelFor(lods, screenSize(size, box.distanceToPoint(camera.position), camera.fov) * detail, level);
+		};
+		const whole = levelOf(model.lods, full, current.whole);
+		if (whole > 0 || model.kind !== 'building') return { whole, structures: [] };
+		const structures = await Promise.all(model.entries.map(async (e, i) => {
+			const structure = await fetchData(e.doc.data.entry_id).catch(() => null);
+			return levelOf(structure && structure.lods, full.filter((p) => p.entry === i), current.structures[i] || 0);
+		}));
+		return { whole, structures };
+	}
+
+	/** The parts of the prop itself, for its size and its counts: not drawn. Kept until its components change. */
+	async fullLayout(model) {
+		const key = JSON.stringify([model.id, model.entries.map((e) => e.doc.data)]);
+		if (this.layoutKey !== key) {
+			this.layoutKey = key;
+			this.layout = this.versionParts(model, { whole: 0, structures: [] });
+		}
+		return this.layout;
+	}
+
+	/** The size (diagonal, m) that decides a prop's version. */
+	async sizeOfFull(model) {
+		return boxAround(await this.fullLayout(model)).getSize(new Vector3()).length();
+	}
+
+	/** The shapes that a generated simpler version is made from: of a building, its structures' own first versions. */
+	async sourceShapes(model) {
+		const structures = model.kind !== 'building' ? [] : await Promise.all(model.entries.map(async (e) => {
+			const structure = await fetchData(e.doc.data.entry_id).catch(() => null);
+			return structure && structure.lods ? 1 : 0;
+		}));
+		const parts = await this.versionParts(model, { whole: 0, structures });
+		return parts.filter((p) => p.model).map(({ batched, model: name, authored: o }) => {
+			const rot = new Euler().setFromQuaternion(o.quaternion);
+			return { batched, model: name, pos: o.position.toArray(), rot: [rot.x, rot.y, rot.z], scale: o.scale.toArray() };
+		});
+	}
+
+	/** {shapes, triangles} of each version of a building or structure, the prop itself first. */
+	async versionCounts(model) {
+		const count = async (parts) => {
+			let triangles = 0;
+			for (const p of parts) if (p.batch && p.model) triangles += (await batchGeo(p.batch)).call.getTriangleCount(p.model);
+			return { shapes: parts.length, triangles };
+		};
+		const counts = [await count(await this.fullLayout(model))];
+		for (let level = 1; level <= model.lods.length; level++) counts.push(await count(await this.versionParts(model, { whole: level })));
+		return counts;
+	}
+
 	/** A building / structure shape: transforms, batched model and physical shape. */
 	async shapePart(entryIndex, shapeEntry, structureEntry) {
 		const local = fromConfig(shapeEntry);
@@ -103,7 +212,8 @@ class PropView {
 		const physical = shape.physical ? await fetchData(shape.physical).catch(() => null) : null;
 		const volume = authored.scale.x * authored.scale.y * authored.scale.z;
 		return {
-			entry: entryIndex, kind: 'shape', name: shapeEntry.entry_id, shapeEntryId: shapeEntry.id,
+			entry: entryIndex, kind: 'shape', name: shapeEntry.entry_id, shapeEntryId: shapeEntry.id, batched: shape.batched,
+			own: structureEntry || shapeEntry, // the component's transform, edited in place
 			shapeLocal: shapeEntry, structureEntry: !!structureEntry,
 			batch: batched && batched.batch, model: batched && batched.model,
 			authored, live: authored.clone(), physical,
@@ -135,12 +245,10 @@ class PropView {
 	}
 
 	/** Recompute the authored transforms from the model without reloading (during a drag); visuals follow. */
-	relayout(model) {
+	relayout() {
 		for (const p of this.parts) {
 			if (p.kind !== 'shape') continue;
-			const e = model.entries[p.entry];
-			if (!e) continue;
-			const entry = e.doc.data;
+			const entry = p.own;
 			const local = fromConfig(p.structureEntry ? p.shapeLocal : entry);
 			const authored = p.structureEntry ? inherit(local, fromConfig(entry)) : local;
 			p.authored.copy(authored);
@@ -270,7 +378,7 @@ class PropView {
 		for (const p of this.parts) {
 			if (p.kind !== 'shape') continue;
 			const selected = p.entry === selectedEntry;
-			if (!this.showPhysical && !selected) continue;
+			if ((!this.showPhysical || p.proxy) && !selected) continue;
 			const { o, size } = this.boxOf(p);
 			const color = selected ? 'YELLOW' : !p.physical ? 'GREY' : p.mass ? 'GREEN' : 'CYAN';
 			const corners = [];
@@ -291,7 +399,7 @@ class PropView {
 	bounds() {
 		const b = new Box3();
 		for (const p of this.parts) {
-			if (p.kind !== 'shape') {
+			if (p.kind !== 'shape' && p.kind !== 'compare') {
 				// Trees and plants: their models stand on the ground, about as tall as their size (trees: twice).
 				const sz = p.authored.scale.x;
 				b.expandByPoint(tmpV.set(p.authored.position.x - sz * 0.5, 0, p.authored.position.z - sz * 0.5));

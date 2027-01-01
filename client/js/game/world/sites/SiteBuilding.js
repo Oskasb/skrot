@@ -9,7 +9,11 @@ import {whenDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {registerGroundLodCallback, unregisterGroundLodCallback} from "../../../application/grids/GroundBoundLodBox.js";
 import {Vector2} from "../../../../../libs/three/math/Vector2.js";
 import {gridIndexForPos} from "../../../application/utils/GridUtils.js";
-import {getBaseGridSize} from "../../../application/grids/GroundBoundLodGrid.js";
+import {Box3} from "three";
+import {getBaseGridSize, minLodLevelByBoxSize} from "../../../application/grids/GroundBoundLodGrid.js";
+import {lodLevelFor} from "../lod/PropLod.js";
+import {ProxyShapes} from "../lod/ProxyShapes.js";
+import {addBuildingLod, removeBuildingLod} from "./BuildingLods.js";
 
 const tempObj3d = new Object3D();
 
@@ -26,11 +30,19 @@ class SiteBuilding{
             pos:obj3d.position,
             structures:[],
             json:null,
+            lod:0,              // of the ground it is on: the higher, the nearer
+            lods:null,          // versions that replace all its structures (PropLod)
+            level:0,
+            drawn:0,            // the version drawn as a whole; 0: the structures draw themselves
+            box:new Box3(),     // of its structures, empty until all have loaded
+            diagonal:0,
+            lodMax:0,
             physicallyDynamic:false,
             closed:false
         }
 
         this.info = info;
+        const proxies = new ProxyShapes();
 
         function applyTrx(trxObj, posY) {
             obj3d.position.copy(trxObj.position);
@@ -43,30 +55,43 @@ class SiteBuilding{
             gridIndexForPos(obj3d.position, info.indexPos, getBaseGridSize())
         }
 
-        function debugUpdate() {
-            debugDrawStructures('GREEN')
+        function lodUpdated(lod) {
+            info.lod = lod;
+            for (const struct of info.structures) struct.call.setLod(lod);
         }
 
-        function lodUpdated(lod) {
-            console.log("Lod Updated building ", lod, info)
+        function measure() {
+            if (info.structures.some((struct) => struct.info.shapes.length === 0)) return;
+            for (const struct of info.structures) info.box.union(struct.info.box);
+            info.box.getSize(tempObj3d.scale);
+            info.diagonal = tempObj3d.scale.length();
+            info.lodMax = minLodLevelByBoxSize(tempObj3d.scale);
+        }
 
-            for (let i = 0; i < info.structures.length; i++) {
-                const struct = info.structures[i];
+        function setDrawn(version) {
+            if (info.drawn === version) return;
+            info.drawn = version;
+            if (version === 0) proxies.hide();
+            else proxies.show(info.lods[version - 1].shapes, obj3d);
+        }
 
-                /*
-                if (lod > 7) {
-                    ThreeAPI.registerPrerenderCallback(debugUpdate);
-                } else {
-                    ThreeAPI.unregisterPrerenderCallback(debugUpdate);
-                }
-*/
-
-                struct.call.setLod(lod);
+        /** Each frame (BuildingLods): one version of the whole building, or one for each structure. */
+        function updateLod(eye) {
+            // Knocked loose: its shapes are no longer where the simpler versions have them.
+            const moving = info.physicallyDynamic;
+            if (info.lods !== null && info.box.isEmpty()) measure();
+            info.level = moving || info.lods === null || info.box.isEmpty() ? 0 :
+                lodLevelFor(info.lods, eye.sizeOf(info.box, info.diagonal), info.level);
+            for (const struct of info.structures) {
+                if (info.level > 0) struct.call.cover();
+                else struct.call.updateLod(eye, moving);
             }
+            setDrawn(info.lodMax < info.lod ? info.level : 0);
         }
 
         function setJson(jsn) {
             clearBuilding()
+            info.lods = jsn['lods'] || null;
             const structures = jsn['structures'];
             for (let i = 0; i < structures.length; i++) {
                 MATH.obj3dFromConfig(tempObj3d, structures[i])
@@ -77,6 +102,7 @@ class SiteBuilding{
                 info.structures.push(bStruct)
             }
             registerGroundLodCallback(info.indexPos, lodUpdated)
+            addBuildingLod(building);
         }
 
         /** Loads the building, one on the ground (posY 0) once its ground has full detail. */
@@ -99,6 +125,12 @@ class SiteBuilding{
 
         function clearBuilding() {
             unregisterGroundLodCallback(info.indexPos, lodUpdated)
+            removeBuildingLod(building);
+            setDrawn(0);
+            info.level = 0;
+            info.lod = 0;
+            info.box.makeEmpty();
+            info.physicallyDynamic = false; // rebuilt as it was: it is pooled too
             while (info.structures.length) {
                 const struct = info.structures.pop();
                 struct.removeStructure();
@@ -122,6 +154,7 @@ class SiteBuilding{
 
         this.call = {
             setJson:setJson,
+            updateLod:updateLod,
             load:load,
             closeBuilding:closeBuilding,
             activateDynamicPhysics:activateDynamicPhysics,

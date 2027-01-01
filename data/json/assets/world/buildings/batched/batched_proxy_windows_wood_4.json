@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:BatchedBuilding",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T11:16:32.126Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batched_proxy_windows_wood_4",
+    "size": [1, 1, 1],
+    "batch": "batch_structure_shapes",
+    "model": "proxy_windows_wood_4"
+  }
+}

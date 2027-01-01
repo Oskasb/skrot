@@ -10,6 +10,31 @@
       "structure_base_x60y2z40__shapes_shape_box_static_stone_1",
       "structure_base_x60y2z40__shapes_shape_box_static_stone_1_2",
       "structure_base_x60y2z40__shapes_shape_box_static_stone_1_3"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -2, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 5, 40]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-37.5, -2.1, 0],
+            "rot": [0, 0, 0.4],
+            "scale": [8.5, 2, 8]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-32, -2, 0],
+            "rot": [0, 0, 0],
+            "scale": [4, 5, 8]
+          }
+        ]
+      }
     ]
   }
 }

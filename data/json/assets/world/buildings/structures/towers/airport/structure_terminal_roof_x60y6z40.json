@@ -24,6 +24,79 @@
       "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_7",
       "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_8",
       "structure_terminal_roof_x60y6z40__shapes_shape_box_dynamic_metal_1_9"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.1,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 3.25, -10.75],
+            "rot": [-0.29, 0, 0],
+            "scale": [60, 1, 22.2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 3.25, 10.75],
+            "rot": [0.29, 0, 0],
+            "scale": [60, 1, 22.2]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [29.5, 3, 10],
+            "rot": [0, -1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [29.5, 3, -10],
+            "rot": [0, 1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-29.5, 3, 10],
+            "rot": [0, -1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-29.5, 3, -10],
+            "rot": [0, 1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [10, 3, 10],
+            "rot": [0, -1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [10, 3, -10],
+            "rot": [0, 1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-10, 3, 10],
+            "rot": [0, -1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_wedge_metal_1",
+            "pos": [-10, 3, -10],
+            "rot": [0, 1.5708, 0],
+            "scale": [20, 6, 0.5]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 7.05, 0],
+            "rot": [0.78539, 0, 0],
+            "scale": [60, 0.6, 0.6]
+          }
+        ]
+      }
     ]
   }
 }

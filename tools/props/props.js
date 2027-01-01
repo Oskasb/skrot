@@ -2,7 +2,8 @@
 //
 // Buildings and structures: place their components (a building's structures, a structure's shapes) with the gizmo or
 // numbers, add / duplicate / remove them, open a structure from a building. Each shape shows its batched visual and
-// its physical shape (wireframe); Simulate runs the physics on a ground plane and the impulse controls push the
+// its physical shape (wireframe). Their simpler versions (LODs) are viewed, generated and edited the same way.
+// Simulate runs the physics on a ground plane and the impulse controls push the
 // selected component (or, with Shift+click, a shape at the clicked point). Trees and plants: view them, set their size
 // range, preview a size and (trees) a trunk / branch combination. Save writes the changed documents through the
 // content API.
@@ -23,7 +24,10 @@ import { AmmoAPI } from '../../client/js/application/physics/AmmoAPI.js';
 import { setPhysicalWorld } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { writeContent } from '../shared/contentClient.js';
-import { KINDS, PropModel, listProps, listChildren } from './propModel.js';
+import { getSetting } from '../../client/js/application/utils/StatusUtils.js';
+import { distanceForScreenSize } from '../../client/js/game/world/lod/PropLod.js';
+import { KINDS, PropModel, forgetData, listProps, listChildren, listProxies } from './propModel.js';
+import { generateLod, SCREEN_SIZE } from './lodGenerate.js';
 import { PropView } from './propView.js';
 
 const STATE_KEY = 'skrot.props.state';
@@ -38,6 +42,9 @@ const settings = {
 	impulseDir: 'view',
 	impulseCustom: [0, 1, 0],
 	previewSize: 0.5,
+	version: 0, // shown of a building or structure: 0 itself, n its LOD n, 'auto' as the game does
+	compare: false,
+	distanceLog: 2, // log10 of the camera's distance in m
 	camera: null,
 };
 
@@ -58,6 +65,8 @@ let model = null;
 let selected = -1; // component (entry) index
 let propIds = [];
 let childIds = [];
+let proxyIds = [];
+let autoLevels = null; // the versions Auto shows now
 const history = { undo: [], redo: [] };
 const raycaster = new Raycaster();
 const pointer = new Vector2();
@@ -124,9 +133,9 @@ async function loadPropList() {
 	const kind = settings.kind;
 	propIds = await listProps(kind);
 	childIds = await listChildren(kind);
+	proxyIds = await listProxies();
 	if (kind !== settings.kind) return;
 	fillPropSelect();
-	$('child-select').innerHTML = childIds.map((id) => `<option value="${id}">${id}</option>`).join('');
 	const want = settings.props[kind];
 	const id = propIds.includes(want) ? want : propIds[0];
 	if (id) openProp(kind, id);
@@ -153,6 +162,8 @@ async function openProp(kind, id) {
 		return;
 	}
 	model = m;
+	autoLevels = null;
+	setVersion(settings.version);
 	settings.kind = kind;
 	settings.props[kind] = id;
 	saveSettings();
@@ -171,13 +182,139 @@ async function rebuild(frame = false) {
 	setRunning(false);
 	const d = model.data;
 	const size = d.size ? d.size[0] + (d.size[1] - d.size[0]) * settings.previewSize : undefined;
-	await view.build(model, { size, trunk: treeChoice.trunk, branch: treeChoice.branch });
+	setVersion(settings.version);
+	if (settings.version === 'auto' && model.meta.list) autoLevels = await view.levelsAt(model, store.camera, lodDetail(), autoLevels || undefined);
+	const levels = settings.version === 'auto' ? autoLevels : { whole: model.level, structures: [] };
+	await view.build(model, { levels, compare: settings.compare && settings.version !== 0, size, trunk: treeChoice.trunk, branch: treeChoice.branch });
 	const preview = document.querySelector('.slider[data-key="previewSize"]');
 	if (preview && preview.refresh) preview.refresh();
 	if (frame) frameProp();
-	if (selected >= model.entries.length) selected = -1;
+	if (settings.version === 'auto' || selected >= model.items.length) selected = -1;
 	select(selected);
 	updatePanel();
+	showCounts();
+}
+
+// ---------------------------------------------------------------------------------------------- level of detail
+
+/** The Lod Bias setting, as the game uses it (BuildingLods). */
+const lodDetail = () => getSetting(ENUMS.Settings.LOD_BIAS) / 50;
+
+/** Shows a version that the prop has: settings.version, and the model's level to edit. */
+function setVersion(version) {
+	if (version !== 'auto') version = Math.min(version, model.lods.length);
+	settings.version = version;
+	model.level = version === 'auto' ? 0 : version;
+}
+
+async function showVersion(version) {
+	if (!model) return;
+	selected = -1;
+	setVersion(version);
+	saveSettings();
+	await rebuild();
+}
+
+function updateLodPanel() {
+	const level = model.level;
+	const versions = [[0, 'Full'], ...model.lods.map((lod, i) => [i + 1, `LOD ${i + 1}`]), ['auto', 'Auto']];
+	const bar = $('lod-level');
+	bar.innerHTML = '';
+	for (const [version, label] of versions) {
+		const b = document.createElement('button');
+		b.textContent = label;
+		b.classList.toggle('active', version === settings.version);
+		b.addEventListener('click', () => showVersion(version));
+		bar.appendChild(b);
+	}
+	$('lod-compare').checked = settings.compare;
+	$('lod-size-row').style.display = $('lod-size-info').style.display = level > 0 ? '' : 'none';
+	if (level > 0) {
+		const part = model.lods[level - 1].screen_size;
+		if (document.activeElement !== $('lod-size')) $('lod-size').value = +(part * 100).toFixed(2);
+		const size = view.fullSize || 0;
+		$('lod-size-info').textContent = `With the current Lod Bias setting, from about ${Math.round(distanceForScreenSize(size, part / lodDetail(), store.camera.fov))} m.`;
+	}
+	$('lod-generate').disabled = $('lod-remove').disabled = level === 0;
+	$('lod-add').disabled = model.lods.length >= 4 || !model.entries.length;
+}
+
+/** Shapes and triangles of each version. */
+async function showCounts() {
+	const m = model;
+	if (!m.meta.list) return;
+	const counts = await view.versionCounts(m);
+	view.fullSize = await view.sizeOfFull(m);
+	if (m !== model) return;
+	const text = ({ shapes, triangles }) => `${shapes} shape${shapes === 1 ? '' : 's'}, ${Math.round(triangles).toLocaleString()} triangles`;
+	const shown = settings.version === 'auto' ? [`Now: ${autoText()}`] : [];
+	$('lod-info').innerText = [...shown, ...counts.map((c, i) => `${i ? `LOD ${i}` : 'Full'}: ${text(c)}`)].join('\n');
+	updateLodPanel();
+}
+
+function autoText() {
+	if (autoLevels.whole > 0) return `LOD ${autoLevels.whole} of the whole ${model.kind}`;
+	if (model.kind !== 'building') return 'full';
+	const simple = autoLevels.structures.filter((level) => level > 0).length;
+	return `${simple} of ${autoLevels.structures.length} structures as their LOD`;
+}
+
+async function generatedShapes() {
+	return generateLod(await view.sourceShapes(model), model.kind);
+}
+
+async function addLod() {
+	const m = model;
+	const shapes = await generatedShapes();
+	if (m !== model) return;
+	const last = m.lods[m.lods.length - 1];
+	const before = snapshot();
+	settings.version = m.addLod(last ? last.screen_size / 2 : SCREEN_SIZE[m.kind], shapes);
+	selected = -1;
+	pushUndo(before);
+	await rebuild();
+}
+
+async function regenerateLod() {
+	const m = model, level = m.level;
+	const shapes = await generatedShapes();
+	if (m !== model || level !== m.level || level === 0) return;
+	await structural(() => { m.lods[level - 1].shapes = shapes; return -1; });
+}
+
+function editLodSize(percent) {
+	if (model.level === 0 || !(percent > 0)) return;
+	const before = snapshot();
+	model.lods[model.level - 1].screen_size = Math.round(Math.min(percent, 200) * 100) / 10000;
+	pushUndo(before);
+	updatePanel();
+}
+
+/** Each frame: Auto follows the camera, and so does the distance slider. */
+let choosing = false;
+async function followCamera() {
+	const slider = document.querySelector('.slider[data-key="distanceLog"]');
+	const distance = Math.log10(Math.max(store.camera.position.distanceTo(controls.target), 1));
+	if (Math.abs(distance - settings.distanceLog) > 0.005) {
+		settings.distanceLog = distance;
+		slider.refresh(true);
+	}
+	if (settings.version !== 'auto' || !autoLevels || choosing || !model.meta.list) return;
+	choosing = true;
+	try {
+		const m = model;
+		const levels = await view.levelsAt(m, store.camera, lodDetail(), autoLevels);
+		if (m === model && settings.version === 'auto' && JSON.stringify(levels) !== JSON.stringify(autoLevels)) await rebuild();
+	} finally {
+		choosing = false;
+	}
+}
+
+/** Moves the camera along its line of sight. */
+function setDistance(distance) {
+	const offset = store.camera.position.clone().sub(controls.target);
+	store.camera.position.copy(controls.target).add(offset.setLength(distance));
+	controls.update();
 }
 
 function frameProp() {
@@ -201,9 +338,9 @@ function frameProp() {
 // ---------------------------------------------------------------------------------------------- selection and placement
 
 function select(i) {
-	selected = model && model.entries[i] ? i : -1;
+	selected = model && model.items[i] && settings.version !== 'auto' ? i : -1;
 	if (selected >= 0) {
-		const d = model.entries[selected].doc.data;
+		const d = model.items[selected].data;
 		MATH.obj3dFromConfig(proxy, d);
 		gizmo.attach(proxy);
 	} else {
@@ -224,12 +361,12 @@ function proxyToEntry() {
 function editTransform(key, index, value) {
 	if (selected < 0 || !Number.isFinite(value)) return;
 	const before = snapshot();
-	const d = model.entries[selected].doc.data;
+	const d = model.items[selected].data;
 	const arr = [...d[key]];
 	arr[index] = key === 'rot' ? MathUtils.degToRad(value) : value;
 	model.setTransform(selected, key, arr);
-	MATH.obj3dFromConfig(proxy, model.entries[selected].doc.data);
-	view.relayout(model);
+	MATH.obj3dFromConfig(proxy, model.items[selected].data);
+	view.relayout();
 	view.reset();
 	pushUndo(before);
 	updatePanel();
@@ -239,7 +376,7 @@ async function structural(fn) {
 	const before = snapshot();
 	const r = fn();
 	pushUndo(before);
-	if (typeof r === 'number' && r >= 0) selected = r;
+	if (typeof r === 'number') selected = r;
 	await rebuild();
 }
 
@@ -277,9 +414,11 @@ function updatePanel() {
 	if (!model) return;
 	const meta = model.meta;
 	const hasEntries = !!meta.list;
-	$('components-section').style.display = hasEntries ? '' : 'none';
-	$('transform-section').style.display = hasEntries ? '' : 'none';
-	$('physics-section').style.display = hasEntries ? '' : 'none';
+	const level = model.level, auto = hasEntries && settings.version === 'auto';
+	$('lod-section').style.display = hasEntries ? '' : 'none';
+	$('components-section').style.display = hasEntries && !auto ? '' : 'none';
+	$('transform-section').style.display = hasEntries && !auto ? '' : 'none';
+	$('physics-section').style.display = hasEntries && !auto && level === 0 ? '' : 'none';
 	$('plant-section').style.display = hasEntries ? 'none' : '';
 	$('tree-parts').style.display = model.kind === 'tree' ? '' : 'none';
 	const st = view.stats();
@@ -288,24 +427,26 @@ function updatePanel() {
 		: `${model.data.batch} · ${model.kind === 'tree' ? `${model.data.trunks.length} trunks, ${model.data.branches.length} branches` : model.data.model}`;
 
 	if (hasEntries) {
-		$('components-title').textContent = model.kind === 'building' ? 'Structures' : 'Shapes';
+		updateLodPanel();
+		$('components-title').textContent = level > 0 ? `Shapes of LOD ${level}` : model.kind === 'building' ? 'Structures' : 'Shapes';
+		fillChildSelect();
 		const list = $('component-list');
 		list.innerHTML = '';
-		model.entries.forEach((e, i) => {
-			const d = e.doc.data;
+		const items = model.items;
+		items.forEach(({ name, data: d }, i) => {
 			const b = document.createElement('button');
 			b.innerHTML = '<span></span><span class="muted"></span>';
-			b.firstChild.textContent = d.entry_id;
+			b.firstChild.textContent = name;
 			b.lastChild.textContent = d.pos.map((v) => +v.toFixed(1)).join(', ');
 			b.classList.toggle('active', i === selected);
 			b.addEventListener('click', () => select(i));
 			list.appendChild(b);
 		});
-		if (!model.entries.length) list.innerHTML = `<div class="muted empty">No ${meta.child}s yet: add one below.</div>`;
+		if (!items.length) list.innerHTML = `<div class="muted empty">No ${level > 0 ? 'shape' : meta.child}s yet: add one below.</div>`;
 		$('dup-entry').disabled = selected < 0;
 		$('remove-entry').disabled = selected < 0;
-		$('open-entry').disabled = selected < 0 || model.kind !== 'building';
-		const d = selected >= 0 ? model.entries[selected].doc.data : null;
+		$('open-entry').disabled = selected < 0 || level > 0 || model.kind !== 'building';
+		const d = selected >= 0 ? items[selected].data : null;
 		document.querySelectorAll('.xyz-grid input[data-t]').forEach((inp) => {
 			inp.disabled = !d;
 			if (!d || document.activeElement === inp) return;
@@ -314,7 +455,7 @@ function updatePanel() {
 		});
 		const parts = view.parts.filter((p) => p.entry === selected);
 		const mass = parts.reduce((s, p) => s + (p.physical ? p.mass : 0), 0);
-		$('component-info').textContent = !d ? 'Select a component.' : model.kind === 'structure' && parts[0]
+		$('component-info').textContent = !d ? 'Select a component.' : level > 0 ? `${d.batched}: drawn only` : model.kind === 'structure' && parts[0]
 			? `${d.entry_id}: model ${parts[0].model || '—'} · physical ${parts[0].physical ? `${parts[0].physical.shape}, ${parts[0].mass ? `${Math.round(parts[0].mass)} kg` : 'static'}` : 'none'}`
 			: `${d.entry_id}: ${parts.length} shapes, ${Math.round(mass)} kg dynamic`;
 		$('physics-info').textContent = `${st.dynamic} dynamic shape${st.dynamic === 1 ? '' : 's'}, ${Math.round(st.mass).toLocaleString()} kg in all.`;
@@ -328,6 +469,15 @@ function updatePanel() {
 		}
 	}
 	updateButtons();
+}
+
+/** What can be added to the version shown. */
+function fillChildSelect() {
+	const ids = model.level > 0 ? proxyIds : childIds;
+	const select = $('child-select');
+	if (select.dataset.ids === ids.join()) return;
+	select.dataset.ids = ids.join();
+	select.innerHTML = ids.map((id) => `<option value="${id}">${id}</option>`).join('');
 }
 
 function pendingFiles() {
@@ -355,6 +505,7 @@ async function save() {
 	try {
 		await writeContent({ writes, deletes });
 		model.markSaved();
+		forgetData(writes.map((w) => w.doc.data.id));
 		setStatus(`Saved ${[...writes.map((w) => w.path.split('/').pop()), ...deletes.map((p) => `deleted ${p.split('/').pop()}`)].join(', ')}.`, 'ok');
 	} catch (e) {
 		setStatus(`Save failed:\n${e.message}`, 'error');
@@ -374,21 +525,27 @@ function buildSidebar() {
 		const range = el.querySelector('input');
 		const value = el.querySelector('.value');
 		const show = () => {
-			value.textContent = el.dataset.format === 'impulse' ? formatImpulse(Math.pow(10, settings[key])) : key === 'previewSize' && model && model.data.size
+			value.textContent = el.dataset.format === 'distance' ? `${Math.round(Math.pow(10, settings[key]))} m` : el.dataset.format === 'impulse' ? formatImpulse(Math.pow(10, settings[key])) : key === 'previewSize' && model && model.data.size
 				? `${(model.data.size[0] + (model.data.size[1] - model.data.size[0]) * settings[key]).toFixed(1)} m` : String(settings[key]);
 		};
 		range.value = settings[key];
 		show();
 		range.addEventListener('input', () => { settings[key] = +range.value; show(); saveSettings(); });
+		if (key === 'distanceLog') range.addEventListener('input', () => setDistance(Math.pow(10, settings.distanceLog)));
 		if (key === 'previewSize') range.addEventListener('change', () => model && rebuild());
-		el.refresh = show;
+		el.refresh = (move) => { if (move) range.value = settings[key]; show(); };
 	});
 	document.querySelectorAll('#kind button').forEach((b) => b.addEventListener('click', () => setKind(b.dataset.kind)));
 	$('prop-filter').addEventListener('input', fillPropSelect);
 	$('prop').addEventListener('change', () => openProp(settings.kind, $('prop').value));
-	$('add-entry').addEventListener('click', () => model && structural(() => model.addEntry($('child-select').value)));
-	$('dup-entry').addEventListener('click', () => model && selected >= 0 && structural(() => model.duplicateEntry(selected)));
-	$('remove-entry').addEventListener('click', () => model && selected >= 0 && structural(() => { model.removeEntry(selected); return -1; }));
+	$('add-entry').addEventListener('click', () => model && structural(() => model.addItem($('child-select').value)));
+	$('dup-entry').addEventListener('click', () => model && selected >= 0 && structural(() => model.duplicateItem(selected)));
+	$('remove-entry').addEventListener('click', () => model && selected >= 0 && structural(() => { model.removeItem(selected); return -1; }));
+	$('lod-compare').addEventListener('change', (e) => { settings.compare = e.target.checked; saveSettings(); if (model) rebuild(true); });
+	$('lod-size').addEventListener('change', () => editLodSize(parseFloat($('lod-size').value)));
+	$('lod-add').addEventListener('click', addLod);
+	$('lod-generate').addEventListener('click', regenerateLod);
+	$('lod-remove').addEventListener('click', () => model.level > 0 && structural(() => { model.removeLod(model.level); settings.version = 0; return -1; }));
 	$('open-entry').addEventListener('click', () => {
 		if (!model || selected < 0 || model.kind !== 'building') return;
 		openProp('structure', model.entries[selected].doc.data.entry_id);
@@ -490,7 +647,7 @@ function initScene() {
 	});
 	gizmo.addEventListener('objectChange', () => {
 		proxyToEntry();
-		view.relayout(model);
+		view.relayout();
 	});
 
 	const canvas = renderer.domElement;
@@ -522,7 +679,7 @@ function initScene() {
 		else if (e.key === 'e') setGizmoMode('rotate');
 		else if (e.key === 'r') setGizmoMode('scale');
 		else if (e.key === ' ') { setRunning(!view.running); e.preventDefault(); }
-		else if ((e.key === 'Delete' || e.key === 'Backspace') && model && selected >= 0 && model.meta.list) structural(() => { model.removeEntry(selected); return -1; });
+		else if ((e.key === 'Delete' || e.key === 'Backspace') && model && selected >= 0 && model.meta.list) structural(() => { model.removeItem(selected); return -1; });
 		else if (e.key === 'Escape') select(-1);
 	});
 	window.addEventListener('resize', () => {
@@ -550,6 +707,7 @@ function startLoop() {
 		view.syncVisuals();
 		view.draw(selected);
 		controls.update();
+		if (model) followCamera();
 
 		infoClock += frame.tpf;
 		if (infoClock > 0.5) {

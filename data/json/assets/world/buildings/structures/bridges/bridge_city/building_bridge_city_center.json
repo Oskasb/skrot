@@ -9,6 +9,109 @@
     "structures": [
       "building_bridge_city_center__structures_structure_base_bridge_center",
       "building_bridge_city_center__structures_structure_base_bridge_center_2"
+    ],
+    "lods": [
+      {
+        "screen_size": 0.055,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-148.5, -7, 0],
+            "rot": [0, 0, 0.23],
+            "scale": [76, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [148.5, -7, -0.209],
+            "rot": [-3.14159, -0.00431, -2.91159],
+            "scale": [76, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0.026, 7, 0.215],
+            "rot": [0, 0, 0],
+            "scale": [70.052, 1, 24.431]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [62.7, 5.5, 0.161],
+            "rot": [-3.14159, -0.00431, -3.08759],
+            "scale": [54, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-62.7, 5.5, 0],
+            "rot": [0, 0, 0.054],
+            "scale": [54, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [100, -18.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [28.163, 4, 38.12]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [100, -60, 0],
+            "rot": [0, 0, 0],
+            "scale": [28.163, 4, 38.12]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-100, -18.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-100, -60, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [189.999, -38.5, -0.388],
+            "rot": [0, 0, 0],
+            "scale": [18.138, 20, 32.077]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-190, -38.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [18, 20, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-0.059, 59, -13.569],
+            "rot": [0, 0, 0],
+            "scale": [200.007, 2, 2.861]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [100, 3, 0],
+            "rot": [-3.14159, -0.00431, -3.04159],
+            "scale": [20, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-100, 3, 0],
+            "rot": [0, 0, 0.1],
+            "scale": [20, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 59, 14],
+            "rot": [0, 0, 0],
+            "scale": [200, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [100.06, 20, 14],
+            "rot": [0, 0, 0],
+            "scale": [4.013, 74, 3.017]
+          }
+        ]
+      }
     ]
   }
 }

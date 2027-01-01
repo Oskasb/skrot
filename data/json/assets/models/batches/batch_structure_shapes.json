@@ -1,10 +1,7 @@
 {
   "_meta": {
     "$schema": "urn:skrot:models:ModelBatch",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-14T17:14:58.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-14T17:14:58.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -17,8 +14,27 @@
       "box_window_metal",
       "box_window_wood",
       "box_wood_borders",
-      "convex_wedge"
+      "convex_wedge",
+      "proxy_box_metal",
+      "proxy_box_stone",
+      "proxy_box_wood",
+      "proxy_box_wood_borders",
+      "proxy_windows_metal_1",
+      "proxy_windows_metal_2",
+      "proxy_windows_metal_4",
+      "proxy_windows_metal_8",
+      "proxy_windows_grey_1",
+      "proxy_windows_grey_2",
+      "proxy_windows_grey_4",
+      "proxy_windows_grey_8",
+      "proxy_windows_wood_1",
+      "proxy_windows_wood_2",
+      "proxy_windows_wood_4",
+      "proxy_windows_wood_8",
+      "proxy_windows_metal_12",
+      "proxy_windows_grey_12",
+      "proxy_windows_wood_12"
     ],
-    "material":"material_props_opaque"
+    "material": "material_props_opaque"
   }
 }
