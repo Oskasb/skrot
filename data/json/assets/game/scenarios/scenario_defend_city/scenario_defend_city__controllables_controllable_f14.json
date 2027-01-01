@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T22:49:29.437Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_defend_city__controllables_controllable_f14",
+    "entry_id": "controllable_f14",
+    "pos": [520, 40.8, 1675],
+    "rot": [0, 1.5708, 0],
+    "auto_launch": false
+  }
+}

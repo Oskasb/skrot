@@ -23,13 +23,18 @@ class PlayerCamera {
         let selectedPoint = null;
         let params = null;
         let currentControllable = null;
+        let scriptedView = null; // has the camera instead of the player while it is set
 
         const distanceTraveledTestVec3 = new Vector3();
 
         function updateCamera() {
 
 
-            if (camFunction !== null) {
+            if (scriptedView !== null) {
+                scriptedView(camera, orbitControls.target);
+                camera.up.set(0, 1, 0);
+                camera.lookAt(orbitControls.target);
+            } else if (camFunction !== null) {
                 const target = player.call.getPlayerControllable()
                 if (currentControllable !== target) {
                     camFunction = 'CAM_ORBIT';
@@ -66,6 +71,12 @@ class PlayerCamera {
             getCameraCursor().getPos().copy(orbitControls.target)
             player.call.getObj3d().position.copy(orbitControls.target)
             orbitControls.update();
+        }
+
+        /** view(camera, lookAt), each frame: sets the camera's position and the point it looks at. null: the player's again. */
+        orbitControls.setScriptedView = function(view) {
+            scriptedView = view;
+            orbitControls.enabled = view === null;
         }
 
         function initCamera() {

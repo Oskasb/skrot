@@ -5,6 +5,8 @@ import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {blastForest} from "../../world/woods/ForestPhysics.js";
 import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
+import {blastBuildings} from "../../world/sites/StructureShape.js";
+import {reportHit} from "./WeaponHits.js";
 
 // Finds what a flying missile hits, a step ahead of its nose, and sets off its explosion there (Weapon option hit_fx).
 // The ray starts at the nose, outside the missile's own body, and reaches past this step's travel, so neither a fast
@@ -26,7 +28,10 @@ const splashEvt = { pos: new Vector3(), normal: new Vector3(), velocity: new Vec
 
 /** An explosion: its effects, and its blast { radius, impulse } on the trees around; either can be missing. */
 function explode(pos, hitFx, pressure) {
-    if (pressure) blastForest(pos, pressure);
+    if (pressure) {
+        blastForest(pos, pressure);
+        blastBuildings(pos, pressure);
+    }
     if (!hitFx) return;
     blast.position.copy(pos);
     blast.up.set(BLAST_SPEED, BLAST_SPEED, BLAST_SPEED); // the spread scales with it on each axis: out to all sides
@@ -81,6 +86,7 @@ function missileImpact(missile, noseLength, hitFx, pressure, stepTime) {
     const hit = rayTest(from, to, hitPos, hitNormal);
     if (!hit) return false;
     callBodyActivation(hit.ptr, speed * missile.getMass());
+    reportHit(hit.ptr, speed * missile.getMass(), hitPos);
     const target = getBodyByPointer(hit.ptr);
     if (target) push(target, missile.getMass());
     explode(hitPos, hitFx, pressure);

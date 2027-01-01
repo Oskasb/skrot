@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Narrative Data",
+  "description": "Layer 3 of a story: what the game runs (client/js/game/story). A scenario to start in, the actors it adds, and states with their objective, markers, actions and triggers. Each state plays a beat of the story:Details.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "details": {
+          "description": "The details this makes playable.",
+          "type": "string",
+          "$refSchema": "urn:skrot:story:Details"
+        },
+        "scenario": {
+          "description": "The scenario the story starts in: the player on foot and the vehicles to choose from.",
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Scenario"
+        },
+        "player": {
+          "description": "The cast id of the concept the player plays.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "start": {
+          "description": "The state it starts in.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "characters": {
+          "description": "People who stand in the world from the start.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/character"}
+        },
+        "aircraft": {
+          "description": "Aircraft the game flies. They come with a SPAWN action.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/aircraft"}
+        },
+        "quest": {"$ref": "#/$defs/quest"},
+        "states": {
+          "description": "The steps of the game. One is active at a time.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/state"}
+        },
+        "triggers": {
+          "description": "Triggers of several states: those in \"from\", or every state that is not an ending. A state's own come first.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/trigger"}
+        }
+      },
+      "required": ["id", "label", "details", "scenario", "player", "start", "states"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false,
+  "$defs": {
+    "character": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Actor id: what markers, triggers and the quest name. A cast id of the concept.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {"description": "Name over the texts they speak.", "type": "string"},
+        "character": {"type": "string", "$refSchema": "urn:skrot:characters:Character"},
+        "pos": {
+          "description": "World position; the height is that of the ground.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "heading": {"description": "Degrees it faces: 0 is +Z, 90 is +X.", "type": "number"},
+        "clip": {"description": "Animation clip it plays.", "type": "string"},
+        "talk_distance": {
+          "description": "Metres within which the player can talk to them.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "marker_height": {"description": "Metres from the feet to the marker.", "type": "number"}
+      },
+      "required": ["id", "label", "character", "pos", "heading", "clip", "talk_distance"],
+      "additionalProperties": false
+    },
+    "aircraft": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Actor id. A cast id of the concept.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {"type": "string"},
+        "piece": {"type": "string", "$refSchema": "urn:skrot:game:Piece"},
+        "route": {
+          "type": "object",
+          "properties": {
+            "speed": {"description": "m/s", "type": "number", "exclusiveMinimum": 0},
+            "points": {
+              "description": "World points it flies to one after the other, from the first. It keeps the last course after them.",
+              "type": "array",
+              "minItems": 2,
+              "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+            }
+          },
+          "required": ["speed", "points"],
+          "additionalProperties": false
+        },
+        "inputs": {
+          "description": "Values of the piece's inputs in flight, by id.",
+          "type": "object",
+          "additionalProperties": {"type": "number"}
+        },
+        "armour": {
+          "type": "object",
+          "properties": {
+            "strength": {
+              "description": "Sum of the momentum (kg m/s) of hits it can take. A 20 mm shell brings about 100.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_hit": {
+              "description": "The most one hit counts for, e.g. a rocket.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["strength", "max_hit"],
+          "additionalProperties": false
+        },
+        "bombs": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "description": "[x, z] the middle of the bombs should hit.",
+              "type": "array",
+              "items": {"type": "number"},
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "early": {
+              "description": "Metres before the target the first bomb should hit: half the length of the row of bombs.",
+              "type": "number"
+            },
+            "arm": {
+              "description": "Inputs set for the run, by id, e.g. all bombs in one go.",
+              "type": "object",
+              "additionalProperties": {"type": "number"}
+            },
+            "release": {"description": "The input that drops them.", "type": "string"},
+            "seconds": {
+              "description": "How long it drops them: with all bombs in one go, ten in a second.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["target", "early", "release", "seconds"],
+          "additionalProperties": false
+        },
+        "effects": {
+          "type": "object",
+          "properties": {
+            "damaged": {
+              "description": "While it has less than half its strength, and while it falls.",
+              "type": "array",
+              "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
+            },
+            "crash": {
+              "description": "Where it hits the ground.",
+              "type": "array",
+              "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
+            }
+          },
+          "required": ["damaged", "crash"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "label", "piece", "route", "armour", "effects"],
+      "additionalProperties": false
+    },
+    "quest": {
+      "type": "object",
+      "properties": {
+        "giver": {
+          "description": "Actor id of who gives it.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "title": {"type": "string"},
+        "text": {
+          "description": "What the giver says, a paragraph each.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "objectives": {
+          "description": "The list under the text.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "accept": {"description": "Text of the button.", "type": "string"},
+        "decline": {"description": "Text of the button.", "type": "string"}
+      },
+      "required": ["giver", "title", "text", "objectives", "accept", "decline"],
+      "additionalProperties": false
+    },
+    "marker": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "description": "An actor id, or VEHICLES: every vehicle the player can get into.",
+          "type": "string"
+        },
+        "symbol": {"type": "string", "enum": ["QUEST", "VEHICLE", "TARGET"]},
+        "label": {
+          "description": "Text with it. Without: the name of what it marks.",
+          "type": "string"
+        }
+      },
+      "required": ["target", "symbol"],
+      "additionalProperties": false
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "TALKED to actor; QUEST_ACCEPTED; QUEST_DECLINED; BOARDED a vehicle; ON_FOOT; AIRBORNE: metres above the ground; NEAR: within metres of actor; DESTROYED: actor shot down; BOMBS_DROPPED by actor; CRASHED: the player's aircraft; TIMER: seconds in the state.",
+          "type": "string",
+          "enum": [
+            "TALKED",
+            "QUEST_ACCEPTED",
+            "QUEST_DECLINED",
+            "BOARDED",
+            "ON_FOOT",
+            "AIRBORNE",
+            "NEAR",
+            "DESTROYED",
+            "BOMBS_DROPPED",
+            "CRASHED",
+            "TIMER"
+          ]
+        },
+        "actor": {
+          "description": "TALKED, NEAR, DESTROYED, BOMBS_DROPPED: whom it is about.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "metres": {"description": "NEAR, AIRBORNE.", "type": "number"},
+        "seconds": {"description": "TIMER.", "type": "number"},
+        "from": {
+          "description": "Only in these states (for the triggers of several states).",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}
+        },
+        "goto": {
+          "description": "The state it leads to.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        }
+      },
+      "required": ["type", "goto"],
+      "additionalProperties": false
+    },
+    "shot": {
+      "type": "object",
+      "properties": {
+        "look_at": {"description": "Actor id to look at, or none with \"point\".", "type": "string"},
+        "point": {
+          "description": "World point to look at.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "from": {
+          "description": "World position of the camera.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "offset": {
+          "description": "Instead of \"from\": metres from the actor looked at, along its course [left, up, ahead].",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "drift": {
+          "description": "m/s the camera moves.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "seconds": {"description": "How long. The last shot stays.", "type": "number"}
+      },
+      "required": ["seconds"],
+      "additionalProperties": false
+    },
+    "action": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "SPAWN actor (an aircraft); OPEN_QUEST: the quest dialog; MESSAGE: text by speaker for seconds; CAMERA: takes the camera for its shots, until a state that neither has one nor is an ending.",
+          "type": "string",
+          "enum": ["SPAWN", "OPEN_QUEST", "MESSAGE", "CAMERA"]
+        },
+        "actor": {"description": "SPAWN.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "speaker": {
+          "description": "MESSAGE: actor id, whose name is shown.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "text": {"description": "MESSAGE.", "type": "string"},
+        "seconds": {"description": "MESSAGE.", "type": "number"},
+        "shots": {"description": "CAMERA.", "type": "array", "items": {"$ref": "#/$defs/shot"}}
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "ending": {
+      "type": "object",
+      "properties": {
+        "result": {"type": "string", "enum": ["SUCCESS", "FAIL"]},
+        "title": {"description": "Large on the screen.", "type": "string"},
+        "text": {"description": "What happened.", "type": "string"},
+        "delay": {"description": "Seconds until the screen appears.", "type": "number"}
+      },
+      "required": ["result", "title", "text"],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "id": {"description": "Unique in this story.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "beat": {
+          "description": "The beat of the details it plays.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "objective": {"description": "What the player should do, on the screen.", "type": "string"},
+        "hint": {"description": "A smaller line under it.", "type": "string"},
+        "track": {
+          "description": "Aircraft whose strength and time to its target are shown.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "markers": {
+          "description": "Shown in the world, with the distance, and at the edge of the screen where it is out of view.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/marker"}
+        },
+        "enter": {
+          "description": "Done when the state begins.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/action"}
+        },
+        "triggers": {
+          "description": "What leads on. The first that is true counts.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/trigger"}
+        },
+        "ending": {"$ref": "#/$defs/ending"}
+      },
+      "required": ["id", "beat"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:story:Narrative",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T22:49:29.435Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "narrative_defend_city",
+    "label": "Defend the City",
+    "details": "details_defend_city",
+    "scenario": "scenario_defend_city",
+    "player": "pilot",
+    "start": "meeting",
+    "characters": [
+      {
+        "id": "barbarian",
+        "label": "Barbarian",
+        "character": "character_barbarian",
+        "pos": [472.5, 38.3, 1612.5],
+        "heading": -127,
+        "clip": "IDLE",
+        "talk_distance": 5,
+        "marker_height": 2.6
+      }
+    ],
+    "aircraft": [
+      {
+        "id": "bomber",
+        "label": "B-52",
+        "piece": "controllable_b52",
+        "route": {
+          "speed": 125,
+          "points": [[-24000, 1400, 32000], [7320, 1400, 13460], [30000, 1800, 0]]
+        },
+        "inputs": {"INPUT_POWER": 0.6, "INPUT_GEAR": 0},
+        "armour": {"strength": 12000, "max_hit": 5000},
+        "bombs": {
+          "target": [7320, 13460],
+          "early": 320,
+          "arm": {"INPUT_BOMB_ALL": 1},
+          "release": "INPUT_BOMB",
+          "seconds": 5
+        },
+        "effects": {
+          "damaged": ["particles_explosion_rocket"],
+          "crash": ["particles_explosion_bomb"]
+        }
+      }
+    ],
+    "quest": {
+      "giver": "barbarian",
+      "title": "The Beast in the Sky",
+      "text": [
+        "Pilot! You can fly? Good. I can not, and my axe does not reach that high.",
+        "A beast with eight fires under its wings comes over the sea from the south-west. A B-52. Its belly is full of bombs, and it flies straight for the city.",
+        "Take one of these planes. Bring the beast down before it gets there. Go!"
+      ],
+      "objectives": [
+        "Get into one of the three fighters",
+        "Find the B-52 over the sea in the south-west",
+        "Shoot it down before it reaches the city"
+      ],
+      "accept": "Accept",
+      "decline": "Decline"
+    },
+    "states": [
+      {
+        "id": "meeting",
+        "beat": "meeting",
+        "objective": "Talk to the barbarian",
+        "markers": [{"target": "barbarian", "symbol": "QUEST"}],
+        "triggers": [{"type": "TALKED", "actor": "barbarian", "goto": "quest"}]
+      },
+      {
+        "id": "quest",
+        "beat": "quest",
+        "enter": [{"type": "OPEN_QUEST"}],
+        "triggers": [
+          {"type": "QUEST_ACCEPTED", "goto": "choose_plane"},
+          {"type": "QUEST_DECLINED", "goto": "meeting"}
+        ]
+      },
+      {
+        "id": "choose_plane",
+        "beat": "choose_plane",
+        "objective": "Get into a plane",
+        "hint": "J29: rockets and cannon. J35: fast, cannon. F-14: strongest engines, cannon.",
+        "track": "bomber",
+        "markers": [{"target": "VEHICLES", "symbol": "VEHICLE"}],
+        "enter": [
+          {"type": "SPAWN", "actor": "bomber"},
+          {
+            "type": "MESSAGE",
+            "speaker": "barbarian",
+            "text": "Pick one. Any of them. But pick it fast!",
+            "seconds": 6
+          }
+        ],
+        "triggers": [{"type": "BOARDED", "goto": "take_off"}]
+      },
+      {
+        "id": "take_off",
+        "beat": "take_off",
+        "objective": "Take off",
+        "hint": "Full throttle, straight on, and pull the stick back as you gain speed.",
+        "track": "bomber",
+        "markers": [{"target": "bomber", "symbol": "TARGET"}],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "choose_plane"},
+          {"type": "AIRBORNE", "metres": 25, "goto": "intercept"}
+        ]
+      },
+      {
+        "id": "intercept",
+        "beat": "intercept",
+        "objective": "Shoot down the B-52 before it reaches the city",
+        "hint": "Follow the red marker.",
+        "track": "bomber",
+        "markers": [{"target": "bomber", "symbol": "TARGET"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "barbarian",
+            "text": "You fly! Now follow the red mark to the beast, and bring it down.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "ON_FOOT", "goto": "choose_plane"}]
+      },
+      {
+        "id": "bombing",
+        "beat": "bombing",
+        "objective": "The bombs are falling on the city",
+        "enter": [
+          {
+            "type": "CAMERA",
+            "shots": [
+              {"look_at": "bomber", "offset": [38, -14, 62], "seconds": 6},
+              {
+                "point": [7340, 25, 13440],
+                "from": [6860, 290, 13800],
+                "drift": [2, -1, -1.5],
+                "seconds": 40
+              }
+            ]
+          },
+          {"type": "MESSAGE", "speaker": "barbarian", "text": "No... the city!", "seconds": 6}
+        ],
+        "triggers": [{"type": "TIMER", "seconds": 28, "goto": "city_bombed"}]
+      },
+      {
+        "id": "city_bombed",
+        "beat": "bombing",
+        "ending": {
+          "result": "FAIL",
+          "title": "Mission failed",
+          "text": "The B-52 dropped its bombs on the city."
+        }
+      },
+      {
+        "id": "crashed",
+        "beat": "crash",
+        "ending": {
+          "result": "FAIL",
+          "title": "Mission failed",
+          "text": "Your plane crashed. Nobody is left to stop the B-52.",
+          "delay": 2.5
+        }
+      },
+      {
+        "id": "falling",
+        "beat": "saved",
+        "objective": "The B-52 is going down!",
+        "enter": [
+          {"type": "MESSAGE", "speaker": "barbarian", "text": "HA! The beast falls!", "seconds": 6}
+        ],
+        "triggers": [{"type": "TIMER", "seconds": 9, "goto": "city_saved"}]
+      },
+      {
+        "id": "city_saved",
+        "beat": "saved",
+        "ending": {
+          "result": "SUCCESS",
+          "title": "Mission complete",
+          "text": "The B-52 is down and the city is safe. The barbarian will sing of this."
+        }
+      }
+    ],
+    "triggers": [
+      {
+        "type": "DESTROYED",
+        "actor": "bomber",
+        "from": ["choose_plane", "take_off", "intercept"],
+        "goto": "falling"
+      },
+      {
+        "type": "BOMBS_DROPPED",
+        "actor": "bomber",
+        "from": ["choose_plane", "take_off", "intercept"],
+        "goto": "bombing"
+      },
+      {"type": "CRASHED", "from": ["take_off", "intercept"], "goto": "crashed"}
+    ]
+  }
+}

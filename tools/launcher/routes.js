@@ -12,6 +12,7 @@
 //   GET  /uidesign                 -> redirect to the UI design tool: place and label a piece's controls (tools/uidesign/)
 //   GET  /characters               -> redirect to the character viewer and animation editor (tools/characters/)
 //   GET  /world                    -> redirect to the world editor (tools/world/)
+//   GET  /story                    -> redirect to the story design tool (tools/story/)
 //   GET  /tools/html/<name>.html   -> the client's UI template skrot/html/<name>.html, for client DOM elements on tool pages
 //   GET  /tools/html/ui/<name>.html -> the same for the control widgets in skrot/html/ui/
 //   GET  /api/audit                -> run the whole audit in one go, return the report
@@ -151,6 +152,7 @@ export function handleToolRequest(request, response) {
 	if (pathname === '/uidesign' || pathname === '/uidesign/') return redirect(response, '/tools/uidesign/index.html'), true;
 	if (pathname === '/characters' || pathname === '/characters/') return redirect(response, '/tools/characters/index.html'), true;
 	if (pathname === '/worldmap' || pathname === '/worldmap/') return redirect(response, '/tools/worldmap/index.html'), true;
+	if (pathname === '/story' || pathname === '/story/') return redirect(response, '/tools/story/index.html'), true;
 	if (pathname === '/world' || pathname === '/world/') return redirect(response, '/tools/world/index.html'), true;
 	// Client UI templates: DOM elements load '../html/<name>.html', which from a tools page (tools/<tool>/) is
 	// tools/html/. Served here with the static server's isolation headers: the pages run with

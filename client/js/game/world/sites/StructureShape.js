@@ -4,7 +4,7 @@ import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {initBatchedShape} from "./BatchedShape.js";
 import {bodyForObj3dByParams, bodyTransformToObj3d, getBodyPointer, registerBodyActivationCB} from "../../../application/utils/PhysicsUtils.js";
-import {Box3} from "three";
+import {Box3, Vector3} from "three";
 import {
     activatePhysicsProbe,
     physIndexForPos,
@@ -19,7 +19,15 @@ import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../a
 const MOVED = [0.05, 0.02];     // m, rad from where it was built: less is only its body settling
 const OUT_OF_PLACE = [0.5, 0.1]; // the same: more shows from afar, so a simpler version does not fit (PropLod)
 const FALL_SECONDS = 45;        // at most, for one that does not come to rest
+const BLAST_SPEED = 0.015;      // m/s for each unit of a blast's impulse, where it starts
+const BLAST_VOLUME = 1000;      // m3: bigger shapes get less of it
+const BLAST_WAKES = 0.35;       // of a blast's strength at its middle: less than this does nothing to a building
+const BLAST_LIFT = 0.35;        // of the push that goes up
 const SEA_FLOOR = -30;          // m: where sunken ones stop
+
+const withBody = new Set();     // the shapes that have a body now and can come loose
+const push = new Vector3();
+const pushedAt = new Vector3();
 
 class StructureShape{
     constructor() {
@@ -149,6 +157,7 @@ class StructureShape{
             info.activating = false;
 
             if (bodyParams.mass !== 0) {
+                withBody.add(struct);
                 AmmoAPI.requestBodyDeactivation(info.body);
                 registerBodyActivationCB(getBodyPointer(info.body), notifyDynamicActivation)
                 const pose = info.state.poseOf(info.key);
@@ -159,9 +168,26 @@ class StructureShape{
             }
         }
 
+        /** An explosion (Weapon option blast): wakes the building and throws the shape away from it. */
+        function blast(burst, {radius, impulse}) {
+            info.box.clampPoint(burst, pushedAt);
+            const strength = 1 - pushedAt.distanceTo(burst) / radius;
+            if (strength < BLAST_WAKES) return;
+            notifyDynamicActivation();
+            if (!info.dynamicActive) return;
+            const size = obj3d.scale.x * obj3d.scale.y * obj3d.scale.z;
+            const speed = impulse * BLAST_SPEED * strength * Math.min(1, Math.cbrt(BLAST_VOLUME / size));
+            push.subVectors(obj3d.position, burst).normalize();
+            push.y += BLAST_LIFT;
+            push.multiplyScalar(speed * info.dynamicMass);
+            pushedAt.sub(obj3d.position).multiplyScalar(0.5);
+            AmmoAPI.applyForceAtPointToBody(push, pushedAt, info.body);
+        }
+
         function detachBody() {
 
             if (info.dynamicActive === false) {
+                withBody.delete(struct);
                 info.deactivating = false;
                 if (info.body !== null) {
                     AmmoAPI.excludeBody(info.body);
@@ -266,6 +292,7 @@ class StructureShape{
 
         this.call = {
             close:close,
+            blast:blast,
             activateVisualStructure:activateVisualStructure,
             deactivateVisualStructure:deactivateVisualStructure,
             activatePhysicsSimulation:activatePhysicsSimulation,
@@ -293,6 +320,11 @@ class StructureShape{
 
 
 
+/** An explosion near buildings. Only where their bodies are in the physics: what explodes has probed there. */
+function blastBuildings(burst, blast) {
+    for (const struct of withBody) struct.call.blast(burst, blast);
+}
+
 /** A shape of a structure; key: its own in the building's state. */
 function createStructureShape(fileName, trxObj, parent, state, key) {
     const struct = poolFetch('StructureShape')
@@ -302,5 +334,6 @@ function createStructureShape(fileName, trxObj, parent, state, key) {
 
 export {
     StructureShape,
+    blastBuildings,
     createStructureShape
 }

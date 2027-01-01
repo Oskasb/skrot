@@ -40,6 +40,10 @@ function addCameraCallback(callback) {
     addOnce(cameraCallbacks, callback);
 }
 
+function removeCameraCallback(callback) {
+    MATH.splice(cameraCallbacks, callback);
+}
+
 function addPostrenderCallback(callback) {
     addOnce(postrenderCallbacks, callback);
 }
@@ -81,6 +85,7 @@ export {
     registerPrerenderCallback,
     unregisterPrerenderCallback,
     addCameraCallback,
+    removeCameraCallback,
     addPostrenderCallback,
     unregisterPostrenderCallback,
     addOnClearCallback,

@@ -59,6 +59,14 @@ const loadTotals = {
 };
 let startScope = null;
 
+// The address may name a story to start with, as the Story tool does: app.html#story=<story:Narrative id>. Once per page.
+let linkedStory = new URLSearchParams(window.location.hash.slice(1)).get('story');
+
+function startLinkedStory() {
+    if (linkedStory) gameWorld.call.startStory(linkedStory);
+    linkedStory = null;
+}
+
 let gameWorld = new GameWorld();
 let player = new GamePlayer();
 let orbitControls;
@@ -103,6 +111,7 @@ function spawnHost(host) {
         hostReady = true;
         enterState('Ready');
         spawnEscorts(boat);
+        startLinkedStory();
     }, host.pos, host.rot || HOST_DEFAULT.rot);
 }
 

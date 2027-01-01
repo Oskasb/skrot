@@ -5,6 +5,8 @@ import {restoreForest} from "./woods/ForestPhysics.js";
 import {closeLandingSetup} from "../../application/ui/dom/DomLandingSetup.js";
 import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
 import {updateCurrentArea} from "./areas/AreaSystem.js";
+import {loadDoc} from "../../application/load/ConfigDocs.js";
+import {StoryRunner} from "../story/StoryRunner.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {addPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
 
@@ -14,6 +16,8 @@ class GameWorld {
     constructor() {
 
         let activeScenario = null;
+        let activeStory = null;
+        let storyAsked = 0; // counts up with every start and end of one
 
         // The piece loads in a scope of its own, in the scope this is called in; callback runs in the caller's again.
         // onFailed: the piece will not come, a file it needs failed to load.
@@ -38,9 +42,29 @@ class GameWorld {
             updateCurrentArea(getFrame().tpf);
         }
 
+        function closeStory() {
+            storyAsked++;
+            if (activeStory !== null) activeStory.close();
+            activeStory = null;
+        }
+
+        /** Starts a story:Narrative from its beginning, in its scenario. It ends with the next scenario, or closeStory. */
+        function startStory(id) {
+            closeStory();
+            const asked = storyAsked;
+            let started = false; // the doc callback runs again on every reload
+            loadDoc(id, function(narrative) {
+                if (started || asked !== storyAsked) return;
+                started = true;
+                loadScenario(narrative.scenario);
+                activeStory = new StoryRunner(id, narrative);
+            });
+        }
+
         /** chosen: controllables instead of the scenario's own (GameScenario). */
         function loadScenario(fileName, chosen = null) {
             closeLandingSetup();
+            closeStory();
             if (activeScenario !== null) {
                 activeScenario.call.close();
             }
@@ -53,6 +77,7 @@ class GameWorld {
         /** No scenario: its pieces, UI and timers are gone. The world's terrain stays loaded. */
         function closeScenario() {
             closeLandingSetup();
+            closeStory();
             if (activeScenario !== null) activeScenario.call.close();
             activeScenario = null;
             clearScenarios();
@@ -61,6 +86,9 @@ class GameWorld {
         this.call = {
             closeScenario:closeScenario,
             loadScenario:loadScenario,
+            startStory:startStory,
+            closeStory:closeStory,
+            getStory:() => activeStory,
             loadGamePiece:loadGamePiece,
             update:update
         }

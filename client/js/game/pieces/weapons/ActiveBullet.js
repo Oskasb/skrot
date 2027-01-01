@@ -10,6 +10,7 @@ import {ENUMS} from "../../../application/ENUMS.js";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
 import {stepShell} from "./Ballistics.js";
 import {explode} from "./MissileImpact.js";
+import {reportHit} from "./WeaponHits.js";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 const tempVec = new Vector3();
@@ -92,6 +93,7 @@ class ActiveBullet {
                     activateWorldEffects(obj3d, info.hit_fx)
                     explode(obj3d.position, info.blast_fx, info.blast);
                     callBodyActivation(rayHit.ptr, vel.length() * info.mass)
+                    reportHit(rayHit.ptr, vel.length() * info.mass, obj3d.position);
                     const body = getBodyByPointer(rayHit.ptr);
                     if (body !== null) {
                         applyActiveBulletForce(bullet, obj3d.position, vel, body)

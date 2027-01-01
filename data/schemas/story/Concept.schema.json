@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Story Concept",
+  "description": "Layer 1 of a story: what it is about, in plain words. No game values. story:Details works it out, story:Narrative makes it playable. Edited in the Story tool (tools/story).",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"description": "The title of the story.", "type": "string"},
+        "logline": {"description": "The story in one sentence.", "type": "string"},
+        "premise": {"description": "What has happened when it starts.", "type": "string"},
+        "goal": {"description": "What the player has to do.", "type": "string"},
+        "stakes": {"description": "What is lost if they do not.", "type": "string"},
+        "tone": {"description": "How it should feel.", "type": "string"},
+        "cast": {
+          "description": "Everyone in it, the player too.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Named by the other two layers.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "name": {"description": "Name in the story.", "type": "string"},
+              "role": {"description": "The part they have, e.g. Quest Giver.", "type": "string"},
+              "description": {"description": "Who or what they are.", "type": "string"}
+            },
+            "required": ["id", "name", "role", "description"],
+            "additionalProperties": false
+          }
+        },
+        "outcomes": {
+          "description": "The ways it can end.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Named by the beat that leads to it.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "result": {"type": "string", "enum": ["SUCCESS", "FAIL"]},
+              "title": {"description": "Name of the ending.", "type": "string"},
+              "description": {
+                "description": "How it comes to that, and what it means.",
+                "type": "string"
+              }
+            },
+            "required": ["id", "result", "title", "description"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "label", "logline", "premise", "goal", "stakes", "cast", "outcomes"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

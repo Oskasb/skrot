@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:story:Concept",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T22:49:29.432Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "concept_defend_city",
+    "label": "Defend the City",
+    "logline": "A lone pilot has five minutes to stop a B-52 before it flattens the city.",
+    "premise": "A B-52 has crossed the sea from the south-west with its bomb bay full, on a straight course for the city. No squadron is ready. There is one pilot at Airport Alpha, and a barbarian who saw it coming.",
+    "goal": "Get a fighter into the air, find the B-52 and shoot it down before it reaches the city.",
+    "stakes": "The city and everyone in it. If the bombs fall, the player has to watch.",
+    "tone": "Urgent and a little absurd: an old-world warrior handing out a modern air defence mission, and meaning every word.",
+    "cast": [
+      {
+        "id": "pilot",
+        "name": "The Pilot",
+        "role": "Player",
+        "description": "The only pilot at the airport this morning."
+      },
+      {
+        "id": "barbarian",
+        "name": "Barbarian",
+        "role": "Quest Giver",
+        "description": "Guards the city in their own way, but their axe does not reach that high."
+      },
+      {
+        "id": "bomber",
+        "name": "B-52",
+        "role": "Enemy",
+        "description": "A heavy bomber with 108 bombs. It does not turn, shoot or negotiate."
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "city_saved",
+        "result": "SUCCESS",
+        "title": "The city is saved",
+        "description": "The B-52 is shot down before it has dropped its bombs."
+      },
+      {
+        "id": "city_bombed",
+        "result": "FAIL",
+        "title": "The city is bombed",
+        "description": "The B-52 gets through. The player sees what it does to the city."
+      },
+      {
+        "id": "pilot_crashed",
+        "result": "FAIL",
+        "title": "The pilot crashes",
+        "description": "The player flies into the ground, the sea or something else. Nobody is left to stop the bomber."
+      }
+    ]
+  }
+}

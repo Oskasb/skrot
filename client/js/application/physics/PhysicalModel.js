@@ -53,6 +53,8 @@ const splashEvt ={
     hitDot:0
 }
 
+const ABOVE_WAVES = 50; // m up, and more than that from any wave: no need to ask how high they are there
+
 class PhysicalModel {
     constructor(obj3d, fileName, assetStatus) {
 
@@ -85,6 +87,8 @@ class PhysicalModel {
                 tempVec.add(obj3d.position);
 
                 tempVec2.set(0, 0, 0);
+
+                if (tempVec.y - size > ABOVE_WAVES) continue;
 
                 // The ocean surface here, from the same waves the ocean shader draws.
                 let waterHeight = oceanSurfaceHeight(tempVec.x, tempVec.z)

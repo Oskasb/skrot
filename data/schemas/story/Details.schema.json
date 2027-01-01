@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Story Details",
+  "description": "Layer 2 of a story: its concept worked out into beats, places and how everyone appears. Still in words: what the player is told and sees, and what moves the story on. story:Narrative has the values.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "concept": {
+          "description": "The concept this works out.",
+          "type": "string",
+          "$refSchema": "urn:skrot:story:Concept"
+        },
+        "cast": {
+          "description": "How the cast of the concept appears.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "A cast id of the concept.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "appearance": {"description": "How they are shown in the game.", "type": "string"},
+              "voice": {"description": "How they speak, or sound.", "type": "string"}
+            },
+            "required": ["id", "appearance"],
+            "additionalProperties": false
+          }
+        },
+        "places": {
+          "description": "Where it takes place.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Name in this document.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "label": {"type": "string"},
+              "description": {"description": "What happens here.", "type": "string"}
+            },
+            "required": ["id", "label", "description"],
+            "additionalProperties": false
+          }
+        },
+        "beats": {
+          "description": "The steps of the story. It starts with the first.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Named by the states of the narrative that play it.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "title": {"type": "string"},
+              "place": {
+                "description": "A place id of this document.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "summary": {"description": "What happens.", "type": "string"},
+              "player_goal": {
+                "description": "What the player is trying to do now.",
+                "type": "string"
+              },
+              "feedback": {
+                "description": "What the game tells and shows: texts, markers, camera.",
+                "type": "string"
+              },
+              "next": {
+                "description": "What leads on from here. None: the story ends.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "when": {"description": "What has to happen.", "type": "string"},
+                    "beat": {
+                      "description": "The beat it leads to.",
+                      "type": "string",
+                      "pattern": "^[a-z0-9_]+$"
+                    }
+                  },
+                  "required": ["when", "beat"],
+                  "additionalProperties": false
+                }
+              },
+              "outcome": {
+                "description": "An outcome id of the concept, for a beat that ends the story.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            },
+            "required": ["id", "title", "summary", "feedback", "next"],
+            "additionalProperties": false
+          }
+        },
+        "balance": {
+          "description": "What the numbers of the narrative are meant to achieve.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subject": {"type": "string"},
+              "intent": {
+                "description": "How hard, long or far it should be, and why.",
+                "type": "string"
+              }
+            },
+            "required": ["subject", "intent"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["id", "label", "concept", "cast", "places", "beats"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

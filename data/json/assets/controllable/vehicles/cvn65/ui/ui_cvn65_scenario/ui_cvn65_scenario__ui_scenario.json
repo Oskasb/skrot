@@ -85,6 +85,13 @@
       },
       {
         "sample": "PRESS",
+        "select": "narrative_defend_city",
+        "label": "DEFEND CITY",
+        "call": "START_STORY",
+        "init": false
+      },
+      {
+        "sample": "PRESS",
         "select": "scenario_fill",
         "label": "MAX",
         "call": "APPLY_SCENARIO",

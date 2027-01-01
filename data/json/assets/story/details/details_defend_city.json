@@ -1,0 +1,149 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:story:Details",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T22:49:29.433Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "details_defend_city",
+    "label": "Defend the City",
+    "concept": "concept_defend_city",
+    "cast": [
+      {
+        "id": "pilot",
+        "appearance": "The player on foot, then in the cockpit of the fighter they choose."
+      },
+      {
+        "id": "barbarian",
+        "appearance": "Stands at the head of the runway beside the fighters with a golden exclamation mark overhead.",
+        "voice": "Short, loud sentences. Calls the bomber a beast."
+      },
+      {
+        "id": "bomber",
+        "appearance": "Far out over the sea in the south-west, high and straight. Burns when it is hit hard, and falls when it is beaten."
+      }
+    ],
+    "places": [
+      {
+        "id": "airport",
+        "label": "Airport Alpha",
+        "description": "The fighters stand side by side at the western end of the long runway, ready to go."
+      },
+      {
+        "id": "sea",
+        "label": "The sea in the south-west",
+        "description": "The B-52 comes in over it. Here it can be shot down without harm to anyone."
+      },
+      {
+        "id": "city",
+        "label": "The city",
+        "description": "What the B-52 is after, with the towers of Downtown in the middle."
+      }
+    ],
+    "beats": [
+      {
+        "id": "meeting",
+        "title": "A call for help",
+        "place": "airport",
+        "summary": "The pilot stands near the barbarian, who has something to say.",
+        "player_goal": "Talk to the barbarian.",
+        "feedback": "A golden exclamation mark over the barbarian, and the distance to them. Close by, the mark becomes a button to talk.",
+        "next": [{"when": "The player talks to the barbarian", "beat": "quest"}]
+      },
+      {
+        "id": "quest",
+        "title": "The quest",
+        "place": "airport",
+        "summary": "The barbarian explains the danger and asks the pilot to stop the B-52.",
+        "player_goal": "Decide.",
+        "feedback": "A quest panel with the story, the objectives, and the choice to accept or decline.",
+        "next": [
+          {"when": "Accepted", "beat": "choose_plane"},
+          {"when": "Declined: the offer stands", "beat": "meeting"}
+        ]
+      },
+      {
+        "id": "choose_plane",
+        "title": "Pick a plane",
+        "place": "airport",
+        "summary": "The B-52 is on its way. The pilot chooses one of three fighters.",
+        "player_goal": "Get into a plane.",
+        "feedback": "A marker with the name of each fighter. The time until the B-52 is over the city starts to run.",
+        "next": [
+          {"when": "The player gets into a plane", "beat": "take_off"},
+          {"when": "A last missile still hits the B-52", "beat": "saved"},
+          {"when": "The bombs fall", "beat": "bombing"}
+        ]
+      },
+      {
+        "id": "take_off",
+        "title": "Take off",
+        "place": "airport",
+        "summary": "Down the runway and up.",
+        "player_goal": "Get into the air.",
+        "feedback": "A marker points to the B-52, with its distance.",
+        "next": [
+          {"when": "In the air", "beat": "intercept"},
+          {"when": "A last missile still hits the B-52", "beat": "saved"},
+          {"when": "The player gets out again", "beat": "choose_plane"},
+          {"when": "The plane crashes", "beat": "crash"},
+          {"when": "The bombs fall", "beat": "bombing"}
+        ]
+      },
+      {
+        "id": "intercept",
+        "title": "Stop the B-52",
+        "place": "sea",
+        "summary": "The pilot flies to the B-52 and attacks it.",
+        "player_goal": "Shoot it down before it is over the city.",
+        "feedback": "The marker leads to the B-52. Its strength and the time left are on the screen. It smokes when it is half beaten.",
+        "next": [
+          {"when": "The B-52 is shot down", "beat": "saved"},
+          {"when": "The player lands and gets out", "beat": "choose_plane"},
+          {"when": "The plane crashes", "beat": "crash"},
+          {"when": "The bombs fall", "beat": "bombing"}
+        ]
+      },
+      {
+        "id": "bombing",
+        "title": "The bombs fall",
+        "place": "city",
+        "summary": "The B-52 has reached the city. Its bombs fall in a long row across Downtown.",
+        "feedback": "The camera leaves the player: first the B-52 as it drops its bombs, then the city as they hit. After that the fail screen.",
+        "next": [],
+        "outcome": "city_bombed"
+      },
+      {
+        "id": "crash",
+        "title": "Crashed",
+        "summary": "The plane is lost, and with it the only defence.",
+        "feedback": "An explosion, then the fail screen.",
+        "next": [],
+        "outcome": "pilot_crashed"
+      },
+      {
+        "id": "saved",
+        "title": "The beast falls",
+        "place": "sea",
+        "summary": "The B-52 goes down burning.",
+        "feedback": "A cheer from the barbarian. Then the success screen, from which the player can fly on.",
+        "next": [],
+        "outcome": "city_saved"
+      }
+    ],
+    "balance": [
+      {
+        "subject": "Time",
+        "intent": "About five minutes from accepting to the first bomb. A calm take-off and a direct course leave about two minutes for the attack."
+      },
+      {
+        "subject": "Strength of the B-52",
+        "intent": "Two or three rockets, or a good second of cannon fire on target. Hitting it is the hard part."
+      },
+      {
+        "subject": "The planes",
+        "intent": "Each can do it: the J29 is slow and has rockets, the J35 is fast with only a cannon, the F-14 has the strongest engines and a cannon. Its missiles do not seek the target: they have to be aimed, and they sink on the way."
+      }
+    ]
+  }
+}

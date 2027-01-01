@@ -1,0 +1,305 @@
+/* A story as the player sees it (client/js/application/ui/dom/DomStory.js): over the controls, below the settings menu. */
+
+.story {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    pointer-events: none;
+    color: #f6efe0;
+    font: 15px/1.4 system-ui, sans-serif;
+    text-align: left;
+}
+
+.story [hidden] {
+    display: none;
+}
+
+.story button {
+    font: inherit;
+}
+
+.story_markers {
+    position: absolute;
+    inset: 0;
+}
+
+/* The objective: at the left, between the camera and the weapon buttons. */
+.story_tracker {
+    position: absolute;
+    top: 27%;
+    left: 14px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(270px, 32vw);
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 210, 120, 0.45);
+    border-radius: 6px;
+    background-color: rgba(24, 18, 8, 0.72);
+}
+
+.story_objective {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffd978;
+}
+
+.story_hint {
+    font-size: 13px;
+    color: #e4dac4;
+}
+
+.story_tracked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    margin-top: 5px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.story_tracked_name {
+    font-weight: 700;
+}
+
+.story_strength {
+    width: 90px;
+    height: 8px;
+    border: 1px solid rgba(255, 150, 130, 0.8);
+    border-radius: 2px;
+}
+
+.story_strength_left {
+    display: block;
+    height: 100%;
+    background-color: #e5533d;
+}
+
+.story_time_short {
+    color: #ff9a84;
+    font-weight: 700;
+}
+
+/* What someone says */
+.story_message {
+    position: absolute;
+    bottom: 9%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(560px, 76vw);
+    padding: 8px 16px;
+    border-radius: 6px;
+    background-color: rgba(10, 10, 12, 0.72);
+    font-size: 17px;
+    text-align: center;
+}
+
+.story_speaker {
+    margin-right: 8px;
+    color: #ffd978;
+    font-weight: 700;
+}
+
+.story_speaker::after {
+    content: ':';
+}
+
+/* Markers */
+.story_marker {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #ffffff;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-shadow: 0 0 4px #000000, 0 1px 2px #000000;
+    transform: translate(-50%, -100%);
+}
+
+.story_marker_outside {
+    transform: translate(-50%, -50%);
+}
+
+.story_symbol {
+    font-size: 22px;
+}
+
+.story_marker_quest .story_symbol {
+    color: #ffd21f;
+    font: 900 52px/0.95 Georgia, serif;
+    -webkit-text-stroke: 1px #5b3a00;
+}
+
+.story_marker_vehicle .story_symbol {
+    color: #8fe08a;
+}
+
+.story_marker_target .story_symbol {
+    color: #ff5a40;
+}
+
+.story_label {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.story_distance {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.story_arrow {
+    display: none;
+    font-size: 22px;
+    color: #ffffff;
+}
+
+.story_marker_outside .story_arrow {
+    display: block;
+}
+
+.story_marker_outside .story_symbol {
+    display: none;
+}
+
+.story_marker_target .story_arrow {
+    color: #ff5a40;
+}
+
+.story_marker_quest .story_arrow {
+    color: #ffd21f;
+}
+
+.story_marker_ready {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.story_marker_ready .story_label {
+    padding: 7px 14px;
+    border: 1px solid #ffd978;
+    border-radius: 5px;
+    background-color: rgba(60, 40, 6, 0.9);
+    color: #ffe9b0;
+    text-shadow: none;
+}
+
+.story_marker_ready .story_distance {
+    display: none;
+}
+
+/* The quest and the ending */
+.story_panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    width: min(520px, 94vw);
+    max-height: 94vh;
+    overflow-y: auto;
+    padding: 18px 24px;
+    pointer-events: auto;
+    touch-action: pan-y;
+    border: 2px solid #a9803a;
+    border-radius: 8px;
+    background-color: rgba(32, 23, 11, 0.94);
+}
+
+.story_quest_giver {
+    color: #d8c69c;
+    font-size: 13px;
+}
+
+.story_title {
+    margin: 0 0 8px;
+    color: #ffd978;
+    font: 700 25px/1.2 Georgia, serif;
+}
+
+.story_subtitle {
+    margin: 12px 0 4px;
+    color: #ffd978;
+    font: 700 17px/1.2 Georgia, serif;
+}
+
+.story_text {
+    margin: 0 0 8px;
+}
+
+.story_list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.story_buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.story_button {
+    min-height: 42px;
+    padding: 8px 20px;
+    border: 1px solid #a9803a;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.story_button_main {
+    border-color: #ffd978;
+    background-color: #ffd978;
+    color: #241803;
+    font-weight: 700;
+}
+
+.story_button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.story_ending {
+    top: 7%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+.story_ending .story_title {
+    font-size: 38px;
+}
+
+.story_ending .story_buttons {
+    justify-content: center;
+}
+
+.story_fail {
+    border-color: #b8452f;
+    background-color: rgba(40, 10, 6, 0.9);
+}
+
+.story_fail .story_title {
+    color: #ff9e82;
+}
+
+/* A phone held sideways. */
+@media (max-height: 430px) {
+    .story_panel {
+        padding: 10px 18px;
+    }
+
+    .story_text {
+        margin-bottom: 5px;
+    }
+
+    .story_hint {
+        display: none;
+    }
+}

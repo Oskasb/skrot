@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Skrot Story Design</title>
+	<link rel="stylesheet" href="../windtunnel/windtunnel.css">
+	<link rel="stylesheet" href="./story.css">
+	<script type="module" src="./story.js"></script>
+</head>
+<body>
+<aside id="sidebar">
+	<header>
+		<h1>Story Design</h1>
+		<div id="load-state" class="muted">Loading the content index…</div>
+	</header>
+
+	<section>
+		<h2>Story</h2>
+		<label class="row"><span>Story</span><select id="story"></select></label>
+		<div class="segmented">
+			<button id="save" title="Write the changed documents of the story (validated against their schemas).">Save</button>
+			<button id="revert" title="Drop the unsaved changes.">Revert</button>
+		</div>
+		<div id="save-state" class="muted small" role="status"></div>
+		<a id="play" class="play" target="_blank" rel="noopener" title="Opens the game and starts the story as it is saved.">Play in the game</a>
+	</section>
+
+	<section>
+		<h2>Check</h2>
+		<div id="problems"></div>
+	</section>
+
+	<section>
+		<h2>New story</h2>
+		<p class="muted small">Starts as a copy of this one, with three documents of its own.</p>
+		<form id="new-story">
+			<label class="row"><span>Name</span><input id="new-id" type="text" pattern="[a-z0-9_]+" placeholder="find_the_ship" required title="Small letters, digits and _"></label>
+			<button type="submit">Create</button>
+		</form>
+	</section>
+</aside>
+
+<main id="main">
+	<nav id="tabs" role="tablist" aria-label="Layers of the story"></nav>
+	<p id="about" class="muted"></p>
+	<div id="content" role="tabpanel"></div>
+</main>
+</body>
+</html>

@@ -21,11 +21,16 @@ function applyLandingSetup(select) {
     openLandingSetup(select, (scenario, controllable) => getGameWorld().call.loadScenario(scenario, [controllable]));
 }
 
+function applyStory(select) {
+    getGameWorld().call.startStory(select);
+}
+
 const selectCalls = {}
 selectCalls['APPLY_CAMERA_SELECTION'] = applyCameraSelection
 selectCalls['APPLY_ENV_SELECTION'] = applyEnvironmentSelection
 selectCalls['APPLY_SCENARIO'] = applyScenarioSelection
 selectCalls['OPEN_LANDING_SETUP'] = applyLandingSetup
+selectCalls['START_STORY'] = applyStory
 
 // What is chosen already when a row of buttons appears, for calls that keep their choice in a setting; null for none.
 const savedSelections = {
