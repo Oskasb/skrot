@@ -13,44 +13,49 @@
     "heights": [5, 35, 65],
     "trees": [
       {
-        "trunk": "leafy_crown_1",
+        "tree": "lod_tree_large",
+        "trunk": "leafy_trunk_1",
         "branch": "leafy_branch_2",
-        "middle": 0.773,
-        "radius": 1.085,
-        "metalness": 0.027,
-        "roughness": 0.721
+        "middle": 0.894,
+        "radius": 0.978,
+        "metalness": 0.038,
+        "roughness": 0.709
       },
       {
+        "tree": "lod_tree_large_2",
         "trunk": "leafy_branch_2",
         "branch": "leafy_crown_1",
         "middle": 0.795,
-        "radius": 0.916,
-        "metalness": 0.028,
-        "roughness": 0.722
+        "radius": 0.931,
+        "metalness": 0.043,
+        "roughness": 0.699
       },
       {
+        "tree": "lod_tree_medium",
         "trunk": "leafy_branch_1",
         "branch": "leafy_branch_1",
-        "middle": 0.762,
-        "radius": 0.925,
-        "metalness": 0.018,
-        "roughness": 0.757
+        "middle": 0.813,
+        "radius": 0.91,
+        "metalness": 0.038,
+        "roughness": 0.711
       },
       {
+        "tree": "lod_tree_small",
         "trunk": "leafy_trunk_1",
         "branch": "leafy_branch_1",
         "middle": 0.773,
         "radius": 0.914,
-        "metalness": 0.01,
-        "roughness": 0.767
+        "metalness": 0.028,
+        "roughness": 0.729
       },
       {
+        "tree": "lod_tree_tiny",
         "trunk": "leafy_stump_1",
         "branch": "leafy_crown_1",
         "middle": 0.806,
         "radius": 1.081,
-        "metalness": 0.012,
-        "roughness": 0.745
+        "metalness": 0.015,
+        "roughness": 0.741
       }
     ]
   }

@@ -3,22 +3,24 @@ import {loadBatchGeometry} from "../../../3d/three/assets/BatchGeometries.js";
 import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {addLodPropInTurns, removeLodProp} from "../lod/PropLodView.js";
 import {lodLevelFor} from "../lod/PropLod.js";
-import {forestDoc, resolveTree} from "./ForestLayout.js";
-import {treePlanes} from "./TreePlanes.js";
+import {forestDoc, resolveTree, treeBranches} from "./ForestLayout.js";
+import {placeSmallBranch} from "./SmallBranches.js";
+import {treeLook, treePlanes} from "./TreePlanes.js";
 
 const tempObj = new Object3D();
 const ahead = tempObj.position.clone();
 
-const HIDDEN = -1; // as the drawn version; else a level of PropLod: 0 its components, 1 a plane with its picture
+const HIDDEN = -1; // as the drawn version; else a level of PropLod: 0 the tree itself, 1 a plane with its picture
 
-// Draws one tree of the forest (ForestLayout) while it is near enough: an instance of each of its components, or a
-// plane when it is small on screen. A tree that fell or broke is always drawn with its components.
+// Draws one tree of the forest (ForestLayout) while it is near enough: an instance of each of its components and
+// small branches, or a plane when it is small on screen. A tree that fell or broke is never a plane.
 class ForestTreeLodable {
     constructor() {
         const view = this;
-        const batchInstances = [];
+        const batchInstances = [];  // of its components, then of its small branches
         let tree = null;
         let drawn = HIDDEN;
+        let branches = [];      // its small branches, while they are drawn
         let batch = null;       // the geometry batch of the tree
         let batchName = null;
         let planes = null;      // the TreePlanes of the tree ...
@@ -49,24 +51,30 @@ class ForestTreeLodable {
             let level = 0;
             if (lods && !tree.parts.some((part) => part.broken)) {
                 planes = treePlanes(lods[0].planes);
-                const extent = planes.call.extentOf(tree.parts[0].geometry, tree.parts[1].geometry, tree.size);
+                const extent = planes.call.extentOf(look(), tree.size);
                 if (extent > 0) level = lodLevelFor(lods, eye.sizeAt(tree.position, extent), Math.max(drawn, 0));
             }
             if (level !== drawn) setDrawn(level);
         }
 
+        function look() {
+            return treeLook(tree.file, tree.parts[0].geometry, tree.parts[1].geometry);
+        }
+
         function setDrawn(version) {
-            if (version === 0 && !isBatchReady()) return; // what is drawn stays until then
+            if (version === 0 && !(isBatchReady() && treeBranches(tree))) return; // what is drawn stays until then
             if (plane !== null) planes.call.remove(plane);
             plane = null;
             while (batchInstances.length) batch.call.deactivateBatchInstance(batchInstances.pop());
             drawn = version;
             if (version === 0) {
+                branches = treeBranches(tree);
                 for (const part of tree.parts) batchInstances.push(batch.call.activateBatchInstance(part.geometry));
+                for (const branch of branches) batchInstances.push(batch.call.activateBatchInstance(branch.model));
                 updateParts();
             } else if (version > 0) {
                 ahead.set(0, 0, 1).applyQuaternion(tree.quaternion);
-                plane = planes.call.add(tree.parts[0].geometry, tree.parts[1].geometry, tree.position, Math.atan2(ahead.x, ahead.z), tree.size);
+                plane = planes.call.add(look(), tree.position, Math.atan2(ahead.x, ahead.z), tree.size);
             }
         }
 
@@ -79,13 +87,18 @@ class ForestTreeLodable {
             return batch !== null;
         }
 
-        /** Draws the components where they are now. */
+        /** Draws the components where they are now, and the small branches on them. */
         function updateParts() {
+            const parts = tree.parts;
             for (let i = 0; i < batchInstances.length; i++) {
-                const part = tree.parts[i];
-                tempObj.position.copy(part.position);
-                tempObj.quaternion.copy(part.quaternion);
-                tempObj.scale.setScalar(tree.size);
+                if (i < parts.length) {
+                    tempObj.position.copy(parts[i].position);
+                    tempObj.quaternion.copy(parts[i].quaternion);
+                    tempObj.scale.setScalar(tree.size);
+                } else {
+                    const branch = branches[i - parts.length];
+                    placeSmallBranch(tempObj, branch, parts[branch.part], tree.size);
+                }
                 batchInstances[i].call.transformObj(tempObj);
             }
         }

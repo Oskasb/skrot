@@ -1,5 +1,6 @@
-// Makes the pictures of distant trees (client/js/game/world/woods/TreePlanes.js): every trunk and branch combination of
-// the trees of a batch, seen from each direction and height. They are drawn with the trees' own models and textures.
+// Makes the pictures of distant trees (client/js/game/world/woods/TreePlanes.js): every tree document
+// of a batch with each trunk and branch it can have, seen from each direction and height. They are drawn with the trees'
+// own models and textures.
 
 import { Color, Mesh, OrthographicCamera, RenderTarget, Scene, Vector3 } from 'three';
 import { NodeMaterial } from 'three/webgpu';
@@ -7,6 +8,7 @@ import { Discard, Fn, normalView, texture, uv, vec4 } from 'three/tsl';
 import { loadAssetMaterial, loadModelGeometry } from '../../client/js/application/utils/AssetUtils.js';
 import { fetchDoc, writeContent } from '../shared/contentClient.js';
 import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
+import { placeSmallBranch, smallBranches } from '../../client/js/game/world/woods/SmallBranches.js';
 import { listProps } from './propModel.js';
 import { JOINT } from '../../client/js/game/world/woods/TrunkShape.js';
 
@@ -49,8 +51,9 @@ const loadGeometry = (name) => new Promise((resolve) => loadModelGeometry(name, 
 function measure(meshes) {
 	const points = [];
 	for (const mesh of meshes) {
+		mesh.updateMatrix();
 		const p = mesh.geometry.getAttribute('position');
-		for (let i = 0; i < p.count; i++) points.push(new Vector3().fromBufferAttribute(p, i).add(mesh.position));
+		for (let i = 0; i < p.count; i++) points.push(new Vector3().fromBufferAttribute(p, i).applyMatrix4(mesh.matrix));
 	}
 	const heights = points.map((p) => p.y);
 	const middle = (heights.reduce((a, b) => Math.min(a, b)) + heights.reduce((a, b) => Math.max(a, b))) / 2;
@@ -105,7 +108,7 @@ function averageOf(pixels) {
 }
 
 /**
- * batch: the data of the trees' ModelBatch; combinations: [[trunk, branch]] model names.
+ * batch: the data of the trees' ModelBatch; combinations: [[tree data, trunk, branch]] the last two model names.
  * Returns {data: what the TreePlanes document says of the pictures, colors, shapes: canvases}.
  */
 async function makeTreePictures(renderer, batch, combinations) {
@@ -140,9 +143,14 @@ async function makeTreePictures(renderer, batch, combinations) {
 	}
 
 	const trees = [];
-	for (const [trunk, branch] of combinations) {
+	for (const [tree, trunk, branch] of combinations) {
 		const meshes = [new Mesh(await loadGeometry(trunk)), new Mesh(await loadGeometry(branch))];
 		meshes[1].position.y = JOINT;
+		for (const small of smallBranches(tree.id, tree.small_branches, [trunk, branch].map((name) => batch.trunks[name]))) {
+			const mesh = new Mesh(await loadGeometry(small.model));
+			placeSmallBranch(mesh, small, meshes[small.part], 1);
+			meshes.push(mesh);
+		}
 		scene.clear();
 		for (const mesh of meshes) { mesh.frustumCulled = false; scene.add(mesh); }
 		const { middle, radius } = measure(meshes);
@@ -166,7 +174,7 @@ async function makeTreePictures(renderer, batch, combinations) {
 			}
 		}
 		const rounded = (v) => Math.round(v * 1000) / 1000;
-		trees.push({ trunk, branch, middle: rounded(middle), radius: rounded(radius), metalness: rounded(surface[0] / 255), roughness: rounded(surface[1] / 255) });
+		trees.push({ tree: tree.id, trunk, branch, middle: rounded(middle), radius: rounded(radius), metalness: rounded(surface[0] / 255), roughness: rounded(surface[1] / 255) });
 	}
 	target.dispose();
 	for (const key in materials) materials[key].dispose();
@@ -198,9 +206,8 @@ const planesId = (batchName) => batchName.replace(/^batch_trees_/, 'tree_planes_
 async function updateTreePictures(renderer, batchName) {
 	const treeIds = await listProps('tree');
 	const trees = (await Promise.all(treeIds.map((id) => fetchDoc(id)))).map((r) => r.doc.data).filter((tree) => tree.batch === batchName);
-	const combinations = new Map();
-	for (const tree of trees) for (const trunk of tree.trunks) for (const branch of tree.branches) combinations.set(`${trunk}+${branch}`, [trunk, branch]);
-	const pictures = await makeTreePictures(renderer, (await fetchDoc(batchName)).doc.data, [...combinations.values()]);
+	const combinations = trees.flatMap((tree) => tree.trunks.flatMap((trunk) => tree.branches.map((branch) => [tree, trunk, branch])));
+	const pictures = await makeTreePictures(renderer, (await fetchDoc(batchName)).doc.data, combinations);
 
 	const id = planesId(batchName);
 	const files = { color: `${id}_color`, shape: `${id}_shape` };
@@ -219,7 +226,7 @@ async function updateTreePictures(renderer, batchName) {
 	}
 	await writeContent({ writes });
 	treePlanes(id, false).call.setPictures(data, pictures.colors, pictures.shapes);
-	return { id, count: combinations.size };
+	return { id, count: combinations.length };
 }
 
 export { planesId, updateTreePictures };

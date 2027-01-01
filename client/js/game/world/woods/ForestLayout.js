@@ -8,6 +8,7 @@ import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {positionBoxAtIndexPos} from "../../../application/utils/GridUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {JOINT} from "./TrunkShape.js";
+import {smallBranches} from "./SmallBranches.js";
 
 // Which trees stand where. Both the drawn forest (TerrainForestSection) and its physics (ForestPhysics) take their trees
 // from here, so they agree, and a felled tree stays felled while its section is out of view.
@@ -20,6 +21,7 @@ import {JOINT} from "./TrunkShape.js";
 
 const sections = new Map();     // 'x_y' -> { box, planted: all its trees, trees: those, or none without forest, coarseness: of the ground }
 const docs = {};                // tree and batch documents by id, as they arrive
+const branchesOf = new Map();   // 'document trunk branch' -> its small branches
 const groundData = {};
 const corner = new Vector3();
 const normal = new Vector3();
@@ -197,6 +199,18 @@ function resolveTree(tree) {
     return true;
 }
 
+/** The small branches of a tree that stands (SmallBranches.js); null until its batch document has loaded. */
+function treeBranches(tree) {
+    const key = [tree.file, ...tree.parts.map((part) => part.geometry)].join(' ');
+    if (!branchesOf.has(key)) {
+        const batch = forestDoc(tree.batch);
+        if (!batch) return null;
+        const stems = tree.parts.map((part) => batch['trunks'][part.geometry]);
+        branchesOf.set(key, smallBranches(tree.file, forestDoc(tree.file)['small_branches'], stems));
+    }
+    return branchesOf.get(key);
+}
+
 function forEachPlantedTree(callback) {
     for (const section of sections.values()) section.planted.forEach(callback);
 }
@@ -207,5 +221,5 @@ function clearForestLayout() {
 }
 
 export {
-    setForestGrid, getForestSide, forestDoc, forestSection, forestSquare, resolveTree, standTree, forEachPlantedTree, clearForestLayout
+    setForestGrid, getForestSide, forestDoc, forestSection, forestSquare, resolveTree, standTree, treeBranches, forEachPlantedTree, clearForestLayout
 };

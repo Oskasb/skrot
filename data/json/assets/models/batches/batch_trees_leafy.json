@@ -15,7 +15,9 @@
       "leafy_trunk_2",
       "leafy_branch_1",
       "leafy_branch_2",
-      "leafy_crown_1"
+      "leafy_crown_1",
+      "leafy_branch_small_1",
+      "leafy_branch_small_2"
     ],
     "material": "material_props_opaque",
     "trunks": {

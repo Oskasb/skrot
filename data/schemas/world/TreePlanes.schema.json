@@ -19,6 +19,7 @@
           "items": {
             "type": "object",
             "properties": {
+              "tree": {"description": "Its document.", "type": "string", "$refSchema": "urn:skrot:world:Tree"},
               "trunk": {"type": "string"},
               "branch": {"type": "string"},
               "middle": {"description": "Height of the picture's middle; this and the radius are for a tree of size 1.", "type": "number"},
@@ -26,7 +27,7 @@
               "metalness": {"type": "number", "minimum": 0, "maximum": 1},
               "roughness": {"type": "number", "minimum": 0, "maximum": 1}
             },
-            "required": ["trunk", "branch", "middle", "radius", "metalness", "roughness"],
+            "required": ["tree", "trunk", "branch", "middle", "radius", "metalness", "roughness"],
             "additionalProperties": false
           }
         }

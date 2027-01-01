@@ -19,7 +19,7 @@ import { startEngine } from '../../client/js/startup/Engine.js';
 import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { docPath, writeContent } from '../shared/contentClient.js';
-import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
+import { treeLook, treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { getSetting } from '../../client/js/application/utils/StatusUtils.js';
 import { distanceForScreenSize } from '../../client/js/game/world/lod/PropLod.js';
 import { KINDS, PropModel, forgetData, listProps, listChildren, listProxies } from './propModel.js';
@@ -287,7 +287,7 @@ async function addLod() {
 async function makePictures(always) {
 	const { batch, trunks, branches } = model.data;
 	const planes = treePlanes(planesId(batch), !!docPath(planesId(batch)));
-	if (!always && planes.call.extentOf(trunks[0], branches[0], 1) > 0) return true;
+	if (!always && planes.call.extentOf(treeLook(model.data.id, trunks[0], branches[0]), 1) > 0) return true;
 	setStatus('Making the pictures...');
 	$('lod-generate').disabled = $('lod-add').disabled = true;
 	try {

@@ -10,6 +10,13 @@
     "batch": "batch_trees_leafy",
     "trunks": ["leafy_branch_1"],
     "branches": ["leafy_branch_1"],
+    "small_branches": {
+      "models": ["leafy_branch_small_1", "leafy_branch_small_2"],
+      "count": 9,
+      "heights": [0.5, 1.25],
+      "sizes": [0.54, 0.3],
+      "tilts": [78, 20]
+    },
     "lods": [{"screen_size": 0.1, "planes": "tree_planes_leafy"}]
   }
 }

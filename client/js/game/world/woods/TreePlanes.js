@@ -21,7 +21,8 @@ const COVERED = 0.4;        // of a pixel: less is not drawn
 const PLANE = new PlaneGeometry(1, 1);
 const RADIANS = Math.PI / 180;
 
-const treeKey = (trunk, branch) => trunk + '+' + branch;
+/** What tells trees with pictures of their own apart: a tree document's id and the components it drew. */
+const treeLook = (tree, trunk, branch) => [tree, trunk, branch].join(' ');
 
 /** For each plane: [place: x, y, z, size], [look: turn, first row, middle, radius] and [surface: metalness, roughness]. */
 const ATTRIBUTES = {treePlace: 4, treeLook: 4, treeSurface: 2};
@@ -76,7 +77,7 @@ class TreePlanes {
     constructor() {
         const planes = []; // {index, values} at their places in the buffers
         const size = new BufferCapacity(MIN_INSTANCES);
-        const rows = new Map(); // treeKey -> its entry in the document, and first row
+        const rows = new Map(); // treeLook -> its entry in the document, and first row
         let pictures = [];
         let mesh = null;
         let setReady = null;
@@ -119,7 +120,7 @@ class TreePlanes {
             for (const picture of pictures) picture.dispose();
             pictures = [pictureTexture(colorImage), pictureTexture(shapeImage)];
             rows.clear();
-            doc.trees.forEach((tree, i) => rows.set(treeKey(tree.trunk, tree.branch), {tree, row: i * doc.heights.length}));
+            doc.trees.forEach((tree, i) => rows.set(treeLook(tree.tree, tree.trunk, tree.branch), {tree, row: i * doc.heights.length}));
             const material = planeMaterial(doc, ...pictures);
             if (mesh === null) {
                 mesh = new Mesh(makeGeometry(size.capacity), material);
@@ -134,14 +135,14 @@ class TreePlanes {
         }
 
         /** How tall and wide a tree of this size is at most (m); 0: there is no picture of it (yet). */
-        function extentOf(trunk, branch, treeSize) {
-            const known = rows.get(treeKey(trunk, branch));
+        function extentOf(look, treeSize) {
+            const known = rows.get(look);
             return known ? known.tree.radius * 2 * treeSize : 0;
         }
 
         /** Draws a tree that stands at a position, turned around its trunk (radians). Returns what remove() takes. */
-        function add(trunk, branch, position, turn, treeSize) {
-            const {tree, row} = rows.get(treeKey(trunk, branch));
+        function add(look, position, turn, treeSize) {
+            const {tree, row} = rows.get(look);
             fitTo(planes.length + 1);
             const plane = {
                 index: planes.length,
@@ -195,4 +196,4 @@ function treePlanes(id, load = true) {
     return planes;
 }
 
-export { treePlanes };
+export { treeLook, treePlanes };

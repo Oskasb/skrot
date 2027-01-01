@@ -3,7 +3,7 @@
 //   building   world:Building {structures: [entry ids]}; entry world:BuildingStructure {entry_id: structure, pos, rot, scale}
 //   structure  world:Structure {shapes: [entry ids]};    entry world:StructureShape {entry_id: shape, pos, rot, scale}
 //   shape      world:BuildingShape {batched, physical}   (world:BatchedBuilding {batch, model}, physics:PhysicalShape)
-//   tree       world:Tree {size: [min, max], batch, trunks, branches}
+//   tree       world:Tree {size: [min, max], batch, trunks, branches, small_branches}
 //   plant      world:Plant {size: [min, max], batch, model}
 //
 // Buildings and structures can hold simpler versions of themselves (lods, client/js/game/world/lod/PropLod.js):

@@ -11,7 +11,7 @@ const FOREST = path.join(DATA, 'json/assets/world/forest');
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).data;
 const readAll = (dir) => fs.readdirSync(dir).map((file) => read(path.join(dir, file)));
 
-test('tree planes have a picture of every trunk and branch of their trees', () => {
+test('tree planes have a picture of every tree with each of its trunks and branches', () => {
 	const planes = new Map(readAll(path.join(FOREST, 'planes')).map((d) => [d.id, d]));
 	for (const tree of readAll(path.join(FOREST, 'trees'))) {
 		for (const lod of tree.lods || []) {
@@ -19,7 +19,7 @@ test('tree planes have a picture of every trunk and branch of their trees', () =
 			assert.ok(doc, `${tree.id}: ${lod.planes}`);
 			assert.equal(doc.batch, tree.batch, tree.id);
 			for (const trunk of tree.trunks) for (const branch of tree.branches) {
-				assert.ok(doc.trees.some((t) => t.trunk === trunk && t.branch === branch), `${tree.id}: ${trunk} + ${branch}`);
+				assert.ok(doc.trees.some((t) => t.tree === tree.id && t.trunk === trunk && t.branch === branch), `${tree.id}: ${trunk} + ${branch}`);
 			}
 		}
 	}

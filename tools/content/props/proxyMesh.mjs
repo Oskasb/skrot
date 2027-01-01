@@ -7,6 +7,7 @@ import { formatJson } from '../jsonFormat.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MODELS = path.join(ROOT, 'data/assets/models/shapes');
+const TREE_MODELS = path.join(ROOT, 'data/assets/models/trees/components');
 const DOCS = path.join(ROOT, 'data/json/assets/world/buildings/batched');
 const BATCHES = path.join(ROOT, 'data/json/assets/models/batches');
 
@@ -84,7 +85,14 @@ class Mesh {
 	}
 }
 
-function writeGlb(name, mesh) {
+/** The least and greatest of each coordinate, as glTF wants them. */
+function boundsOf(position) {
+	const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+	new Float32Array(position).forEach((v, i) => { min[i % 3] = Math.min(min[i % 3], v); max[i % 3] = Math.max(max[i % 3], v); });
+	return { min, max };
+}
+
+function writeGlb(name, mesh, folder = MODELS) {
 	const parts = [new Uint16Array(mesh.index), new Float32Array(mesh.position), new Float32Array(mesh.normal), new Float32Array(mesh.uv)];
 	const buffers = parts.map((p) => { const b = Buffer.from(p.buffer); return Buffer.concat([b, Buffer.alloc((4 - b.length % 4) % 4)]); });
 	let offset = 0;
@@ -100,7 +108,7 @@ function writeGlb(name, mesh) {
 		meshes: [{ name, primitives: [{ attributes: { POSITION: 1, NORMAL: 2, TEXCOORD_0: 3 }, indices: 0 }] }],
 		accessors: [
 			{ bufferView: 0, componentType: 5123, count: mesh.index.length, type: 'SCALAR' },
-			{ bufferView: 1, componentType: 5126, count, type: 'VEC3', min: [-0.5, -0.5, -0.5], max: [0.5, 0.5, 0.5] },
+			{ bufferView: 1, componentType: 5126, count, type: 'VEC3', ...boundsOf(mesh.position) },
 			{ bufferView: 2, componentType: 5126, count, type: 'VEC3' },
 			{ bufferView: 3, componentType: 5126, count, type: 'VEC2' },
 		],
@@ -114,13 +122,12 @@ function writeGlb(name, mesh) {
 	header.write('glTF', 0, 'latin1');
 	header.writeUInt32LE(2, 4);
 	header.writeUInt32LE(12 + body.length, 8);
-	fs.writeFileSync(path.join(MODELS, `${name}.glb`), Buffer.concat([header, body]));
+	fs.writeFileSync(path.join(folder, `${name}.glb`), Buffer.concat([header, body]));
 	return mesh.index.length / 3;
 }
 
 /** Writes models (name -> Mesh), the batched documents they lack, and adds them to the batch. */
 function saveModels(models, batchId = 'batch_structure_shapes') {
-	const BATCH = path.join(BATCHES, `${batchId}.json`);
 	for (const [name, mesh] of models) {
 		const triangles = writeGlb(name, mesh);
 		const file = path.join(DOCS, `batched_${name}.json`);
@@ -133,13 +140,24 @@ function saveModels(models, batchId = 'batch_structure_shapes') {
 		console.log(name, triangles, 'triangles');
 	}
 
+	addToBatch(batchId, [...models.keys()]);
+}
+
+function addToBatch(batchId, names) {
+	const BATCH = path.join(BATCHES, `${batchId}.json`);
 	const text = fs.readFileSync(BATCH, 'utf8');
 	const batch = JSON.parse(text);
-	const missing = [...models.keys()].filter((name) => !batch.data.geometries.includes(name));
+	const missing = names.filter((name) => !batch.data.geometries.includes(name));
 	if (!missing.length) return;
 	batch.data.geometries.push(...missing);
 	const out = formatJson(batch);
 	fs.writeFileSync(BATCH, text.includes('\r\n') ? out.replace(/\n/g, '\r\n') : out);
+}
+
+/** Writes models of trees (name -> Mesh) and adds them to their batch. */
+function saveTreeModels(models, batchId) {
+	for (const [name, mesh] of models) console.log(name, writeGlb(name, mesh, TREE_MODELS), 'triangles');
+	addToBatch(batchId, [...models.keys()]);
 }
 
 /** Writes the corners of convex colliders ([name, points]) as models: the physics read only their points, three at a time. */
@@ -156,4 +174,4 @@ function saveColliders(colliders) {
 	}
 }
 
-export { CAPS, Mesh, SIDES, readGlb, saveColliders, saveModels, tile };
+export { CAPS, Mesh, SIDES, readGlb, saveColliders, saveModels, saveTreeModels, tile };

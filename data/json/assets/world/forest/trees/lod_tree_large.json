@@ -8,8 +8,15 @@
     "id": "lod_tree_large",
     "size": [30, 40],
     "batch": "batch_trees_leafy",
-    "trunks": ["leafy_crown_1"],
+    "trunks": ["leafy_trunk_1"],
     "branches": ["leafy_branch_2"],
+    "small_branches": {
+      "models": ["leafy_branch_small_1", "leafy_branch_small_2"],
+      "count": 15,
+      "heights": [0.6, 1.32],
+      "sizes": [0.64, 0.36],
+      "tilts": [70, 12]
+    },
     "lods": [{"screen_size": 0.1, "planes": "tree_planes_leafy"}]
   }
 }

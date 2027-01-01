@@ -14,7 +14,8 @@ import { MATH } from '../../client/js/application/MATH.js';
 import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometries.js';
 import { bodyForObj3dByParams, bodyTransformToObj3d } from '../../client/js/application/utils/PhysicsUtils.js';
 import { lodLevelFor, screenSize } from '../../client/js/game/world/lod/PropLod.js';
-import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
+import { placeSmallBranch, smallBranches } from '../../client/js/game/world/woods/SmallBranches.js';
+import { treeLook, treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { fetchData } from './propModel.js';
 
 const batchGeos = new Map(); // batch name -> Promise<AssetBatchGeometry>
@@ -86,16 +87,25 @@ class PropView {
 			const trunk = options.trunk ?? d.trunks[0], branch = options.branch ?? d.branches[0];
 			const base = new Object3D(); base.scale.set(size, size, size);
 			const top = base.clone(); top.position.y += size * 0.5;
-			this.tree = { trunk, branch, size };
+			this.tree = { trunk, branch, size, look: treeLook(d.id, trunk, branch), small: [] };
+			if (d.small_branches) {
+				const { trunks } = await fetchData(d.batch);
+				this.tree.small = smallBranches(d.id, d.small_branches, [trunk, branch].map((name) => trunks[name]));
+			}
 			if (model.lods.length) await treePlanes(model.lods[0].planes).ready;
 			const level = options.levels ? options.levels.whole : 0;
 			const planes = level > 0 && treePlanes(model.lods[level - 1].planes);
-			const extent = planes ? planes.call.extentOf(trunk, branch, size) : 0;
+			const extent = planes ? planes.call.extentOf(treeLook(d.id, trunk, branch), size) : 0;
 			if (extent > 0) parts.push({ entry: -1, kind: 'plane', name: 'plane', planes, authored: base.clone(), live: base.clone() });
 			if (level === 0 || options.compare) {
 				if (level > 0) for (const o of [base, top]) o.position.x -= extent * 0.9;
 				parts.push({ entry: -1, kind: 'trunk', name: trunk, batch: d.batch, model: trunk, authored: base, live: base.clone() });
 				parts.push({ entry: -1, kind: 'branch', name: branch, batch: d.batch, model: branch, authored: top, live: top.clone() });
+				for (const small of this.tree.small) {
+					const o = new Object3D();
+					placeSmallBranch(o, small, small.part ? top : base, size);
+					parts.push({ entry: -1, kind: 'branch', name: small.model, batch: d.batch, model: small.model, authored: o, live: o.clone() });
+				}
 			}
 		} else if (model.kind === 'plant') {
 			const d = model.data;
@@ -190,8 +200,7 @@ class PropView {
 
 	/** How large the tree shown is at most (m), as its pictures have it. */
 	treeExtent(model) {
-		const { trunk, branch, size } = this.tree;
-		return this.tree && model.lods.length ? treePlanes(model.lods[0].planes).call.extentOf(trunk, branch, size) : 0;
+		return this.tree && model.lods.length ? treePlanes(model.lods[0].planes).call.extentOf(this.tree.look, this.tree.size) : 0;
 	}
 
 	/** The size (diagonal, m) that decides a prop's version. */
@@ -217,8 +226,9 @@ class PropView {
 	async versionCounts(model) {
 		if (model.kind === 'tree') {
 			const geo = await batchGeo(model.data.batch);
-			const triangles = geo.call.getTriangleCount(this.tree.trunk) + geo.call.getTriangleCount(this.tree.branch);
-			return [{ shapes: 2, triangles }, ...model.lods.map(() => ({ shapes: 1, triangles: 2 }))];
+			const models = [this.tree.trunk, this.tree.branch, ...this.tree.small.map((small) => small.model)];
+			const triangles = models.reduce((sum, name) => sum + geo.call.getTriangleCount(name), 0);
+			return [{ shapes: models.length, triangles }, ...model.lods.map(() => ({ shapes: 1, triangles: 2 }))];
 		}
 		const count = async (parts) => {
 			let triangles = 0;
@@ -252,7 +262,7 @@ class PropView {
 	/** Visual instances for the parts. */
 	async showParts(gen) {
 		for (const p of this.parts) {
-			if (p.planes) p.plane = p.planes.call.add(this.tree.trunk, this.tree.branch, p.live.position, 0, p.live.scale.x);
+			if (p.planes) p.plane = p.planes.call.add(this.tree.look, p.live.position, 0, p.live.scale.x);
 			if (!p.batch || !p.model) continue;
 			const geo = await batchGeo(p.batch);
 			if (gen !== this.generation) return;
