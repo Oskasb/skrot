@@ -1,7 +1,27 @@
 import {MATH} from "../../../application/MATH.js";
 import {jsonAsset, loadAssetMaterial, loadModelGeometry} from "../../../application/utils/AssetUtils.js";
-import {Object3D} from "../../../../../libs/three/Three.Core.js";
+import {Object3D, Skeleton} from "../../../../../libs/three/Three.Core.js";
 import {anchorSkinnedMeshes} from "./AnchoredSkinning.js";
+
+/**
+ * The skeleton a skinned part is bound to: the model's own when the part's file lists the same bones in the same order.
+ * Otherwise (armour, which has only the bones it follows) one of its own on the model's bones of those names.
+ */
+function skeletonForPart(part, skeleton, obj3d) {
+    if (part === skeleton) return skeleton;
+    const { bones } = part;
+    // A part may list fewer bones; what counts is that each index means the same one.
+    if (bones.every((bone, i) => skeleton.bones[i] && skeleton.bones[i].name === bone.name)) return skeleton;
+    const byName = {};
+    obj3d.traverse((node) => { if (node.isBone) byName[node.name] = node; });
+    const own = bones.map((bone) => byName[bone.name]);
+    const missing = bones.filter((bone, i) => !own[i]);
+    if (missing.length !== 0) {
+        console.warn("Skinned part has bones the model lacks", missing.map((bone) => bone.name));
+        return skeleton;
+    }
+    return new Skeleton(own, part.boneInverses);
+}
 
 class ModelAsset {
     constructor() {
@@ -54,9 +74,14 @@ class ModelAsset {
             for (let i = 0; i < obj3d.children.length; i++) {
                 let child = obj3d.children[i];
                 if (child.isSkinnedMesh === true) {
+                    const own = skeletonForPart(child.skeleton, skeleton, obj3d);
                     // The file's own bind matrix: a skinned mesh's node transform does not apply to it (glTF).
-                    child.bind(skeleton, child.bindMatrix)
-                    skinnedMeshes.push(child);
+                    child.bind(own, child.bindMatrix)
+                    if (own === skeleton) {
+                        skinnedMeshes.push(child);
+                    } else {
+                        anchorSkinnedMeshes(own, [child]);
+                    }
                 }
             }
 

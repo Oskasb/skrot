@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.444Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_fighter",
+    "assets": [
+      {"file": "SKIN_fighter_male", "material": "material_characters"}
+    ],
+    "skeleton_file": "SKIN_fighter_male",
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

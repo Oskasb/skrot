@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationSet",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.443Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_fighter",
+    "file": "fighter_animations",
+    "bind": "SKIN_fighter_male",
+    "clips": [
+      "animations_fighter__clips_idle",
+      "animations_fighter__clips_idle_ready",
+      "animations_fighter__clips_walk",
+      "animations_fighter__clips_walk_combat",
+      "animations_fighter__clips_step_right",
+      "animations_fighter__clips_step_left",
+      "animations_fighter__clips_guard_middle",
+      "animations_fighter__clips_guard_high",
+      "animations_fighter__clips_guard_low",
+      "animations_fighter__clips_guard_long",
+      "animations_fighter__clips_guard_short",
+      "animations_fighter__clips_guard_back",
+      "animations_fighter__clips_guard_side",
+      "animations_fighter__clips_guard_inside",
+      "animations_fighter__clips_guard_hanging",
+      "animations_fighter__clips_guard_left_foot",
+      "animations_fighter__clips_cut_top",
+      "animations_fighter__clips_cut_top_right",
+      "animations_fighter__clips_cut_right",
+      "animations_fighter__clips_cut_left",
+      "animations_fighter__clips_swing_back",
+      "animations_fighter__clips_swing_side"
+    ]
+  }
+}

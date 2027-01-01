@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationSet",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.420Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_barbarian",
+    "file": "barb_animations",
+    "bind": "barb_bind",
+    "clips": [
+      "animations_barbarian__clips_idle",
+      "animations_barbarian__clips_idle_combat",
+      "animations_barbarian__clips_idle_combat_wide",
+      "animations_barbarian__clips_run",
+      "animations_barbarian__clips_attack_1",
+      "animations_barbarian__clips_attack_2",
+      "animations_barbarian__clips_fall",
+      "animations_barbarian__clips_dead"
+    ]
+  }
+}

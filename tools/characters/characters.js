@@ -199,7 +199,7 @@ function showClipEditor() {
 	};
 	box.innerHTML = '<div class="ch-title"></div><div class="muted small"></div>';
 	box.children[0].textContent = label(settings.clip);
-	box.children[1].textContent = `${settings.clip} · from ${data.source}.glb`;
+	box.children[1].textContent = `${settings.clip} · from ${data.source}.glb${data.legs ? `, legs from ${data.legs}.glb` : ''}`;
 	box.append(selectRow('Loop', LOOPS, data.loop, (v) => { set('loop', v); restart(); showClipEditor(); }));
 	if (data.loop === 'once') {
 		const hold = document.createElement('label');

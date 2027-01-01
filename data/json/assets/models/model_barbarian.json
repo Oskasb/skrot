@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.422Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_barbarian",
+    "assets": [
+      {"file": "barb_bind", "material": "material_characters"}
+    ],
+    "skeleton_file": "barb_bind",
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

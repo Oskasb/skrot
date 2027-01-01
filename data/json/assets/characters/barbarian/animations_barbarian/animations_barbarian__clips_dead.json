@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.419Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_barbarian__clips_dead",
+    "entry_id": "DEAD",
+    "group": "reaction",
+    "source": "barb_dead",
+    "loop": "repeat",
+    "hold": false,
+    "time_scale": 1,
+    "fade": 0.1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.428Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_fighter__clips_idle_ready",
+    "entry_id": "IDLE_READY",
+    "group": "idle",
+    "source": "GUARD_short_rff",
+    "legs": "IDLE_legs",
+    "loop": "pingpong",
+    "hold": false,
+    "time_scale": 0.4,
+    "fade": 0.25
+  }
+}

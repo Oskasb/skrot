@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:Model",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.423Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "model_barbarian_armored",
+    "assets": [
+      {"file": "barb_bind", "material": "material_characters"},
+      {"file": "item_breastplate", "material": "material_characters"},
+      {"file": "item_greaves", "material": "material_characters"}
+    ],
+    "skeleton_file": "barb_bind",
+    "rotation": [0, 0, 0],
+    "scale": [1, 1, 1]
+  }
+}

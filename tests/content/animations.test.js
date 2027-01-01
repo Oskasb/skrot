@@ -27,6 +27,8 @@ test('animation sets match their built glb', () => {
 		const clips = set.clips.map((id) => docs.get(id).data);
 		const built = glbJson(glbs.get(set.file)).animations.map((a) => a.name);
 		assert.deepEqual(built, clips.map((c) => c.entry_id), `${set.id}: run node tools/import/build-animations.mjs ${set.id}`);
-		for (const clip of clips) assert.ok(glbs.has(clip.source), `${clip.id}: no ${clip.source}.glb`);
+		for (const clip of clips) {
+			for (const source of [clip.source, clip.legs]) assert.ok(!source || glbs.has(source), `${clip.id}: no ${source}.glb`);
+		}
 	}
 });

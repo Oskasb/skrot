@@ -12,6 +12,7 @@
         "entry_id": {"type": "string", "description": "The clip's name in game code and in the set's glb."},
         "group": {"type": "string", "description": "Heading it is listed under in the character tool.", "enum": ["idle", "movement", "dance", "melee", "ranged", "reaction"]},
         "source": {"type": "string", "description": "The exported glb (name without .glb) the clip is built from."},
+        "legs": {"type": "string", "description": "Exported glb for the lower half, when the source only has the upper body: the bones in this file (hips, lower spine, legs) move as there. The shorter of the two is stretched to the length of the other."},
         "loop": {"enum": ["repeat", "pingpong", "once"]},
         "hold": {"type": "boolean", "description": "loop once: stay on the last frame. Otherwise the character returns to its default clip."},
         "time_scale": {"type": "number", "exclusiveMinimum": 0, "description": "Playback speed, 1 = as exported."},

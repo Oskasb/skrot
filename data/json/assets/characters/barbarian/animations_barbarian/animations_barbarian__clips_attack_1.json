@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.416Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_barbarian__clips_attack_1",
+    "entry_id": "ATTACK_1",
+    "group": "melee",
+    "source": "barb_attack_1",
+    "loop": "once",
+    "hold": false,
+    "time_scale": 1,
+    "fade": 0.1
+  }
+}

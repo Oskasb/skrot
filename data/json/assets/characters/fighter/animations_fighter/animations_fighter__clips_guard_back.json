@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:AnimationClip",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-01T10:29:34.435Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "animations_fighter__clips_guard_back",
+    "entry_id": "GUARD_BACK",
+    "group": "melee",
+    "source": "GUARD_back_rff",
+    "legs": "RIGHT_gd_rt_ff",
+    "loop": "pingpong",
+    "hold": false,
+    "time_scale": 0.4,
+    "fade": 0.25
+  }
+}
