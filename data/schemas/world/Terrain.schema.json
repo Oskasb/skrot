@@ -35,6 +35,11 @@
           "type": "string",
           "$refSchema": "urn:skrot:world:TerrainAreas"
         },
+        "forest": {
+          "description": "The trees that grow on it (world:Forest); without it the forest of the ground grid.",
+          "type": "string",
+          "$refSchema": "urn:skrot:world:Forest"
+        },
         "groundChunks": {
           "description": "The ground map cut into chunks for streaming: level 0 the whole map in chunks half as wide as the height chunks, level l + 1 along height level l, generated from the ground map (npm run gen:terrain-chunks; saving the map in the terrain tool regenerates it): <ground>.chunks/<level>_<x>_<z>.gchunk next to the PNG. Without it the game loads the whole PNG.",
           "type": "object",

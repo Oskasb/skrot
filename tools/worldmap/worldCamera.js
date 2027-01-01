@@ -22,7 +22,7 @@ const SETTLE_FRAMES = 6;                // without a change, before a square is 
 const FIRST_SETTLE_FRAMES = 60;         // before the first: the sites of the world are still being read
 const MAX_FRAMES = 1200;
 const LIGHT = { from: new Vector3(-1, 1.1, -1).normalize(), sun: 3.8, ambient: 1.25 }; // from the north-west, as on maps
-const BATCHES = ['batch_trees_leafy', 'batch_structure_shapes'];
+const BATCHES = ['batch_trees_leafy', 'batch_trees_palm', 'batch_structure_shapes'];
 
 // Sea colours by depth (m): deep water is the colour around the map (ui_map worldmap.background).
 const SEA_DEEP = [66, 71, 98], SEA_SHALLOW = [88, 140, 168];

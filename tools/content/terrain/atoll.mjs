@@ -343,7 +343,7 @@ put(`${WORLD}/terrain/${ids.areas}`, 'TerrainAreas', {
 		},
 	],
 });
-put(`${WORLD}/terrain/${TERRAIN}`, 'Terrain', { id: TERRAIN, label: 'Amber Atoll', heights: ids.heights, ground: files2.ground, map: files2.map, roads: ids.roads, areas: ids.areas });
+put(`${WORLD}/terrain/${TERRAIN}`, 'Terrain', { id: TERRAIN, label: 'Amber Atoll', heights: ids.heights, ground: files2.ground, map: files2.map, roads: ids.roads, areas: ids.areas, forest: 'forest_palms' });
 
 // ---------------------------------------------------------------------------------------------- writing
 
@@ -362,10 +362,19 @@ const deletes = [...new Set([...sites.map((s) => `${WORLD}/sites/${s.id}`),
 	...Object.entries(ATOLL_BUILDINGS).flatMap(([group, list]) => Object.keys(list).map((name) => `${WORLD}/buildings/structures/${group}/structure_${name}`))])]
 	.filter((folder) => fs.existsSync(path.join(ROOT, folder)))
 	.flatMap((folder) => fs.readdirSync(path.join(ROOT, folder)).map((f) => `${folder}/${f}`)).filter((file) => !now.has(file));
-writeContent({ writes, deletes });
+// What an earlier run wrote keeps its _meta, so only documents that differ change.
+const changed = writes.filter(({ path: file, doc }) => {
+	const full = path.join(ROOT, file);
+	if (!fs.existsSync(full)) return true;
+	const known = JSON.parse(fs.readFileSync(full, 'utf8'));
+	doc._meta = known._meta;
+	for (const key of ['mapTiles', 'chunks', 'groundChunks']) if (known.data[key]) doc.data[key] = known.data[key]; // of other tools
+	return JSON.stringify(known) !== JSON.stringify(doc);
+});
+if (changed.length || deletes.length) writeContent({ writes: changed, deletes });
 for (const [file, bytes] of assets) {
 	fs.mkdirSync(path.dirname(path.join(ROOT, file)), { recursive: true });
 	fs.writeFileSync(path.join(ROOT, file), bytes);
 }
 for (const r of exportAll({ ids: [ids.heights, TERRAIN] })) console.log(`${r.id} ${r.kind}: ${r.written} written, ${r.unchanged} unchanged`);
-console.log(`${writes.length} documents, ${deletes.length} removed; heights ${range.join(' .. ')} m; ${sites.map((s) => `${s.label} ${s.buildings.length}`).join(', ')}`);
+console.log(`${writes.length} documents, ${changed.length} written, ${deletes.length} removed; heights ${range.join(' .. ')} m; ${sites.map((s) => `${s.label} ${s.buildings.length}`).join(', ')}`);

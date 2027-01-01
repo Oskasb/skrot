@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:TreePlanes",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T22:12:21.547Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "tree_planes_palm",
+    "batch": "batch_trees_palm",
+    "color_texture": "texture_tree_planes_palm_color",
+    "shape_texture": "texture_tree_planes_palm_shape",
+    "directions": 8,
+    "heights": [5, 35, 65],
+    "trees": [
+      {
+        "tree": "lod_palm_leaning",
+        "trunk": "palm_trunk_leaning",
+        "branch": "palm_top_leaning",
+        "middle": 0.546,
+        "radius": 0.853,
+        "metalness": 0.082,
+        "roughness": 0.532
+      },
+      {
+        "tree": "lod_palm_tall",
+        "trunk": "palm_trunk_tall",
+        "branch": "palm_top_tall",
+        "middle": 0.576,
+        "radius": 0.66,
+        "metalness": 0.084,
+        "roughness": 0.524
+      },
+      {
+        "tree": "lod_palm_young",
+        "trunk": "palm_trunk_young",
+        "branch": "palm_top_young",
+        "middle": 0.443,
+        "radius": 0.687,
+        "metalness": 0.08,
+        "roughness": 0.527
+      }
+    ]
+  }
+}

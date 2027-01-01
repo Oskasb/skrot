@@ -130,7 +130,7 @@ async function loadTerrain() {
 	const data = (await fetchDoc(terrainId)).doc.data;
 	const heights = (await fetchDoc(data.heights)).doc.data;
 	terrain = { data, extent: heights.width * heights.spacing };
-	setTerrainDataset(data.heights, data.ground);
+	setTerrainDataset(data.heights, data.ground, data.forest);
 	setTerrainGridSource(true); // the whole height grid: the sea is drawn from it
 }
 

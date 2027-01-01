@@ -20,6 +20,7 @@ import { trunkShape } from '../../client/js/game/world/woods/TrunkShape.js';
 import { addComponents, addSmallBranches, placeBranchPart } from '../../client/js/game/world/woods/TreeParts.js';
 import { hitPart, makeTreeBodies, removeTreeBodies, startTreeBodies } from '../../client/js/game/world/woods/TreeBodies.js';
 import { treeLook, treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
+import { docPath } from '../shared/contentClient.js';
 import { fetchData } from './propModel.js';
 
 const batchGeos = new Map(); // batch name -> Promise<AssetBatchGeometry>
@@ -62,6 +63,9 @@ function boxAround(parts) {
 	return box;
 }
 
+/** The planes of a tree's simpler version; they are empty while the first pictures of its batch have not been made. */
+const planesOf = ({ planes }) => treePlanes(planes, !!docPath(planes));
+
 class PropView {
 	constructor() {
 		this.parts = []; // [{entry, kind, name, authored: Object3D, live: Object3D, visual, physical, size, mass, body}]
@@ -96,9 +100,9 @@ class PropView {
 			const top = base.clone(); top.position.y += size * 0.5;
 			const { trunks } = model.batch;
 			this.tree = { model, trunk, branch, size, look: treeLook(d.id, trunk, branch), small: model.branches, wood: null };
-			if (model.lods.length) await treePlanes(model.lods[0].planes).ready;
+			if (model.lods.length && docPath(model.lods[0].planes)) await planesOf(model.lods[0]).ready;
 			const level = options.levels ? options.levels.whole : 0;
-			const planes = level > 0 && treePlanes(model.lods[level - 1].planes);
+			const planes = level > 0 && planesOf(model.lods[level - 1]);
 			const extent = planes ? planes.call.extentOf(treeLook(d.id, trunk, branch), size) : 0;
 			if (extent > 0) parts.push({ entry: -1, kind: 'plane', name: 'plane', planes, authored: base.clone(), live: base.clone() });
 			if (level === 0 || options.compare) {
@@ -172,7 +176,7 @@ class PropView {
 	/** The versions the game draws of a prop seen by a camera; current: those drawn now; detail: the Lod Bias setting. */
 	async levelsAt(model, camera, detail, current = { whole: 0, structures: [] }) {
 		if (model.kind === 'tree') {
-			if (model.lods.length) await treePlanes(model.lods[0].planes).ready;
+			if (model.lods.length && docPath(model.lods[0].planes)) await planesOf(model.lods[0]).ready;
 			const onScreen = screenSize(this.treeExtent(model), camera.position.length(), camera.fov) * detail;
 			return { whole: lodLevelFor(model.lods, onScreen, current.whole), structures: [] };
 		}
@@ -204,7 +208,7 @@ class PropView {
 
 	/** How large the tree shown is at most (m), as its pictures have it. */
 	treeExtent(model) {
-		return this.tree && model.lods.length ? treePlanes(model.lods[0].planes).call.extentOf(this.tree.look, this.tree.size) : 0;
+		return this.tree && model.lods.length ? planesOf(model.lods[0]).call.extentOf(this.tree.look, this.tree.size) : 0;
 	}
 
 	/** The size (diagonal, m) that decides a prop's version. */

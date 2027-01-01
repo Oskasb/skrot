@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Forest",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T22:09:26.887Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "forest_palms",
+    "density": 0.029,
+    "ground": {"min_height": 1.6, "min_green": 0.2, "clearance": 5},
+    "lod_distribution": [1],
+    "lod_selections": [
+      ["lod_palm_tall"],
+      ["lod_palm_leaning"],
+      ["lod_palm_tall", "lod_palm_leaning"],
+      ["lod_palm_leaning"],
+      ["lod_palm_young"]
+    ]
+  }
+}

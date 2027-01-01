@@ -149,13 +149,15 @@ class AtollShape {
 			biome = 170;
 			if (patches < (y > 40 ? 0.54 : 0.45)) green = 0;                                   // bare rock
 		}
-		let open = 0;
+		let open = 0, mown = false;
 		for (const c of clearings) open = Math.max(open, 1 - smooth(c.radius * 0.75, c.radius, Math.hypot(x - c.pos[0], z - c.pos[1]) + (patches - 0.5) * 50));
 		for (const f of flats) {
 			const outside = Math.hypot(Math.max(f.minX - x, 0, x - f.maxX), Math.max(f.minZ - z, 0, z - f.maxZ));
 			open = Math.max(open, 1 - smooth(f.blend * 0.5, f.blend, outside));
+			if (outside < f.blend * 0.75) mown = true;
 		}
 		if (open > 0.5 && green > 70) green = 44 + 50 * smooth(0.45, 0.7, patches);
+		if (mown) green = Math.min(green, 48); // too little for palms (forest_palms ground): none along the runway
 		return [biome, Math.round(green), 0];
 	}
 

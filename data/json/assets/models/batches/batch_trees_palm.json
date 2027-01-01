@@ -1,0 +1,78 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:models:ModelBatch",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T22:09:26.886Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "batch_trees_palm",
+    "geometries": [
+      "palm_trunk_tall",
+      "palm_top_tall",
+      "palm_trunk_leaning",
+      "palm_top_leaning",
+      "palm_trunk_young",
+      "palm_top_young",
+      "palm_frond_1",
+      "palm_frond_2"
+    ],
+    "material": "material_props_opaque",
+    "trunks": {
+      "palm_trunk_tall": {
+        "shape": "capsule",
+        "radius": 0.019,
+        "from": [0, 0, 0],
+        "to": [0.05, 0.5, 0]
+      },
+      "palm_top_tall": {
+        "shape": "capsule",
+        "radius": 0.015,
+        "from": [0.05, 0, 0],
+        "to": [0.08, 0.47, 0]
+      },
+      "palm_trunk_leaning": {
+        "shape": "capsule",
+        "radius": 0.023,
+        "from": [0.01, 0, 0],
+        "to": [0.235, 0.5, 0]
+      },
+      "palm_top_leaning": {
+        "shape": "capsule",
+        "radius": 0.018,
+        "from": [0.235, 0, 0],
+        "to": [0.335, 0.38, 0]
+      },
+      "palm_trunk_young": {
+        "shape": "capsule",
+        "radius": 0.036,
+        "from": [0, 0, 0],
+        "to": [0.03, 0.5, 0]
+      },
+      "palm_top_young": {
+        "shape": "capsule",
+        "radius": 0.029,
+        "from": [0.03, 0, 0],
+        "to": [0.035, 0.1, 0]
+      },
+      "palm_frond_1": {
+        "shape": "capsule",
+        "radius": 0.014,
+        "from": [0, 0.15, -0.03],
+        "to": [0.05, 0.85, 0.27]
+      },
+      "palm_frond_2": {
+        "shape": "capsule",
+        "radius": 0.014,
+        "from": [0, 0.15, -0.03],
+        "to": [-0.07, 0.85, 0.45]
+      }
+    },
+    "wood": {
+      "density": 250,
+      "strength": 200,
+      "friction": 1,
+      "damping": 0.05,
+      "angular_damping": 0.3
+    }
+  }
+}

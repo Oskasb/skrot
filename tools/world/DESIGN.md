@@ -40,6 +40,8 @@ that island, in the terrain's local frame:
 - **Amber Atoll** (`terrain_atoll`) is generated: `node tools/content/terrain/atoll.mjs` makes its heights, ground map,
   buildings, sites and areas from the design numbers at the top of the file. Running it again (`--force`) replaces
   edits made in the tools.
+- **Forests**: a terrain can name its own (world:Terrain `forest`); the atoll has `forest_palms`, whose `ground` says
+  where palms grow. Their models come from `tools/content/props/palmTrees.mjs`.
 - **Duplicate data** gives an instance a dataset of its own: the height grid and ground map (runtime files in `data/`
   and the terrain tool's base layers in `resources/`) and the heights and roads documents are copied under a new key
   (`terrain_<key>`, `terrain_heights_<key>`, `terrain_roads_<key>`, `heights_<key>.r32`, `terrainmap_<key>.png`).

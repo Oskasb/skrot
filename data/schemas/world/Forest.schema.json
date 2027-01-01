@@ -10,7 +10,18 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "density": {"type": "number"},
+        "density": {"description": "Trees along a metre: a square of the ground grid has (side * density) squared places for one.", "type": "number"},
+        "ground": {
+          "description": "Where its trees grow, if not where the leafy forest does (green ground from 2 m up, in squares of the grid whose middle is at 5 to 900 m).",
+          "type": "object",
+          "properties": {
+            "min_height": {"description": "m above the sea.", "type": "number"},
+            "min_green": {"description": "The least vegetation of the ground map, 0..1.", "type": "number", "minimum": 0, "maximum": 1},
+            "clearance": {"description": "m between a trunk and what is paved or built on.", "type": "number", "minimum": 0}
+          },
+          "required": ["min_height", "min_green", "clearance"],
+          "additionalProperties": false
+        },
         "lod_distribution": {"type": "array", "items": {"type": "integer"}},
         "lod_selections": {
           "type": "array",

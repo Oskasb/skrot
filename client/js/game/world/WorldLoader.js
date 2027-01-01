@@ -41,7 +41,7 @@ function loadWorldTerrain(worldId, onReady) {
                     terrains[id] = terrain;
                     heights[id] = desc;
                     if (Object.keys(terrains).length < used.length) return;
-                    setTerrainDatasets(used.map((tid) => ({ heights: terrains[tid].heights, ground: terrains[tid].ground, groundChunks: !!terrains[tid].groundChunks })));
+                    setTerrainDatasets(used.map((tid) => ({ heights: terrains[tid].heights, ground: terrains[tid].ground, forest: terrains[tid].forest || null, groundChunks: !!terrains[tid].groundChunks })));
                     setTerrainInstances(instances
                         .filter((inst) => used.includes(datasetOf(inst)))
                         .map((inst) => ({ origin: inst.origin, dataset: used.indexOf(datasetOf(inst)) })));

@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Tree",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-01T22:09:26.887Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "lod_palm_tall",
+    "size": [19, 26],
+    "batch": "batch_trees_palm",
+    "trunks": ["palm_trunk_tall"],
+    "branches": ["palm_top_tall"],
+    "small_branches": {
+      "models": ["palm_frond_1", "palm_frond_2"],
+      "count": 16,
+      "heights": [0.955, 0.985],
+      "sizes": [0.33, 0.27],
+      "tilts": [112, 16]
+    },
+    "lods": [{"screen_size": 0.1, "planes": "tree_planes_palm"}]
+  }
+}

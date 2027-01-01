@@ -5,6 +5,7 @@ import {select, uniformArray, vec3} from "three/tsl";
 // defaults; the terrain tool sets the dataset it edits (setTerrainDataset, before initWorldTerrain).
 let HEIGHTS_DOC = 'terrain_heights_w01_20';
 let GROUND_MAP = 'terrainmap_w01_20';
+let FOREST = null; // world:Forest id; null: the ground grid's
 // Heights from the whole .r32 grid instead of the chunk files (the terrain tool, which edits the grid).
 let gridSource = false;
 
@@ -21,7 +22,7 @@ const DEFAULT_EXTENT = 20480; // until the datasets load: the main island
 const terrainInstanceUniforms = uniformArray(Array.from({ length: MAX_TERRAIN_INSTANCES }, () => new Vector4()), 'vec4'); // x, z origin; dataset; w 1 = in use
 const terrainInstanceExtents = uniformArray(new Array(MAX_TERRAIN_INSTANCES).fill(DEFAULT_EXTENT), 'float'); // side (m) of each instance's square
 let terrainInstances = [{ x: 0, z: 0, dataset: 0, extent: DEFAULT_EXTENT }];
-let terrainDatasets = null; // [{ heights, ground }] from setTerrainDatasets; null: the single HEIGHTS_DOC / GROUND_MAP
+let terrainDatasets = null; // [{ heights, ground, forest }] from setTerrainDatasets; null: the single HEIGHTS_DOC / GROUND_MAP
 
 /**
  * The terrain instances: [{ origin: [x, z], dataset }] (dataset: index into setTerrainDatasets, default 0), or plain
@@ -56,15 +57,15 @@ function isTerrainGridSource() {
     return gridSource;
 }
 
-/** Terrain datasets to load, [{ heights: world:TerrainHeights id, ground: ground map basename }]; before loading. */
+/** Terrain datasets to load, [{ heights: world:TerrainHeights id, ground: ground map basename, forest: world:Forest id or null }]; before loading. */
 function setTerrainDatasets(list) {
     if (list && list.length > MAX_TERRAIN_DATASETS) console.warn(`Terrain: only ${MAX_TERRAIN_DATASETS} datasets are loaded`);
     terrainDatasets = list && list.length ? list.slice(0, MAX_TERRAIN_DATASETS) : null;
-    if (terrainDatasets) setTerrainDataset(terrainDatasets[0].heights, terrainDatasets[0].ground);
+    if (terrainDatasets) setTerrainDataset(terrainDatasets[0].heights, terrainDatasets[0].ground, terrainDatasets[0].forest);
 }
 
 function datasetList() {
-    return terrainDatasets || [{ heights: HEIGHTS_DOC, ground: GROUND_MAP }];
+    return terrainDatasets || [{ heights: HEIGHTS_DOC, ground: GROUND_MAP, forest: FOREST }];
 }
 
 /** World [x, z] of the first terrain with these heights (a world:TerrainHeights id); null: the world has none. */
@@ -118,8 +119,15 @@ function toTerrainLocal(pos, out) {
     return o.dataset;
 }
 
-/** Which terrain data to load: a world:TerrainHeights descriptor id and a ground map basename. Call before loading. */
-function setTerrainDataset(heightsDoc, groundMap) {
+/** The world:Forest id of the terrain at a world position; null: it names none. */
+function terrainForestAt(pos) {
+    const dataset = datasetList()[instanceAt(pos).dataset];
+    return (dataset && dataset.forest) || null;
+}
+
+/** Which terrain data to load: a world:TerrainHeights id, a ground map basename and its world:Forest. Call before loading. */
+function setTerrainDataset(heightsDoc, groundMap, forest = null) {
+    FOREST = forest;
     HEIGHTS_DOC = heightsDoc;
     GROUND_MAP = groundMap;
 }
@@ -127,6 +135,6 @@ function setTerrainDataset(heightsDoc, groundMap) {
 export {
     MAX_TERRAIN_INSTANCES, MAX_TERRAIN_DATASETS,
     setTerrainInstances, setTerrainDatasets, setTerrainDataset, setDatasetExtents, setTerrainGridSource, isTerrainGridSource,
-    datasetList, getTerrainInstances, terrainOrigin,
+    datasetList, getTerrainInstances, terrainOrigin, terrainForestAt,
     worldToTerrainLocal, instanceAt, toTerrainLocal
 };

@@ -70,7 +70,7 @@ async function resolveTerrain() {
 	try { terrain = (await fetchDoc(terrainId)).doc.data; } catch (e) { /* default */ }
 	Object.assign(selection, { world, worldId, instance: inst, terrain, terrainId });
 	if (terrain) {
-		setTerrainDataset(terrain.heights, terrain.ground);
+		setTerrainDataset(terrain.heights, terrain.ground, terrain.forest);
 		if (terrain.roads) {
 			ROADS_DOC = terrain.roads;
 			ROADS_DOC_PATH = docPath(terrain.roads) || `data/json/assets/world/terrain/${terrain.roads}.json`;
@@ -200,7 +200,7 @@ const TOGGLES = [
 	{ key: 'terrain', label: 'Terrain', apply: (on) => setVisible(terrainMeshes().terrain, on) },
 	{ key: 'shadowPlane', label: 'Terrain shadow plane', apply: (on) => setVisible(terrainMeshes().shadow, on) },
 	{ key: 'vegetation', label: 'Plants', apply: (on) => setVisible(batchMesh('batch_vegetation'), on) },
-	{ key: 'forests', label: 'Forests', apply: (on) => setVisible(batchMesh('batch_trees_leafy'), on) },
+	{ key: 'forests', label: 'Forests', apply: (on) => ['batch_trees_leafy', 'batch_trees_palm'].forEach((name) => setVisible(batchMesh(name), on)) },
 	{ key: 'buildings', label: 'Buildings', apply: (on) => setVisible(batchMesh('batch_structure_shapes'), on) },
 ];
 

@@ -12,7 +12,8 @@
     "map": "worldmap_atoll",
     "roads": "terrain_roads_atoll",
     "areas": "terrain_areas_atoll",
-    "groundChunks": {"size": 256, "border": 2, "levels": 5, "format": "rgba8-deflate"},
-    "mapTiles": {"size": 512, "levels": 4, "width": 4096, "height": 4096}
+    "forest": "forest_palms",
+    "mapTiles": {"size": 512, "levels": 4, "width": 4096, "height": 4096},
+    "groundChunks": {"size": 256, "border": 2, "levels": 5, "format": "rgba8-deflate"}
   }
 }
