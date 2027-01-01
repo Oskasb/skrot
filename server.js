@@ -90,6 +90,9 @@ let server = createServer(
                     cacheControl = 'max-age=36000, public'
                 }
                 break;
+            case '.webp':
+                contentType = 'image/webp';
+                break;
             case '.jpg':
                 contentType = 'image/jpg';
                 break;

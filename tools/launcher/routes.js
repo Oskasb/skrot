@@ -31,6 +31,7 @@
 
 import { runAudit, AuditRun } from '../content/audit.js';
 import { writeContent, writeAsset } from '../content/contentWrite.js';
+import { writeMapTiles } from '../content/terrainChunks.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +79,7 @@ const routes = {
 		return session.snapshot();
 	},
 	'POST /api/content/asset': (url, body) => writeAsset(body),
+	'POST /api/content/map-tiles': (url, body) => writeMapTiles(body),
 	'POST /api/content/write': (url, body) => {
 		const result = writeContent(body);
 		session = null; // the stepped audit session describes the old content
@@ -146,6 +148,7 @@ export function handleToolRequest(request, response) {
 	if (pathname === '/vehicles' || pathname === '/vehicles/') return redirect(response, '/tools/vehicles/index.html'), true;
 	if (pathname === '/uidesign' || pathname === '/uidesign/') return redirect(response, '/tools/uidesign/index.html'), true;
 	if (pathname === '/characters' || pathname === '/characters/') return redirect(response, '/tools/characters/index.html'), true;
+	if (pathname === '/worldmap' || pathname === '/worldmap/') return redirect(response, '/tools/worldmap/index.html'), true;
 	if (pathname === '/world' || pathname === '/world/') return redirect(response, '/tools/world/index.html'), true;
 	// Client UI templates: DOM elements load '../html/<name>.html', which from a tools page (tools/<tool>/) is
 	// tools/html/. Served here with the static server's isolation headers: the pages run with
@@ -171,7 +174,7 @@ export function handleToolRequest(request, response) {
 		}
 	};
 	if (request.method === 'POST' && pathname.startsWith('/api/content/')) {
-		const limit = pathname === '/api/content/asset' ? MAX_ASSET_BODY : MAX_BODY;
+		const limit = pathname === '/api/content/write' ? MAX_BODY : MAX_ASSET_BODY;
 		readJsonBody(request, limit).then(respond, (e) => sendJson(response, 400, { error: e.message }));
 	} else {
 		respond(null);

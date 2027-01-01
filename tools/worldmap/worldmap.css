@@ -1,0 +1,14 @@
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: #1b1f2a; color: #dde6ee; font: 13px system-ui, sans-serif; }
+#viewport { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #252b39; }
+h1 { margin: 0; font-size: 15px; }
+button { padding: 5px 12px; border: 1px solid #8d5bd0; border-radius: 4px; background: #6b3fa8; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+progress { width: 180px; }
+#status[data-kind=error] { color: #ff9a8a; }
+#status[data-kind=ok] { color: #9be39b; }
+#map { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+/* In the terrain tool, while it makes the map after a save. */
+.embedded h1, .embedded button { display: none; }
+.embedded header { padding: 4px 8px; font-size: 11px; }
+.embedded progress { width: 70px; }

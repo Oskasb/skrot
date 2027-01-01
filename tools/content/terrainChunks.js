@@ -2,7 +2,8 @@
 //
 //   heights  world:TerrainHeights, <heights>.r32  ->  <heights>.chunks/<level>_<x>_<z>.hchunk      (descriptor "chunks")
 //   ground   world:Terrain ground, <ground>.png   ->  <ground>.chunks/<level>_<x>_<z>.gchunk       (doc "groundChunks")
-//   map      world:Terrain map, <map>.png         ->  <map>.tiles/<level>_<x>_<y>.png              (doc "mapTiles")
+//   map      the world photographed               ->  <map>.tiles/<level>_<x>_<y>.webp             (doc "mapTiles")
+//            by tools/worldmap, or else <map>.png ->  <map>.tiles/<level>_<x>_<y>.png
 //
 // client/js/3d/three/terrain/TerrainChunks.js has the chunk layouts and the height file format. A ground chunk is the
 // chunk's ground page (GROUND_PAGE_SIDE^2 RGBA, cutGroundChunk) compressed with zlib (the browser inflates it with
@@ -208,6 +209,45 @@ function halve(img) {
 	return { width: w, height: h, rgba: out };
 }
 
+/**
+ * The files of a photographed map, by name (<level>_<x>_<y>.webp); throws unless the pyramid is complete.
+ * @param {{width: number, height: number, levels: number, tiles: Object<string, string>}} body tiles: base64-encoded WebP
+ */
+export function photographedTiles({ width, height, levels, tiles }) {
+	const files = new Map();
+	for (let level = 0; level < levels; level++) {
+		const across = Math.ceil(width / 2 ** level / MAP_TILE), down = Math.ceil(height / 2 ** level / MAP_TILE);
+		for (let ty = 0; ty < down; ty++) {
+			for (let tx = 0; tx < across; tx++) {
+				const name = `${level}_${tx}_${ty}.webp`;
+				const bytes = Buffer.from(tiles?.[name] ?? '', 'base64');
+				if (bytes.toString('latin1', 8, 12) !== 'WEBP') throw new Error(`map tile ${name} is missing or not WebP`);
+				files.set(name, bytes);
+			}
+		}
+	}
+	if (files.size === 0 || files.size !== Object.keys(tiles).length) throw new Error('the map tiles do not match the size of the map');
+	return files;
+}
+
+/** Write the map tiles of a terrain photographed by tools/worldmap ({ terrain, ...photographedTiles }), and set its "mapTiles" field. */
+export function writeMapTiles(body) {
+	const entry = terrainDocs().find((e) => e.doc.data.id === body?.terrain);
+	if (!entry) throw new Error(`no terrain ${body?.terrain}`);
+	const files = photographedTiles(body);
+	const source = findAsset(entry.doc.data.map, '.png');
+	if (!source) throw new Error(`${entry.rel}: no map image ${entry.doc.data.map}.png under data/assets`);
+	const folder = mapTileFolder(source);
+	const r = syncFolder(folder, files, '.webp');
+	syncFolder(folder, new Map(), '.png'); // cut from the map image before
+	const { levels, width, height } = body;
+	setField(entry, 'mapTiles', { size: MAP_TILE, levels, width, height, format: 'webp' });
+	return { id: entry.doc.data.id, ...r };
+}
+
+/** Whether a terrain's map tiles are photographs of the world: they are not cut from the map image. */
+const isPhotographed = (entry) => entry.doc.data.mapTiles?.format === 'webp';
+
 /** Cut a terrain's map image into a tile pyramid and set its "mapTiles" field. */
 export function exportMapTiles(entry, { check = false } = {}) {
 	const data = entry.doc.data;
@@ -247,7 +287,7 @@ export function exportAll({ check = false, ids = [] } = {}) {
 	const results = heightDescriptors().filter(pick).map((e) => exportHeightChunks(e, { check }));
 	for (const e of terrainDocs().filter(pick)) {
 		if (e.doc.data.ground) results.push(exportGroundChunks(e, { check }));
-		if (e.doc.data.map) results.push(exportMapTiles(e, { check }));
+		if (e.doc.data.map && !isPhotographed(e)) results.push(exportMapTiles(e, { check }));
 	}
 	return results;
 }
@@ -263,7 +303,7 @@ export function exportForAssetFile(absFile) {
 		const results = [];
 		for (const e of terrainDocs()) {
 			if (e.doc.data.ground === base) results.push(exportGroundChunks(e));
-			if (e.doc.data.map === base) results.push(exportMapTiles(e));
+			if (e.doc.data.map === base && !isPhotographed(e)) results.push(exportMapTiles(e));
 		}
 		return results;
 	}

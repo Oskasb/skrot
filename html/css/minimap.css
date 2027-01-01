@@ -263,6 +263,17 @@ div.button_map_renderer {
     text-align: center;
 }
 
+/* The buttons of the WebGPU map are purple. */
+div.minimap_gpu ~ div .button_zoom {
+    background-color: #b06bff;
+}
+
+div.minimap_gpu ~ div .button_map_renderer {
+    background-color: rgba(84, 40, 140, 0.9);
+    border-color: #c9a2ff;
+    color: #f3e8ff;
+}
+
 div.minimap_combat {
     mask-image: radial-gradient(rgba(255, 255, 255, 0.9) 45%, rgba(255, 255, 255, 0.6) 70%, rgba(255, 255, 255, 0.9) 100%);
     border-radius: 6%;

@@ -88,3 +88,6 @@
 }
 #surface-props input:disabled, #surface-props select:disabled { opacity: 0.5; }
 #ground-preview { display: block; width: 100%; aspect-ratio: 1; margin-top: 6px; border: 1px solid var(--panel-border); border-radius: 4px; background: #000; image-rendering: pixelated; }
+
+/* The map being made after a save (worldMapUpdate.js). */
+.world-map-frame { position: fixed; right: 10px; bottom: 10px; width: 280px; height: 300px; border: 1px solid #8d5bd0; border-radius: 6px; z-index: 5; }

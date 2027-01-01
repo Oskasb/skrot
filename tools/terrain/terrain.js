@@ -37,6 +37,7 @@ import { SurfaceEditor } from './surfaceEditor.js';
 import { SiteEditor } from './siteEditor.js';
 import { SITE_DEFAULTS } from './sites.js';
 import { OceanEditor } from './oceanEditor.js';
+import { WorldMapUpdate } from './worldMapUpdate.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
 
 // The terrain edited: the world:Terrain dataset of a world instance (resolveTerrain, from #world=&instance=; a hash,
@@ -128,6 +129,7 @@ const settings = {
 	siteMargin: 8, // shown for the selected site
 	siteBank: 15,
 	autoSave: false,
+	updateMap: true, // after a save
 	autoSaveDelay: 20, // s after the last edit
 	toggles: {},
 	camera: null,
@@ -678,6 +680,11 @@ async function canvasPng(canvas) {
 	return new Uint8Array(await blob.arrayBuffer());
 }
 
+const worldMap = new WorldMapUpdate({
+	isEditing: () => !!painting || saving || performance.now() - lastEdit < 3000,
+	onStatus: (text) => { document.getElementById('map-status').textContent = text; },
+});
+
 let saving = false;
 let roadsOnDisk = null; // the roads document's roads and surfaces as this tab loaded or last saved them (JSON)
 
@@ -773,6 +780,7 @@ async function saveAll(auto = false) {
 			done.push('ocean document');
 		}
 		for (const t of [brush, painter, roadEditor, surfaceEditor, siteEditor]) if (t) t.dirty = false;
+		if (settings.updateMap && (plan.heights || plan.ground || plan.roads)) worldMap.request(selection.terrainId);
 		updateLayersInfo();
 		const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 		setStatus(done.length ? `${auto ? 'Auto-saved' : 'Saved'} ${done.join(', ')} at ${time}.` : 'Nothing differs from the files on disk.', 'ok');
@@ -1363,6 +1371,13 @@ function buildSidebar() {
 	document.getElementById('undo').addEventListener('click', undo);
 	document.getElementById('redo').addEventListener('click', redo);
 	document.getElementById('save').addEventListener('click', () => saveAll());
+	const updateMap = document.getElementById('update-map');
+	updateMap.checked = !!settings.updateMap;
+	updateMap.addEventListener('change', () => {
+		settings.updateMap = updateMap.checked;
+		saveSettings();
+	});
+	document.getElementById('update-map-now').addEventListener('click', () => worldMap.request(selection.terrainId, 0));
 	const autoSave = document.getElementById('auto-save');
 	autoSave.checked = !!settings.autoSave;
 	autoSave.addEventListener('change', () => {

@@ -27,13 +27,14 @@
           "additionalProperties": false
         },
         "mapTiles": {
-          "description": "The map image as a tile pyramid, generated from it (npm run gen:terrain-chunks): <map>.tiles/<level>_<x>_<y>.png next to the PNG; level 0 is the full image, each next level half the size, the last one a single tile. Without it the maps draw the whole image.",
+          "description": "The map as a tile pyramid: <map>.tiles/<level>_<x>_<y>.<format> next to the map image. WebP: the world photographed (tools/worldmap, also after a save in the terrain tool). PNG: cut from the map image (npm run gen:terrain-chunks); level 0 is the full image, each next level half the size, the last one a single tile. Without it the maps draw the whole image.",
           "type": "object",
           "properties": {
             "size": {"description": "Tile side (px).", "const": 512},
             "levels": {"type": "integer", "minimum": 1, "maximum": 12},
             "width": {"description": "Full image width (px).", "type": "integer", "minimum": 1},
-            "height": {"description": "Full image height (px).", "type": "integer", "minimum": 1}
+            "height": {"description": "Full image height (px).", "type": "integer", "minimum": 1},
+            "format": {"description": "File type of the tiles.", "enum": ["png", "webp"], "default": "png"}
           },
           "required": ["size", "levels", "width", "height"],
           "additionalProperties": false

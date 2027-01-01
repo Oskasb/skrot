@@ -120,6 +120,8 @@ class GroundBoundLodGrid {
             pointAheadOfCamera.set(0, 0, -1);
             pointAheadOfCamera.applyQuaternion(cam.quaternion);
             pointAheadOfCamera.y = 0;
+            // Straight down there is no ahead: the grid is centred on the camera.
+            if (pointAheadOfCamera.lengthSq() < 0.0001) pointAheadOfCamera.set(0, 0, 0);
             pointAheadOfCamera.normalize();
             pointAheadOfCamera.multiplyScalar(centerDistanceMargined);
             pointAheadOfCamera.add(cam.position)

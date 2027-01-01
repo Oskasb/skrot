@@ -340,9 +340,9 @@ function updateGroundPages(d, x0, z0, x1, z1) {
     flushPages();
 }
 
-/** Pages in use and the pool size, for diagnostics. */
+/** Pages in use, the pool size, and what the camera still waits for (wantedAt: s, when its wishes were last looked at). */
 function pageStats() {
-    return residency ? { used: residency.used(), capacity: residency.capacity, wantedMissing: missing.length } : null;
+    return residency ? { used: residency.used(), capacity: residency.capacity, wantedMissing: missing.length, loading: inFlight.size, wantedAt: lastWant } : null;
 }
 
 // ------------------------------------------------------------------------------------------------------------ TSL

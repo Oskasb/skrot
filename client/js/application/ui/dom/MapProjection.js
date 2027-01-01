@@ -53,6 +53,11 @@ function tileFolder(imageUrl) {
     return imageUrl.replace(/\.png$/i, '') + '.tiles/';
 }
 
+/** The file of a tile (world:Terrain mapTiles). */
+function tileFile(tiles, level, tx, ty) {
+    return `${level}_${tx}_${ty}.${tiles.format || 'png'}`;
+}
+
 /** The image layers of the loaded world for a tiled map view; an image without tiles is one tile. */
 function mapTileLayers() {
     return getWorldMapLayers().map((layer) => {
@@ -63,7 +68,7 @@ function mapTileLayers() {
             origin: layer.origin,
             extent: layer.extent,
             tiles: layer.tiles || { size: 512, levels: 1, width: 512, height: 512 },
-            urlOf: (level, tx, ty) => (folder ? `${folder}${level}_${tx}_${ty}.png` : url)
+            urlOf: (level, tx, ty) => (folder ? folder + tileFile(layer.tiles, level, tx, ty) : url)
         };
     }).filter(Boolean);
 }
@@ -150,7 +155,7 @@ class MapImageLayers {
             }
             const t = layer.tiles;
             const top0 = t.levels - 1;
-            styleTile(this.tile(n + '_top'), layer.folder + top0 + '_0_0.png', left, top, sizeX, sizeY);
+            styleTile(this.tile(n + '_top'), layer.folder + tileFile(t, top0, 0, 0), left, top, sizeX, sizeY);
             // The level whose pixels are about one per screen pixel.
             const level = Math.max(0, Math.min(top0, Math.floor(Math.log2(t.width / Math.max(1, sizeX)))));
             if (level === top0) return;
@@ -162,7 +167,7 @@ class MapImageLayers {
             for (let ty = ty0; ty <= ty1; ty++) {
                 for (let tx = tx0; tx <= tx1; tx++) {
                     const tw = Math.min(t.size, levelW - tx * t.size), th = Math.min(t.size, levelH - ty * t.size);
-                    styleTile(this.tile(`${n}_${level}_${tx}_${ty}`), `${layer.folder}${level}_${tx}_${ty}.png`,
+                    styleTile(this.tile(`${n}_${level}_${tx}_${ty}`), layer.folder + tileFile(t, level, tx, ty),
                         left + tx * t.size * pxX, top + ty * t.size * pxY, tw * pxX, th * pxY);
                 }
             }

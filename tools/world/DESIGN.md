@@ -117,6 +117,11 @@ What was built, and where it differs from the proposal below:
   2048^2 heightfield per instance.
 - The terrain tool still loads the whole `.r32` and ground PNG (`setTerrainGridSource(true)`), so edits and saves stay
   exact. A stroke re-cuts only the loaded pages that read the edited texels, for heights and ground.
+- The map's tiles are photographs of the world (`tools/worldmap`, `mapTiles.format` "webp", 2.5 m per pixel): the page
+  loads the saved world, draws it from above square by square and posts the pyramid to `/api/content/map-tiles`
+  (`writeMapTiles`), which rewrites only the tiles that changed. The terrain tool runs it in a corner frame after a save
+  of heights, ground or roads; after edits in other tools, open the page and press "Make the map". The painted
+  `<map>.png` is no longer cut into tiles then (`gen:terrain-chunks` skips it).
 - Maps (`MapProjection.js`): each terrain layer draws its single coarsest tile under the tiles of the level that
   matches its size on screen, only those in view, so the browser loads only those images instead of the 32 MB map.
   The world map can zoom out until the world's bounds (all its terrains) fit. `MAP_REFERENCE_SIZE` is only the zoom
