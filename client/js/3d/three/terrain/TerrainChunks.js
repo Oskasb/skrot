@@ -143,28 +143,61 @@ function samplePages(levels, spacing, lx, lz, level, entryOf, pages) {
     return a + (b - a) * fv;
 }
 
-// Ground pages: the ground map (R biome, G vegetation, B paved; GROUND_RATIO texels per height cell) cut along the
-// height chunks, so a ground page belongs to the same chunk and page slot as its height page. A ground page holds the
-// chunk's GROUND_CHUNK x GROUND_CHUNK texels of its level and a GROUND_BORDER texel border: page texel (i, j) is level
-// texel (cx * GROUND_CHUNK - GROUND_BORDER + i, ...), clamped; level l takes every 2^l-th map texel (point sampling).
-// The terrain shader filters ground texels as the full map always was: map texel t has its centre at local
-// x = (t - 0.5) * texel size (half a height sample in).
-const GROUND_RATIO = 2;
-const GROUND_CHUNK = CHUNK_SIZE * GROUND_RATIO;
+// Ground pages: the ground map (R biome, G vegetation, B paved) is finer than the heights, GROUND_RATIO texels per height
+// cell, and has one level more: its pyramid (groundLevels) is that of a grid with GROUND_LEVELS_FINER more halvings.
+// Ground level 0 is the map itself, in chunks a height chunk's half as wide, for the ground near the camera; ground level
+// l + 1 covers the same chunks as height level l, so those share a page slot.
+//
+// A ground page holds GROUND_PAGE_SIDE^2 texels of its level: the chunk's GROUND_CHUNK^2 and a border. Levels above 0 are
+// taken from the map at half size, where a texel is the most paved of its 2 x 2 (a narrow road or a painted line stays
+// whole at a distance), level l every 2^(l-1)-th of those.
+// Map texel 0 starts half a height cell before the terrain's origin (groundOrigin): texel t covers [t, t + 1] * texel
+// size from there. groundPageCoord gives where a level's texels lie in its pages.
+const GROUND_RATIO = 4;
+const GROUND_LEVELS_FINER = 1;
+const GROUND_CHUNK = 256;
 const GROUND_BORDER = 2;
 const GROUND_PAGE_SIDE = GROUND_CHUNK + 2 * GROUND_BORDER; // 260
 const GROUND_PAGE_BYTES = GROUND_PAGE_SIDE * GROUND_PAGE_SIDE * 4;
 
-/** Cut ground chunk (cx, cz) of a level from an RGBA map (width x height texels) into out (GROUND_PAGE_BYTES). */
+/** The ground chunk pyramid of a terrain with width x height height samples (as chunkLevels; its level 0 is ground only). */
+function groundLevels(width, height) {
+    return chunkLevels(width * 2 ** GROUND_LEVELS_FINER, height * 2 ** GROUND_LEVELS_FINER);
+}
+
+/** Metres from a terrain's origin to where its ground texel 0 starts. */
+function groundOrigin(spacing) {
+    return -spacing / 2;
+}
+
+/** The first texel (of its level) in the page of ground chunk c: the map's origin leaves level 0 a texel less to the left. */
+function groundPageStart(level, c) {
+    return c * GROUND_CHUNK - GROUND_BORDER + (level === 0 ? 1 : 0);
+}
+
+/** Byte offset of the most paved of the 2 x 2 map texels from (tx, tz): the texel of the map at half size. */
+function mostPaved(rgba, width, height, tx, tz) {
+    const first = (tz * width + tx) * 4;
+    const right = tx + 1 < width ? 4 : 0, down = tz + 1 < height ? width * 4 : 0;
+    let best = first;
+    if (rgba[first + right + 2] > rgba[best + 2]) best = first + right;
+    if (rgba[first + down + 2] > rgba[best + 2]) best = first + down;
+    if (rgba[first + right + down + 2] > rgba[best + 2]) best = first + right + down;
+    return best;
+}
+
+/** Cut ground chunk (cx, cz) of a level (an entry of groundLevels) from an RGBA map into out (GROUND_PAGE_BYTES). */
 function cutGroundChunk(rgba, width, height, levelInfo, cx, cz, out) {
-    const step = levelInfo.step;
+    const level = levelInfo.level;
+    const x0 = groundPageStart(level, cx), z0 = groundPageStart(level, cz);
+    const step = levelInfo.step; // map texels per texel of this level
     const lastX = Math.floor((width - 1) / step), lastZ = Math.floor((height - 1) / step);
-    const x0 = cx * GROUND_CHUNK - GROUND_BORDER, z0 = cz * GROUND_CHUNK - GROUND_BORDER;
     for (let j = 0; j < GROUND_PAGE_SIDE; j++) {
         const tz = Math.min(lastZ, Math.max(0, z0 + j)) * step;
         for (let i = 0; i < GROUND_PAGE_SIDE; i++) {
             const tx = Math.min(lastX, Math.max(0, x0 + i)) * step;
-            const src = (tz * width + tx) * 4, dst = (j * GROUND_PAGE_SIDE + i) * 4;
+            const src = level > 0 ? mostPaved(rgba, width, height, tx, tz) : (tz * width + tx) * 4;
+            const dst = (j * GROUND_PAGE_SIDE + i) * 4;
             out[dst] = rgba[src];
             out[dst + 1] = rgba[src + 1];
             out[dst + 2] = rgba[src + 2];
@@ -176,17 +209,27 @@ function cutGroundChunk(rgba, width, height, levelInfo, cx, cz, out) {
 
 /**
  * Continuous ground page coordinate (texels, texel i spanning [i, i + 1)) of a local position along one axis, in chunk c
- * of a level: what the shader turns into the page UV (divided by GROUND_PAGE_SIDE).
+ * of a ground level: what the shader turns into the page UV (divided by GROUND_PAGE_SIDE). The constant places the texels:
+ * level 0 at its own texel bounds, the sampled levels above it centred on the texels they sample.
  */
 function groundPageCoord(local, spacing, level, c) {
-    const texel = spacing / GROUND_RATIO; // m per level 0 ground texel
-    return (local / texel + 0.5) / 2 ** level + 0.5 - c * GROUND_CHUNK + GROUND_BORDER;
+    const texel = spacing / GROUND_RATIO * 2 ** level;
+    return local / texel + Math.min(3, GROUND_BORDER + 0.5 + 2 ** -level) - c * GROUND_CHUNK;
 }
 
-/** The height chunks whose ground pages read a ground texel in [x0..x1] x [z0..z1] (all levels). */
+/** The ground chunks (of a groundLevels pyramid) whose pages read a map texel in [x0..x1] x [z0..z1]. */
 function groundChunksTouching(levels, x0, z0, x1, z1) {
-    const pad = GROUND_BORDER + 1;
-    return chunksTouching(levels, Math.floor((x0 - pad) / GROUND_RATIO), Math.floor((z0 - pad) / GROUND_RATIO), Math.ceil((x1 + pad) / GROUND_RATIO), Math.ceil((z1 + pad) / GROUND_RATIO));
+    const list = [];
+    for (const info of levels) {
+        const start = groundPageStart(info.level, 0);
+        const first = (t) => Math.max(0, Math.ceil((Math.floor(t / info.step) - (start + GROUND_PAGE_SIDE - 1)) / GROUND_CHUNK));
+        const last = (t, chunks) => Math.min(chunks - 1, Math.floor((Math.floor(t / info.step) - start) / GROUND_CHUNK));
+        const cx1 = last(x1, info.chunksX), cz1 = last(z1, info.chunksZ);
+        for (let cz = first(z0); cz <= cz1; cz++) {
+            for (let cx = first(x0); cx <= cx1; cx++) list.push({ level: info.level, cx, cz });
+        }
+    }
+    return list;
 }
 
 /** The ground chunk folder of a ground map path or URL: <dir>/<basename>.chunks/ next to <basename>.png. */
@@ -217,5 +260,5 @@ function chunkDescriptor(width, height) {
 export {
     CHUNK_SIZE, CHUNK_BORDER, PAGE_SIDE, PAGE_AREA, CHUNK_FORMAT, CHUNK_FILE_BYTES, MAX_CHUNK_LEVELS,
     chunkLevels, chunkCount, cutChunk, chunksTouching, levelCoords, samplePages, encodeChunk, decodeChunk,
-    GROUND_RATIO, GROUND_CHUNK, GROUND_BORDER, GROUND_PAGE_SIDE, GROUND_PAGE_BYTES, cutGroundChunk, groundPageCoord, groundChunksTouching, groundChunkFileName, groundChunkFolder, chunkFileName, chunkFolder, chunkDescriptor
+    GROUND_RATIO, GROUND_LEVELS_FINER, groundLevels, groundOrigin, GROUND_CHUNK, GROUND_BORDER, GROUND_PAGE_SIDE, GROUND_PAGE_BYTES, mostPaved, cutGroundChunk, groundPageCoord, groundChunksTouching, groundChunkFileName, groundChunkFolder, chunkFileName, chunkFolder, chunkDescriptor
 };

@@ -33,7 +33,7 @@ class SurfaceEditor {
 	}
 
 	get texel() {
-		return this.layers.ground ? this.layers.ground.texelSize : this.layers.spacing / 2;
+		return this.layers.texel;
 	}
 
 	/** World x / z where ground texel 0 starts. */
@@ -62,7 +62,7 @@ class SurfaceEditor {
 
 	/** Change the rectangle of a surface (texels, clamped to the map). */
 	setRect(s, x0, z0, x1, z1) {
-		const max = (this.layers.ground ? this.layers.ground.side : this.layers.side * 2) - 1;
+		const max = (this.layers.ground ? this.layers.ground.side : Math.round(this.layers.side * this.layers.spacing / this.layers.texel)) - 1;
 		const c = (v) => Math.max(0, Math.min(max, v));
 		this.edit(s, () => {
 			s.x0 = c(Math.min(x0, x1)); s.x1 = c(Math.max(x0, x1));

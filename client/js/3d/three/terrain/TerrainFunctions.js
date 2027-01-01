@@ -116,57 +116,6 @@ let getHeightAt = function(pos, array1d, unitScale, terrainSize, segments, norma
     return getDisplacedHeight(array1d, segments, unitScale, x, z, htP, htN, normalStore, terrainScale, terrainOrigin, groundData);
 };
 
-// groundRatio: ground map texels per height texel along a side (4096 / 2048 = 2 for the current datasets).
-let getGroundDataAt = function(pos, array1d, unitScale, terrainSize, segments, dataStore, groundRatio = 2) {
-    let htP = segments * unitScale;
-    let htN = 0;
-
-    if (pos.x < htN || pos.z < htN || pos.x > htP  || pos.z > htP) {
-    //    console.log("Terrain!", pos.x, pos.z, htP, htN ,"Is Outside WORKER");
-    //    GuiAPI.printDebugText("Is Outside Terrain at "+pos.x < htN+" "+pos.z < htN)
-        return false;
-    }
-
-    return getDisplacedGround(array1d, segments, pos.x, pos.z, htP, htN, dataStore, groundRatio);
-}
-
-let getRGBAAt = function(array1d, segments, x, y, dataStore) {
-
-    let  yFactor = (y) * (segments+1);
-    let  xFactor = x;
-
-    let  idx = (yFactor + xFactor);
-
-    ThreeAPI.tempVec3.x = x -segments*0.5;
-    ThreeAPI.tempVec3.z = y -segments*0.5;
-
-    ThreeAPI.tempVec3.y = array1d[idx * 4]/255 +0.02;
-
-    dataStore.x = array1d[idx * 4] / 255;
-    dataStore.y = array1d[idx * 4 + 1] / 255;
-    dataStore.z = array1d[idx * 4 + 2] / 255;
-    dataStore.w = array1d[idx * 4 + 3] / 255;
-};
-
-let getGroundTexel = function(array1d, segments, x, y, dataStore) {
-
-   // let  xc = Math.ceil(x);
-    let  xf = Math.floor(x);
-    //let  yc = Math.ceil(y);
-    let  yf = Math.floor(y);
-
-    getRGBAAt(array1d, segments, xf, yf, dataStore);
-    return dataStore;
-};
-
-let getDisplacedGround = function(array1d, segments, x, z, htP, htN, dataStore, groundRatio) {
-    let  tx = displaceAxisDimensions(x*groundRatio, htN, htP, segments);
-    let  tz = displaceAxisDimensions(z*groundRatio, htN, htP, segments);
-    return getGroundTexel(array1d, segments, tx, tz, dataStore);
-};
-
-
-
 let centerRGBA = "rgba(0, 0, 215, 1)";
 let edgeRGA = "rgba(0, 0, 0, 1)";
 let fillRgba = [0, 0, 0, 0];
@@ -262,6 +211,5 @@ let getPreciseHeight = function(array1d, segments, unitScale, x, z, normalStore,
 
 
 export {
-    getHeightAt,
-    getGroundDataAt
+    getHeightAt
 }

@@ -1,4 +1,4 @@
-// Ground painting: the terrain's ground map (an RGBA image, 2 texels per height texel) controls what grows and how the
+// Ground painting: the terrain's ground map (an RGBA image, 4 texels per height texel) controls what grows and how the
 // ground looks. One channel is painted at a time, toward a target value (0..255).
 //
 //   R  biome         shader: value < 128 texture rows 0-2, 128..254 rows 3-5, 255 rows 6-8;
@@ -52,7 +52,7 @@ class GroundPainter {
 		this.ground = ground; // getTerrainEditAccess().ground
 		this.layer = 'vegetation';
 		this.value = 200;
-		this.size = 24; // texels across
+		this.size = 48; // texels across
 		this.shape = 'round'; // 'round' | 'square'
 		this.core = 0.5; // 0..1 of the extent at full weight
 		this.flow = 0.15; // 0..1 per 1/60 s step

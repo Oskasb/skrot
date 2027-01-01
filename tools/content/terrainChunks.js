@@ -19,7 +19,7 @@ import { DEFAULTS } from './audit.js';
 import { writeContent } from './contentWrite.js';
 import { decodePng } from './png.js';
 import {
-	chunkLevels, chunkDescriptor, cutChunk, encodeChunk, chunkFileName, chunkFolder, PAGE_AREA,
+	chunkLevels, groundLevels, chunkDescriptor, cutChunk, encodeChunk, chunkFileName, chunkFolder, PAGE_AREA,
 	GROUND_RATIO, GROUND_CHUNK, GROUND_BORDER, GROUND_PAGE_BYTES, cutGroundChunk, groundChunkFileName, groundChunkFolder
 } from '../../client/js/3d/three/terrain/TerrainChunks.js';
 
@@ -156,7 +156,17 @@ function heightsOf(entry) {
 	return h.doc.data;
 }
 
-/** Cut a terrain's ground map into ground chunk files (along its height chunks) and set its "groundChunks" field. */
+/** The bytes of a zlib file that already holds the page, else null: compressing is slow and most chunks stay the same. */
+function compressedAs(file, page) {
+	try {
+		const bytes = fs.readFileSync(file);
+		return zlib.inflateSync(bytes).equals(page) ? bytes : null;
+	} catch {
+		return null; // not there, or not a chunk
+	}
+}
+
+/** Cut a terrain's ground map into ground chunk files (groundLevels) and set its "groundChunks" field. */
 export function exportGroundChunks(entry, { check = false } = {}) {
 	const data = entry.doc.data;
 	const file = findAsset(data.ground, '.png');
@@ -164,18 +174,20 @@ export function exportGroundChunks(entry, { check = false } = {}) {
 	const heights = heightsOf(entry);
 	const width = heights.width * GROUND_RATIO, height = heights.height * GROUND_RATIO;
 	const rgba = scaleNearest(decodePng(fs.readFileSync(file)), width, height);
-	const levels = chunkLevels(heights.width, heights.height);
+	const levels = groundLevels(heights.width, heights.height);
 	const page = new Uint8Array(GROUND_PAGE_BYTES);
+	const folder = groundChunkFolder(file);
 	const files = new Map();
 	for (const info of levels) {
 		for (let cz = 0; cz < info.chunksZ; cz++) {
 			for (let cx = 0; cx < info.chunksX; cx++) {
 				cutGroundChunk(rgba, width, height, info, cx, cz, page);
-				files.set(groundChunkFileName(info.level, cx, cz), zlib.deflateSync(page, { level: 9 }));
+				const name = groundChunkFileName(info.level, cx, cz);
+				files.set(name, compressedAs(path.join(folder, name), page) || zlib.deflateSync(page, { level: 9 }));
 			}
 		}
 	}
-	const r = syncFolder(groundChunkFolder(file), files, '.gchunk', check);
+	const r = syncFolder(folder, files, '.gchunk', check);
 	const descriptor = setField(entry, 'groundChunks', { size: GROUND_CHUNK, border: GROUND_BORDER, levels: levels.length, format: GROUND_CHUNK_FORMAT }, check);
 	return { id: data.id, kind: 'ground', ...r, descriptor };
 }

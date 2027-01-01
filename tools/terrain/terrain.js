@@ -110,7 +110,7 @@ const settings = {
 	groundLayer: 'vegetation',
 	groundValues: { biome: 160, vegetation: 200, paved: 0 },
 	groundValue: 200,
-	groundSize: 24, // texels
+	groundSize: 48, // texels
 	groundShape: 'round',
 	groundCore: 0.5,
 	groundFlow: 15, // %
@@ -748,13 +748,13 @@ async function saveAll(auto = false) {
 			if (!path) throw new Error(`no ground map "${layers.ground.file}" in the content index`);
 			if (plan.baseGround) {
 				setStatus('Saving base ground map…');
-				await postAsset(basePathFor(path), await canvasPng(layers.baseGroundCanvas()));
+				await postAsset(basePathFor(path), await canvasPng(layers.groundCanvas('baseGround')));
 				layers.markSaved('baseGround');
 				done.push('base ground map');
 			}
 			if (plan.ground) {
 				setStatus('Saving ground map…');
-				await postAsset(path, await canvasPng(layers.ground.canvas));
+				await postAsset(path, await canvasPng(layers.groundCanvas('ground')));
 				layers.markSaved('ground');
 				done.push('ground map');
 			}
@@ -816,7 +816,7 @@ function applyGroundBrush() {
 		});
 	}
 	document.querySelectorAll('#ground-shape button').forEach((b) => b.classList.toggle('active', b.dataset.shape === settings.groundShape));
-	const texel = painter ? painter.ground.texelSize : 5;
+	const texel = painter ? painter.ground.texelSize : 2.5;
 	document.getElementById('ground-brush-info').textContent =
 		settings.groundSize <= 1 ? `Single texel (${texel} m)` : `${settings.groundSize} texels across = ${(settings.groundSize * texel).toFixed(0)} m, ${settings.groundShape}`;
 }
@@ -1543,11 +1543,12 @@ async function loadLayers(access) {
 		if (blob && blob.size) {
 			const bitmap = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 			const canvas = document.createElement('canvas');
-			canvas.width = bitmap.width;
-			canvas.height = bitmap.height;
+			const side = canvas.width = canvas.height = access.ground.side;
 			const ctx = canvas.getContext('2d', { willReadFrequently: true });
-			ctx.drawImage(bitmap, 0, 0);
-			layers.setBaseGround(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data);
+			ctx.imageSmoothingEnabled = false; // a base of another size is scaled as the runtime map is: the channels are indices
+			ctx.drawImage(bitmap, 0, 0, side, side);
+			bitmap.close();
+			layers.setBaseGround(ctx.getImageData(0, 0, side, side).data);
 		}
 	} catch (e) { problems.push(`base ground map: ${e.message}`); }
 	let roads = [], surfaces = [], sites = [];

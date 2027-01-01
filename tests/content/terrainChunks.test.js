@@ -9,7 +9,7 @@ import {
 	CHUNK_SIZE, PAGE_AREA, PAGE_SIDE, MAX_CHUNK_LEVELS, chunkLevels, chunkCount, cutChunk, chunksTouching, samplePages, encodeChunk, decodeChunk, chunkFileName, chunkFolder
 } from '../../client/js/3d/three/terrain/TerrainChunks.js';
 import zlib from 'node:zlib';
-import { GROUND_PAGE_BYTES, cutGroundChunk, groundChunkFileName, groundChunkFolder } from '../../client/js/3d/three/terrain/TerrainChunks.js';
+import { GROUND_PAGE_BYTES, groundLevels, cutGroundChunk, groundChunkFileName, groundChunkFolder } from '../../client/js/3d/three/terrain/TerrainChunks.js';
 import { exportAll } from '../../tools/content/terrainChunks.js';
 import { decodePng } from '../../tools/content/png.js';
 
@@ -129,8 +129,8 @@ test('ground chunk files inflate to the ground pages cut from the main island gr
 	const root = path.resolve(import.meta.dirname, '../..');
 	const file = path.join(root, 'data/assets/images/textures/terrainmap_w01_20.png');
 	const img = decodePng(fs.readFileSync(file));
-	const levels = chunkLevels(2048, 2048);
-	for (const [level, cx, cz] of [[0, 0, 0], [0, 9, 4], [2, 3, 3], [4, 0, 0]]) {
+	const levels = groundLevels(2048, 2048);
+	for (const [level, cx, cz] of [[0, 0, 0], [0, 19, 9], [1, 9, 4], [3, 3, 3], [5, 0, 0]]) {
 		const bytes = zlib.inflateSync(fs.readFileSync(path.join(groundChunkFolder(file), groundChunkFileName(level, cx, cz))));
 		assert.equal(bytes.length, GROUND_PAGE_BYTES);
 		const want = cutGroundChunk(img.rgba, img.width, img.height, levels[level], cx, cz, new Uint8Array(GROUND_PAGE_BYTES));

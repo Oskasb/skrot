@@ -20,7 +20,7 @@ that island, in the terrain's local frame:
 | field | what |
 |---|---|
 | `heights` | world:TerrainHeights descriptor of the height grid (`heights_w01_20.r32`, 2048², 10 m) |
-| `ground` | ground map image (`terrainmap_w01_20.png`, 4096², R biome, G vegetation, B paved) |
+| `ground` | ground map image (`terrainmap_w01_20.png`, 8192², 2.5 m, R biome, G vegetation, B paved) |
 | `roads` | world:TerrainRoads: road splines, runway surfaces, the sites on the island |
 
 ## Frames
@@ -84,7 +84,7 @@ What was built, and where it differs from the proposal below:
   cut from it; only changed files are rewritten:
   - height chunks: `<heights>.chunks/<level>_<x>_<z>.hchunk` (world:TerrainHeights `chunks`);
   - ground chunks: `<ground>.chunks/<level>_<x>_<z>.gchunk`, the chunk's ground page zlib-compressed (world:Terrain
-    `groundChunks`; 12 MB for the main island against the 9.6 MB PNG);
+    `groundChunks`; 22 MB for the main island against the 17 MB PNG);
   - map tiles are not cut but photographed (below).
 - Files are one per chunk or tile, not packs. The server has no Range support, and separate files keep git diffs to
   what an edit changed. The content index skips `.chunks` and `.tiles` folders (generated, found by path).
@@ -99,8 +99,14 @@ What was built, and where it differs from the proposal below:
   storage buffer and its 260 x 260 RGBA ground tile in the same layer of a texture array. 256 is WebGPU's default
   layer limit, about 88 MB on the GPU. Up to 6 chunks are cut per frame, and uploads are partial (buffer ranges,
   texture layers, the used part of the table).
-- The ground atlas is gone: each dataset's ground map is scaled to 2 texels per height cell and paged with its
-  heights. A world holds up to 8 datasets of any size and spacing.
+- The ground map has 4 texels per height cell (a map of another size is scaled to that) and one level more than the
+  heights. The pool runs on the ground's pyramid (`groundLevels`): level 0 is the map itself, in chunks of 640 m whose
+  pages hold ground only; level l + 1 is height level l. Level 0 loads within `terrainLod.groundRadius` of its chunk
+  sides (2.5: 1600 m), so the finer map costs no GPU memory: some 80 of the 256 pages are wanted at once. Each coarser
+  ground texel is the most paved of the four it covers, so roads and painted lines do not break up at a distance.
+  `groundAt` reads the ground at half resolution, in the game and the tools: whether a tree stands must not depend on
+  how near the camera has been.
+- A world holds up to 8 datasets of any size and spacing.
 - Page sources in the game:
   - Ground pages are fetched from the ground chunk files and inflated, a few at a time. The game no longer loads
     the ground PNG or keeps a CPU copy of it; `groundAt` reads the loaded ground pages (its callers are vegetation,
@@ -115,7 +121,7 @@ What was built, and where it differs from the proposal below:
   15 s without one. Instances of a dataset share each chunk's shape, freed with its last body. This replaces one
   2048^2 heightfield per instance.
 - The terrain tool still loads the whole `.r32` and ground PNG (`setTerrainGridSource(true)`), so edits and saves stay
-  exact. A stroke re-cuts only the loaded pages that read the edited texels, for heights and ground.
+  exact (an 8192² map is 256 MB in memory; the tool holds two, and hashes of what is on disk). A stroke re-cuts only the loaded pages that read the edited texels, for heights and ground.
 - The map's tiles are photographs of the world (`tools/worldmap`, `<map>.tiles/<level>_<x>_<y>.webp`, 2.5 m per pixel): the page
   loads the saved world, draws it from above square by square and posts the pyramid to `/api/content/map-tiles`
   (`writeMapTiles`), which rewrites only the tiles that changed. The terrain tool runs it in a corner frame after a save

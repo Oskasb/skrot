@@ -15,12 +15,12 @@
         "map": {"description": "Name of its map, which the minimap and world map draw: the tiles are in <map>.tiles/ (mapTiles).", "type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
         "roads": {"description": "Roads, runway surfaces and sites on this terrain (world:TerrainRoads). Its road nodes and site positions are in this terrain's local frame.", "type": "string", "$refSchema": "urn:skrot:world:TerrainRoads"},
         "groundChunks": {
-          "description": "The ground map cut along the height chunks for streaming, generated from the ground map (npm run gen:terrain-chunks; saving the map in the terrain tool regenerates it): <ground>.chunks/<level>_<x>_<z>.gchunk next to the PNG. Without it the game loads the whole PNG.",
+          "description": "The ground map cut into chunks for streaming: level 0 the whole map in chunks half as wide as the height chunks, level l + 1 along height level l, generated from the ground map (npm run gen:terrain-chunks; saving the map in the terrain tool regenerates it): <ground>.chunks/<level>_<x>_<z>.gchunk next to the PNG. Without it the game loads the whole PNG.",
           "type": "object",
           "properties": {
-            "size": {"description": "Ground texels per chunk side (2 per height cell).", "const": 256},
+            "size": {"description": "Ground texels per chunk side (level 0: 4 per height cell).", "const": 256},
             "border": {"description": "Extra texels on each side of a chunk.", "const": 2},
-            "levels": {"description": "Levels, as the height chunks.", "type": "integer", "minimum": 1, "maximum": 8},
+            "levels": {"description": "Levels: one more than the height chunks.", "type": "integer", "minimum": 1, "maximum": 8},
             "format": {"description": "Chunk file format: zlib-compressed RGBA bytes.", "enum": ["rgba8-deflate"]}
           },
           "required": ["size", "border", "levels", "format"],

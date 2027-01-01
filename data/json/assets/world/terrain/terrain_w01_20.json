@@ -11,7 +11,7 @@
     "ground": "terrainmap_w01_20",
     "map": "worldmap_w01_20",
     "roads": "terrain_roads_w01_20",
-    "groundChunks": {"size": 256, "border": 2, "levels": 5, "format": "rgba8-deflate"},
+    "groundChunks": {"size": 256, "border": 2, "levels": 6, "format": "rgba8-deflate"},
     "mapTiles": {"size": 512, "levels": 5, "width": 8192, "height": 8192}
   }
 }

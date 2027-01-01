@@ -4,7 +4,7 @@
 // terrain it
 //   - paves the ground map: texels within half the width get the road's blue value (the paved tile); texels on the
 //     shoulders that are natural ground get SHOULDER_PAVED (natural ground texture, plants kept away); with
-//     `centerline` on, texels on the centre line are white (CENTERLINE, as the taxiways in the map),
+//     `centerline` on, a white line along the centre (lineValue),
 //   - grades the heights (when `grade` is on): texels within half the width (plus half a height texel, so the
 //     triangles under the road are level) take the road height; over `bank` metres beyond that they blend back to
 //     the base terrain with a smoothstep.
@@ -12,7 +12,21 @@
 
 const SAMPLE_STEP = 2; // m between spline samples
 const SHOULDER_PAVED = 10; // blue value: natural ground texture, plants blocked (any value >= 3)
-const CENTERLINE = 232; // blue value: white paved tile, as the taxiway centre lines in the map
+
+// A painted line in the ground map's blue channel. The shader filters the values between texels and shows the white tile
+// from WHITE up, so a line as thin as a texel keeps one width in every direction only when the texels beside it share it:
+// the value falls evenly with the distance from the line, past the paving's own value (or diagonals get wavy edges), and
+// passes WHITE at LINE_HALF texels.
+const WHITE = 225.4;            // 7 / 7.92 of 255: the white paved tile
+const LINE_HALF = 0.62;         // texels: less would break the line up where it runs between two of them
+const LINE_FALL = 35;           // per texel
+const LINE_REACH = 1.5;         // texels
+
+/** Blue value of a line at a distance (texels) from its middle, over paving `under`; 0 where the line does not reach. */
+function lineValue(distance, under) {
+	const v = WHITE + LINE_FALL * (LINE_HALF - distance);
+	return distance < LINE_REACH && v > under - 6 ? Math.round(v) : 0;
+}
 
 const ROAD_DEFAULTS = { name: '', width: 8, shoulder: 4, paved: 100, grade: true, bank: 20 };
 
@@ -151,10 +165,9 @@ function paveGround(road, samples, data, side, texel, x0, z0, x1, z1, origin = 0
 	// Texel centres sit at origin + (i + 0.5) * texel.
 	rasterize(samples, core + road.shoulder, texel, 0.5 + origin / texel, x0, z0, x1, z1, (x, z, d) => {
 		const i = (z * side + x) * 4 + 2;
-		if (road.centerline && d <= texel * 0.5) data[i] = CENTERLINE;
-		else if (d <= core) data[i] = road.paved;
+		if (d <= core) data[i] = (road.centerline && lineValue(d / texel, road.paved)) || road.paved;
 		else if (data[i] < 3) data[i] = SHOULDER_PAVED;
 	});
 }
 
-export { ROAD_DEFAULTS, SHOULDER_PAVED, sampleRoad, sampleBounds, unionRect, rasterize, roadReach, gradeHeights, paveGround };
+export { ROAD_DEFAULTS, SHOULDER_PAVED, lineValue, sampleRoad, sampleBounds, unionRect, rasterize, roadReach, gradeHeights, paveGround };

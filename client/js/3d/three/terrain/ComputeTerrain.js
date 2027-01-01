@@ -15,7 +15,7 @@ import {
     datasetInfoAt, layoutPages, loadPinnedPages, pageGroundAt, pageGroundLocal, pageHeightLocal,
     pageReader, setPageSource, streamPages, updateGroundPages, updateHeightPages
 } from "./TerrainPages.js";
-import {CHUNK_SIZE, GROUND_RATIO, chunkFolder, groundChunkFolder} from "./TerrainChunks.js";
+import {CHUNK_SIZE, GROUND_RATIO, chunkFolder, groundChunkFolder, groundOrigin, mostPaved} from "./TerrainChunks.js";
 import {addDetailListener, createHeightGrid, isChunkDetailed, layoutHeights, streamHeights, whenDetailed} from "./TerrainStreaming.js";
 import {TerrainBounds, groundRange} from "./TerrainBounds.js";
 import {FLOATS, listPatches, maxPatches, patchGrid} from "./TerrainPatches.js";
@@ -26,14 +26,11 @@ import {min, texture, uniform, vec2} from "three/tsl";
 import "../../../application/event/evt.js";
 import * as TerrainFunctions from "./TerrainFunctions.js";
 import {MeshLambertNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
-import {getGroundDataAt} from "./TerrainFunctions.js";
 
 
-let groundDataCanvas = document.createElement('canvas');
 const terrainParams = {}
 let terrainScale = new Vector3(1, 1, 1);
 terrainParams.tx_width = null;
-terrainParams.groundTxWidth  = null
 terrainParams.unitScale = 1;
 terrainParams.minHeight = 0;
 terrainParams.maxHeight = 1;
@@ -93,8 +90,6 @@ const camLookPoint = new Vector3();
 const WORLD_BOX_MAX = uniform(worldBox.max).setName('WORLD_BOX_MAX');
 
 
-// Ground map (biome R, vegetation G, paved B; 2 texels per height texel): image data, context and texture.
-
 let heightGrids = [];       // per dataset: its HeightGrid when streamed from chunk files
 const FOCUS_RADIUS = 300;  // m around them: past the reach of a physics probe (TerrainPhysics)
 let focusPositions = [];    // where height detail is needed first (setTerrainFocus)
@@ -103,8 +98,7 @@ let heightBounds = [];      // per dataset: { bounds: TerrainBounds, spacing }
 let groundViews = [];       // per dataset: its ground map RGBA bytes
 const instanceLocalPos = new Vector3();
 
-let groundImageData = null;
-let groundContext = null;
+let groundSide = 0;             // texels a side of dataset 0's ground map (groundDataArray)
 
 /** World positions ({x, z}) whose height detail loads first, e.g. where the scenario's pieces stand. Before loading. */
 function setTerrainFocus(positions) {
@@ -118,7 +112,7 @@ function getWorldBoxMax() {
 /** TSL: the ground map RGBA (R biome, G vegetation, B paved) at a world x / z, from the ground pages. */
 function terrainGroundAtNode(worldX, worldZ) {
     const local = worldToTerrainLocal(worldX, worldZ);
-    return pageGroundLocal(local.x, local.y, local.z, 0);
+    return pageGroundLocal(local.x, local.y, local.z);
 }
 
 /**
@@ -127,7 +121,7 @@ function terrainGroundAtNode(worldX, worldZ) {
  */
 function terrainHeightAtNode(worldX, worldZ) {
     const local = worldToTerrainLocal(worldX, worldZ);
-    return pageHeightLocal(local.x, local.y, local.z, 0);
+    return pageHeightLocal(local.x, local.y, local.z);
 }
 
 function customOceanUv() {
@@ -340,7 +334,6 @@ class ComputeTerrain {
             worldBox.max.set((first.width - 1) * first.spacing, HEIGHT_MAX, (first.height - 1) * first.spacing);
             terrainParams.unitScale = first.spacing;
             terrainParams.tx_width = first.width;
-            terrainParams.groundTxWidth = first.width * GROUND_RATIO; // dataset 0's ground map
             terrainParams.minHeight = HEIGHT_MIN;
             terrainParams.maxHeight = HEIGHT_MAX;
             const capacity = maxPatches(lodLayers);
@@ -374,7 +367,7 @@ class ComputeTerrain {
                     const worldZ = positionGeometry.z.mul(patch.z).add(patch.y);
                     // The terrain instance under the vertex and its height there (pages, bilinear between samples).
                     const local = worldToTerrainLocal(worldX, worldZ);
-                    return vec3(worldX, pageHeightLocal(local.x, local.y, local.z, 0), worldZ);
+                    return vec3(worldX, pageHeightLocal(local.x, local.y, local.z), worldZ);
                 } )();
 
                 const surface = terrainSurface();
@@ -441,7 +434,7 @@ class ComputeTerrain {
                         const farness = positionLocal.x.abs().add(positionLocal.z.abs()).mul(0.005);
                         const local = worldToTerrainLocal(localPos.x.add(shadowTile.x), localPos.z.add(shadowTile.y));
                         // The mesh sits at the centre tile's y (HEIGHT_MIN): heights relative to that.
-                        const height = pageHeightLocal(local.x, local.y, local.z, 0).sub(HEIGHT_MIN).add(0.05);
+                        const height = pageHeightLocal(local.x, local.y, local.z).sub(HEIGHT_MIN).add(0.05);
                         return vec3(floor(positionLocal.x), height.add(farness), floor(positionLocal.z));
                     } )();
 
@@ -586,8 +579,7 @@ class ComputeTerrain {
 
         // Each dataset's ground: streamed from its chunk folder, or its whole map at GROUND_RATIO texels per height cell
         // (a map of another size is scaled to that), kept as RGBA bytes for groundAt and cut into the ground pages.
-        // Dataset 0's canvas stays in the terrain tool, which edits and saves it. The heights pages are cut from the
-        // CPU grids. Then the pinned pages load, the physics chunks get their source and the terrain is built.
+        // The terrain tool edits dataset 0's bytes and saves them. The heights pages are cut from the CPU grids. Then the pinned pages load, the physics chunks get their source and the terrain is built.
         function groundsLoaded(images) {
             groundViews = [];
             images.forEach(function(img, d) {
@@ -601,28 +593,21 @@ class ComputeTerrain {
                 if (img.width !== w || img.height !== h) {
                     console.warn("Terrain ground map of", p.id, "is", img.width, "x", img.height, "- scaled to", w, "x", h);
                 }
-                const canvas = d === 0 ? groundDataCanvas : document.createElement('canvas');
+                const canvas = document.createElement('canvas');
                 canvas.width = w;
                 canvas.height = h;
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.imageSmoothingEnabled = false; // the channels are indices: no blending when scaled
                 ctx.drawImage(img, 0, 0, w, h);
-                const data = ctx.getImageData(0, 0, w, h);
-                groundViews[d] = data.data;
+                const bytes = ctx.getImageData(0, 0, w, h).data;
+                canvas.width = canvas.height = 1; // frees its copy: a map is 256 MB at 8192 x 8192
+                groundViews[d] = bytes;
                 if (d === 0) {
-                    groundContext = ctx;
-                    groundImageData = data;
-                    groundDataArray = data.data;
-                } else {
-                    canvas.width = canvas.height = 1;
+                    groundSide = w;
+                    groundDataArray = bytes;
                 }
-                setPageSource(d, { ...heightSource(d), ground: data.data, groundWidth: w, groundHeight: h });
+                setPageSource(d, { ...heightSource(d), ground: bytes, groundWidth: w, groundHeight: h });
             });
-            if (!isTerrainGridSource()) {
-                // The game does not edit the ground: only the bytes are kept.
-                groundDataCanvas.width = groundDataCanvas.height = 1;
-                groundContext = null;
-            }
             setTerrainPhysics(datasetParams, heightViews, getTerrainInstances(), HEIGHT_MIN, HEIGHT_MAX);
             measureHeights();
             loadPinnedPages(setupTerrain);
@@ -741,18 +726,17 @@ function exportTerrainHeights() {
 }
 
 /**
- * Commit ground map changes (groundDataArray, RGBA bytes) in the texel rectangle [x0..x1] x [z0..z1] to the ground map
- * canvas (what the terrain tool saves) and to the ground pages that read those texels.
+ * Commit ground map changes (groundDataArray, RGBA bytes) in the texel rectangle [x0..x1] x [z0..z1] to the ground pages
+ * that read those texels.
  */
 function commitGroundData(x0, z0, x1, z1) {
-    if (groundImageData === null) {
+    if (groundDataArray === null) {
         return false;
     }
-    const side = groundImageData.width;
+    const side = groundSide;
     x0 = Math.max(0, Math.floor(x0)); z0 = Math.max(0, Math.floor(z0));
-    x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(groundImageData.height - 1, Math.ceil(z1));
+    x1 = Math.min(side - 1, Math.ceil(x1)); z1 = Math.min(side - 1, Math.ceil(z1));
     if (x1 >= x0 && z1 >= z0) {
-        if (groundContext) groundContext.putImageData(groundImageData, 0, 0, x0, z0, x1 - x0 + 1, z1 - z0 + 1);
         updateGroundPages(0, x0, z0, x1, z1);
     }
     return true;
@@ -771,16 +755,12 @@ function getTerrainEditAccess() {
         maxStoredHeight: HEIGHT_DIFF,
         commit: commitTerrainHeights,
         heightsDoc: datasetList()[0].heights,        // world:TerrainHeights descriptor of the height grid
-        ground: groundImageData === null ? null : {
+        ground: groundDataArray === null ? null : {
             data: groundDataArray,          // RGBA bytes: R biome, G vegetation, B paved, A unused (255)
-            side: groundImageData.width,
-            texelSize: terrainParams.unitScale / 2, // m per ground texel (groundAt reads the map at twice the height resolution)
-            // World x (and z) where ground texel 0 starts, as the terrain shader samples the map: the ground pages add
-            // 1/4096 to u (half a height texel, so heights sample their texel centres), which on the 4096 ground map is
-            // a whole texel - texel i covers [(i - 1), i] * texelSize. groundAt reads the same texel.
-            origin: -terrainParams.unitScale / 2,
+            side: groundSide,
+            texelSize: terrainParams.unitScale / GROUND_RATIO, // m per ground texel
+            origin: groundOrigin(terrainParams.unitScale), // world x (and z) where ground texel 0 starts
             commit: commitGroundData,
-            canvas: groundDataCanvas,       // the ground map as edited (export with canvas.toBlob)
             file: datasetList()[0].ground
         },
         exportHeights: exportTerrainHeights,
@@ -817,17 +797,18 @@ function groundAt(pos, dataStore) {
         pageGroundAt(d, instanceLocalPos.x, instanceLocalPos.z, dataStore);
         return dataStore;
     }
-    // Read the texel the terrain shader shows at pos: it samples ground texel i over [(i - 1), i] * texelSize (see
-    // pageGroundLocal), one texel on from floor(x / texelSize), which getGroundDataAt reads.
-    const p = datasetParams[d];
-    const groundWidth = p.width * GROUND_RATIO; // this dataset's map (groundsLoaded scales every map to this)
-    const texelSize = p.spacing * p.width / groundWidth;
-    groundLookupPos.set(instanceLocalPos.x + texelSize, pos.y, instanceLocalPos.z + texelSize);
-    TerrainFunctions.getGroundDataAt(groundLookupPos, groundViews[d], p.spacing, groundWidth, groundWidth - 1, dataStore, groundWidth / p.width);
+    // The whole map, at half resolution as pageGroundAt reads it, so the tools grow the plants and trees of the game.
+    const p = datasetParams[d], view = groundViews[d];
+    const width = p.width * GROUND_RATIO, height = p.height * GROUND_RATIO; // groundsLoaded scales every map to this
+    const halfTexel = p.spacing / GROUND_RATIO * 2, origin = groundOrigin(p.spacing);
+    const texel = (local, side) => Math.min(side / 2 - 1, Math.max(0, Math.floor((local - origin) / halfTexel))) * 2;
+    const at = mostPaved(view, width, height, texel(instanceLocalPos.x, width), texel(instanceLocalPos.z, height));
+    dataStore.x = view[at] / 255;
+    dataStore.y = view[at + 1] / 255;
+    dataStore.z = view[at + 2] / 255;
+    dataStore.w = view[at + 3] / 255;
     return dataStore;
 }
-
-const groundLookupPos = new Vector3();
 
 export {
     ComputeTerrain,

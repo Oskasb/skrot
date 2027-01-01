@@ -2,9 +2,9 @@ import {ClampToEdgeWrapping, DataArrayTexture, LinearFilter, RGBAFormat, Unsigne
 import {ceil, clamp, exp2, float, floor, instancedArray, int, max, min, mix, select, texture, uniformArray, vec2, vec4} from "three/tsl";
 import {
     CHUNK_BORDER, CHUNK_SIZE, MAX_CHUNK_LEVELS, PAGE_AREA, PAGE_SIDE,
-    GROUND_BORDER, GROUND_CHUNK, GROUND_PAGE_BYTES, GROUND_PAGE_SIDE, GROUND_RATIO,
+    GROUND_BORDER, GROUND_CHUNK, GROUND_LEVELS_FINER, GROUND_PAGE_BYTES, GROUND_PAGE_SIDE, GROUND_RATIO,
     chunkCount, chunkFileName, chunkLevels, chunksTouching, cutChunk, cutGroundChunk, decodeChunk, groundChunksTouching,
-    groundChunkFileName, groundPageCoord, levelCoords as levelCoordsCpu
+    groundChunkFileName, groundLevels, groundPageCoord, levelCoords as levelCoordsCpu
 } from "./TerrainChunks.js";
 import {PageResidency, wantedChunks} from "./TerrainResidency.js";
 import {MAX_TERRAIN_DATASETS} from "./TerrainInstances.js";
@@ -17,16 +17,22 @@ import {loadDataFile} from "../../../data_pipeline/ContentStore.js";
 // GROUND_PAGE_SIDE^2 RGBA ground tile in a layer of a texture array, both at the same page index. TerrainResidency
 // decides which chunks hold pages and keeps the page table (every chunk -> the loaded chunk that answers for it).
 //
+// Levels: the pool runs on the ground's pyramid (groundLevels), which has one level more than the heights: its level 0,
+// the ground map at full resolution in chunks half as wide, whose pages hold no heights. Height level l is pool level
+// l + GROUND_LEVELS_FINER. A ground lookup starts at level 0, a height lookup at GROUND_LEVELS_FINER; each falls back to
+// the coarser chunk that is loaded, so the fine ground needs to be there only near the camera.
+//
 // The pool streams: the coarsest config_render terrainLod.pinnedLevels levels of every dataset load first and stay;
 // the rest follow the camera (streamPages, each frame): chunks within terrainLod.streamRadius chunk sides of it, level
-// by level, nearest first, a few per frame; a full pool evicts the least recently wanted page.
+// by level, nearest first, a few per frame; a full pool evicts the least recently wanted page. The full-resolution ground
+// has a radius of its own, terrainLod.groundRadius.
 //
 // Sources (setPageSource): pages are cut from grids in memory or fetched from chunk files. In the game they are fetched;
 // the level 0 heights through the grid the CPU keeps for terrainAt, the sites and physics (HeightGrid), so each file
 // loads once. groundAt reads the loaded ground pages.
 // The terrain tool cuts both from the files it edits.
 //
-// Uniforms per dataset: vec4(spacing, levels, extent, width); per dataset and level: vec4(table base, chunks across,
+// Uniforms per dataset: vec4(height spacing, pool levels, extent, width); per dataset and pool level: vec4(table base, chunks across,
 // samples across, samples down).
 
 const MAX_POOL_PAGES = 256;  // the ground pages are one texture array: WebGPU's default array layer limit
@@ -34,12 +40,14 @@ const TABLE_CAPACITY = MAX_TERRAIN_DATASETS * chunkCount(chunkLevels(2 ** (MAX_C
 const CHUNK_FETCHES = 12;    // chunk files in flight at once
 const LOADS_PER_FRAME = 6;   // chunk loads started per frame
 const WANT_INTERVAL = 0.25;  // s between wanted-set updates
+const HEIGHT_LEVEL = GROUND_LEVELS_FINER;     // the pool level of height level 0
+const FINEST = 2 ** -GROUND_LEVELS_FINER;     // m per level 0 sample of the pool, in height spacings
 
 const datasetInfo = uniformArray(Array.from({ length: MAX_TERRAIN_DATASETS }, () => new Vector4(10, 1, 20480, 2048)), 'vec4');
 const levelInfo = uniformArray(Array.from({ length: MAX_TERRAIN_DATASETS * MAX_CHUNK_LEVELS }, () => new Vector4(0, 1, 2, 2)), 'vec4');
 
 let store = null;       // the GPU buffers and texture, made on first use
-let datasets = [];      // per dataset: { width, height, spacing, extent, levels, source }
+let datasets = [];      // per dataset: { width, height, extent, heightSpacing, spacing and levels of the pool, heightLevels, fineRadius, source }
 let residency = null;
 let missing = [];       // wanted chunks without a page, nearest first
 let lastWant = -Infinity;
@@ -76,12 +84,16 @@ function pageStore() {
 /** Lay out the pool for the datasets [{ width, height, spacing }] and empty it. Call before loading. */
 function layoutPages(list) {
     const { capacity, table } = pageStore();
-    datasets = list.slice(0, MAX_TERRAIN_DATASETS).map((desc, d) => {
-        const levels = chunkLevels(desc.width, desc.height);
-        datasetInfo.array[d].set(desc.spacing, levels.length, desc.width * desc.spacing, desc.width);
-        return { width: desc.width, height: desc.height, spacing: desc.spacing, extent: desc.width * desc.spacing, levels, source: null };
-    });
     const lod = renderConfig.terrainLod;
+    datasets = list.slice(0, MAX_TERRAIN_DATASETS).map((desc, d) => {
+        const levels = groundLevels(desc.width, desc.height);
+        datasetInfo.array[d].set(desc.spacing, levels.length, desc.width * desc.spacing, desc.width);
+        return {
+            width: desc.width, height: desc.height, extent: desc.width * desc.spacing, heightSpacing: desc.spacing,
+            spacing: desc.spacing * FINEST, levels, heightLevels: chunkLevels(desc.width, desc.height),
+            fineRadius: lod.groundRadius ?? 2.5, source: null
+        };
+    });
     residency = new PageResidency(capacity, datasets, Math.max(1, lod.pinnedLevels || 2));
     if (residency.tableSize > TABLE_CAPACITY) throw new Error(`Terrain pages: tables need ${residency.tableSize} entries, capacity ${TABLE_CAPACITY}`);
     datasets.forEach((ds, d) => ds.levels.forEach((info, l) => {
@@ -129,32 +141,35 @@ async function fetchBytes(url, kind, scope) {
 }
 
 /**
- * A chunk's heights (PAGE_AREA floats) and ground (GROUND_PAGE_BYTES, or null without ground), cut or fetched. A part
+ * A chunk's heights (PAGE_AREA floats, or null at a level with ground only) and ground (GROUND_PAGE_BYTES, or null without
+ * ground), cut or fetched. A part
  * whose file fails to load comes back zeroed (sea level, no ground) with a warning, so a missing file shows as a flat
  * patch instead of stalling the stream or leaving the page's previous chunk in place.
  */
 async function chunkData(c, scope) {
     const ds = datasets[c.d];
     const src = ds.source;
-    const info = ds.levels[c.level];
-    const heights = new Float32Array(PAGE_AREA);
+    const heightLevel = c.level - HEIGHT_LEVEL;
+    const heights = heightLevel < 0 ? null : new Float32Array(PAGE_AREA);
     let ground = null;
     const failed = (part, error) => console.warn('Terrain pages:', part, 'of chunk', c.d, c.level, c.cx, c.cz, 'failed to load:', error.message);
-    if (src.heightGrid && c.level === 0) {
+    if (heights === null) {
+        // Ground only.
+    } else if (src.heightGrid && heightLevel === 0) {
         await src.heightGrid.request(c.cx, c.cz, scope);
         src.heightGrid.heightPage(c.cx, c.cz, heights);
     } else if (src.heights) {
-        cutChunk(src.heights, ds.width, info, c.cx, c.cz, heights, src.heightOffset);
+        cutChunk(src.heights, ds.width, ds.heightLevels[heightLevel], c.cx, c.cz, heights, src.heightOffset);
     } else {
         try {
-            if (!decodeChunk(await fetchBytes(src.heightsFolder + chunkFileName(c.level, c.cx, c.cz), 'hchunk', scope), heights)) throw new Error('not a height chunk');
+            if (!decodeChunk(await fetchBytes(src.heightsFolder + chunkFileName(heightLevel, c.cx, c.cz), 'hchunk', scope), heights)) throw new Error('not a height chunk');
         } catch (error) {
             heights.fill(0);
             failed('heights', error);
         }
     }
     if (src.ground) {
-        ground = cutGroundChunk(src.ground, src.groundWidth, src.groundHeight, info, c.cx, c.cz, new Uint8Array(GROUND_PAGE_BYTES));
+        ground = cutGroundChunk(src.ground, src.groundWidth, src.groundHeight, ds.levels[c.level], c.cx, c.cz, new Uint8Array(GROUND_PAGE_BYTES));
     } else if (src.groundFolder) {
         try {
             ground = await inflate(await fetchBytes(src.groundFolder + groundChunkFileName(c.level, c.cx, c.cz), 'gchunk', scope));
@@ -173,9 +188,11 @@ function placeChunk(c, data) {
     const { page } = residency.allocate();
     if (page < 0) return false;
     const { pages, groundTexture } = pageStore();
-    pages.value.array.set(data.heights, page * PAGE_AREA);
-    pages.value.addUpdateRange(page * PAGE_AREA, PAGE_AREA);
-    dirty.heights = true;
+    if (data.heights) {
+        pages.value.array.set(data.heights, page * PAGE_AREA);
+        pages.value.addUpdateRange(page * PAGE_AREA, PAGE_AREA);
+        dirty.heights = true;
+    }
     if (data.ground) {
         groundTexture.image.data.set(data.ground, page * GROUND_PAGE_BYTES);
         groundTexture.addLayerUpdate(page);
@@ -198,13 +215,13 @@ function requestChunk(c, scope, onDone) {
         // Not a file failure (chunkData handles those): still give the page zeroed data rather than a stale chunk.
         console.warn('Terrain pages: chunk', c.d, c.level, c.cx, c.cz, 'failed:', error.message);
         const src = datasets[c.d].source;
-        return { heights: new Float32Array(PAGE_AREA), ground: src.ground || src.groundFolder ? new Uint8Array(GROUND_PAGE_BYTES) : null };
+        return { heights: c.level < HEIGHT_LEVEL ? null : new Float32Array(PAGE_AREA), ground: src.ground || src.groundFolder ? new Uint8Array(GROUND_PAGE_BYTES) : null };
     }).then((data) => {
         if (generation !== layoutGeneration) return;
         inFlight.delete(key);
         const placed = placeChunk(c, data);
         if (!placed && !warnedFull) {
-            console.warn(`Terrain pages: all ${residency.capacity} pages are wanted; farther chunks stay coarse (raise config_render terrainLod.pagePool or lower streamRadius)`);
+            console.warn(`Terrain pages: all ${residency.capacity} pages are wanted; farther chunks stay coarse (raise config_render terrainLod.pagePool or lower streamRadius or groundRadius)`);
             warnedFull = true;
         }
         flushPages();
@@ -281,19 +298,20 @@ function streamPages(camera, instances, now) {
 
 /**
  * CPU: the ground map texel (R biome, G vegetation, B paved, A as 0..1 in x, y, z, w of out) at local (x, z) of dataset
- * d, from the loaded ground page answering there: the texel the terrain shader centres on, as groundAt always read.
+ * d, from the loaded ground page answering there. It reads the ground at half resolution at best, which covers all ground
+ * with detail: whether a tree or a plant stands must not depend on how near the camera has been.
  * Returns false (out zeroed) where no page with ground is loaded.
  */
 function pageGroundAt(d, lx, lz, out) {
     const ds = datasets[d];
     if (!ds || !residency) return clearGround(out);
-    const want = levelCoordsCpu(ds.levels[0], ds.spacing, lx, lz);
-    const entry = residency.entry(d, 0, want.cx, want.cz);
+    const want = levelCoordsCpu(ds.levels[HEIGHT_LEVEL], ds.spacing, lx, lz);
+    const entry = residency.entry(d, HEIGHT_LEVEL, want.cx, want.cz);
     if (entry < 0) return clearGround(out);
     const page = Math.floor(entry / MAX_CHUNK_LEVELS), level = entry - page * MAX_CHUNK_LEVELS;
     const at = levelCoordsCpu(ds.levels[level], ds.spacing, lx, lz);
-    const i = Math.min(GROUND_PAGE_SIDE - 1, Math.max(0, Math.floor(groundPageCoord(lx, ds.spacing, level, at.cx))));
-    const j = Math.min(GROUND_PAGE_SIDE - 1, Math.max(0, Math.floor(groundPageCoord(lz, ds.spacing, level, at.cz))));
+    const i = Math.min(GROUND_PAGE_SIDE - 1, Math.max(0, Math.floor(groundPageCoord(lx, ds.heightSpacing, level, at.cx))));
+    const j = Math.min(GROUND_PAGE_SIDE - 1, Math.max(0, Math.floor(groundPageCoord(lz, ds.heightSpacing, level, at.cz))));
     const data = pageStore().groundTexture.image.data;
     const o = page * GROUND_PAGE_BYTES + (j * GROUND_PAGE_SIDE + i) * 4;
     out.x = data[o] / 255;
@@ -313,10 +331,10 @@ function updateHeightPages(d, x0, z0, x1, z1) {
     const ds = datasets[d];
     if (!ds || !ds.source || !residency) return;
     const { pages } = pageStore();
-    for (const c of chunksTouching(ds.levels, x0, z0, x1, z1)) {
-        const page = residency.pageOf(d, c.level, c.cx, c.cz);
+    for (const c of chunksTouching(ds.heightLevels, x0, z0, x1, z1)) {
+        const page = residency.pageOf(d, c.level + HEIGHT_LEVEL, c.cx, c.cz);
         if (page < 0) continue;
-        cutChunk(ds.source.heights, ds.width, ds.levels[c.level], c.cx, c.cz, heightScratch, ds.source.heightOffset);
+        cutChunk(ds.source.heights, ds.width, ds.heightLevels[c.level], c.cx, c.cz, heightScratch, ds.source.heightOffset);
         pages.value.array.set(heightScratch, page * PAGE_AREA);
         pages.value.addUpdateRange(page * PAGE_AREA, PAGE_AREA);
         dirty.heights = true;
@@ -347,10 +365,15 @@ function pageStats() {
 
 // ------------------------------------------------------------------------------------------------------------ TSL
 
-/** TSL: the level sample (u, v) of local (x, z) in a level of dataset d, and the chunk (cx, cz) holding it. */
+/** TSL: m per sample of a pool level (int node) of dataset d. */
+function levelSpacing(d, level) {
+    return datasetInfo.element(d).x.mul(FINEST).mul(exp2(float(level)));
+}
+
+/** TSL: the level sample (u, v) of local (x, z) in a pool level of dataset d, and the chunk (cx, cz) holding it. */
 function levelCoords(lx, lz, d, level) {
     const info = levelInfo.element(d.mul(MAX_CHUNK_LEVELS).add(level));
-    const spacing = datasetInfo.element(d).x.mul(exp2(float(level)));
+    const spacing = levelSpacing(d, level);
     const u = clamp(lx.div(spacing), 0, info.z.sub(1));
     const v = clamp(lz.div(spacing), 0, info.w.sub(1));
     const chunksZ = max(1, ceil(info.w.sub(1).div(CHUNK_SIZE)));
@@ -360,7 +383,7 @@ function levelCoords(lx, lz, d, level) {
 }
 
 /**
- * TSL: the page answering for local (x, z) of dataset ds at a level: { ok, page, level (the level it holds), at
+ * TSL: the page answering for local (x, z) of dataset ds at a pool level: { ok, page, level (the level it holds), at
  * (levelCoords there) }. The level is a number or int node.
  */
 function pageAt(lx, lz, ds, level) {
@@ -375,29 +398,29 @@ function pageAt(lx, lz, ds, level) {
 /**
  * TSL: a page looked up once for several reads around local (x, z) of dataset ds, for a shader that needs more than one:
  * { heightAt(dx, dz), ground() }, the same values as pageHeightLocal(x + dx, z + dz) and pageGroundLocal. dx and dz stay
- * within a height sample of the dataset (the page's border).
+ * within a height sample of the dataset (the page's border). The ground has its own, finer page.
  */
-function pageReader(lx, lz, ds, level = 0) {
-    const found = pageAt(lx, lz, ds, level);
+function pageReader(lx, lz, ds) {
+    const found = pageAt(lx, lz, ds, HEIGHT_LEVEL);
     const at = { info: found.at.info, u: found.at.u.toVar(), v: found.at.v.toVar(), cx: found.at.cx.toVar(), cz: found.at.cz.toVar() };
     const page = { ok: found.ok, page: found.page.toVar(), level: found.level, d: found.d, at };
-    const step = datasetInfo.element(page.d).x.mul(exp2(float(page.level))).toVar(); // m per sample of the page
+    const step = levelSpacing(page.d, page.level).toVar(); // m per sample of the page
     return {
         heightAt(dx, dz) {
             const u = clamp(lx.add(dx).div(step), 0, at.info.z.sub(1));
             const v = clamp(lz.add(dz).div(step), 0, at.info.w.sub(1));
             return heightOn(page, u, v);
         },
-        ground: () => groundOn(page, lx, lz)
+        ground: () => pageGroundLocal(lx, lz, ds)
     };
 }
 
 /**
  * TSL: terrain height (m) at local (x, z) of dataset ds (float node), bilinear between samples, from the loaded chunk
- * that answers for that spot at the given level (itself or a coarser one); 0 where nothing is loaded.
+ * that answers for that spot; 0 where nothing is loaded.
  */
-function pageHeightLocal(lx, lz, ds, level = 0) {
-    const p = pageAt(lx, lz, ds, level);
+function pageHeightLocal(lx, lz, ds) {
+    const p = pageAt(lx, lz, ds, HEIGHT_LEVEL);
     return heightOn(p, p.at.u, p.at.v);
 }
 
@@ -417,18 +440,16 @@ function heightOn(p, u, v) {
 }
 
 /**
- * TSL: the ground map RGBA (R biome, G vegetation, B paved) at local (x, z) of dataset ds, filtered between texels as
- * the full map was (texel t centred at (t - 0.5) * texel size), from the loaded chunk answering there; 0 where none.
+ * TSL: the ground map RGBA (R biome, G vegetation, B paved) at local (x, z) of dataset ds, filtered between texels,
+ * from the finest loaded chunk there (groundPageCoord has the same sums); 0 where none.
  */
-function pageGroundLocal(lx, lz, ds, level = 0) {
-    return groundOn(pageAt(lx, lz, ds, level), lx, lz);
-}
-
-function groundOn(p, lx, lz) {
-    const texel = datasetInfo.element(p.d).x.div(GROUND_RATIO); // m per level 0 ground texel
-    const scale = exp2(float(p.level));
-    const gx = lx.div(texel).add(0.5).div(scale).add(0.5).sub(p.at.cx.mul(GROUND_CHUNK)).add(GROUND_BORDER);
-    const gz = lz.div(texel).add(0.5).div(scale).add(0.5).sub(p.at.cz.mul(GROUND_CHUNK)).add(GROUND_BORDER);
+function pageGroundLocal(lx, lz, ds) {
+    const p = pageAt(lx, lz, ds, 0);
+    const scale = exp2(float(p.level)).toVar();
+    const texel = datasetInfo.element(p.d).x.div(GROUND_RATIO).mul(scale);
+    const start = min(3, float(1).div(scale).add(GROUND_BORDER + 0.5));
+    const gx = lx.div(texel).add(start).sub(p.at.cx.mul(GROUND_CHUNK));
+    const gz = lz.div(texel).add(start).sub(p.at.cz.mul(GROUND_CHUNK));
     const rgba = pageStore().ground.sample(vec2(gx, gz).div(GROUND_PAGE_SIDE)).depth(p.page);
     return select(p.ok, rgba, vec4(0));
 }

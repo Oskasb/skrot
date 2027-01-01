@@ -173,9 +173,9 @@ class PageResidency {
 /**
  * The chunks wanted around a camera, nearest first: for every terrain instance and every level, the chunks whose square
  * is within radius chunk sides of the camera (the camera's height counting as distance), so detail falls off level by
- * level with distance.
+ * level with distance. A dataset's fineRadius replaces radius at its level 0.
  * @param {Array<{x: number, z: number, dataset: number}>} instances
- * @param {Array<{levels: Array, spacing: number}>} datasets
+ * @param {Array<{levels: Array, spacing: number, fineRadius?: number}>} datasets  spacing: m per level 0 sample
  * @param {{x: number, y: number, z: number}} camera
  * @param {number} radius  in chunk sides of each level
  * @returns {Array<{d, level, cx, cz, priority}>}  one entry per chunk (instances sharing a dataset merged)
@@ -189,7 +189,7 @@ function wantedChunks(instances, datasets, camera, radius) {
         const lx = camera.x - inst.x, lz = camera.z - inst.z;
         ds.levels.forEach((info, level) => {
             const side = CHUNK_SIZE * ds.spacing * info.step; // m per chunk at this level
-            const reach = radius * side;
+            const reach = (level === 0 && ds.fineRadius !== undefined ? ds.fineRadius : radius) * side;
             if (height >= reach) return;
             const cx0 = Math.max(0, Math.floor((lx - reach) / side)), cx1 = Math.min(info.chunksX - 1, Math.floor((lx + reach) / side));
             const cz0 = Math.max(0, Math.floor((lz - reach) / side)), cz1 = Math.min(info.chunksZ - 1, Math.floor((lz + reach) / side));

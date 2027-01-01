@@ -1,11 +1,11 @@
 // Terrain page residency: the ancestor page table, pinned coarse levels, eviction, the distance-wanted chunks, and the
-// ground pages cut along the height chunks.
+// ground pages with their finer level.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	CHUNK_SIZE, MAX_CHUNK_LEVELS, PAGE_AREA, chunkLevels, cutChunk, samplePages,
-	GROUND_PAGE_SIDE, GROUND_PAGE_BYTES, cutGroundChunk, groundPageCoord, groundChunksTouching
+	MAX_CHUNK_LEVELS, PAGE_AREA, chunkLevels, cutChunk, levelCoords, samplePages,
+	GROUND_BORDER, GROUND_PAGE_SIDE, GROUND_PAGE_BYTES, GROUND_RATIO, groundLevels, groundOrigin, cutGroundChunk, groundPageCoord, groundChunksTouching
 } from '../../client/js/3d/three/terrain/TerrainChunks.js';
 import { PageResidency, wantedChunks, parentChunk, childRange } from '../../client/js/3d/three/terrain/TerrainResidency.js';
 
@@ -122,27 +122,64 @@ test('residency streaming over a flight keeps every lookup answered and within t
 });
 
 test('ground pages hold the map texels the shader filters, at every level', () => {
-	const W = 300, G = W * 2; // height samples, ground texels
+	const W = 300, G = W * GROUND_RATIO; // height samples, ground texels
 	const rgba = new Uint8Array(G * G * 4);
-	for (let t = 0; t < G * G; t++) { rgba[t * 4] = t % 251; rgba[t * 4 + 1] = Math.floor(t / G) % 253; rgba[t * 4 + 2] = 7; rgba[t * 4 + 3] = 255; }
-	const levels = chunkLevels(W, W), spacing = 10, texel = spacing / 2;
+	for (let t = 0; t < G * G; t++) { rgba[t * 4] = (t % G) % 251; rgba[t * 4 + 1] = Math.floor(t / G) % 253; rgba[t * 4 + 2] = 7; }
+	const levels = groundLevels(W, W), spacing = 10, texel = spacing / GROUND_RATIO;
 	const out = new Uint8Array(GROUND_PAGE_BYTES);
-	for (const level of [0, 1]) {
-		for (const lx of [0, 3, 637, 1279.9, 1280, 2990]) {
-			const u = Math.min(levels[level].samplesX - 1, lx / (spacing * 2 ** level));
-			const cx = Math.min(Math.floor(u / CHUNK_SIZE), levels[level].chunksX - 1);
+	for (const level of [0, 1, 2]) {
+		const size = texel * 2 ** level;
+		for (const lx of [0, 3, 637, 639.9, 640, 1279.9, 1280, 2990]) {
+			const cx = levelCoords(levels[level], spacing / 2, lx, 0).cx;
 			cutGroundChunk(rgba, G, G, levels[level], cx, 0, out);
 			const pc = groundPageCoord(lx, spacing, level, cx);
 			assert.ok(pc >= 0.5 && pc <= GROUND_PAGE_SIDE - 0.5, `level ${level} x ${lx}: page coordinate ${pc} leaves the page`);
-			// The texel under pc is the map texel whose centre is nearest below: level 0 texel t covers
-			// [(t - 1), t] * texel... in level texels: t_l = floor((lx / texel + 0.5) / 2^l + 0.5) - 1 + 1.
-			const tl = Math.floor((lx / texel + 0.5) / 2 ** level + 0.5);
-			const mapTexel = Math.min(G - 1, Math.max(0, tl)) * 2 ** level;
-			const i = Math.floor(pc);
-			assert.equal(out[i * 4], rgba[Math.min(G - 1, mapTexel) * 4] , `level ${level} x ${lx}`);
+			// The texel under pc covers the position in the map (levels above 0 sample one map texel pair in 2^(level-1)).
+			const got = out[Math.floor(pc) * 4], at = (lx - groundOrigin(spacing)) / texel;
+			const texels = Array.from({ length: G }, (_, t) => t).filter((t) => t % 251 === got && Math.abs(t + 0.5 - at) <= 0.5 * size / texel + 2);
+			assert.ok(texels.length > 0, `level ${level} x ${lx}: shows map texel ${got}, not one near ${at}`);
+			if (level === 0) assert.equal(got, Math.min(G - 1, Math.floor(at)) % 251);
 		}
 	}
-	// A ground edit invalidates the chunks whose pages read it.
-	const touched = groundChunksTouching(levels, 255, 0, 257, 3).filter((c) => c.level === 0).map((c) => c.cx);
-	assert.ok(touched.includes(0) && touched.includes(1));
+});
+
+test('the ground above level 0 keeps a line one texel wide whole', () => {
+	const W = 257, G = W * GROUND_RATIO;
+	const levels = groundLevels(W, W), out = new Uint8Array(GROUND_PAGE_BYTES);
+	for (const column of [200, 201]) {
+		const rgba = new Uint8Array(G * G * 4);
+		for (let z = 0; z < G; z++) rgba[(z * G + column) * 4 + 2] = 202;
+		cutGroundChunk(rgba, G, G, levels[1], 0, 0, out);
+		for (let j = 0; j < GROUND_PAGE_SIDE; j++) assert.equal(out[(j * GROUND_PAGE_SIDE + 100 + GROUND_BORDER) * 4 + 2], 202);
+	}
+});
+
+test('an edited ground texel reaches exactly the pages that hold it', () => {
+	const W = 513, G = W * GROUND_RATIO;
+	const levels = groundLevels(W, W), out = new Uint8Array(GROUND_PAGE_BYTES);
+	const rgba = new Uint8Array(G * G * 4);
+	for (const [x, z] of [[0, 0], [254, 600], [255, 600], [256, 600], [257, 5], [258, 5], [513, 1026], [G - 1, G - 1]]) {
+		rgba[(z * G + x) * 4 + 2] = 255;
+		const touched = new Set(groundChunksTouching(levels, x, z, x, z).map((c) => `${c.level}_${c.cx}_${c.cz}`));
+		for (const info of levels.slice(0, 2)) {
+			for (let cz = 0; cz < info.chunksZ; cz++) for (let cx = 0; cx < info.chunksX; cx++) {
+				const holds = cutGroundChunk(rgba, G, G, info, cx, cz, out).includes(255);
+				assert.equal(touched.has(`${info.level}_${cx}_${cz}`), holds, `texel ${x}, ${z} and chunk ${info.level}_${cx}_${cz}`);
+			}
+		}
+		rgba[(z * G + x) * 4 + 2] = 0;
+	}
+});
+
+test('the ground pyramid is the height pyramid with one finer level, which loads only near the camera', () => {
+	for (const [w, h] of [[2048, 2048], [1025, 1025], [300, 700]]) {
+		const chunks = (levels) => levels.map((l) => [l.samplesX, l.samplesZ, l.chunksX, l.chunksZ]);
+		assert.deepEqual(chunks(groundLevels(w, h)).slice(1), chunks(chunkLevels(w, h)));
+	}
+	const levels = groundLevels(2048, 2048), datasets = [{ levels, spacing: 5, fineRadius: 2.5 }];
+	const wanted = (y) => wantedChunks([{ x: 0, z: 0, dataset: 0 }], datasets, { x: 9000, y, z: 9000 }, 1.5);
+	const fine = wanted(20).filter((c) => c.level === 0);
+	assert.ok(fine.length >= 16 && fine.length <= 36, `${fine.length} fine chunks`);
+	assert.ok(wanted(20).length < 128, 'less than half of the page pool is wanted at once');
+	assert.equal(wanted(1700).filter((c) => c.level === 0).length, 0);
 });
