@@ -7,11 +7,13 @@ import {
     clearForestLayout, forestDoc, forestSection, forEachPlantedTree, getForestSide, resolveTree, standTree
 } from "./ForestLayout.js";
 import {trunkShape, trunkVolume} from "./TrunkShape.js";
+import {blastOnTrunk} from "./TrunkBlast.js";
 
 // The trees' trunks in the physics. Each component of a tree has a body of its own, shaped by the "trunks" of its batch
 // document. The bodies are made around the physics probes (vehicles, shells, missiles, the sight's mark) and removed when
-// none has been near for a while. They are static until something hits them (a shell, a missile) or pushes on them (a
-// vehicle) with more momentum than the wood takes: from the struck component up the tree then comes loose, falls, and stays where it comes to rest.
+// none has been near for a while. They are static until something hits them (a shell, a missile), pushes on them (a
+// vehicle) or explodes near them (blastForest) with more momentum than the wood takes: from the struck component up the
+// tree then comes loose, falls, and stays where it comes to rest.
 
 const REACH = 60;               // m around a probe where trees have bodies
 const REACH_UP = 120;           // m above the ground a probe still counts
@@ -36,6 +38,8 @@ const pushed = [];              // component, impulse: of the last step's contac
 const axis = new Vector3();
 const position = new Vector3();
 const quaternion = new Quaternion();
+const blastPush = new Vector3();
+const blastPoint = new Vector3();
 let handledSince = 0;
 let lastSweep = 0;
 let updating = false;
@@ -185,7 +189,10 @@ function probe(pos) {
     if (now - lastSweep > 1) sweep(now);
     if (pos.y > terrainAt(pos) + REACH_UP) return;
 
-    const x = (cellX + 0.5) * CELL, z = (cellZ + 0.5) * CELL;
+    wakeTreesNear((cellX + 0.5) * CELL, (cellZ + 0.5) * CELL, side, now);
+}
+
+function wakeTreesNear(x, z, side, now) {
     for (let sx = Math.floor((x - REACH) / side); sx <= Math.floor((x + REACH) / side); sx++) {
         for (let sz = Math.floor((z - REACH) / side); sz <= Math.floor((z + REACH) / side); sz++) {
             const trees = forestSection(sx, sz);
@@ -193,6 +200,24 @@ function probe(pos) {
             for (const tree of trees) {
                 if (tree.stands !== false && isNear(tree, x, z)) wakeTree(tree, now);
             }
+        }
+    }
+}
+
+/** An explosion: its blast (Weapon option blast) fells the trees it is strong enough for, away from it. */
+function blastForest(burst, blast) {
+    const side = getForestSide();
+    if (!side || !available()) return;
+    wakeTreesNear(burst.x, burst.z, side, performance.now() / 1000);
+    for (const tree of standing) {
+        for (const part of tree.parts) {
+            if (!part.body) continue;
+            AmmoAPI.readBodyPose(part.body, position, quaternion);
+            axis.copy(UP).applyQuaternion(quaternion);
+            const momentum = blastOnTrunk(blast, burst, part.shape, position, axis, blastPush, blastPoint);
+            if (momentum === 0) continue;
+            strike(part, momentum);
+            if (loose.has(part)) AmmoAPI.applyForceAtPointToBody(blastPush, blastPoint, part.body);
         }
     }
 }
@@ -233,4 +258,4 @@ function forestPhysicsCount() {
     return {trees: standing.size, loose: loose.size};
 }
 
-export {startForestPhysics, restoreForest, replantForest, forestPhysicsCount};
+export {startForestPhysics, blastForest, restoreForest, replantForest, forestPhysicsCount};

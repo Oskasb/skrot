@@ -22,6 +22,7 @@
             "spread": 3,
             "hit_fx": ["particles_hit_cannon"],
             "blast_fx": ["particles_explosion_rocket"],
+            "blast": {"radius": 14, "impulse": 300},
             "drag": 0.9995,
             "tracer_interval": 1,
             "tracer_scale": 5,

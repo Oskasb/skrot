@@ -15,6 +15,7 @@
           "burn": 0,
           "lifetime": 90,
           "hit_fx": ["particles_explosion_bomb"],
+          "blast": {"radius": 30, "impulse": 600},
           "salvo": {"input": "INPUT_BOMB_ALL", "interval": 0.1},
           "carried": false
         }

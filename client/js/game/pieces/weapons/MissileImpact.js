@@ -3,6 +3,7 @@ import {callBodyActivation, getBodyByPointer, rayTest} from "../../../applicatio
 import {activateWorldEffects} from "../../../3d/three/assets/WorldEffect.js";
 import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
+import {blastForest} from "../../world/woods/ForestPhysics.js";
 
 // Finds what a flying missile hits, a step ahead of its nose, and sets off its explosion there (Weapon option hit_fx).
 // The ray starts at the nose, outside the missile's own body, and reaches past this step's travel, so neither a fast
@@ -22,7 +23,10 @@ const impulse = new Vector3();
 const blast = new Object3D();
 const splashEvt = { pos: new Vector3(), normal: new Vector3(), velocity: new Vector3(), hitDot: 1 };
 
-function explode(pos, hitFx) {
+/** An explosion: its effects, and its blast { radius, impulse } on the trees around; either can be missing. */
+function explode(pos, hitFx, pressure) {
+    if (pressure) blastForest(pos, pressure);
+    if (!hitFx) return;
     blast.position.copy(pos);
     blast.up.set(BLAST_SPEED, BLAST_SPEED, BLAST_SPEED); // the spread scales with it on each axis: out to all sides
     activateWorldEffects(blast, hitFx);
@@ -44,7 +48,7 @@ function push(body, mass) {
 }
 
 /** Checks one physics step of a missile's flight; on a hit sets off the explosion and returns true. */
-function missileImpact(missile, noseLength, hitFx, stepTime) {
+function missileImpact(missile, noseLength, hitFx, pressure, stepTime) {
     const body = missile.getAmmoBody();
     if (!body) return false;
     const origin = body.getWorldTransform().getOrigin();
@@ -55,7 +59,7 @@ function missileImpact(missile, noseLength, hitFx, stepTime) {
     if (position.y < 0) {
         hitPos.copy(position).setY(0);
         splash(hitPos);
-        explode(hitPos, hitFx);
+        explode(hitPos, hitFx, pressure);
         return true;
     }
 
@@ -63,7 +67,7 @@ function missileImpact(missile, noseLength, hitFx, stepTime) {
     const ground = ThreeAPI.terrainAt(position);
     if (position.y < ground) {
         hitPos.copy(position).setY(ground);
-        explode(hitPos, hitFx);
+        explode(hitPos, hitFx, pressure);
         return true;
     }
 
@@ -78,7 +82,7 @@ function missileImpact(missile, noseLength, hitFx, stepTime) {
     callBodyActivation(hit.ptr, speed * missile.getMass());
     const target = getBodyByPointer(hit.ptr);
     if (target) push(target, missile.getMass());
-    explode(hitPos, hitFx);
+    explode(hitPos, hitFx, pressure);
     return true;
 }
 

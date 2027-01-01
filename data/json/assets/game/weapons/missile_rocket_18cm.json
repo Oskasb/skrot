@@ -15,6 +15,7 @@
           "burn": 1.2,
           "lifetime": 20,
           "hit_fx": ["particles_explosion_rocket"],
+          "blast": {"radius": 14, "impulse": 300},
           "rearm": 5
         }
       }

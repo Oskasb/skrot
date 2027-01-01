@@ -93,6 +93,7 @@ class WeaponMissile {
             state: 'empty', // empty, loading, loaded
             carried: true,
             hitFx: null,
+            blast: null,
             noseLength: 0,
             triggerActive: false,
             mass: 1,
@@ -205,6 +206,7 @@ class WeaponMissile {
                 const burn = info.burn;
                 const lifetime = info.lifetime;
                 const hitFx = info.hitFx;
+                const blast = info.blast;
                 const noseLength = info.noseLength;
                 let age = 0;
                 let colliding = false;
@@ -229,7 +231,7 @@ class WeaponMissile {
                         burning = false;
                         flying.setInputTargetState('INPUT_POWER', 0);
                     }
-                    const hit = colliding && hitFx !== null && missileImpact(flying, noseLength, hitFx, stepTime);
+                    const hit = colliding && hitFx !== null && missileImpact(flying, noseLength, hitFx, blast, stepTime);
                     if (hit || age >= lifetime) {
                         AmmoAPI.unregisterPhysicsStepCallback(flightStep);
                         flying.closeControllablePiece();
@@ -248,6 +250,7 @@ class WeaponMissile {
             info.lifetime = opts.lifetime ?? 60;
             info.carried = opts.carried !== false;
             info.hitFx = opts.hit_fx || null;
+            info.blast = opts.blast || null;
             preloadWorldEffects(info.hitFx);
             info.rack = rackFor(carrier, opts);
             info.rack.addSlot({

@@ -94,6 +94,16 @@
                                 "$refSchema": "urn:skrot:effects:ParticleEffect"
                               },
                               "description": "Explosion effects where the shell hits, on the sea too (as hit_fx of a WeaponMissile)."
+                            },
+                            "blast": {
+                              "type": "object",
+                              "description": "Blast of the explosion: fells trees around it (the trunks' wood: models:ModelBatch).",
+                              "properties": {
+                                "radius": {"type": "number", "exclusiveMinimum": 0, "maximum": 50, "description": "m from the burst, where the blast ends. Trees fall some way inside it."},
+                                "impulse": {"type": "number", "exclusiveMinimum": 0, "description": "Pa s at the burst; falls off with the square of the distance left to the radius."}
+                              },
+                              "required": ["radius", "impulse"],
+                              "additionalProperties": false
                             }
                           },
                           "required": ["mass", "duration", "caliber", "spread", "hit_fx"],
@@ -147,6 +157,16 @@
                             "$refSchema": "urn:skrot:effects:ParticleEffect"
                           },
                           "description": "One-shot effects where the missile hits: it explodes and is gone, armed after release seconds. Without it the missile only collides."
+                        },
+                        "blast": {
+                          "type": "object",
+                          "description": "Blast of the explosion: fells trees around it (the trunks' wood: models:ModelBatch).",
+                          "properties": {
+                            "radius": {"type": "number", "exclusiveMinimum": 0, "maximum": 50, "description": "m from the burst, where the blast ends. Trees fall some way inside it."},
+                            "impulse": {"type": "number", "exclusiveMinimum": 0, "description": "Pa s at the burst; falls off with the square of the distance left to the radius."}
+                          },
+                          "required": ["radius", "impulse"],
+                          "additionalProperties": false
                         },
                         "rearm": {
                           "type": "number",

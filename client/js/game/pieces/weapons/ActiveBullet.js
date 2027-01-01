@@ -90,7 +90,7 @@ class ActiveBullet {
 
                     obj3d.up.copy(tempVec);
                     activateWorldEffects(obj3d, info.hit_fx)
-                    if (info.blast_fx) explode(obj3d.position, info.blast_fx);
+                    explode(obj3d.position, info.blast_fx, info.blast);
                     callBodyActivation(rayHit.ptr, vel.length() * info.mass)
                     const body = getBodyByPointer(rayHit.ptr);
                     if (body !== null) {
@@ -112,7 +112,7 @@ class ActiveBullet {
                 splashEvt.velocity.set(0, 1,0);
                 splashEvt.normal.set(0, 1,0);
                 evt.dispatch(ENUMS.Event.SPLASH_OCEAN, splashEvt)
-                if (info.blast_fx) explode(splashEvt.pos, info.blast_fx);
+                explode(splashEvt.pos, info.blast_fx, info.blast);
                 closeBullet()
             } else {
                 activatePhysicsProbe(obj3d.position)
@@ -127,6 +127,7 @@ class ActiveBullet {
             info.caliber = bulletData.caliber || 0.1;
             info.hit_fx = bulletData.hit_fx || defaultHitFx;
             info.blast_fx = bulletData.blast_fx || null;
+            info.blast = bulletData.blast || null;
             info.drag = bulletValue(bulletData, 'drag');
             info.tracerScale = bulletValue(bulletData, 'tracer_scale');
             info.armingTime = bulletValue(bulletData, 'arming_time');

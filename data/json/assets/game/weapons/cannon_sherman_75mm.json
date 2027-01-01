@@ -20,6 +20,7 @@
             "caliber": 0.075,
             "spread": 0,
             "hit_fx": ["particles_hit_cannon"],
+            "blast": {"radius": 9, "impulse": 300},
             "drag": 0.9999,
             "tracer_interval": 1,
             "tracer_scale": 4,
