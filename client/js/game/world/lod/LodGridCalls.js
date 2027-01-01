@@ -1,4 +1,4 @@
-import {poolFetch, poolReturn} from "../utils/PoolUtils.js";
+import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 
 const forestSections = new Map(); // 'x_y' -> TerrainForestSection in view
 

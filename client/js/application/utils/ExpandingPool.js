@@ -1,5 +1,3 @@
-import {getCachedConfigs} from "./DataUtils.js";
-
 let cache = {};
 let poolList = [];
 let poolKeys = [];

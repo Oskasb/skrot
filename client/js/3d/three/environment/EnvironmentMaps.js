@@ -1,6 +1,6 @@
 import {EquirectangularReflectionMapping, Matrix4, Scene, Texture, Vector3} from "../../../../../libs/three/Three.Core.js";
 import {float, vec3, acos, add, mul, cos, dot, max, normalize, pow, sub, varying, vec4, hue, mix, pmremTexture, positionLocal, positionWorld, positionWorldDirection, reference, reflectVector, saturation, uniform, min, texture} from "../../../../../libs/three/Three.TSL.js";
-import {loadImageAsset} from "../../../application/utils/DataUtils.js";
+import {loadImageAsset} from "../../../application/utils/AssetUtils.js";
 import {ScalarTransition} from "../../../application/utils/ScalarTransition.js";
 import {skyConfig} from "../ThreeEnvironment.js";
 

@@ -1,4 +1,4 @@
-import {ENUMS} from "../../ENUMS.js";
+import {ENUMS} from "../ENUMS.js";
 
 // The settings table: default, menu label and slider range of every setting key, the url-parameter presets and the
 // settings menu pages. The live copy is the doc data/json/ui/config/ui_settings.json (urn:skrot:config:settings:Settings);

@@ -27,7 +27,7 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
 import { SurfaceEditor } from './surfaceEditor.js';
 import { setParticleFrameVelocity } from '../../client/js/3d/three/fx/ParticleNodes.js';
-import { engineState, throttleForStage } from '../../client/js/game/controls/EngineEnvelope.js';
+import { engineState, throttleForStage } from '../../client/js/application/utils/EngineEnvelope.js';
 
 const DEFAULT_VEHICLE = 'controllable_f14';
 const STATE_KEY = 'skrot.windtunnel.state';

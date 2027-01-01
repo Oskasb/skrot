@@ -4,7 +4,7 @@ import {Euler} from "../../../../libs/three/math/Euler.js";
 import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {Quaternion} from "../../../../libs/three/math/Quaternion.js";
 import {getObj3dScaleKey} from "../utils/ModelUtils.js";
-import {isDev} from "../utils/DebugUtils.js";
+import {isDev} from "../utils/UrlParams.js";
 import {MATH} from "../MATH.js";
 import {getPhysicsWorldConfig, onPhysicsWorldConfig} from "./PhysicsConfig.js";
 import {ACTIVATION_STATE, PARK_POSITIONS, COLLISION_GROUPS, TERRAIN_DROP} from "./AmmoConstants.js";

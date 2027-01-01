@@ -1,10 +1,10 @@
 import {Object3D} from "../../../../../libs/three/Three.Core.js";
 import {jsonAsset, loadAssetModel} from "../../../application/utils/AssetUtils.js";
 import {SimpleStatus} from "../../../application/setup/SimpleStatus.js";
-import {ControlDynamics} from "../../../game/controls/ControlDynamics.js";
+import {ControlDynamics} from "./ControlDynamics.js";
 import {MATH} from "../../../application/MATH.js";
-import {DynamicPoint} from "../../../game/pieces/DynamicPoint.js";
-import {mirrorPointConfig} from "../../../game/pieces/PointMirror.js";
+import {DynamicPoint} from "./DynamicPoint.js";
+import {mirrorPointConfig} from "./PointMirror.js";
 import {PhysicalModel} from "../../../application/physics/PhysicalModel.js";
 import {
     bodyTransformToObj3d,

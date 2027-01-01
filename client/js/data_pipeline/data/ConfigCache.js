@@ -1,8 +1,11 @@
 "use strict";
 import { GameDataPipeline } from '../GameDataPipeline.js';
-import {urlFromIndexEntry} from "../../application/utils/DataUtils.js";
 import { contentStore } from "../ContentStore.js";
 import { MATH } from "../../application/MATH.js";
+
+function urlFromIndexEntry(id, entry) {
+    return entry.path + entry.root + '/' + entry.folder+ '/' + id + '.' + entry.format;
+}
 
 let reverseMap = {};
 

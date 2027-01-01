@@ -11,7 +11,7 @@ import { Euler, Object3D, Quaternion, Ray, Vector3, Matrix4, Box3 } from 'three'
 import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { MATH } from '../../client/js/application/MATH.js';
-import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.js';
+import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometries.js';
 import { bodyForObj3dByParams, bodyTransformToObj3d } from '../../client/js/application/utils/PhysicsUtils.js';
 import { lodLevelFor, screenSize } from '../../client/js/game/world/lod/PropLod.js';
 import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';

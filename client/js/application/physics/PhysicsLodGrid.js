@@ -81,7 +81,8 @@ function unregisterPhysicsGridCallback(indexVec, cb) {
     MATH.splice(physicsActivationCBs[indexVec.x][indexVec.y], cb);
 }
 
-function debugDrawPhysLodGrid() {
+/** terrainAt: see positionBoxAtIndexPos. */
+function debugDrawPhysLodGrid(terrainAt) {
 
     for (let i = 0; i < physicsActivationCBs.length; i++) {
         if (physicsActivationCBs[i]) {
@@ -93,7 +94,7 @@ function debugDrawPhysLodGrid() {
                         const cb = physicsActivationCBs[i][j]
                         indexVec.set(ix, iy);
                         tempVec3.set(lodGridCfg.cellSize, lodGridCfg.cellSize, lodGridCfg.cellSize);
-                        const center = positionBoxAtIndexPos(box, indexVec, tempVec3);
+                        const center = positionBoxAtIndexPos(box, indexVec, tempVec3, terrainAt);
                         tempVec3.set(1, 1, 1);
                         box.max.add(tempVec3);
                         box.min.sub(tempVec3);
@@ -113,7 +114,7 @@ function debugDrawPhysLodGrid() {
                     if (activeIndexPositions[i][j] !== 0) {
                         indexVec.set(i, j);
                         tempVec3.set(lodGridCfg.cellSize, lodGridCfg.cellSize, lodGridCfg.cellSize);
-                        const center = positionBoxAtIndexPos(box, indexVec, tempVec3);
+                        const center = positionBoxAtIndexPos(box, indexVec, tempVec3, terrainAt);
                         box.max.y += 900;
                         box.color = 'YELLOW';
                         evt.dispatch(ENUMS.Event.DEBUG_DRAW_AABOX, box);

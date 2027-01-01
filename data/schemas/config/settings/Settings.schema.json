@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Settings",
-  "description": "The player settings table: every setting key (ENUMS.Settings) with its default, the slider range shown in the settings menu, the url-parameter presets (?low, ?hi, ?wild, ?dev) applied on top of the defaults, and the pages of the settings menu. getSetting (client/js/application/utils/StatusUtils.js) falls back on these defaults when the player has stored no value; DomSettings builds the menu from the pages. Code fallback: client/js/application/ui/config/SettingsTable.js.",
+  "description": "The player settings table: every setting key (ENUMS.Settings) with its default, the slider range shown in the settings menu, the url-parameter presets (?low, ?hi, ?wild, ?dev) applied on top of the defaults, and the pages of the settings menu. getSetting (client/js/application/utils/StatusUtils.js) falls back on these defaults when the player has stored no value; DomSettings builds the menu from the pages. Code fallback: client/js/application/utils/SettingsTable.js.",
   "type": "object",
   "properties": {
     "_meta": {

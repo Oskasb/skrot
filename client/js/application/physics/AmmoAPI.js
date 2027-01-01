@@ -1,7 +1,7 @@
 import {AmmoFunctions} from "./AmmoFunctions.js";
 import {evt} from "../event/evt.js";
 import {ENUMS} from "../ENUMS.js";
-import {loadModelAsset} from "../utils/DataUtils.js";
+import {loadModelAsset} from "../utils/AssetUtils.js";
 import {getBodyPointer, unregisterBodyActivator} from "../utils/PhysicsUtils.js";
 import {MATH} from "../MATH.js";
 import {requestPhysicsConfig} from "./PhysicsConfigLoader.js";

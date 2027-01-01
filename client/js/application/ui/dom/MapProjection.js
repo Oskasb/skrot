@@ -1,7 +1,7 @@
 import {MATH} from "../../MATH.js";
 import {getConfigs} from "../../utils/DataUtils.js";
 import {assetFileUrl} from "../../utils/LoaderUtils.js";
-import {getWorldMapLayers, getWorldMapVersion} from "../../../game/world/WorldMapLayers.js";
+import {getWorldMapLayers, getWorldMapVersion} from "../../utils/WorldMapLayers.js";
 
 // Shared by the minimap and the world map: the zoom scale, the zoom steps and the world map image layers.
 

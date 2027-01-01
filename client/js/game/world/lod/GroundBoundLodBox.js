@@ -1,11 +1,12 @@
+import {terrainAt} from "../../../3d/three/terrain/ComputeTerrain.js";
 import {Box3} from "three";
 import {Vector2, Vector3} from "three/webgpu";
-import {centerByIndexPos, positionBoxAtIndexPos} from "../utils/GridUtils.js";
-import {ENUMS} from "../ENUMS.js";
-import {evt} from "../event/evt.js";
-import {MATH} from "../MATH.js";
+import {centerByIndexPos, positionBoxAtIndexPos} from "../../../application/utils/GridUtils.js";
+import {ENUMS} from "../../../application/ENUMS.js";
+import {evt} from "../../../application/event/evt.js";
+import {MATH} from "../../../application/MATH.js";
 import {lodGridCalls} from "./LodGridCalls.js";
-import {getSetting} from "../utils/StatusUtils.js";
+import {getSetting} from "../../../application/utils/StatusUtils.js";
 
 const NEAR = 1 / 9; // part of the range within which everything is shown, at a neutral Lod Bias
 
@@ -90,7 +91,7 @@ class GroundBoundLodBox {
         function setGridIndex(gridIndex) {
 
             lodBox.indexPos.copy(gridIndex);
-            let tempCenter = positionBoxAtIndexPos(lodBox.box, lodBox.indexPos, lodBox.size)
+            let tempCenter = positionBoxAtIndexPos(lodBox.box, lodBox.indexPos, lodBox.size, terrainAt)
             lodBox.center.copy(tempCenter);
             lodBox.lodLevel = 0;
         }

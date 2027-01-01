@@ -1,10 +1,10 @@
-import {MATH} from "../../application/MATH.js";
-import {getAssetBoneByName, jsonAsset} from "../../application/utils/AssetUtils.js";
-import {Object3D} from "../../../../libs/three/Three.Core.js";
+import {MATH} from "../../../application/MATH.js";
+import {getAssetBoneByName, jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {Object3D} from "../../../../../libs/three/Three.Core.js";
 import {ControlTransition} from "./ControlTransition.js";
-import {DynamicBone} from "../../3d/three/assets/DynamicBone.js";
-import {getFrame} from "../../application/utils/DataUtils.js";
-import {DynamicEffect} from "../../3d/three/assets/DynamicEffect.js";
+import {DynamicBone} from "./DynamicBone.js";
+import {getFrame} from "../../../application/utils/DataUtils.js";
+import {DynamicEffect} from "./DynamicEffect.js";
 
 
 class ControlDynamics {

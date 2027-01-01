@@ -8,7 +8,7 @@ import {inheritAsParent} from "../../../application/utils/ModelUtils.js";
 import {Box3} from "three";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {evt} from "../../../application/event/evt.js";
-import {minLodLevelByBoxSize} from "../../../application/grids/GroundBoundLodGrid.js";
+import {minLodLevelByBoxSize} from "../lod/GroundBoundLodGrid.js";
 import {lodLevelFor} from "../lod/PropLod.js";
 import {ProxyShapes} from "../lod/ProxyShapes.js";
 

@@ -2,7 +2,7 @@ import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {Vector3} from "three/webgpu";
 import {MATH} from "../../../application/MATH.js";
 import {createBuilding} from "./SiteBuilding.js";
-import {getGridRange} from "../../../application/grids/GroundBoundLodGrid.js";
+import {getGridRange} from "../lod/GroundBoundLodGrid.js";
 import {BuildingState} from "./BuildingState.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {registerLowFrequencySpatialCallback} from "../../player/PlayerCamera.js";

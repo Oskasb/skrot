@@ -30,8 +30,7 @@
     <script type="module">
 
         import {Client} from '../../client/js/Client.js'
-        import {createEngine, startPhysics} from "../../client/js/startup/Engine.js";
-        import {initPipelineAPI} from "../../client/js/application/utils/DataUtils.js";
+        import {createEngine, startPhysics, startPipeline} from "../../client/js/startup/Engine.js";
         import {initMobileKiosk} from "../../client/js/application/ui/MobileKiosk.js";
 
         initMobileKiosk();
@@ -44,7 +43,7 @@
         startPhysics();
         const client = new Client();
         createEngine();
-        initPipelineAPI(() => client.loadDataIndex(() => client.initClient()));
+        startPipeline(() => client.loadDataIndex(() => client.initClient()));
 
     </script>
 

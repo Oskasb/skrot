@@ -1,5 +1,6 @@
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
-import {jsonAsset, loadBatchGeometry} from "../../../application/utils/AssetUtils.js";
+import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {loadBatchGeometry} from "../../../3d/three/assets/BatchGeometries.js";
 import "../../../application/event/evt.js";
 import {MATH} from "../../../application/MATH.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";

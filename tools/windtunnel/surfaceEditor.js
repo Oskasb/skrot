@@ -4,7 +4,7 @@
 //
 // A surface is a game:Piece surfaces entry {point, file}:
 //   point  a vehicles:Point document (pos, rot, control samples). A Point with "mirror" owns a left/right pair: the
-//          partner point and surface are derived at load (client/js/game/pieces/PointMirror.js), so editing the
+//          partner point and surface are derived at load (client/js/3d/three/assets/PointMirror.js), so editing the
 //          owner edits both sides.
 //   file   a vehicles:Surface document (size). Surface documents can be shared by several surfaces and pieces.
 //
@@ -12,7 +12,7 @@
 // checking it on two independent partners merges them into one owner. Both rewrite the documents and reload.
 
 import { MATH } from '../../client/js/application/MATH.js';
-import { mirrorName, mirrorPointConfig, mirrorSample, sampleMirrorFactor } from '../../client/js/game/pieces/PointMirror.js';
+import { mirrorName, mirrorPointConfig, mirrorSample, sampleMirrorFactor } from '../../client/js/3d/three/assets/PointMirror.js';
 import { loadIndex, fetchDoc, listDocIds, writeContent } from '../shared/contentClient.js';
 
 const fmt = (v) => (Math.round(v * 1e6) / 1e6).toString();

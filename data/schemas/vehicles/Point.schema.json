@@ -17,7 +17,7 @@
         "pos": {"$ref": "urn:skrot:shared:Vec3"},
         "rot": {"$ref": "urn:skrot:shared:Vec3"},
         "mirror": {
-          "description": "Point id of this point's left/right partner. The partner is not stored: it is derived at load by reflecting this point across X = 0 (client/js/game/pieces/PointMirror.js), and a surface on this point also gets one on the partner.",
+          "description": "Point id of this point's left/right partner. The partner is not stored: it is derived at load by reflecting this point across X = 0 (client/js/3d/three/assets/PointMirror.js), and a surface on this point also gets one on the partner.",
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+$"
         },

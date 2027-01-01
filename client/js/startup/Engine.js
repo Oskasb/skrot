@@ -8,6 +8,7 @@ import {setPhysicalWorld} from "../application/utils/PhysicsUtils.js";
 import {AmmoAPI} from "../application/physics/AmmoAPI.js";
 import {GameScreen} from "../application/ui/GameScreen.js";
 import {setRefDiv} from "../application/ui/dom/DomUtils.js";
+import {showLoadProgress} from "../application/ui/dom/DomLoadProgress.js";
 import {ThreeAPI} from "../3d/three/ThreeAPI.js";
 import {initPools} from "./GamePools.js";
 
@@ -33,9 +34,15 @@ function startPhysics(onReady) {
     });
 }
 
+/** onReady() when the data pipeline can load its index; from here on a page shows what it is loading. */
+function startPipeline(onReady) {
+    showLoadProgress();
+    initPipelineAPI(onReady);
+}
+
 /** onReady() when the content index has loaded: documents and assets can be asked for from then on. */
 function loadContentIndex(onReady) {
-    initPipelineAPI(() => loadEditIndex(INDEX_URL, onReady));
+    startPipeline(() => loadEditIndex(INDEX_URL, onReady));
 }
 
 /**
@@ -51,4 +58,4 @@ function startEngine({setState, onPhysics, onReady}) {
     });
 }
 
-export {createEngine, startPhysics, loadContentIndex, startEngine, INDEX_URL}
+export {createEngine, startPhysics, startPipeline, loadContentIndex, startEngine, INDEX_URL}

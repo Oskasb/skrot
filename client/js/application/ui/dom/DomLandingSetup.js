@@ -1,6 +1,6 @@
 import {createDivElement, removeElement} from "./DomUtils.js";
 import {loadDoc} from "../../load/ConfigDocs.js";
-import {approachGround, glideHeight, runwayApproach} from "../../../game/world/scenarios/LandingRunway.js";
+import {approachGround, glideHeight, runwayApproach} from "../../utils/LandingRunway.js";
 
 // The panel for a landing on a runway (game:LandingSetup): runway, direction, aircraft, distance, glideslope and speed.
 // Start hands over the scenario and the controllable (game:ScenarioControllable) that flies the chosen approach. The

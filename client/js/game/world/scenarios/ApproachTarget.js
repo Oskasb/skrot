@@ -1,6 +1,6 @@
 import {Vector3} from "../../../../../libs/three/Three.Core.js";
 import {getBodyVelocity} from "../../../application/utils/PhysicsUtils.js";
-import {approachGround, glideHeight, runwayApproach} from "./LandingRunway.js";
+import {approachGround, glideHeight, runwayApproach} from "../../../application/utils/LandingRunway.js";
 
 // What ApproachStart puts an aircraft on the approach to: a carrier, which moves, or a runway on land.
 //

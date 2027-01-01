@@ -1,4 +1,4 @@
-import { engineState } from "./EngineEnvelope.js";
+import { engineState } from "../../application/utils/EngineEnvelope.js";
 import { DynamicEffect } from "../../3d/three/assets/DynamicEffect.js";
 
 // An engine of a piece. Without an envelope its thrust is throttle * force. With one (Propulsion "envelope") the

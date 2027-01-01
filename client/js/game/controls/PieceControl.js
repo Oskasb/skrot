@@ -1,5 +1,5 @@
 import {MATH} from "../../application/MATH.js";
-import {ControlTransition} from "./ControlTransition.js";
+import {ControlTransition} from "../../3d/three/assets/ControlTransition.js";
 
 class PieceControl {
     constructor(controllablePiece, id, state) {

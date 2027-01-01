@@ -3,7 +3,7 @@ import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
 import {ENUMS} from "../../ENUMS.js";
-import {generateActiveWorldMap} from "../../utils/MapUtils.js";
+import {generateActiveWorldMap} from "./MapUtils.js";
 import {getPlayerStatus} from "../../utils/StatusUtils.js";
 import {evt} from "../../event/evt.js";
 import {addClickFunction, addMouseMoveFunction, addPressEndFunction, addPressStartFunction, createDivElement, removeDivElement, setElementClass} from "./DomUtils.js";

@@ -1,6 +1,6 @@
 import {placeLeverMark, translateElement3DPercent} from "../DomUtils.js";
 import {InputDragPointer, trackedDragAxes} from "../pointer/InputDragPointer.js";
-import {engineState} from "../../../../game/controls/EngineEnvelope.js";
+import {engineState} from "../../../utils/EngineEnvelope.js";
 import {widgetShell} from "./WidgetShell.js";
 
 // Drag options: the UiElement "drag" block, else this code default (the same values). Keys: the input target's

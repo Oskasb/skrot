@@ -1,7 +1,7 @@
-import {getUrlParam} from "./DebugUtils.js";
+import {getUrlParam} from "./UrlParams.js";
 import {ENUMS} from "../ENUMS.js";
 import {getLocalAccountStatus, storeLocalAccountStatus} from "../setup/Database.js";
-import {SETTINGS_FALLBACK, settingsDefaults} from "../ui/config/SettingsTable.js";
+import {SETTINGS_FALLBACK, settingsDefaults} from "./SettingsTable.js";
 import {loadDoc} from "../load/ConfigDocs.js";
 
 // Setting defaults come from the settings table (ui/config/SettingsTable.js, live copy in the doc ui_settings), with

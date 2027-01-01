@@ -1,8 +1,6 @@
 import { PipelineAPI } from "../../data_pipeline/PipelineAPI.js";
-import {isDev} from "./DebugUtils.js";
+import {isDev} from "./UrlParams.js";
 import {beginLoad} from "../load/LoadTracker.js";
-import {showLoadProgress} from "../ui/dom/DomLoadProgress.js";
-import {loadAsset} from "./AssetUtils.js";
 import {ENTRY_SEPARATOR} from "../../data_pipeline/ContentEnvelope.js";
 
 let pipelineAPI = new PipelineAPI();
@@ -34,7 +32,6 @@ function pipeMsgCB(msg, channel, detail) {
 }
 
 function initPipelineAPI(pipeReadyCB) {
-    showLoadProgress();
     pipelineAPI.initConfigCache(pipeReadyCB, pipeMsgCB)
 }
 
@@ -71,10 +68,6 @@ function loadEditIndex(url, callback) {
     pipelineAPI.dataPipelineSetup(url, dataPipelineOptions, loadInitOk, onError, function() {})
 }
 
-function urlFromIndexEntry(id, entry) {
-    return entry.path + entry.root + '/' + entry.folder+ '/' + id + '.' + entry.format;
-}
-
 function urlFromMessageEntry(entry) {
     return './data/' + entry[2]+ '/'+entry[3]+ '/'+entry[4]+ '/' + entry[0] + '.' + entry[1];
 }
@@ -97,14 +90,6 @@ function jsonLoadFail(e) {
 
 function loadJsonFile(url, callback, onFail) {
     pipelineAPI.configCache.requestJsonFile(url, callback, onFail || jsonLoadFail)
-}
-
-function loadModelAsset(assetId, callback) {
-    loadAsset(assetId, 'glb', callback)
-}
-
-function loadImageAsset(assetId, callback) {
-    loadAsset(assetId, 'png', callback)
 }
 
 function getConfigs() {
@@ -152,7 +137,6 @@ function listJsonFilesByFirstSubstring(substr, splitBy, store, ext) {
 export {
     onDataIndexReady,
     urlFromMessageEntry,
-    urlFromIndexEntry,
     initPipelineAPI,
     loadEditIndex,
     getCachedConfigs,
@@ -160,8 +144,6 @@ export {
     getFrame,
     getGameTime,
     loadJsonFile,
-    loadImageAsset,
-    loadModelAsset,
     getConfigs,
     getJsonByFileName,
     getJsonUrlByFileName,

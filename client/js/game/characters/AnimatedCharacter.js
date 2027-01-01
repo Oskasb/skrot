@@ -1,8 +1,7 @@
 import {AnimationMixer} from "../../../../libs/three/animation/AnimationMixer.js";
 import {LoopOnce, LoopPingPong, LoopRepeat} from "../../../../libs/three/constants.js";
 import {Object3D, Vector3} from "../../../../libs/three/Three.Core.js";
-import {jsonAsset, loadAssetModel} from "../../application/utils/AssetUtils.js";
-import {loadModelAsset} from "../../application/utils/DataUtils.js";
+import {jsonAsset, loadAssetModel, loadModelAsset} from "../../application/utils/AssetUtils.js";
 
 // A skinned character that plays the clips of its animation set, one at a time with a cross fade.
 //

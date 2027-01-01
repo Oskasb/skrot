@@ -59,7 +59,8 @@ globalThis.lodTest = {
 const stub = (names) => `data:text/javascript,${names.map((n) => `export const ${n} = (...a) => globalThis.lodTest.${n}(...a);`).join('')}`;
 const stubs = {
 	'LatestAsset.js': new URL('../../client/js/application/load/LatestAsset.js', import.meta.url).href,
-	'AssetUtils.js': stub(['jsonAsset', 'loadBatchGeometry']),
+	'AssetUtils.js': stub(['jsonAsset']),
+	'BatchGeometries.js': stub(['loadBatchGeometry']),
 	'PoolUtils.js': stub(['poolFetch', 'poolReturn']),
 	'PhysicsUtils.js': stub(['bodyTransformToObj3d']),
 	'ENUMS.js': 'data:text/javascript,export const ENUMS = {};',

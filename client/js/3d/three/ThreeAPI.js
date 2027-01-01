@@ -9,7 +9,7 @@ import {Object3D, Vector3, Vector4} from "../../../../libs/three/Three.Core.js";
 import {pipelineAPI} from "../../application/utils/DataUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {DynamicMain} from "../DynamicMain.js";
-import {AssetLoader} from "../../application/load/AssetLoader.js";
+import {AssetLoader} from "./assets/AssetLoader.js";
 import {InstanceAPI} from "./instancer/InstanceAPI.js";
 import {EnvironmentMaps} from "./environment/EnvironmentMaps.js";
 import {Ocean} from "./water/Ocean.js";
@@ -17,8 +17,6 @@ import {EnvironmentClouds} from "./environment/EnvironmentClouds.js";
 import {ComputeTerrain, groundAt as computeGroundAt, terrainAt as computeTerrainAt} from "./terrain/ComputeTerrain.js";
 
 const groundSample = new Vector4();
-import {VegetationGrid} from "../../game/world/plants/VegetationGrid.js";
-import {GroundBoundLodGrid} from "../../application/grids/GroundBoundLodGrid.js";
 
 
 let cameraSpatialCursor;
@@ -26,8 +24,6 @@ let tempVec = null;
 let groundHeightData = [0, 0, 0, 0];
 
 let envStore = null;
-
-let loadedTerrain = null;
 
 window.InstanceAPI = new InstanceAPI()
 class ThreeAPI {
@@ -61,7 +57,7 @@ class ThreeAPI {
         tempVec = new Vector3();
     }
 
-    // World systems created by initEnvironment / initComputeTerrain, for tools that toggle them.
+    // World systems created by initEnvironment and game/world/WorldTerrain.js, for tools that toggle them.
     worldSystems = {};
 
     initEnvironment(store, onReady) {
@@ -93,22 +89,9 @@ class ThreeAPI {
 
     };
 
+    /** The ground alone; game/world/WorldTerrain.js puts the plants and forests on it. */
     initComputeTerrain(onReady) {
-
-        if (loadedTerrain !== null) {
-            onReady();
-            return;
-        }
-
-        let systems = this.worldSystems;
-        function trnLoaded() {
-            systems.vegetation = new VegetationGrid('vegetation_w20');
-            systems.vegetationNear = new VegetationGrid('vegetation_w20_near');
-            systems.groundLodGrid = new GroundBoundLodGrid('ground_lod_grid')
-            setTimeout(onReady, 100)
-        }
-        loadedTerrain = new ComputeTerrain(envStore, trnLoaded);
-        systems.terrain = loadedTerrain;
+        this.worldSystems.terrain = new ComputeTerrain(envStore, onReady);
     }
 
     initThreeScene(containerElement, pxRatio, antialias) {

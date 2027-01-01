@@ -1,5 +1,6 @@
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
-import {jsonAsset, loadBatchGeometry} from "../../../application/utils/AssetUtils.js";
+import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {loadBatchGeometry} from "../../../3d/three/assets/BatchGeometries.js";
 import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
 import {bodyTransformToObj3d} from "../../../application/utils/PhysicsUtils.js";

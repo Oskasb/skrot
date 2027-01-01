@@ -5,7 +5,7 @@
 // base + roads (terrainLayers.js).
 //
 // The world is started the way a scenario with terrain starts it (GameScenario): initEnvironment, shadows,
-// initComputeTerrain, then activateSites. Sites activate from low-frequency camera callbacks, which in the game come
+// initWorldTerrain, then activateSites. Sites activate from low-frequency camera callbacks, which in the game come
 // from PlayerCamera; here the tool sends them as the camera moves.
 
 import { MOUSE, Quaternion, Raycaster, Timer, Vector2, Vector3 } from 'three';
@@ -18,7 +18,8 @@ import { startEngine } from '../../client/js/startup/Engine.js';
 import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { ThreeShadows } from '../../client/js/3d/three/fx/ThreeShadows.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
-import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.js';
+import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometries.js';
+import { initWorldTerrain } from '../../client/js/game/world/WorldTerrain.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { getTerrainEditAccess, setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
@@ -1592,7 +1593,7 @@ startEngine({
 				document.getElementById('ocean-info').textContent = `Ocean document: ${oceanEditor.docId}`;
 				updateUndoButtons();
 			}, (e) => { document.getElementById('ocean-controls').innerHTML = `<div class="muted small">Could not load the ocean: ${e.message}</div>`; });
-			resolveTerrain().then(() => window.ThreeAPI.initComputeTerrain(async () => {
+			resolveTerrain().then(() => initWorldTerrain(async () => {
 				activateSites();
 				const access = getTerrainEditAccess();
 				setLoadState('Loading terrain layers…');

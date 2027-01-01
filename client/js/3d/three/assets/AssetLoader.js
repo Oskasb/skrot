@@ -1,14 +1,14 @@
-import {ThreeModel} from '../../3d/three/assets/ThreeModel.js';
-import {ThreeRig} from '../../3d/three/assets/ThreeRig.js';
-import {ThreeMaterial} from '../../3d/three/assets/ThreeMaterial.js';
-import {ThreeTexture} from '../../3d/three/assets/ThreeTexture.js';
-import {ThreeModelSettings} from '../../3d/three/assets/ThreeModelSettings.js';
-import {ThreeModelFile} from '../../3d/three/assets/ThreeModelFile.js';
-import {ThreeMaterialSettings} from '../../3d/three/assets/ThreeMaterialSettings.js';
-import {ThreeTextureSettings} from '../../3d/three/assets/ThreeTextureSettings.js';
-import {ThreeImage} from '../../3d/three/assets/ThreeImage.js';
+import {ThreeModel} from './ThreeModel.js';
+import {ThreeRig} from './ThreeRig.js';
+import {ThreeMaterial} from './ThreeMaterial.js';
+import {ThreeTexture} from './ThreeTexture.js';
+import {ThreeModelSettings} from './ThreeModelSettings.js';
+import {ThreeModelFile} from './ThreeModelFile.js';
+import {ThreeMaterialSettings} from './ThreeMaterialSettings.js';
+import {ThreeTextureSettings} from './ThreeTextureSettings.js';
+import {ThreeImage} from './ThreeImage.js';
 import {LoadSequencer} from "./LoadSequencer.js";
-import {pipelineAPI} from "../utils/DataUtils.js";
+import {pipelineAPI} from "../../../application/utils/DataUtils.js";
 
 
 class AssetLoader {

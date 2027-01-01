@@ -1,5 +1,4 @@
 import {Vector3} from "three/webgpu";
-import {terrainAt} from "../../3d/three/terrain/ComputeTerrain.js";
 
 let tempVec3 = new Vector3();
 
@@ -15,7 +14,8 @@ function gridIndexForPos(pos, store, sizeSize) {
     store.y = Math.floor(pos.z / sizeSize);
 }
 
-function positionBoxAtIndexPos(box, indexPos, sizeVec3) {
+/** terrainAt(pos): the height of the ground there (ComputeTerrain.js), for the middle of the box. */
+function positionBoxAtIndexPos(box, indexPos, sizeVec3, terrainAt) {
     let center = centerByIndexPos(indexPos, sizeVec3.x);
     let height = terrainAt(center)
     center.y = height;

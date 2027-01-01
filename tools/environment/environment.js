@@ -17,6 +17,7 @@ import { skyConfig } from '../../client/js/3d/three/ThreeEnvironment.js';
 import { DEFAULT_DOC } from '../../client/js/3d/three/environment/EnvironmentClouds.js';
 import { ThreeShadows } from '../../client/js/3d/three/fx/ThreeShadows.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
+import { initWorldTerrain } from '../../client/js/game/world/WorldTerrain.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { EnvironmentDocs } from './environmentDocs.js';
@@ -390,7 +391,7 @@ startEngine({
 				throw e;
 			}
 			setLoadState('Loading terrain…');
-			window.ThreeAPI.initComputeTerrain(() => {
+			initWorldTerrain(() => {
 				activateSites();
 				setLoadState('Running');
 			});

@@ -1,12 +1,12 @@
-import {jsonAsset} from "../utils/AssetUtils.js";
+import {jsonAsset} from "../../../application/utils/AssetUtils.js";
 import {Vector2, Vector3} from "three/webgpu";
 import {GroundBoundLodBox} from "./GroundBoundLodBox.js";
-import {MATH} from "../MATH.js";
-import {gridIndexForPos} from "../utils/GridUtils.js";
+import {MATH} from "../../../application/MATH.js";
+import {gridIndexForPos} from "../../../application/utils/GridUtils.js";
 import {lodGridCalls} from "./LodGridCalls.js";
-import {setForestGrid} from "../../game/world/woods/ForestLayout.js";
-import {replantForest, startForestPhysics} from "../../game/world/woods/ForestPhysics.js";
-import {addDetailListener, isDetailed} from "../../3d/three/terrain/TerrainStreaming.js";
+import {setForestGrid} from "../woods/ForestLayout.js";
+import {replantForest, startForestPhysics} from "../woods/ForestPhysics.js";
+import {addDetailListener, isDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 
 let tempIndexVec2 = new Vector2();
 

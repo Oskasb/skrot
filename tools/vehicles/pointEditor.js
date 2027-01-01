@@ -5,13 +5,13 @@
 // along the vehicle's axes, turning around the point's own.
 //
 // A point with "bone" is stored in the axes of that bone. A point with "mirror" stores a left/right pair: the partner is
-// derived from it (client/js/game/pieces/PointMirror.js), so an edit to either one is written to the owner and moves both.
+// derived from it (client/js/3d/three/assets/PointMirror.js), so an edit to either one is written to the owner and moves both.
 
 import { Euler, Matrix4, Object3D, Quaternion, Vector2, Vector3 } from 'three';
 import { TransformControls } from '../../libs/jsm/controls/TransformControls.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { ENUMS } from '../../client/js/application/ENUMS.js';
-import { mirrorPointConfig } from '../../client/js/game/pieces/PointMirror.js';
+import { mirrorPointConfig } from '../../client/js/3d/three/assets/PointMirror.js';
 import { fetchDoc } from '../shared/contentClient.js';
 import { SaveBar } from './saveBar.js';
 import { numberRow, round } from './shapeUtils.js';

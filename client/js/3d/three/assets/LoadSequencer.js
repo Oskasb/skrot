@@ -1,6 +1,6 @@
 
-import {PipelineObject} from "./PipelineObject.js";
-import {pipelineAPI} from "../utils/DataUtils.js";
+import {PipelineObject} from "../../../application/load/PipelineObject.js";
+import {pipelineAPI} from "../../../application/utils/DataUtils.js";
 class LoadSequencer {
     constructor() {
         this.loadQueue = {}

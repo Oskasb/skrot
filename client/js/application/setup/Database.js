@@ -1,4 +1,4 @@
-import {getUrlParam} from "../utils/DebugUtils.js";
+import {getUrlParam} from "../utils/UrlParams.js";
 import {Storage} from "./Storage.js";
 
 
@@ -14,7 +14,7 @@ let stores = [
 let dbs = {};
 
 for (let i = 0; i < stores.length; i++) {
-    dbs[stores[i].name] = new Storage(stores[i]);
+    dbs[stores[i].name] = new Storage(stores[i], updateStoresDbVersion);
 }
 
 let db = {};
@@ -153,7 +153,6 @@ function storeBufferImage(id, bufferData) {
 export {
     initLocalDB,
     resetDatabase,
-    updateStoresDbVersion,
     storeLocalAccountStatus,
     getLocalAccountStatus,
     getLoadedAccount,

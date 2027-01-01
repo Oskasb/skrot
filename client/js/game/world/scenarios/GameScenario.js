@@ -11,7 +11,7 @@ import {DomThumbstick} from "../../../application/ui/dom/ui/DomThumbstick.js";
 import {activateSites, closeSiteButtons, editSites} from "../sites/SiteSystem.js";
 import {startOnApproach} from "./ApproachStart.js";
 import {carrierTarget, runwayTarget} from "./ApproachTarget.js";
-import {approachGround, runwayApproach} from "./LandingRunway.js";
+import {approachGround, runwayApproach} from "../../../application/utils/LandingRunway.js";
 import {failOnWater} from "./WaterFail.js";
 import {activePieces} from "../../pieces/ActivePieces.js";
 import {WeaponCannon} from "../../pieces/weapons/WeaponCannon.js";
@@ -20,6 +20,7 @@ import {CameraDynamicPoint} from "../../player/CameraDynamicPoint.js";
 import {isPressed} from "../../../application/ui/input/KeyboardState.js";
 import {activatePhysicsProbe, debugDrawPhysLodGrid} from "../../../application/physics/PhysicsLodGrid.js";
 import {loadWorldTerrain} from "../WorldLoader.js";
+import {initWorldTerrain} from "../WorldTerrain.js";
 import {FOCUS_RADIUS, setTerrainFocus} from "../../../3d/three/terrain/ComputeTerrain.js";
 import {whenDetailed} from "../../../3d/three/terrain/TerrainStreaming.js";
 import {enterState, openScope} from "../../../application/load/LoadTracker.js";
@@ -382,7 +383,7 @@ class GameScenario {
 
                 // "terrain": true loads the default world (world_main); a string names the world:World to load.
                 terrainScope.run(() => loadWorldTerrain(typeof json['terrain'] === 'string' ? json['terrain'] : null, function() {
-                    ThreeAPI.initComputeTerrain(terrainReady)
+                    initWorldTerrain(terrainReady)
                 }))
             } else {
                 worldLoaded();

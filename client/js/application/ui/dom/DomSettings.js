@@ -1,6 +1,6 @@
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {getSetting, getSettingsTable, setSetting} from "../../utils/StatusUtils.js";
-import {settingByKey} from "../config/SettingsTable.js";
+import {settingByKey} from "../../utils/SettingsTable.js";
 import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, clearDivArray, createDivElement, removeElementClass} from "./DomUtils.js";
 

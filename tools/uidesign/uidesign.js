@@ -15,7 +15,7 @@ import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { WIDGET_ANCHORS, applyWidgetLayout, applyWidgetStyles, clearWidgetLayout } from '../../client/js/application/ui/dom/DomUtils.js';
 import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { PieceInput } from '../../client/js/game/controls/PieceInput.js';
-import { selectCalls } from '../../client/js/game/player/Selections.js';
+import { selectCalls } from '../../client/js/application/ui/dom/Selections.js';
 import { fetchDoc, loadIndex } from '../shared/contentClient.js';
 import { checkTemplate } from '../characters/controlsCheck.js';
 import { SaveBar } from '../vehicles/saveBar.js';

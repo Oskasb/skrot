@@ -1,6 +1,6 @@
 import {Vector2} from "three/webgpu";
 import {poolFetch, poolReturn} from "../../../application/utils/PoolUtils.js";
-import {registerGroundLodCallback, unregisterGroundLodCallback} from "../../../application/grids/GroundBoundLodBox.js";
+import {registerGroundLodCallback, unregisterGroundLodCallback} from "../lod/GroundBoundLodBox.js";
 import {addLodPropInTurns, removeLodProp} from "../lod/PropLodView.js";
 import {forestSquare} from "./ForestLayout.js";
 

@@ -9,6 +9,7 @@ import { ENUMS } from '../../client/js/application/ENUMS.js';
 import { evt } from '../../client/js/application/event/evt.js';
 import { startEngine } from '../../client/js/startup/Engine.js';
 import { getFrame } from '../../client/js/application/utils/DataUtils.js';
+import { initWorldTerrain } from '../../client/js/game/world/WorldTerrain.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/ComputeTerrain.js';
 import { fetchDoc } from '../shared/contentClient.js';
@@ -142,7 +143,7 @@ startEngine({
 			store.renderer.init().then(() => {
 				camera = new WorldCamera(store, TILE * METRES_PER_PIXEL, TILE);
 				return loadTerrain();
-			}).then(() => window.ThreeAPI.initComputeTerrain(() => {
+			}).then(() => initWorldTerrain(() => {
 				activateSites();
 				camera.begin();
 				window.worldCamera = camera;

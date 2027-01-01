@@ -3,7 +3,7 @@ import {
     addElementClass, createDivElement, removeElementClass
 } from "../DomUtils.js";
 import {InputDragPointer} from "../pointer/InputDragPointer.js";
-import {selectCalls} from "../../../../game/player/Selections.js";
+import {selectCalls} from "../Selections.js";
 
 class DomControlButtonRow {
     constructor() {

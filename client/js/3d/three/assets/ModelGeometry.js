@@ -1,8 +1,7 @@
-import {loadModelAsset} from "../../../application/utils/DataUtils.js";
+import {loadModelAsset, applyMaterial} from "../../../application/utils/AssetUtils.js";
 import {MATH} from "../../../application/MATH.js";
 import {getGroupMesh} from "../../../application/utils/ModelUtils.js";
 import * as SkeletonUtils from "../../../../../libs/jsm/utils/SkeletonUtils.js";
-import {applyMaterial} from "../../../application/utils/AssetUtils.js";
 
 
 

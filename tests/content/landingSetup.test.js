@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { runwayApproach, approachGround, glideHeight } from '../../client/js/game/world/scenarios/LandingRunway.js';
+import { runwayApproach, approachGround, glideHeight } from '../../client/js/application/utils/LandingRunway.js';
 
 const read = (path) => fs.readFileSync(new URL('../../data/' + path, import.meta.url));
 const setup = JSON.parse(read('json/assets/game/landing/landing_setup.json')).data;

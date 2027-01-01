@@ -1,8 +1,8 @@
-import {evt} from "../../application/event/evt.js";
-import {ENUMS} from "../../application/ENUMS.js";
-import {setSetting} from "../../application/utils/StatusUtils.js";
-import {getGameWorld} from "../../application/utils/GameUtils.js";
-import {openLandingSetup} from "../../application/ui/dom/DomLandingSetup.js";
+import {evt} from "../../event/evt.js";
+import {ENUMS} from "../../ENUMS.js";
+import {setSetting} from "../../utils/StatusUtils.js";
+import {getGameWorld} from "../../utils/GameUtils.js";
+import {openLandingSetup} from "./DomLandingSetup.js";
 
 function applyCameraSelection(select) {
     evt.dispatch(ENUMS.Event.CAMERA_SELECTION, {select:select})

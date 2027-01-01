@@ -1,5 +1,5 @@
 import {Object3D} from "../../../../../libs/three/core/Object3D.js";
-import {loadBatchGeometry} from "../../../application/utils/AssetUtils.js";
+import {loadBatchGeometry} from "../../../3d/three/assets/BatchGeometries.js";
 import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {addLodPropInTurns, removeLodProp} from "../lod/PropLodView.js";
 import {lodLevelFor} from "../lod/PropLod.js";

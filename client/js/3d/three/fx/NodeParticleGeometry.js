@@ -1,21 +1,8 @@
 import {jsonAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {Mesh, PlaneGeometry, Sprite} from "three";
-import {uniform, vec2} from "three/tsl";
-import {positionGeometry, varyingProperty} from "../../../../../libs/three/Three.TSL.js";
 import {ParticleNodes} from "./ParticleNodes.js";
 import {ClampToEdgeWrapping, OneFactor, OneMinusSrcAlphaFactor, SRGBColorSpace} from "../../../../../libs/three/constants.js";
 import {TiledLambertNodeMaterial8x8, TiledSpriteNodeMaterial8x8} from "../assets/ModelMaterial.js";
-
-const TILES_8 = uniform(8);
-
-function customSpriteUv8x8() {
-
-    const xy = varyingProperty('vec2', 'pSpriteXY')
-
-    const offsetX = xy.x.div(TILES_8);
-    const offsetY = xy.y.div(TILES_8);
-    return vec2(positionGeometry.x.add(0.5).div(TILES_8).add(offsetX), positionGeometry.y.add(0.5).div(TILES_8).add(offsetY));
-}
 
 let quadMesh = new PlaneGeometry(1, 1, 1, 1)
 
@@ -169,6 +156,5 @@ class NodeParticleGeometry {
 }
 
 export {
-    NodeParticleGeometry,
-    customSpriteUv8x8
+    NodeParticleGeometry
 }

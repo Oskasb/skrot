@@ -1,4 +1,4 @@
-import {getConfigs, loadImageAsset, loadJsonFile, loadModelAsset, pipelineAPI, urlFromMessageEntry} from "./DataUtils.js";
+import {getConfigs, loadJsonFile, pipelineAPI, urlFromMessageEntry} from "./DataUtils.js";
 import {parentIdOf} from "../../data_pipeline/ContentEnvelope.js";
 
 const isEntryDocumentId = (id) => parentIdOf(id) !== null;
@@ -9,14 +9,12 @@ import "../event/evt.js";
 import {Object3D} from "../../../../libs/three/Three.Core.js";
 import {JsonAsset} from "../load/JsonAsset.js";
 import {beginLoad, waitInScope} from "../load/LoadTracker.js";
-import {AssetBatchGeometry} from "../../3d/three/assets/AssetBatchGeometry.js";
 
 let loadedAssets = {};
 let loadedModels = {};
 let loadedMaterials = {};
 let loadedGeometries = {};
 let loadedTextures = {};
-let loadedBatches = {};
 let jsonAssets = {};
 let tempObj = new Object3D()
 
@@ -122,6 +120,14 @@ function loadAsset(fileName, fileType, callback) {
 }
 
 
+function loadModelAsset(assetId, callback) {
+    loadAsset(assetId, 'glb', callback)
+}
+
+function loadImageAsset(assetId, callback) {
+    loadAsset(assetId, 'png', callback)
+}
+
 /** A png as an ImageBitmap, decoded in the background: an image element is decoded in the frame that uploads it. */
 function loadImageBitmap(fileName, callback) {
     const url = getConfigs()['files']['png'][fileName].url;
@@ -170,17 +176,6 @@ function loadAssetTexture(textureFileName, callback) {
         loadedTextures[textureFileName].initAssetTexture(textureFileName);
     }
     loadedTextures[textureFileName].subscribeToTexture(waitInScope('texture ' + textureFileName, callback));
-}
-
-function loadBatchGeometry(fileName, callback) {
-
-
-    if (!loadedBatches[fileName]) {
-        loadedBatches[fileName] = new AssetBatchGeometry(fileName);
-    }
-
-    loadedBatches[fileName].call.subscribe(waitInScope('batch ' + fileName, callback));
-
 }
 
 function loadAssetInstance(assetName, pos, rot, callback) {
@@ -233,6 +228,8 @@ export {
     jsonAsset,
     notifyAssetUpdated,
     loadAsset,
+    loadModelAsset,
+    loadImageAsset,
     loadAssetModel,
     loadAssetMaterial,
     loadModelGeometry,
@@ -241,6 +238,5 @@ export {
     loadAssetInstance,
     applyMaterial,
     getAssetBoneByName,
-    getBoneWorldTransform,
-    loadBatchGeometry
+    getBoneWorldTransform
 }

@@ -140,7 +140,7 @@ function forestSquare(x, y) {
     const side = grid.side;
     if (!isDetailed((x + 0.5) * side, (y + 0.5) * side, side * 0.6)) return null;
     indexPos.set(x, y);
-    positionBoxAtIndexPos(sectionBox, indexPos, sectionSize.set(side, side, side));
+    positionBoxAtIndexPos(sectionBox, indexPos, sectionSize.set(side, side, side), terrainAt);
     const isLand = isForestLand(sectionBox);
     const section = {
         box: sectionBox.clone(),

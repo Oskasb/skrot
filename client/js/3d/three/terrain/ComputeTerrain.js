@@ -1,10 +1,10 @@
 
-import {getConfigs, loadImageAsset} from "../../../application/utils/DataUtils.js";
+import {getConfigs} from "../../../application/utils/DataUtils.js";
+import {loadImageAsset, jsonAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {assetFileUrl} from "../../../application/utils/LoaderUtils.js";
 import {CanvasTexture, Mesh, Vector3} from "../../../../../libs/three/Three.Core.js";
 
 import {float, floor, Fn, instancedArray, instanceIndex, max, positionGeometry, positionLocal, time, transformNormalToView, varyingProperty, vec3, vec4} from "../../../../../libs/three/Three.TSL.js";
-import {jsonAsset, loadAsset, loadAssetMaterial} from "../../../application/utils/AssetUtils.js";
 import {GROUND_TILES, loadGroundAtlas} from "./GroundAtlas.js";
 import {renderConfig} from "../RenderConfig.js";
 import {

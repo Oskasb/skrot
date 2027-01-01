@@ -7,7 +7,7 @@ import {MeshLambertNodeMaterial, MeshStandardNodeMaterial, SpriteNodeMaterial} f
 import {customTerrainUv, customOceanUv} from "../terrain/ComputeTerrain.js";
 import {MeshBasicNodeMaterial, MeshPhongNodeMaterial} from "../../../../../libs/three/materials/nodes/NodeMaterials.js";
 import {MeshBasicMaterial, MeshLambertMaterial} from "three";
-import {customSpriteUv8x8} from "../fx/NodeParticleGeometry.js";
+import {customSpriteUv8x8} from "../fx/SpriteTileUv.js";
 import {customNodes} from "./MaterialNodes.js";
 import {uniform, uv, vec2} from "three/tsl";
 

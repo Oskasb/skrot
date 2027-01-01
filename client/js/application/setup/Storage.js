@@ -1,5 +1,3 @@
-import {updateStoresDbVersion} from "./Database.js";
-
 let dbs = {};
 
 function onAbort(e) {
@@ -101,7 +99,7 @@ function storeDbKeyValue(db, settings, key, value, onSuccess, onError) {
         db.close();
 
         settings.version = db.version;
-        updateStoresDbVersion(settings.name, settings.version)
+        settings.onVersion(settings.name, settings.version)
 
             if (settings.putQueue.length !== 0) {
                 initWriteTransaction(settings, settings.putQueue);
@@ -253,8 +251,10 @@ function initReadTransaction(settings) {
 
 
 class Storage {
-    constructor(settings) {
+    /** onVersion(name, version): the version the database has after a write, to open it with the next time. */
+    constructor(settings, onVersion) {
         this.settings = settings;
+        settings.onVersion = onVersion;
         this.putQueue = [];
         this.getQueue = [];
         settings.getQueue = this.getQueue;

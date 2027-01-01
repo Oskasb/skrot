@@ -1,7 +1,7 @@
 // Fold left/right surface point pairs into one owner document with a mirror flag.
 //
 // For every vehicles:Points list of surface points, each `_l` entry whose `_r` partner is its exact reflection
-// (see client/js/game/pieces/PointMirror.js) becomes the pair's owner: it gets "mirror": "<partner id>", plus a
+// (see client/js/3d/three/assets/PointMirror.js) becomes the pair's owner: it gets "mirror": "<partner id>", plus a
 // per-sample mirror_factor wherever the partner's factor differs from the default reflection. The partner's
 // document is deleted, dropped from the list, and its game:Piece surfaces entry removed (ControllablePiece adds
 // the mirrored surface at load). A pair is only migrated when the derived partner reproduces the stored one
@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatJson } from '../jsonFormat.js';
-import { mirrorPointConfig, mirrorSample } from '../../../client/js/game/pieces/PointMirror.js';
+import { mirrorPointConfig, mirrorSample } from '../../../client/js/3d/three/assets/PointMirror.js';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const contentRoot = path.join(repo, 'data/json');

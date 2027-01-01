@@ -1,72 +1,6 @@
-import {Object3D} from "../../../../libs/three/core/Object3D.js";
 import {Vector3} from "../../../../libs/three/math/Vector3.js";
 import {ENUMS} from "../ENUMS.js";
-import {pipelineAPI} from "./DataUtils.js";
 import {evt} from "../event/evt.js";
-
-let cache = {};
-let callbacks = {};
-let paramsMap = {};
-
-let tempObj = new Object3D();
-let tempObj2 = new Object3D();
-let tempVec = new Vector3();
-let tempVec2 = new Vector3();
-
-if (typeof (window) !== 'undefined') {
-    const queryString = window.location.search;
-    const urlParams = new URLSearchParams(queryString);
-
-    const entries = urlParams.entries();
-
-
-    for (const entry of entries) {
-        if (entry[1] === 'true') {
-            paramsMap[entry[0]] = true;
-        } else {
-            paramsMap[entry[0]] = entry[1];
-        }
-    }
-    console.log("urlParams:", paramsMap);
-}
-
-
-
-function trackDebugConfig(folder, key, value) {
-    if (!cache['DEBUG']) {
-        cache = pipelineAPI.getCachedConfigs();
-        if (!cache['DEBUG']) {
-            cache.DEBUG = {};
-        }
-    }
-    if (!cache.DEBUG[folder]) {
-        cache.DEBUG[folder] = {}
-    }
-
-    cache.DEBUG[folder][key] = value;
-}
-
-let e = {};
-
-function isDev() { // set from URL Param ? dev=true
-    if (paramsMap['dev'] === true) {
-        return true
-    } else {
-        return false
-    }
-}
-
-function applyVariation(id) {
-    return getUrlParam(id)
-}
-
-function getUrlParam(param) {
-    if (paramsMap[param] === true) {
-        return true
-    } else {
-        return false
-    }
-}
 
 let lineEvt = {
     color:"CYAN",
@@ -126,10 +60,6 @@ function debugDrawBuilding(building, color) {
 }
 
 export {
-    isDev,
-    applyVariation,
-    trackDebugConfig,
-    getUrlParam,
     debugDrawDynamicPoints,
     debugDrawDynamicPoint,
     debugDrawControllable,

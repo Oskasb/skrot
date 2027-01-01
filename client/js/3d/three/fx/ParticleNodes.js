@@ -12,7 +12,7 @@ import {
 } from "../../../../../libs/three/Three.TSL.js";
 import {StorageInstancedBufferAttribute, Vector2, Vector4} from "three/webgpu";
 import {getFrame} from "../../../application/utils/DataUtils.js";
-import {customSpriteUv8x8} from "./NodeParticleGeometry.js";
+import {customSpriteUv8x8} from "./SpriteTileUv.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {MATH} from "../../../application/MATH.js";
 import {AttributeType} from "../../../../../libs/three/renderers/common/Constants.js";

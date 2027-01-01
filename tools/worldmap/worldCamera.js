@@ -5,8 +5,8 @@
 // world always gives the same picture, and only squares that changed get new files.
 
 import { Color, NoToneMapping, OrthographicCamera, Vector3 } from 'three';
-import { GroundBoundLodBox } from '../../client/js/application/grids/GroundBoundLodBox.js';
-import { loadBatchGeometry } from '../../client/js/application/utils/AssetUtils.js';
+import { GroundBoundLodBox } from '../../client/js/game/world/lod/GroundBoundLodBox.js';
+import { loadBatchGeometry } from '../../client/js/3d/three/assets/BatchGeometries.js';
 import { activeScopes } from '../../client/js/application/load/LoadTracker.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { pageStats } from '../../client/js/3d/three/terrain/TerrainPages.js';

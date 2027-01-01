@@ -1,6 +1,6 @@
 import {ENUMS} from "../../ENUMS.js";
 import {Vector3} from "../../../../../libs/three/math/Vector3.js";
-import {isDev} from "../../utils/DebugUtils.js";
+import {isDev} from "../../utils/UrlParams.js";
 import {MATH} from "../../MATH.js";
 import {addClickFunction, createIframeElement, removeDivElement, rootFontSize} from "./DomUtils.js";
 

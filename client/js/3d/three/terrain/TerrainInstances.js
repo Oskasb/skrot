@@ -2,7 +2,7 @@ import {Vector4} from "../../../../../libs/three/Three.Core.js";
 import {select, uniformArray, vec3} from "three/tsl";
 
 // The terrain data loaded without a world: a world:TerrainHeights descriptor and a ground map. The game loads these
-// defaults; the terrain tool sets the dataset it edits (setTerrainDataset, before initComputeTerrain).
+// defaults; the terrain tool sets the dataset it edits (setTerrainDataset, before initWorldTerrain).
 let HEIGHTS_DOC = 'terrain_heights_w01_20';
 let GROUND_MAP = 'terrainmap_w01_20';
 // Heights from the whole .r32 grid instead of the chunk files (the terrain tool, which edits the grid).
@@ -25,7 +25,7 @@ let terrainDatasets = null; // [{ heights, ground }] from setTerrainDatasets; nu
 
 /**
  * The terrain instances: [{ origin: [x, z], dataset }] (dataset: index into setTerrainDatasets, default 0), or plain
- * origins [x, z] of dataset 0. Call before initComputeTerrain (physics bodies are made at load).
+ * origins [x, z] of dataset 0. Call before initWorldTerrain (physics bodies are made at load).
  */
 function setTerrainInstances(list) {
     const items = (list && list.length ? list : [[0, 0]]).slice(0, MAX_TERRAIN_INSTANCES);
