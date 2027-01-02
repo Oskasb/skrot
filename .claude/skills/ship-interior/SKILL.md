@@ -54,6 +54,8 @@ The hangar (`cvn_65_hangar.glb`) is not in the ship's model yet, and the hull be
 4. **Connect it** with `flight()` and landings. A deck is about 3.5 m: two flights of 2.7 m.
 5. **Furnish** with `put()` (models: `tools/content/props/towerModels.mjs`). Flat things and what hangs on a wall: `solid: false`.
 6. **Add its point** to `points_cvn65_rooms` (id `ROOM_...`), on free floor.
+   The toolbar of the vehicle tool (`/tools/vehicles/`) then has a button that puts the pilot there. Places on the flight
+   deck, which no stairs lead to yet, are in `points_cvn65_deck` (id `DECK_...`): the checks below do not walk to those.
 7. **Run and check**, until all of it is right:
    ```bash
    node tools/content/interiors/enterprise.mjs && node tools/content/interiors/interiorCheck.mjs vehicle_enterprise --draw <scratchpad>

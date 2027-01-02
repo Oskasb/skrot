@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Points",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T15:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_cvn65_deck",
+    "items": [
+      "points_cvn65_deck__deck_bow",
+      "points_cvn65_deck__deck_catapults",
+      "points_cvn65_deck__deck_island",
+      "points_cvn65_deck__deck_waist",
+      "points_cvn65_deck__deck_stern"
+    ]
+  }
+}

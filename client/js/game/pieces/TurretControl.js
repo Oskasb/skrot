@@ -82,7 +82,7 @@ class TurretControl {
 
         function update() {
             const tpf = getFrame().tpf;
-            const manned = getGamePlayer().call.getPlayerControllable() === ship;
+            const manned = getGamePlayer()?.call.getPlayerControllable() === ship; // the tools have no player
             if (manned) moveAim(tpf);
             else aim.laid = false;
             for (const turret of turrets) lay(turret, manned, tpf);

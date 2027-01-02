@@ -440,6 +440,7 @@ function applyWidgetStyles(doc, styles) {
 export {
     WIDGET_ANCHORS,
     applyWidgetLayout,
+    widgetAnchorSides,
     clearWidgetLayout,
     applyWidgetLabels,
     applyWidgetStyles,

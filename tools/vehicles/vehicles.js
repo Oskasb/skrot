@@ -9,6 +9,9 @@
 // dynamic points (pointEditor.js), particle effects (the effects tool's EffectEditor). Everything applies live and is
 // saved to the content documents.
 //
+// The toolbar across the top (testBar.js) tries out what the vehicle does: its controls, systems and weapons, and the
+// pilot walking aboard (walkAboard.js).
+//
 // Vehicles face +Z with the left wing at +X and up at +Y.
 
 import { Box3, BoxGeometry, Euler, GridHelper, Mesh, MeshStandardNodeMaterial, Quaternion, Timer, Vector3 } from 'three';
@@ -32,7 +35,9 @@ import { followGame } from '../shared/liveEngine.js';
 import { LightEditor } from './lightEditor.js';
 import { PointEditor } from './pointEditor.js';
 import { ShapeEditor } from './shapeEditor.js';
+import { TestBar } from './testBar.js';
 import { VehicleControls } from './vehicleControls.js';
+import { WalkAboard } from './walkAboard.js';
 import {
 	initEnvironment, initThreeScene, requestFrameRender
 } from '../../client/js/3d/three/ThreeAPI.js';
@@ -127,6 +132,7 @@ let steppedRender = 0; // the drawn frame physics last stepped after
 const settle = { until: -1, pos: new Vector3(), quat: new Quaternion(), vel: new Vector3() };
 
 function jumpTo(pos, quat, vel) {
+	if (walk) walk.keepPlace();
 	settle.pos.copy(pos);
 	settle.quat.copy(quat);
 	settle.vel.copy(vel);
@@ -277,6 +283,8 @@ function usePad(on) {
 	pad.mesh.visible = pad.grid.visible = on;
 }
 
+const isSettled = () => !placePending && renders > settle.until;
+
 function setState(state) {
 	settings.state = state;
 	placePending = true;
@@ -310,6 +318,7 @@ function slider(label, min, max, step, unit, value, onSet) {
 }
 
 function showState() {
+	if (testBar) testBar.show();
 	document.querySelectorAll('#state button').forEach((b) => b.classList.toggle('active', b.dataset.state === settings.state));
 	document.querySelectorAll('#hold button').forEach((b) => b.classList.toggle('active', (b.dataset.hold === '1') === settings.hold));
 	el('freeze').checked = settings.freeze;
@@ -338,16 +347,80 @@ let effectEditor = null;
 let leaving = false;
 const kept = keptView() || {}; // what keepView() gave before the page started again
 let vehicleControls = null; // the vehicle's own on-screen controls (Show vehicle controls)
+let testBar = null;
+let walk = null; // the pilot aboard
 const unsaved = () => [lightEditor, shapeEditor, pointEditor, effectEditor].some((e) => e && e.hasUnsavedChanges());
+
+function setHold(on) {
+	settings.hold = on;
+	releasePending = !on;
+	showState();
+	saveSettings();
+}
+
+/** The vehicle's controls make way for the pilot's. */
+function showVehicleControls(on) {
+	settings.showUi = on;
+	saveSettings();
+	el('show-ui').checked = on;
+	vehicleControls.setShown(on && !(walk && walk.on));
+	if (testBar) testBar.show();
+}
+
+function startTestBar() {
+	walk = new WalkAboard(piece, {
+		controls, isSettled,
+		status: el('walk-status'),
+		lowest: () => (settings.state === 'ground' ? PAD.top - 8 : 0.5),
+		onChange: walkChanged,
+	});
+	const bar = el('testbar');
+	testBar = new TestBar(bar, piece, walk, {
+		setInput: (id, value) => inputSliders[id].set(value),
+		controlsShown: () => vehicleControls.shown,
+		hasControl: () => vehicleControls.shown && !settings.hold,
+		takeControl(on) {
+			walk.leave();
+			setHold(!on);
+			showVehicleControls(on);
+		},
+		reset: () => { placePending = true; },
+	});
+	new ResizeObserver(() => document.body.style.setProperty('--bar-height', `${bar.offsetHeight}px`)).observe(bar);
+	if (kept.walk && piece.getDynamicPoint(kept.walk)) walk.goTo(kept.walk);
+}
+
+let viewBefore = null; // the view of the vehicle, while the pilot has the camera
+function walkChanged() {
+	if (walk.on && !viewBefore) {
+		viewBefore = vehicleView();
+		if (view) {
+			el('view').value = '';
+			setView('');
+		}
+		controls.enablePan = false;
+		// A ship is walked on where it belongs.
+		if (settings.state === 'flight') setState('water');
+	} else if (!walk.on && viewBefore) {
+		const before = viewBefore;
+		viewBefore = null;
+		controls.enablePan = true;
+		controls.minDistance = 0;
+		controls.maxDistance = MAX_ORBIT;
+		lastTarget.copy(piece.getObj3d().position);
+		store.camera.position.fromArray(before.camera).add(lastTarget);
+		controls.target.fromArray(before.target).add(lastTarget);
+		if (before.viewPoint) {
+			el('view').value = before.viewPoint;
+			setView(before.viewPoint);
+		}
+	}
+	showVehicleControls(settings.showUi);
+}
 
 function buildSidebar() {
 	document.querySelectorAll('#state button').forEach((b) => b.addEventListener('click', () => setState(b.dataset.state)));
-	document.querySelectorAll('#hold button').forEach((b) => b.addEventListener('click', () => {
-		settings.hold = b.dataset.hold === '1';
-		releasePending = !settings.hold;
-		showState();
-		saveSettings();
-	}));
+	document.querySelectorAll('#hold button').forEach((b) => b.addEventListener('click', () => setHold(b.dataset.hold === '1')));
 	el('freeze').addEventListener('change', () => { settings.freeze = el('freeze').checked; saveSettings(); });
 	el('reset').addEventListener('click', () => { placePending = true; });
 	document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -357,15 +430,16 @@ function buildSidebar() {
 		el(id).checked = settings[key];
 		el(id).addEventListener('change', () => { settings[key] = el(id).checked; saveSettings(); });
 	}
-	vehicleControls = new VehicleControls(el('ui-status'), () => el('reset-inputs').click());
+	vehicleControls = new VehicleControls(el('ui-status'), () => el('reset-inputs').click(), 'In Ground and Water, pick Free to drive with them.');
 	el('show-ui').checked = settings.showUi;
-	el('show-ui').addEventListener('change', () => {
-		settings.showUi = el('show-ui').checked;
-		saveSettings();
-		vehicleControls.setShown(settings.showUi);
-	});
+	el('show-ui').addEventListener('change', () => showVehicleControls(el('show-ui').checked));
 	el('view').add(new Option('Orbit', ''));
-	el('view').addEventListener('change', () => setView(el('view').value));
+	el('view').addEventListener('change', () => {
+		const id = el('view').value;
+		if (walk) walk.leave();
+		el('view').value = id;
+		setView(id);
+	});
 	showState();
 	showTab(settings.tab);
 }
@@ -536,7 +610,7 @@ function vehicleReady(loaded) {
 	body = loaded.getAmmoBody();
 	placePending = true;
 	buildInputs();
-	vehicleControls.attach(loaded).then(() => vehicleControls.setShown(settings.showUi));
+	vehicleControls.attach(loaded).then(() => showVehicleControls(settings.showUi));
 	// The model loads with its gear down while the input says up, and the joints only move when the input changes:
 	// lower it first, then raise it for the states without wheels on the ground.
 	setGear(true);
@@ -558,9 +632,21 @@ function vehicleReady(loaded) {
 	}
 	el('vehicle-info').textContent = `${loaded.getLabel()} · ${(loaded.getMass() || 0).toLocaleString()} kg · ${size.z.toFixed(1)} × ${size.x.toFixed(1)} × ${size.y.toFixed(1)} m`;
 	setLoadState('Running');
-	setTimeout(buildViews, 1000); // view points load after the vehicle
+	setTimeout(() => { // points load after the vehicle
+		buildViews();
+		startTestBar();
+	}, 1000);
 	// A vehicle is put together once: what it is made of shows after a new start, which keeps the view.
 	followGame({ update: followList, unsaved, view: keepView });
+}
+
+/** The camera, as seen from the vehicle. */
+function vehicleView() {
+	return {
+		camera: store.camera.position.clone().sub(lastTarget).toArray(),
+		target: controls.target.clone().sub(lastTarget).toArray(),
+		viewPoint: el('view').value,
+	};
 }
 
 /** What the page shows, over a new start; places are seen from the vehicle. */
@@ -572,9 +658,8 @@ function keepView() {
 	if (shapeEditor) for (const kind in shapeEditor.lists) shapes[kind] = shapeEditor.lists[kind].selected;
 	return {
 		inputs, shapes,
-		camera: store.camera.position.clone().sub(lastTarget).toArray(),
-		target: controls.target.clone().sub(lastTarget).toArray(),
-		viewPoint: el('view').value,
+		...(viewBefore || vehicleView()),
+		walk: walk && walk.place,
 		effect: el('effect').value,
 		point: pointEditor && pointEditor.selected,
 		sidebar: placeOf(el('sidebar')),
@@ -595,6 +680,7 @@ const look = { yaw: 0, pitch: 0 };
 const lastTarget = new Vector3();
 const lookQuat = new Quaternion();
 const ORBIT_FOV = 45;
+const MAX_ORBIT = 5000; // m
 
 function frameVehicle(size) {
 	const obj3d = piece.getObj3d();
@@ -624,6 +710,7 @@ function setView(id) {
 
 /** Orbit view from the approach to a carrier: metres before the landing aid, degrees off its glideslope. */
 function viewApproach(distance, error) {
+	if (walk) walk.leave();
 	el('view').value = '';
 	setView('');
 	const aid = lights.landingAid, ship = piece.getObj3d();
@@ -651,6 +738,7 @@ function bindLook(dom) {
 }
 
 function updateCamera() {
+	if (walk && walk.updateCamera()) return;
 	const obj3d = piece.getObj3d();
 	if (view) {
 		view.updateDynamicPoint();
@@ -676,7 +764,8 @@ function initScene() {
 	camera.position.set(28, settings.flight.altitude + 10, 26);
 	controls = new OrbitControls(camera, renderer.domElement);
 	controls.target.set(0, settings.flight.altitude, 0);
-	controls.maxDistance = 5000;
+	controls.maxDistance = MAX_ORBIT;
+	controls.camera = camera; // as the game's camera functions expect it
 	controls.enableDamping = true;
 	bindLook(renderer.domElement);
 	window.addEventListener('resize', () => {
@@ -719,10 +808,12 @@ function startLoop() {
 
 		if (piece && body) {
 			const now = performance.now();
+			if (walk) walk.update(now);
 			updateCamera();
 			updateInfo(now);
 			updateKeyboardFrame(frame.frame);
 			vehicleControls.update(now);
+			if (testBar) testBar.update();
 			if (settings.showPoints) debugDrawControllable(piece);
 			if (shapeEditor) shapeEditor.update(now, settings.tab === 'shapes');
 			if (pointEditor) pointEditor.update(settings.tab === 'points');
@@ -784,4 +875,5 @@ window.vehicleTool = {
 	get editors() { return { lights: lightEditor, shapes: shapeEditor, points: pointEditor, effects: effectEditor }; },
 	get camera() { return store.camera; },
 	get controls() { return controls; },
+	get walk() { return walk; },
 };

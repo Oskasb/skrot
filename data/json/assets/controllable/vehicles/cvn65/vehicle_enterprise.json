@@ -8,7 +8,12 @@
     "id": "vehicle_enterprise",
     "model": "model_enterprise",
     "physical": "physical_enterprise",
-    "points": ["vehicle_enterprise__points_views", "vehicle_enterprise__points_hardpoints", "vehicle_enterprise__points_rooms"],
+    "points": [
+      "vehicle_enterprise__points_views",
+      "vehicle_enterprise__points_hardpoints",
+      "vehicle_enterprise__points_rooms",
+      "vehicle_enterprise__points_deck"
+    ],
     "control_dynamics": [
       "vehicle_enterprise__control_dynamics_dynamic_radars",
       "vehicle_enterprise__control_dynamics_dynamic_cat_1",
