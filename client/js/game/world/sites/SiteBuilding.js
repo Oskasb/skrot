@@ -14,6 +14,7 @@ import {Box3} from "three";
 import {getBaseGridSize, minLodLevelByBoxSize} from "../lod/GroundBoundLodGrid.js";
 import {lodLevelFor} from "../lod/PropLod.js";
 import {ProxyShapes} from "../lod/ProxyShapes.js";
+import {collapse, isLost} from "./BuildingCollapse.js";
 import {addLodProp, removeLodProp} from "../lod/PropLodView.js";
 import {physIndexForPos, registerPhysicsGridCallback, unregisterPhysicsGridCallback} from "../../../application/physics/PhysicsLodGrid.js";
 
@@ -44,6 +45,7 @@ class SiteBuilding{
             level:0,
             drawn:0,            // the version drawn as a whole; 0: the structures draw themselves
             box:new Box3(),     // of its simplest version, if it has one
+            isBreaking:false,   // a shape broke since the last frame
             isPhysicsNear:false, // since the last frame
             neededTime:0,       // when it last needed its structures
             physCells:[],       // of the physics grid, those it stands in
@@ -152,6 +154,7 @@ class SiteBuilding{
 
         /** Each frame (PropLodView): one version of the whole building, or one for each structure. */
         function updateLod(eye) {
+            checkStands();
             // Knocked loose: its shapes are no longer where the simpler version has them.
             const disturbed = info.structures.some((struct) => struct.info.disturbed.size > 0);
             info.level = disturbed || info.lods === null ? 0 :
@@ -211,7 +214,23 @@ class SiteBuilding{
             info.lod = 0;
             info.box.makeEmpty();
             info.isPhysicsNear = false;
+            info.isBreaking = false;
             closeStructures();
+        }
+
+        function noteBroken() {
+            info.isBreaking = true;
+        }
+
+        /** Once it has lost too much, it comes down. */
+        function checkStands() {
+            if (!info.isBreaking || !isReady()) return;
+            info.isBreaking = false;
+            if (info.state.isCollapsed) return;
+            const shapes = info.structures.flatMap((struct) => struct.info.shapes);
+            if (!isLost(shapes)) return;
+            info.state.isCollapsed = true;
+            collapse(shapes);
         }
 
         /** What stood in box gave way: the shapes that rested on it can move, and theirs when they do. The rest stands still. */
@@ -232,6 +251,7 @@ class SiteBuilding{
             load:load,
             closeBuilding:closeBuilding,
             loseSupport:loseSupport,
+            noteBroken:noteBroken,
             clearBuilding:clearBuilding,
             applyTrx:applyTrx,
             debugDrawStructures:debugDrawStructures

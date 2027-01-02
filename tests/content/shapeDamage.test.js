@@ -2,7 +2,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hitpointsOf, blastDamage, impactShare } from '../../client/js/game/world/sites/ShapeDamage.js';
+import { hitpointsOf, blastDamage, impactShare, findStruck } from '../../client/js/game/world/sites/ShapeDamage.js';
+import { Box3, Vector3 } from '../../libs/three/Three.Core.js';
 import { BuildingState } from '../../client/js/game/world/sites/BuildingState.js';
 
 test('bigger shapes take more, but not in proportion to their mass', () => {
@@ -34,4 +35,19 @@ test('damage adds up and broken shapes stay broken while the building is away', 
 	assert.ok(state.isBroken('1_0') && state.isDisturbed);
 	state.forgetStructure(1);
 	assert.ok(!state.isTouched);
+});
+
+test('a falling shape strikes what it touches, not what is above it, falls too or is gone', () => {
+	const shape = (y, more) => ({ info: { box: new Box3(new Vector3(-10, y, -10), new Vector3(10, y + 1, 10)), broken: false, dynamicActive: false, carries: false, ...more } });
+	const faller = shape(20, { dynamicActive: true }), floor = shape(9), awake = shape(9, { dynamicActive: true, carries: true });
+	const others = [shape(0), shape(11.1), shape(9, { broken: true }), shape(9, { dynamicActive: true })];
+	const now = new Box3(new Vector3(-5, 9.9, -5), new Vector3(5, 11.2, 5)); // it was made at 20 m
+	assert.deepEqual(findStruck(now, faller, [faller, floor, awake, ...others]), [floor, awake]);
+});
+
+test('a collapsed building can collapse again once it is whole', () => {
+	const state = new BuildingState();
+	state.isCollapsed = true;
+	state.clear();
+	assert.equal(state.isCollapsed, false);
 });

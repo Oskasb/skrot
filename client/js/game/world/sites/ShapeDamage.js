@@ -20,4 +20,15 @@ function impactShare(slowed) {
     return Math.min(1, Math.max(0, (slowed - IMPACT_FREE) / (IMPACT_BREAKS - IMPACT_FREE)));
 }
 
-export {hitpointsOf, blastDamage, impactShare};
+/** The shapes that one falls on: box is where it is now. Those falling too are left out: their boxes are where they were. */
+function findStruck(box, faller, shapes) {
+    const struck = [];
+    for (const shape of shapes) {
+        const {info} = shape;
+        if (shape === faller || info.broken || info.dynamicActive && !info.carries) continue;
+        if (info.box.intersectsBox(box) && (info.box.min.y + info.box.max.y) / 2 < box.max.y) struck.push(shape);
+    }
+    return struck;
+}
+
+export {hitpointsOf, blastDamage, impactShare, findStruck};

@@ -5,7 +5,7 @@ import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {initBatchedShape} from "./BatchedShape.js";
 import {bodyForObj3dByParams, bodyTransformToObj3d, getBodyPointer, registerBodyActivationCB} from "../../../application/utils/PhysicsUtils.js";
 import {Box3, Vector3} from "three";
-import {blastDamage, hitpointsOf, impactShare} from "./ShapeDamage.js";
+import {blastDamage, findStruck, hitpointsOf, impactShare} from "./ShapeDamage.js";
 import {preloadDebris, showDebris} from "./ShapeDebris.js";
 import {stopWatchingHits, watchHits} from "../../pieces/weapons/WeaponHits.js";
 import {
@@ -20,8 +20,8 @@ import {getFrame} from "../../../application/utils/DataUtils.js";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
 // A shape of a structure: drawn, and with a body while something is near. It stands still until it is hit or loses what it
-// rests on; then it alone is simulated, until it comes to rest. Hits, blasts and falls take hitpoints (ShapeDamage); with
-// none left it breaks: it turns into dust and chunks (ShapeDebris) and is out of the simulation.
+// rests on; then it alone is simulated, until it comes to rest. Hits, blasts and falls take hitpoints (ShapeDamage), a fall
+// also those of what it ends on; with none left it breaks: it turns into dust and chunks (ShapeDebris) and is out of the simulation.
 
 const MOVED = [0.05, 0.02];     // m, rad from where it was built: less is only its body settling
 const OUT_OF_PLACE = [0.5, 0.1]; // the same: more shows from afar, so a simpler version does not fit (PropLod)
@@ -33,6 +33,8 @@ const BLAST_VOLUME = 1000;      // m3: bigger shapes get less of it
 const BLAST_WAKES = 0.35;       // of a blast's strength at its middle: less than this moves nothing
 const BLAST_LIFT = 0.35;        // of the push that goes up
 const SEA_FLOOR = -30;          // m: where sunken ones stop
+
+const TIPS_LATE = 5;            // one that falls with its building turns over near the ground: the higher, the nearer
 
 const withBody = new Set();     // the shapes that have a body now and can come loose
 const push = new Vector3();
@@ -67,6 +69,7 @@ class StructureShape{
             activationTime:0,   // when something last hit it
             startTime:0,        // when it last came loose
             broken:false,
+            fall:null,          // {rest, breaks, from, turnedFrom} while the building collapses (BuildingCollapse)
             hitpoints:Infinity, // when whole
             carries:false,      // what rests on it has not been told that it moves
             speed:0             // m/s, last frame
@@ -91,6 +94,7 @@ class StructureShape{
             measureBox();
             physIndexForPos(obj3d.position, info.physIndexPos)
             info.hitpoints = Infinity;
+            info.fall = null;
             info.broken = state.isBroken(key);
             if (info.broken) return parent.call.noteDisturbed(struct, true);
             parent.call.noteDisturbed(struct, pose !== null && (pose.falling || isPast(OUT_OF_PLACE)));
@@ -115,7 +119,10 @@ class StructureShape{
             const speed = Math.hypot(velocity.x(), velocity.y(), velocity.z());
             const impact = impactShare(info.speed - speed);
             info.speed = speed;
-            if (impact > 0 && damage(impact * info.hitpoints)) return;
+            if (impact > 0) {
+                strike(impact * info.hitpoints);
+                if (damage(impact * info.hitpoints)) return;
+            }
             if (info.visual) info.visual.applyTransformObj3d(obj3d);
             info.state.store(info.key, obj3d, true);
             activatePhysicsProbe(obj3d.position); // the ground and what else it falls on
@@ -175,7 +182,7 @@ class StructureShape{
 
         /** Something hit it, or is about to: it can move until it is at rest. */
         function wake() {
-            if (info.broken || info.dynamicMass === 0) return;
+            if (info.broken || info.fall !== null || info.dynamicMass === 0) return;
             info.activationTime = getFrame().gameTime;
             if (info.body !== null) {
                 activatePhysicsSimulation();
@@ -187,17 +194,27 @@ class StructureShape{
 
         /** What was in box gave way. It matters to what touched it and is higher up. */
         function loseSupport(box) {
-            if (info.broken || info.dynamicActive || info.dynamicMass === 0) return;
+            if (info.broken || info.fall !== null || info.dynamicActive || info.dynamicMass === 0) return;
             if (!near.copy(box).expandByScalar(TOUCHING).intersectsBox(info.box)) return;
             if (info.box.getCenter(center).y > near.getCenter(pushedAt).y) wake();
         }
 
         /** Takes hitpoints; returns whether that broke it. */
         function damage(hitpoints) {
-            if (info.broken || info.hitpoints === Infinity) return false;
+            if (info.broken || info.fall !== null || info.hitpoints === Infinity) return false;
             if (info.state.damage(info.key, hitpoints) < info.hitpoints) return false;
             breakUp();
             return true;
+        }
+
+        /** It fell on something: that takes as much as the shape itself, each its part if it is several. */
+        function strike(hitpoints) {
+            obj3d.updateMatrix();
+            near.min.set(-0.5, -0.5, -0.5);
+            near.max.set(0.5, 0.5, 0.5);
+            near.applyMatrix4(obj3d.matrix).expandByScalar(TOUCHING);
+            const struck = findStruck(near, struct, withBody);
+            for (const shape of struck) shape.call.damage(hitpoints / struck.length);
         }
 
         function breakUp() {
@@ -211,7 +228,40 @@ class StructureShape{
             info.state.breakShape(info.key);
             info.parent.call.noteDisturbed(struct, true);
             showDebris(obj3d);
+            info.parent.info.building.call.noteBroken();
             info.parent.info.building.call.loseSupport(info.box);
+        }
+
+        /** The building collapses: the shape leaves the physics, and belongs where it will lie. */
+        function startFall(fall) {
+            deactivatePhysics();
+            info.activating = false;
+            info.deactivating = false;
+            info.fall = fall;
+            if (fall.breaks) info.state.breakShape(info.key);
+            else info.state.store(info.key, fall.rest, false);
+            info.parent.call.noteDisturbed(struct, true);
+        }
+
+        /** share: of its way down, 0 to 1. */
+        function showFall(share) {
+            const {rest, breaks, from, turnedFrom} = info.fall;
+            obj3d.position.lerpVectors(from, rest.position, share);
+            obj3d.quaternion.slerpQuaternions(turnedFrom, rest.quaternion, share ** TIPS_LATE);
+            if (info.visual) info.visual.applyTransformObj3d(obj3d);
+            if (share < 1) return;
+            info.fall = null;
+            if (breaks) {
+                info.broken = true;
+                shapeDocument.close();
+                physicalDocument.close();
+                deactivateVisualStructure();
+                showDebris(obj3d);
+                return;
+            }
+            measureBox();
+            physIndexForPos(obj3d.position, info.physIndexPos);
+            activatePhysics();
         }
 
         function attachBody(body) {
@@ -372,6 +422,9 @@ class StructureShape{
             activateVisualStructure:activateVisualStructure,
             deactivateVisualStructure:deactivateVisualStructure,
             loseSupport:loseSupport,
+            damage:damage,
+            startFall:startFall,
+            showFall:showFall,
             init:init
         }
 
@@ -383,6 +436,7 @@ class StructureShape{
         this.info.deactivating = false;
         this.info.parent = null;
         this.info.state = null;
+        this.info.fall = null;
         this.info.activationTime = 0;
         this.info.dynamicMass = 0;
         this.info.json = null; // a reused shape must not show the previous shape before its own data arrives

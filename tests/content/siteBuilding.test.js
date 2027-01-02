@@ -9,6 +9,7 @@ import { Object3D } from '../../libs/three/core/Object3D.js';
 const lib = (path) => new URL(`../../${path}`, import.meta.url).href;
 const physics = new Map(); // 'x_y' -> callbacks
 const drawn = { version: null };
+const fate = { isLost: false, collapses: 0 };
 const cell = ({ x, y }) => `${x}_${y}`;
 const size = new Vector3();
 
@@ -24,6 +25,7 @@ function createStructure(id) {
 }
 
 globalThis.siteBuildingTest = {
+	isLost: () => fate.isLost, collapse() { fate.collapses++; },
 	poolFetch: () => null, poolReturn() {}, createStructure, ProxyShapes, MATH: {
 		obj3dFromConfig(obj, { pos, scale }) { obj.position.fromArray(pos); obj.scale.fromArray(scale); obj.quaternion.identity(); },
 	},
@@ -42,7 +44,7 @@ const stubs = {
 	'ModelUtils.js': ['inheritAsParent'], 'TerrainData.js': ['terrainAt'], 'TerrainStreaming.js': ['whenDetailed'],
 	'GroundBoundLodBox.js': ['registerGroundLodCallback', 'unregisterGroundLodCallback'], 'GridUtils.js': ['gridIndexForPos'],
 	'GroundBoundLodGrid.js': ['getBaseGridSize', 'minLodLevelByBoxSize'], 'ProxyShapes.js': ['ProxyShapes'],
-	'PropLodView.js': ['addLodProp', 'removeLodProp'], 'PhysicsLodGrid.js': ['physIndexForPos', 'registerPhysicsGridCallback', 'unregisterPhysicsGridCallback'],
+	'BuildingCollapse.js': ['collapse', 'isLost'], 'PropLodView.js': ['addLodProp', 'removeLodProp'], 'PhysicsLodGrid.js': ['physIndexForPos', 'registerPhysicsGridCallback', 'unregisterPhysicsGridCallback'],
 };
 const hooks = registerHooks({
 	resolve(specifier, context, next) {
@@ -129,4 +131,24 @@ test('where a shape gives way, every shape of the building is asked whether it r
 	b.info.structures.forEach((s) => { s.info.shapes = [{ call: { loseSupport: (gone) => asked.push(gone) } }]; });
 	b.call.loseSupport(box);
 	assert.deepEqual(asked, [box, box, box]);
+});
+
+test('it collapses once, when it has lost too much and all of it is there', () => {
+	const { b, state, frame, loaded } = stand();
+	state.isDisturbed = true;
+	frame(0.01);
+	b.call.noteBroken();
+	frame(0.01);
+	loaded();
+	frame(0.01);
+	assert.equal(fate.collapses, 0, 'it has not lost enough');
+	fate.isLost = true;
+	frame(0.01);
+	assert.equal(fate.collapses, 0, 'nothing broke since');
+	b.call.noteBroken();
+	frame(0.01);
+	b.call.noteBroken();
+	frame(0.01);
+	assert.equal(fate.collapses, 1);
+	assert.ok(state.isCollapsed);
 });

@@ -8,6 +8,7 @@ class BuildingState {
         this.poses = new Map(); // 'structure_shape' (indices) -> {position, quaternion, falling}
         this.lost = new Map();  // key -> hitpoints
         this.broken = new Set(); // keys of the shapes that are gone
+        this.isCollapsed = false; // what is left of it lies on the ground
     }
 
     /** The document the building is made from: another one (it was edited) has other shapes, standing as built. */
@@ -74,6 +75,7 @@ class BuildingState {
         this.poses.clear();
         this.lost.clear();
         this.broken.clear();
+        this.isCollapsed = false;
     }
 }
 
