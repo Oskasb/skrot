@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Scenario",
-  "description": "Documents in assets/game/scenarios. A scenario is started from the main menu (game:MainMenu, GameScenario). scenario_start is not one of them: its first controllable is the host carrier, which Client.js spawns at its pos and rot when the game starts; those after it with an escort station sail with the carrier.",
-  "$comment": "Generated from 8 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "What is in the world when a mission starts (GameScenario.js). Started from the main menu (game:MainMenu). scenario_start is not one of them: its first controllable is the host carrier, which Client.js spawns at its pos and rot when the game starts; those after it with an escort station sail with the carrier.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -12,18 +11,40 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "controllables": {
           "type": "array",
-          "items": {"type": "string", "$refSchema": "urn:skrot:game:ScenarioControllable"}
+          "items": {"type": "string", "$refSchema": "urn:skrot:game:ScenarioControllable"},
+          "description": "The pieces, loaded in this order. Those after the player's own come while the player plays."
         },
-        "terrain": {"description": "Load the world: true for the default world (world_main), or the id of a world:World.", "oneOf": [{"type": "boolean"}, {"type": "string", "$refSchema": "urn:skrot:world:World"}]},
-        "edit_mode": {"type": "boolean"},
-        "edit_weapon": {"type": "string", "$refSchema": "urn:skrot:game:Weapon", "description": "Edit mode: the weapon whose WeaponCannon attachment the camera fires with the trigger (without it cannon_vulcan)."},
-        "keep_ui": {"type": "boolean"},
+        "terrain": {
+          "description": "Load the world: true for the default world (world_main), or the id of a world:World.",
+          "oneOf": [
+            {"type": "boolean", "description": "true: world_main. false: only the sea."},
+            {
+              "type": "string",
+              "$refSchema": "urn:skrot:world:World",
+              "description": "A world of its own."
+            }
+          ]
+        },
+        "edit_mode": {
+          "type": "boolean",
+          "description": "The player has no vehicle: a stick moves the camera and a trigger fires edit_weapon."
+        },
+        "edit_weapon": {
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Weapon",
+          "description": "Edit mode: the weapon whose WeaponCannon attachment the camera fires with the trigger (without it cannon_vulcan)."
+        },
+        "keep_ui": {"type": "boolean", "description": "The carrier's controls stay on the screen."},
         "water_fail": {
           "description": "The scenario fails when its approach piece touches the sea: a message counts down, then it starts over (WaterFail.js).",
           "type": "object",
           "properties": {
             "title": {"description": "Heading of the message.", "type": "string"},
-            "countdown": {"description": "Seconds until it starts over.", "type": "number", "minimum": 0}
+            "countdown": {
+              "description": "Seconds until it starts over.",
+              "type": "number",
+              "minimum": 0
+            }
           },
           "required": ["title", "countdown"],
           "additionalProperties": false

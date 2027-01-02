@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Structure",
-  "description": "Documents in assets/world/buildings/structures/bridges/bridge_160, assets/world/buildings/structures/bridges/bridge_city, assets/world/buildings/structures/compounds and 3 more folders.",
-  "$comment": "Generated from 26 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A part of a building, such as a floor: shapes that can be hit, moved and broken one by one (BuildingStructure.js).",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -12,7 +11,8 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "shapes": {
           "type": "array",
-          "items": {"type": "string", "$refSchema": "urn:skrot:world:StructureShape"}
+          "items": {"type": "string", "$refSchema": "urn:skrot:world:StructureShape"},
+          "description": "What it is made of. Each can have a body of its own, so few and large ones are quicker."
         },
         "lods": {"$ref": "urn:skrot:world:PropLods"}
       },

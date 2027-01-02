@@ -55,21 +55,21 @@
     "describedFields": {
       "step": "M2",
       "better": "more",
-      "limit": 79.1,
+      "limit": 85.1,
       "goal": 85,
       "what": "% of schema fields with a description"
     },
     "limitedNumbers": {
       "step": "M2",
       "better": "more",
-      "limit": 78.2,
+      "limit": 81,
       "goal": 75,
       "what": "% of number fields with limits"
     },
     "inferredSchemas": {
       "step": "M2",
       "better": "less",
-      "limit": 40,
+      "limit": 0,
       "goal": 20,
       "what": "schemas made from data and not worked over"
     },

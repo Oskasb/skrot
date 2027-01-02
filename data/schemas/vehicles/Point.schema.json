@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Point",
-  "description": "Entry document: one element of vehicles:Points at /items.",
-  "$comment": "Generated from 164 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A named place on a vehicle, with a direction: its +Z (DynamicPoint.js). Vehicles face +Z with the left wing at +X.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -11,26 +10,42 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "entry_id": {
-          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "description": "The name of the point, e.g. ENGINE_L. Its first part is its kind.",
           "type": "string"
         },
-        "pos": {"$ref": "urn:skrot:shared:Vec3"},
-        "rot": {"$ref": "urn:skrot:shared:Vec3"},
+        "pos": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "From the middle of the vehicle, or from the bone if it has one, m."
+        },
+        "rot": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "Turned around X, then Y, then Z, rad."
+        },
         "mirror": {
           "description": "Point id of this point's left/right partner. The partner is not stored: it is derived at load by reflecting this point across X = 0 (client/js/3d/three/assets/PointMirror.js), and a surface on this point also gets one on the partner.",
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+$"
         },
-        "bone": {"type": "string"},
-        "factors": {"$ref": "urn:skrot:shared:Vec3"},
+        "bone": {
+          "type": "string",
+          "description": "A bone of the model it moves with, such as a turret or a gear leg."
+        },
+        "factors": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "With a bone: how much of the bone's turn around each axis moves the point. 1 is all of it."
+        },
         "sample": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "dynamic": {"type": "string"},
-              "axis": {"type": "string"},
-              "factor": {"type": "number"},
+              "dynamic": {"type": "string", "description": "The control."},
+              "axis": {
+                "type": "string",
+                "enum": ["rotateX", "rotateY", "rotateZ"],
+                "description": "The axis it would turn around."
+              },
+              "factor": {"type": "number", "description": "rad at full control."},
               "mirror_factor": {
                 "description": "Multiplier for factor on the mirrored partner. Defaults to the reflection of a local rotation: 1 for rotateX, -1 for rotateY / rotateZ.",
                 "type": "number"
@@ -38,7 +53,8 @@
             },
             "required": ["dynamic", "axis", "factor"],
             "additionalProperties": false
-          }
+          },
+          "description": "Not read by the game: control surfaces are turned by their own documents. Only mirrored to the partner."
         }
       },
       "required": ["id", "entry_id", "pos", "rot"],

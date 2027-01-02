@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Building Structure",
-  "description": "Entry document: one element of world:Building at /structures.",
-  "$comment": "Generated from 63 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A structure at its place in a building.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,13 +9,19 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "entry_id": {
-          "description": "The entry's id in its list (its \"id\" before it became a document).",
-          "type": "string"
+        "entry_id": {"description": "The world:Structure.", "type": "string"},
+        "pos": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "Where it is, from the middle of the building, m."
         },
-        "pos": {"$ref": "urn:skrot:shared:Vec3"},
-        "rot": {"$ref": "urn:skrot:shared:Vec3"},
-        "scale": {"$ref": "urn:skrot:shared:Vec3"}
+        "rot": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "Turned around X, then Y, then Z, rad."
+        },
+        "scale": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "Its size along X, Y and Z, as a factor."
+        }
       },
       "required": ["id", "entry_id", "pos", "rot", "scale"],
       "additionalProperties": false

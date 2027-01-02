@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Scenario Controllable",
-  "description": "Entry document: one element of game:Scenario at /controllables.",
-  "$comment": "Generated from 9 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A piece of a scenario and where it starts: at pos in the world, at a point of the carrier, aboard it, or on an approach.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -11,18 +10,32 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "entry_id": {
-          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "description": "The piece: in the game the entry has it as its id.",
           "type": "string"
         },
-        "pos": {"$ref": "urn:skrot:shared:Vec3"},
-        "rot": {"$ref": "urn:skrot:shared:Vec3"},
+        "pos": {"$ref": "urn:skrot:shared:Vec3", "description": "Where it starts in the world, m."},
+        "rot": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "Turned around X, then Y, then Z, rad. Unturned it faces south."
+        },
         "approach": {
           "description": "Starts the piece, an aircraft, on the landing approach to the host carrier, or to a runway, with the player in it, instead of at pos or point (ApproachStart.js). It is put in balance there, and let go once its controls are ready.",
           "type": "object",
           "properties": {
-            "distance": {"description": "Metres before the carrier's landing aid (or the runway's touchdown point), on the glideslope and the runway's centreline.", "type": "number", "exclusiveMinimum": 0},
-            "speedKnots": {"description": "Airspeed in knots.", "type": "number", "exclusiveMinimum": 0},
-            "holdSpeed": {"description": "Also find the throttle for which it keeps its speed, starting from the INPUT_POWER in inputs.", "type": "boolean"},
+            "distance": {
+              "description": "Metres before the carrier's landing aid (or the runway's touchdown point), on the glideslope and the runway's centreline.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "speedKnots": {
+              "description": "Airspeed in knots.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "holdSpeed": {
+              "description": "Also find the throttle for which it keeps its speed, starting from the INPUT_POWER in inputs.",
+              "type": "boolean"
+            },
             "runway": {
               "description": "The runway to land on, instead of the host carrier.",
               "type": "object",
@@ -39,15 +52,36 @@
               "description": "Starts in level flight towards a place, instead of on the approach to a landing. distance is to that place.",
               "type": "object",
               "properties": {
-                "at": {"description": "[x, z] in the world, m.", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
-                "bearing": {"description": "Direction of flight in degrees: 0 is north, 90 east.", "type": "number"},
+                "at": {
+                  "description": "[x, z] in the world, m.",
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {"type": "number"}
+                },
+                "bearing": {
+                  "description": "Direction of flight in degrees: 0 is north, 90 east.",
+                  "type": "number"
+                },
                 "height": {"description": "Metres over the ground at that place.", "type": "number"}
               },
               "required": ["at", "bearing", "height"],
               "additionalProperties": false
             },
-            "inputs": {"description": "Values of the piece's inputs by id, e.g. INPUT_POWER, the throttle lever (0.21 shows as 30% on an engine whose military power is at 0.7). The pitch trim is found by the balance.", "type": "object", "additionalProperties": {"type": "number"}},
-            "camera": {"description": "The piece's camera selection to start with, e.g. CAM_PILOT.", "type": "string"}
+            "inputs": {
+              "description": "Values of the piece's inputs by id, e.g. INPUT_POWER, the throttle lever (0.21 shows as 30% on an engine whose military power is at 0.7). The pitch trim is found by the balance.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1,
+                "description": "Value of the input."
+              }
+            },
+            "camera": {
+              "description": "The piece's camera selection to start with, e.g. CAM_PILOT.",
+              "type": "string"
+            }
           },
           "required": ["distance", "speedKnots", "inputs"],
           "additionalProperties": false
@@ -56,22 +90,46 @@
           "description": "Only in scenario_start: a ship that sails with the host carrier, in every scenario (EscortControl.js).",
           "type": "object",
           "properties": {
-            "station": {"$ref": "urn:skrot:shared:Vec3", "description": "Its place in the carrier's axes, m: x to port, z ahead; y is the height of its origin when it is put there."}
+            "station": {
+              "$ref": "urn:skrot:shared:Vec3",
+              "description": "Its place in the carrier's axes, m: x to port, z ahead; y is the height of its origin when it is put there."
+            }
           },
           "required": ["station"],
           "additionalProperties": false
         },
-        "auto_launch": {"type": "boolean"},
-        "point": {"type": "string"},
-        "aboard": {"description": "Starts the piece, a character, on foot in the host carrier: a point of its ROOMS list (points_cvn65_rooms), e.g. ROOM_AIR_BOSS. The point is at the feet, its +Z where the character looks.", "type": "string"},
+        "auto_launch": {
+          "type": "boolean",
+          "description": "The player starts in it; from a catapult it is launched after some seconds. Without it the piece stands by."
+        },
+        "point": {
+          "type": "string",
+          "description": "The point of the carrier it is fastened to, e.g. CAT_1_READY on the first catapult."
+        },
+        "aboard": {
+          "description": "Starts the piece, a character, on foot in the host carrier: a point of its ROOMS list (points_cvn65_rooms), e.g. ROOM_AIR_BOSS. The point is at the feet, its +Z where the character looks.",
+          "type": "string"
+        },
         "status": {
           "type": "array",
           "items": {
             "type": "object",
-            "properties": {"key": {"$ref": "urn:skrot:enums:InstanceStatus"}, "value": {"type": "integer"}},
+            "properties": {
+              "key": {
+                "$ref": "urn:skrot:enums:InstanceStatus",
+                "description": "The status of the carrier."
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "1 is raised or on, 0 is not."
+              }
+            },
             "required": ["key", "value"],
             "additionalProperties": false
-          }
+          },
+          "description": "What is set on the carrier before it comes, e.g. the blast shield behind it."
         }
       },
       "required": ["id", "entry_id", "auto_launch"],

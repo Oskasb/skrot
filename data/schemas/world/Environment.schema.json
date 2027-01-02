@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Environment",
-  "description": "Entry document: one element of world:Environments at /items.",
-  "$comment": "Generated from 10 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A time of day: where the sun is, its light, and the clouds. A change goes over in some seconds (world:Sky transition).",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,24 +9,41 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "entry_id": {
-          "description": "The entry's id in its list (its \"id\" before it became a document).",
-          "type": "string"
-        },
+        "entry_id": {"description": "Its name in the code, e.g. sunny_day.", "type": "string"},
         "sky": {
           "type": "object",
           "properties": {
-            "inclination": {"type": "number"},
-            "azimuth": {"type": "number"},
-            "distance": {"type": "integer"}
+            "inclination": {
+              "type": "number",
+              "minimum": -3.141592653589793,
+              "maximum": 3.141592653589793,
+              "description": "How high the sun is, rad: negative is above the horizon, -1.57 straight up, positive below."
+            },
+            "azimuth": {
+              "type": "number",
+              "minimum": -3.141592653589793,
+              "maximum": 3.141592653589793,
+              "description": "Direction to the sun, rad: 0 is along +Z (south), 1.57 along +X (east)."
+            },
+            "distance": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How far off the sun's lamp is put. Only its direction matters."
+            }
           },
           "required": ["inclination", "azimuth", "distance"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Where the sun is."
         },
-        "clouds": {"description": "Its clouds; clouds_default without.", "type": "string", "$refSchema": "urn:skrot:world:Clouds"},
+        "clouds": {
+          "description": "Its clouds; clouds_default without.",
+          "type": "string",
+          "$refSchema": "urn:skrot:world:Clouds"
+        },
         "configs": {
           "type": "array",
-          "items": {"type": "string", "$refSchema": "urn:skrot:world:EnvironmentConfig"}
+          "items": {"type": "string", "$refSchema": "urn:skrot:world:EnvironmentConfig"},
+          "description": "The lights: sun, ambient and fog."
         }
       },
       "required": ["id", "entry_id", "sky", "configs"],

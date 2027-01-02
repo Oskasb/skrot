@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Grid",
-  "description": "Documents in grids.",
-  "$comment": "Generated from 1 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "The squares around the camera in which a forest is shown (GroundBoundLodGrid.js).",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,13 +9,33 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "lod_levels": {"type": "integer"},
-        "side_size": {"type": "integer"},
-        "grid_side_tiles": {"type": "integer"},
-        "min_height": {"type": "integer"},
-        "min_elevation": {"type": "integer"},
-        "register_lod_call": {"type": "string"},
-        "config_file": {"type": "string", "$refSchema": "urn:skrot:world:Forest"}
+        "lod_levels": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Steps of nearness a square can have."
+        },
+        "side_size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Side of a square, m."
+        },
+        "grid_side_tiles": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Squares along each side. Times side_size is how far trees are seen."
+        },
+        "min_height": {"type": "integer", "description": "Not read by the game."},
+        "min_elevation": {"type": "integer", "description": "Not read by the game."},
+        "register_lod_call": {
+          "type": "string",
+          "enum": ["TERRAIN_LOD_FOREST"],
+          "description": "What is shown in a square (LodGridCalls.js)."
+        },
+        "config_file": {
+          "type": "string",
+          "$refSchema": "urn:skrot:world:Forest",
+          "description": "The forest, for terrains that name none of their own."
+        }
       },
       "required": [
         "id",

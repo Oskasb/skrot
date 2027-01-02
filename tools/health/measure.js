@@ -114,7 +114,7 @@ export function measure() {
 		unreachedDocuments: { value: loose.length, details: rows(Object.entries(folders).sort((a, b) => b[1] - a[1])) },
 		describedFields: { value: described, details: [] },
 		limitedNumbers: { value: limited, details: [] },
-		inferredSchemas: { value: schemas.filter((schema) => /^Generated from/.test(schema.$comment ?? '')).length, details: [] },
+		inferredSchemas: { value: schemas.filter((schema) => /^Generated from \d+ document/.test(schema.$comment ?? '')).length, details: [] },
 		largestSchema: { value: sizes[0][1], details: rows(sizes.slice(0, 5)) },
 		playerConstants: { value: constants.reduce((sum, [, n]) => sum + n, 0), details: rows(constants) },
 		designedContent: { value: percent(subjects.length - withoutDesign.length, subjects.length), details: withoutDesign.map(({ id, schema }) => `${id}  ${schema}`) },

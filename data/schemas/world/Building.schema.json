@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Building",
-  "description": "Documents in assets/world/buildings.",
-  "$comment": "Generated from 4 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A building that sites can place: structures, each with its shapes. With simpler versions it is drawn as a few boxes until something needs its structures (SiteBuilding.js).",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -12,7 +11,8 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "structures": {
           "type": "array",
-          "items": {"type": "string", "$refSchema": "urn:skrot:world:BuildingStructure"}
+          "items": {"type": "string", "$refSchema": "urn:skrot:world:BuildingStructure"},
+          "description": "What it is made of, as a rule a floor each. The middle of the building is on the ground."
         },
         "lods": {"$ref": "urn:skrot:world:PropLods"}
       },

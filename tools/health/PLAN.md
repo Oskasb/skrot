@@ -42,7 +42,7 @@ A described field saves Claude from reading the code to learn what a number does
 - [x] Pieces, physical bodies
 - [x] Piece UI and UI elements
 - [x] Materials, light textures and effects
-- [ ] Remove the "Generated from" comment of a schema only when all its fields were checked against the code that reads them
+- [x] Remove the "Generated from" comment of a schema only when all its fields were checked against the code that reads them
 
 Limits come from what the code can take, not from the lowest and highest value in use.
 
