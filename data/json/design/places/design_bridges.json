@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_bridges",
+    "label": "Bridges and passes",
+    "intent": "Invitations: a gap to fly under, and lines that tie the land together.",
+    "look": "Long steel and stone bridges over rivers and passes, in the city and far out.",
+    "used_for": ["Flying under them", "Finding the way", "Breaking them"],
+    "covers": [
+      "site_bridge_north",
+      "site_bridge_pass",
+      "site_bridge_south",
+      "site_city_bridge",
+      "site_city_bridge_center",
+      "site_city_bridge_east",
+      "site_over_pass",
+      "building_bridge_160",
+      "building_bridge_city",
+      "building_bridge_city_center"
+    ],
+    "reasons": [
+      {
+        "what": "They are high and wide enough for a plane.",
+        "why": "Every pilot wants to do it once.",
+        "from": "GUESS"
+      },
+      {
+        "what": "They are made of parts that fall.",
+        "why": "A bridge that loses its middle is a landmark of its own.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

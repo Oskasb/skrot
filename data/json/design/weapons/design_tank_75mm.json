@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_tank_75mm",
+    "label": "75 mm tank gun",
+    "intent": "A gun whose shell can be watched: the player sees it rise, fall and hit.",
+    "based_on": "75 mm M3 of the Sherman, with the real shell at about half the real speed.",
+    "used_for": "Buildings, trees and vehicles within sight.",
+    "skill": "Judging the drop.",
+    "covers": ["cannon_sherman_75mm"],
+    "reasons": [
+      {
+        "what": "The shell leaves at 320 m/s; the real one at about 620.",
+        "why": "Slow enough to follow with the eye, which makes each shot a small story.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Flash and smoke for each round.",
+        "why": "A single shot has to feel like one.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It does not scatter.",
+        "why": "A miss is the player's own, and can be corrected.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "cannon_sherman_75mm",
+        "path": "attachments.0.options.velocity",
+        "min": 250,
+        "max": 450,
+        "why": "m/s. Faster and the shell can no longer be seen on its way."
+      },
+      {
+        "document": "cannon_sherman_75mm",
+        "path": "attachments.0.options.bullet.spread",
+        "min": 0,
+        "max": 1,
+        "why": "m/s. More and correcting the aim is no use."
+      }
+    ],
+    "questions": ["Is the slow shell on purpose, or left from the other project?"]
+  }
+}

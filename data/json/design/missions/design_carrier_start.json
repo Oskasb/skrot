@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_carrier_start",
+    "label": "At sea",
+    "intent": "The game opens on a carrier under way with two escorts, before anything is asked of the player.",
+    "player_goal": "Look around and choose what to do.",
+    "teaches": ["That this is a game about a carrier and its planes"],
+    "ends": "With a choice in the main menu.",
+    "covers": ["scenario_start", "main_menu"],
+    "reasons": [
+      {
+        "what": "A menu with a sidebar: Carrier Ops, Airport Ops, Ground Attack, Story.",
+        "why": "Sorted by what the player feels like doing. It replaced rows of buttons that only said names.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The land is not loaded yet.",
+        "why": "The first picture comes quickly, and the sea is enough for it.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Each entry has one sentence and the name of the machine.",
+        "why": "The player can choose by mood or by plane.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_ground_attack",
+    "label": "Ground Attack",
+    "intent": "A short fight with a clear end: this target, this plane, now.",
+    "player_goal": "Destroy every one of the targets.",
+    "teaches": ["Which weapon suits which target", "The run-in: line up, fire, pull up"],
+    "ends": "When all targets are destroyed, or the player crashes.",
+    "covers": ["attack_setup", "scenario_ground_attack"],
+    "reasons": [
+      {
+        "what": "Cars, tanks or parked planes, and any of the four aircraft.",
+        "why": "Twelve small missions from one form, with difficulty chosen by who knows their plane.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It starts in the air on the run-in.",
+        "why": "Seconds to the first shot.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Tanks take several times what cars do.",
+        "why": "The gun is enough for cars; tanks ask for rockets or bombs.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Crosshairs, a count and an ending.",
+        "why": "The player always knows what is left.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "attack_setup",
+        "path": "targets.0.strength",
+        "min": 100,
+        "max": 500,
+        "why": "Cars are soft: a burst of the gun is enough."
+      },
+      {
+        "document": "attack_setup",
+        "path": "targets.1.strength",
+        "min": 1000,
+        "max": 3000,
+        "why": "Tanks are not: about five times a car."
+      },
+      {
+        "document": "attack_setup",
+        "path": "height",
+        "min": 300,
+        "max": 1000,
+        "why": "m over the target at the start: room for a dive, and nothing to climb."
+      }
+    ]
+  }
+}

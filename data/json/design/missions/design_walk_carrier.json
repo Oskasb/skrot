@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_walk_carrier",
+    "label": "Walk the island",
+    "intent": "Let the player feel how large the ship is, from inside.",
+    "player_goal": "Get from the admiral's floor up to the air boss.",
+    "teaches": ["That ships have rooms", "Stairs"],
+    "ends": "It does not.",
+    "covers": ["scenario_walk_carrier"],
+    "reasons": [
+      {
+        "what": "The pilot starts aboard, while the ship sails.",
+        "why": "The rooms are in the same world as everything else, and move with the ship.",
+        "from": "HISTORY"
+      },
+      {"what": "No land is loaded.", "why": "The ship is the whole subject.", "from": "CONTENT"}
+    ]
+  }
+}

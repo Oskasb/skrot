@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Place Design",
+  "description": "The intent behind a part of the world: land, sites and the buildings that make them. Status DRAFT: a best guess, not confirmed. Not loaded by the game and not published.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string", "minLength": 1, "description": "What people call it."},
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it is for, in the player's experience. One or two sentences."
+        },
+        "look": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How it looks, and what it is recognised by from the air."
+        },
+        "used_for": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "description": "What the player does there."
+        },
+        "covers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "$refSchema": true},
+          "description": "The content this is the intent of. A document belongs to one design; what it uses needs no mention."
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "urn:skrot:shared:DesignReason"},
+          "description": "The decisions that matter, the most important first."
+        },
+        "targets": {
+          "type": "array",
+          "items": {"$ref": "urn:skrot:shared:DesignTarget"},
+          "description": "Numbers that must stay in a range for the intent to hold. Only those that carry it."
+        },
+        "questions": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "description": "What is not decided, or looks like an accident. For Oskar."
+        }
+      },
+      "required": ["id", "label", "intent", "look", "used_for", "covers", "reasons"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

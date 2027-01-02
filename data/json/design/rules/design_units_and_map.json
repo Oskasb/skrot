@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Rule",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_units_and_map",
+    "label": "Units and maps",
+    "intent": "Tell the player how fast, how high and where, without having to learn aviation first.",
+    "player_gets": "km/h and metres on the screen, and a small map that is a photograph of the world.",
+    "covers": ["ui_units", "ui_map"],
+    "reasons": [
+      {
+        "what": "Metric units in the air too.",
+        "why": "Understood by everyone here, and as in Swedish planes.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "The map is a photograph, made again when the land changes.",
+        "why": "What is seen on the map is found in the world.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Places have names on the map, and are announced.",
+        "why": "The world gets known by name.",
+        "from": "HISTORY"
+      }
+    ]
+  }
+}

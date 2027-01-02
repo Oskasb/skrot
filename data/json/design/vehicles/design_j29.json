@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_j29",
+    "label": "J 29 Tunnan",
+    "intent": "The small, old and friendly jet: simple to fly, and the one with rockets.",
+    "role": "FIGHTER",
+    "based_on": "Saab J 29F, the \"flying barrel\" of the 1950s: thrust with afterburner, size and the 18 cm rockets under its wings.",
+    "feel": "Light and honest, with modest thrust. Speed is something to save up.",
+    "strengths": [
+      "Eight rockets against what stands on the ground",
+      "Light: short take-off, slow enough to aim",
+      "Few controls"
+    ],
+    "weaknesses": ["Slowest fighter: least thrust by far", "No missiles"],
+    "covers": ["controllable_j29", "instruments_j29"],
+    "reasons": [
+      {
+        "what": "Thrust as the real J 29F has it.",
+        "why": "The difference between a 1950s and a 1980s fighter can be felt.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Eight 18 cm rockets with a button of their own.",
+        "why": "It gets a job the other fighters do not have: attacking the ground.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It starts the takeoff from a runway in the menu.",
+        "why": "The simplest plane is the best first takeoff.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "A Swedish Cold War plane next to American ones.",
+        "why": "Swedish machines give the game a face of its own.",
+        "from": "GUESS"
+      }
+    ],
+    "targets": [
+      {
+        "document": "propulsion_j29_engine",
+        "path": "force",
+        "min": 24000,
+        "max": 30000,
+        "why": "N with afterburner; the real one has about 27.5 kN."
+      },
+      {
+        "document": "physical_j29",
+        "path": "shapes.0.mass",
+        "min": 4800,
+        "max": 8400,
+        "why": "kg, from empty to fully loaded."
+      }
+    ],
+    "questions": [
+      "It fires the 20 mm Vulcan of the F-14, at 100 rounds a second. The real one had four slower 20 mm cannons. Should it have a gun of its own?",
+      "The first box in its physics document is as large as those of the F-14 and J 35, 20 m long. The real plane is 10 m long. Is that on purpose?"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_rocket_18cm",
+    "label": "18 cm rocket",
+    "intent": "The answer to things on the ground: point the plane, fire, pull up.",
+    "based_on": "The 18 cm rockets of the J 29, which carried them under its wings.",
+    "used_for": "Tanks, buildings and parked planes, from a shallow dive.",
+    "skill": "A steady dive, and pulling up in time.",
+    "covers": ["missile_rocket_18cm", "controllable_rocket_18cm"],
+    "reasons": [
+      {
+        "what": "Eight of them, which come back by themselves after some seconds.",
+        "why": "There can be another try without landing.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Its motor burns for just over a second.",
+        "why": "It is fast at once and then falls: near is easy, far is an art.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "missile_rocket_18cm",
+        "path": "attachments.0.options.rearm",
+        "min": 3,
+        "max": 15,
+        "why": "s until the rockets are back. Shorter and aiming does not matter, longer and the player waits."
+      },
+      {
+        "document": "missile_rocket_18cm",
+        "path": "attachments.0.options.blast.radius",
+        "min": 10,
+        "max": 20,
+        "why": "m. It should forgive a near miss, but stay weaker than a bomb."
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_solo_f14",
+    "label": "Open ocean",
+    "intent": "Only a plane, a carrier, sea and sky: for practice, and for slow connections.",
+    "player_goal": "Fly, and if they dare, land again.",
+    "teaches": ["Flying without anything in the way"],
+    "ends": "It does not.",
+    "covers": ["scenario_solo_f14"],
+    "reasons": [
+      {
+        "what": "No land is loaded.",
+        "why": "It starts fastest of all, as the menu says.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

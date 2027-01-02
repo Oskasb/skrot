@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_world",
+    "label": "The world",
+    "intent": "One continuous archipelago, large enough to get lost in and small enough to know.",
+    "look": "Blue sea with a mountainous island in the west and a flat coral ring in the east.",
+    "used_for": ["Everything: there are no levels"],
+    "covers": ["world_main", "ocean_default"],
+    "reasons": [
+      {
+        "what": "Several terrains stand in one world with one sea.",
+        "why": "New land can be added without touching the old.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The two islands are half an hour by ship and a few minutes by jet apart.",
+        "why": "Distance means something, and the plane is the way to beat it.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "The waves do not repeat, and ships float on the same waves that are drawn.",
+        "why": "The sea is where half of the game takes place.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "ocean_default",
+        "path": "waves.amplitude",
+        "min": 0.5,
+        "max": 1.8,
+        "why": "m. Flatter looks like a lake; higher and the small ships and the landing suffer."
+      }
+    ]
+  }
+}

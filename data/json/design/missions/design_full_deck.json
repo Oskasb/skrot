@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_full_deck",
+    "label": "Full deck",
+    "intent": "Show a carrier at work: a Tomcat on every catapult.",
+    "player_goal": "Pick one of four planes and launch.",
+    "teaches": ["That planes are chosen by looking at them"],
+    "ends": "It does not.",
+    "covers": ["scenario_fill"],
+    "reasons": [
+      {
+        "what": "Four F-14 stand ready and none starts by itself.",
+        "why": "The player chooses, and sees the others stay behind on deck.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Also a test of how many detailed planes the game can draw.",
+        "why": "It began as \"fill\".",
+        "from": "GUESS"
+      }
+    ],
+    "targets": [
+      {
+        "document": "scenario_fill",
+        "path": "controllables.length",
+        "min": 4,
+        "max": 4,
+        "why": "One for each catapult."
+      }
+    ]
+  }
+}

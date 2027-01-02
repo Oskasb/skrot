@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_airports",
+    "label": "Airports of the main island",
+    "intent": "Places to come home to. Airport Alpha is the home base; the others are different to land at.",
+    "look": "Runways with an apron, a tower and low terminals. Alpha has two crossing runways and a tower to walk into.",
+    "used_for": ["Takeoff and landing", "Meeting the air boss at Alpha", "Targets of Ground Attack"],
+    "covers": [
+      "site_airport_alpha",
+      "site_airport_city",
+      "site_airport_east",
+      "site_airport_island",
+      "site_airport_south",
+      "building_tower_airport",
+      "building_tower_alpha",
+      "building_terminal_x60y7z40"
+    ],
+    "reasons": [
+      {
+        "what": "Alpha's tower can be walked into, with a briefing room.",
+        "why": "Missions are given by a person in a place.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The others share their buildings.",
+        "why": "They are recognised by where they are: by the city, on the coast, 200 and 500 m up.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "One lies 500 m up in the east.",
+        "why": "A landing in the hills asks for more planning.",
+        "from": "GUESS"
+      }
+    ]
+  }
+}

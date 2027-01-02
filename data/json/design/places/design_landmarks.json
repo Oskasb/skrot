@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_landmarks",
+    "label": "Peaks and ledges",
+    "intent": "Places to find, with nothing there but the view.",
+    "look": "The highest points of the main island, one with a tower.",
+    "used_for": ["Finding the way", "Landing where nobody should"],
+    "covers": ["site_mountain_peak", "site_peak_west", "site_ledge_beta"],
+    "reasons": [
+      {
+        "what": "They have names on the map and are announced when the player comes near.",
+        "why": "Exploring is noticed.",
+        "from": "CONTENT"
+      }
+    ],
+    "questions": [
+      "Should there be something to find up there? The campaign has \"things to find\"."
+    ]
+  }
+}

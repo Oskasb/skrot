@@ -1,0 +1,51 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_tre_kronor",
+    "label": "HSwMS Tre Kronor",
+    "intent": "The cruiser: the ship for who wants to sail and shoot, quick for its size.",
+    "role": "SHIP",
+    "based_on": "Swedish light cruiser Tre Kronor of 1947: weight, speed, and 152 mm Bofors guns in one triple and two twin turrets.",
+    "feel": "Lively for a ship. It answers the rudder within seconds and its turrets follow the aim quickly.",
+    "strengths": ["Faster, and turns and aims faster, than the battleship", "Seven barrels"],
+    "weaknesses": ["Lighter shells"],
+    "covers": ["controllable_tre_kronor", "turrets_tre_kronor"],
+    "reasons": [
+      {
+        "what": "Its guns, weight and top speed are the real ones.",
+        "why": "It is a ship few games have, and worth showing as it was.",
+        "from": "REAL"
+      },
+      {
+        "what": "It escorts the Enterprise in every scenario.",
+        "why": "The carrier is never alone on the sea, and the player sees the ship before sailing it.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "One stick lays all turrets on one aim.",
+        "why": "The player thinks about where the shells land, not about seven barrels.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "controllable_tre_kronor",
+        "path": "ship.maxSpeed",
+        "min": 15,
+        "max": 18,
+        "why": "m/s; the real one made 33 knots, 17 m/s. It must be faster than the battleship."
+      },
+      {
+        "document": "physical_tre_kronor",
+        "path": "shapes.0.mass",
+        "min": 7400000,
+        "max": 9300000,
+        "why": "kg; the real one weighed 7,400 to 9,200 t."
+      }
+    ]
+  }
+}

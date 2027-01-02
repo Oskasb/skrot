@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Rule",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_physics",
+    "label": "Physics and flight",
+    "intent": "A plane flies because of its wings and thrust, so that what the player learns about one thing holds for all.",
+    "player_gets": "Weight, speed and drag that agree with each other, and real names and numbers that can be trusted.",
+    "covers": ["physics_world", "atmosphere", "flight_schedule_jet"],
+    "reasons": [
+      {
+        "what": "Forces come from surfaces with area, angle and speed.",
+        "why": "New planes are made from their shape, not from a list of speeds.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Gravity is the real one.",
+        "why": "Shells, jumps and falls look right without tuning.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Flaps and brakes work by themselves by speed.",
+        "why": "The player flies; the plane looks after the details.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "A hundred steps a second, and a limit on catching up.",
+        "why": "The same flight on every computer; a slow one gets slower and does not stop.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "physics_world",
+        "path": "gravity",
+        "min": -9.9,
+        "max": -9.7,
+        "why": "m/s². All real masses and thrusts count on it."
+      },
+      {
+        "document": "physics_world",
+        "path": "step.time",
+        "min": 0.005,
+        "max": 0.0125,
+        "why": "s. Longer and wheels and fast planes get unsteady."
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_sherman",
+    "label": "Sherman",
+    "intent": "The world from the ground: slow, sturdy, and it goes where there is no road.",
+    "role": "GROUND",
+    "based_on": "M4 Sherman with its 75 mm gun, at its real weight of 30 t.",
+    "feel": "Solid. It steers like a heavy car, and the turret turns apart from the hull.",
+    "strengths": ["A gun in a turret", "Goes across country"],
+    "weaknesses": ["Slow", "One shell every four seconds"],
+    "covers": ["controllable_sherman", "flight_schedule_tank"],
+    "reasons": [
+      {
+        "what": "Brought over from an earlier project, war_base.",
+        "why": "It was good there, and it gives the pilot something to drive.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Each track runs as fast as the wheels of its side.",
+        "why": "Speed and turning can be seen on the tank itself.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It drives on four wheels with front steering, as the car does.",
+        "why": "One way to drive is enough to learn, and to make.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It brakes by itself when the throttle is let go.",
+        "why": "It stays on a hill while the player aims.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "In Ground Attack it is the armoured target.",
+        "why": "The same machine is a toy and a target, so players know what they are shooting at.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "physical_sherman",
+        "path": "shapes.0.mass",
+        "min": 28000,
+        "max": 34000,
+        "why": "kg; the real one weighs 30 to 33 t."
+      }
+    ],
+    "questions": ["The real one turns by slowing one track. Should this one?"]
+  }
+}

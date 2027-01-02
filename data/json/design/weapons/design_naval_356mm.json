@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_naval_356mm",
+    "label": "356 mm naval gun",
+    "intent": "The biggest gun in the game. One salvo is worth waiting for.",
+    "based_on": "14 inch naval guns: 680 kg shells at 820 m/s.",
+    "used_for": "Whatever should be gone: buildings, ships, a piece of forest.",
+    "skill": "Patience, and laying the first salvo well.",
+    "covers": ["cannon_naval_356mm"],
+    "reasons": [
+      {
+        "what": "Shell and speed are those of the real guns.",
+        "why": "Nobody has to be told that it is heavy.",
+        "from": "REAL"
+      },
+      {
+        "what": "It explodes as a bomb does.",
+        "why": "It is the bomber of the sea.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Ten seconds between salvos.",
+        "why": "Each one is a decision. The real guns took several times as long, which would be dull.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "cannon_naval_356mm",
+        "path": "attachments.0.options.rate",
+        "min": 0.05,
+        "max": 0.13,
+        "why": "Salvos a second. Faster and it loses its weight."
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Look",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_explosions",
+    "label": "Explosions and debris",
+    "intent": "Say how strong something was, and where, at a glance and from far away.",
+    "mood": "Satisfying, and a little frightening when it is a building.",
+    "seen": "From the cockpit at a kilometre, and from the ground beside it.",
+    "covers": [
+      "particles_explosion_bomb",
+      "particles_explosion_rocket",
+      "particles_debris",
+      "particles_debris_small",
+      "particles_debris_ground",
+      "particles_hit_cannon"
+    ],
+    "reasons": [
+      {
+        "what": "Fire, smoke and sparks in each, the bomb's larger than the rocket's.",
+        "why": "The size of the cloud is the size of the blast.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Smoke outlives the fire, and dust runs along the ground from a collapse.",
+        "why": "The player who has flown past can look back and see it.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Pieces that break become dust.",
+        "why": "They leave the physics without simply vanishing.",
+        "from": "HISTORY"
+      }
+    ]
+  }
+}

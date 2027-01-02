@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_vulcan",
+    "label": "20 mm Vulcan",
+    "intent": "The gun every fighter has: a hose of tracers that teaches leading a target.",
+    "based_on": "M61 Vulcan: 6,000 rounds a minute, 1,030 m/s and 100 g a round, as the real one.",
+    "used_for": "Aircraft up close, cars and parked planes. Weak against armour and buildings.",
+    "skill": "Getting behind the target and holding the sight ahead of it.",
+    "covers": ["cannon_vulcan"],
+    "reasons": [
+      {
+        "what": "Rate, speed and weight of a round are the real ones.",
+        "why": "The sight can be trusted, because ballistics are right.",
+        "from": "REAL"
+      },
+      {
+        "what": "Every third round is a tracer.",
+        "why": "The stream can be seen and corrected without looking like a laser.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Rounds scatter, and do not explode.",
+        "why": "It has to be held on the target for a moment.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "cannon_vulcan",
+        "path": "attachments.0.options.rate",
+        "min": 66,
+        "max": 110,
+        "why": "Rounds a second. Slower and it is no longer a hose."
+      },
+      {
+        "document": "cannon_vulcan",
+        "path": "attachments.0.options.bullet.tracer_interval",
+        "min": 2,
+        "max": 6,
+        "why": "Enough tracers to aim by, few enough to see through."
+      }
+    ]
+  }
+}

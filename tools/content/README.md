@@ -84,6 +84,21 @@ Name listings (`listJsonFilesByFirstSubstring`) skip entries, so `site_x__buildi
 **Edit atomic documents** directly: change an entry file, add one (create the file and add its id to the parent's
 list), or remove one (both). The audit checks the structure the client relies on (the `ENTRY_*` codes).
 
+## Designs: why the content is as it is
+
+`data/json/design/` holds the intent behind the content: what a vehicle, weapon, mission, place, look, character or rule is
+for, the decisions that matter and why, and questions nobody has answered. The schemas are `design:Vehicle`, `Weapon`,
+`Mission`, `Place`, `Look`, `Character` and `Rule`. A story has its own, `story:Concept`.
+
+- `covers` lists the content a design is about; each document belongs to one design at most. `content.mjs used-by <id>` finds
+  it. Read it before changing the content, and change it when the intent changes.
+- `reasons` say how we know: `OWNER`, `HISTORY`, `REAL`, `CONTENT` or `GUESS`. Status `DRAFT`: written from the content and its
+  history, not confirmed by Oskar.
+- `targets` are numbers that carry the intent, with the range in which it holds. `designs.test.js` checks them. When one fails,
+  ask which is wrong, the value or the design. Do not just widen the range.
+- `npm run health -- --details designedContent` lists content without a design.
+- The client gets none of it: designs are left out of the index, the bundle and the site.
+
 ## How the content got here (migrations)
 
 Kept in `tools/content/migrate/` for reference. Each verified that the client receives exactly the same data:

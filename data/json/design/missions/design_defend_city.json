@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_defend_city",
+    "label": "Defend the City: who stands where",
+    "intent": "The stage for the first story: the pilot by the tower, a car outside, and three fighters at the far end.",
+    "player_goal": "See concept_defend_city.",
+    "teaches": ["That the world is one: walk, drive, fly"],
+    "ends": "As the story says.",
+    "covers": ["scenario_defend_city"],
+    "reasons": [
+      {
+        "what": "It starts on foot at the tower, and the planes are a drive away.",
+        "why": "The alarm has a body: the player runs, drives and climbs in.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Three fighters to choose from.",
+        "why": "The player's favourite is always there.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "scenario_defend_city",
+        "path": "controllables.length",
+        "min": 5,
+        "max": 7,
+        "why": "The pilot, a car, and a choice of planes."
+      }
+    ]
+  }
+}

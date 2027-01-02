@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_pilot",
+    "label": "The Pilot",
+    "intent": "The player's body: what ties ships, cars and planes together.",
+    "part": "The player. Good, and knows it, says the campaign.",
+    "look": "A pilot in flight gear, who also sits in the cockpit that is flown.",
+    "moves": "Quickly and obediently: runs at 4.5 m/s, turns at once, forgives a jump that comes a moment late.",
+    "covers": ["character_pilot", "movement_pilot", "piece_pilot"],
+    "reasons": [
+      {
+        "what": "Getting in and out of any vehicle.",
+        "why": "The world is one place, and the vehicles are things in it.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Jumps are allowed a tenth of a second after the edge, and remembered a tenth before landing.",
+        "why": "The player feels skilled, not cheated.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Steps of 35 cm are climbed without a jump.",
+        "why": "Stairs in the ship and the tower work by walking.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "A jump is 0.9 m high.",
+        "why": "Human, so that walls and rails still mean something.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "movement_pilot",
+        "path": "ground.speed",
+        "min": 3.5,
+        "max": 6,
+        "why": "m/s. Slower makes the apron endless, faster and rooms cannot be walked in."
+      },
+      {
+        "document": "movement_pilot",
+        "path": "body.step_height",
+        "min": 0.25,
+        "max": 0.45,
+        "why": "m. The stairs need it; more and walls are climbed."
+      },
+      {
+        "document": "movement_pilot",
+        "path": "air.coyote_time",
+        "min": 0.05,
+        "max": 0.2,
+        "why": "s. None feels unfair, more looks wrong."
+      }
+    ]
+  }
+}

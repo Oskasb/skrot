@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Design Reason",
+  "description": "One decision of a design, why it was taken, and how we know.",
+  "type": "object",
+  "properties": {
+    "what": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The decision, as the player meets it."
+    },
+    "why": {"type": "string", "minLength": 1, "description": "What it is good for."},
+    "from": {
+      "enum": ["OWNER", "HISTORY", "REAL", "CONTENT", "GUESS"],
+      "description": "How we know. OWNER: Oskar said so. HISTORY: a commit or document of the project says so. REAL: the real thing is like this. CONTENT: the content plainly shows the decision, the reason is read into it. GUESS: nobody said; to be confirmed or changed."
+    }
+  },
+  "required": ["what", "why", "from"],
+  "additionalProperties": false
+}

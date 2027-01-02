@@ -17,6 +17,7 @@ import { contentHash, isHashedAsText } from './contentHash.js';
 const INDEX_FILE = 'json/index.json';
 const BUNDLE_FILE = 'content_bundle.json';
 const GENERATED = new Set([INDEX_FILE, BUNDLE_FILE]);
+const DESIGNS = 'json/design'; // why the content is as it is: for its makers, neither loaded nor published
 const STREAMED_FOLDER = /\.(chunks|tiles)$/;
 
 // The index is keyed by file name, so files sharing a name (model.FBX next to model.glb) compete for one entry. A format
@@ -58,6 +59,7 @@ class ContentIndex {
 		const walk = (dir) => {
 			for (const ent of fs.readdirSync(path.join(this.dataDir, dir), { withFileTypes: true })) {
 				const rel = dir ? `${dir}/${ent.name}` : ent.name;
+				if (rel === DESIGNS) continue;
 				if (ent.isDirectory()) walk(rel);
 				else if (!GENERATED.has(rel) && !/\.tmp$/i.test(rel)) {
 					if (this.update(rel)) changed.push(rel);

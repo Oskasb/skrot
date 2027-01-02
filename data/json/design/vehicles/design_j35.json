@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_j35",
+    "label": "J 35 Draken",
+    "intent": "The pure interceptor: one strong engine, a gun, and nothing to distract from flying.",
+    "role": "FIGHTER",
+    "based_on": "Saab J 35F Draken: thrust with and without afterburner, and its weight.",
+    "feel": "Quick and eager. Much more thrust for its weight than the J 29, from one engine; only the F-14 has more.",
+    "strengths": [
+      "Much more thrust than the J 29 in a plane half as heavy as the F-14",
+      "Few controls"
+    ],
+    "weaknesses": ["A cannon is all it has", "No brake lever"],
+    "covers": ["controllable_j35", "instruments_j35"],
+    "reasons": [
+      {
+        "what": "Thrust as the real J 35F has it.",
+        "why": "It stands between the J 29 and the F-14 in power, also for its weight.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Only a cannon.",
+        "why": "It is for who wants to win by flying, not by pressing a button.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Pitch and yaw trims that can trim themselves.",
+        "why": "It can be let go of for a moment without rolling away.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "propulsion_j35_engine",
+        "path": "force",
+        "min": 70000,
+        "max": 82000,
+        "why": "N with afterburner; the real one has about 78 kN."
+      },
+      {
+        "document": "physical_j35",
+        "path": "shapes.0.mass",
+        "min": 7500,
+        "max": 16000,
+        "why": "kg, from empty to fully loaded. Above it the plane loses what it is good at."
+      }
+    ],
+    "questions": [
+      "Its lifting surfaces are as large as those of the J 29. The real one is a tailless double delta with about twice the wing area. Should it turn differently?",
+      "It fires the same 20 mm Vulcan as the F-14; the real one had a 30 mm cannon.",
+      "No brake control, unlike the other aircraft: on purpose?"
+    ]
+  }
+}

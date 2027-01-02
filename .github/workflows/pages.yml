@@ -54,7 +54,7 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude=/_site --exclude=/.git --exclude=/.github --exclude=/.claude --exclude=/resources --exclude=/node_modules \
-            --exclude=/Server --exclude=/server.js --exclude=/tests ./ _site/
+            --exclude=/Server --exclude=/server.js --exclude=/tests --exclude=/data/json/design ./ _site/
       - name: Bundle the game's code
         run: |
           npm ci --ignore-scripts

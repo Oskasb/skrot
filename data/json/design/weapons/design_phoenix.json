@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_phoenix",
+    "label": "AIM-54 Phoenix",
+    "intent": "The big missile of the F-14: an event each time one leaves, and there are only six.",
+    "based_on": "AIM-54 Phoenix: size and weight are about the real ones, and it flies with wings, fins and a motor of its own. It does not seek its target, which the real one is famous for.",
+    "used_for": "Large targets, in the air or on the ground, that the plane is pointed at.",
+    "skill": "Pointing the plane well: it flies where it was sent.",
+    "covers": ["missile_aim54", "controllable_aim54"],
+    "reasons": [
+      {
+        "what": "It is a vehicle of its own once it is fired.",
+        "why": "It flies by the same physics as the planes, so it can miss for a reason.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "While it hangs on the plane it is only a model.",
+        "why": "Six missiles cost nothing until they fly.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It explodes as strongly as a rocket.",
+        "why": "One effect and one blast for both, until somebody asks for more.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "physical_aim54",
+        "path": "shapes.0.mass",
+        "min": 430,
+        "max": 480,
+        "why": "kg; the real one weighs 450 to 470."
+      },
+      {
+        "document": "missile_aim54",
+        "path": "attachments.0.options.burn",
+        "min": 20,
+        "max": 35,
+        "why": "s. Shorter and it does not reach what is far away."
+      }
+    ],
+    "questions": [
+      "Should it seek the selected target? With Target and Hunt in the game the player may expect it.",
+      "The real warhead is many times that of a rocket. Should the blast be larger?"
+    ]
+  }
+}

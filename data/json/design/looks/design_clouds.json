@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Look",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_clouds",
+    "label": "Clouds",
+    "intent": "Give the sky size and speed: something to fly past, around and through.",
+    "mood": "Fair weather by default, a clear sky for seeing far, an overcast one for weight.",
+    "seen": "From the ground to above them, up to about 30 km.",
+    "covers": ["clouds_default", "clouds_clear", "clouds_overcast"],
+    "reasons": [
+      {
+        "what": "Heaps at 1,500 m with a thin layer far above.",
+        "why": "The player passes the first on a normal climb, and feels the height.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "The whole sky is drawn in one call.",
+        "why": "It has to work on a phone.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "They drift with a wind.",
+        "why": "The world moves when the player does not.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "clouds_default",
+        "path": "layers.0.elevation",
+        "min": 800,
+        "max": 2500,
+        "why": "m. They must be above the hills and within reach of a short climb."
+      },
+      {
+        "document": "clouds_default",
+        "path": "layers.0.coverage",
+        "min": 0.25,
+        "max": 0.6,
+        "why": "Share of the sky. Less gives no sense of speed, more hides the land."
+      }
+    ]
+  }
+}

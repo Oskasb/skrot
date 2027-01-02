@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Look",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_exhaust",
+    "label": "Exhaust and smoke",
+    "intent": "Show what an engine is doing without a gauge.",
+    "mood": "Power: a thin haze at cruise, a flame in afterburner.",
+    "seen": "From the follow camera, and on other planes from behind.",
+    "covers": [
+      "particles_jet_exhaust",
+      "particles_jet_exhaust_dry",
+      "particles_jet_exhaust_afterburner",
+      "particles_jet_exhaust_turbofan",
+      "particles_f14_exhaust_dry",
+      "particles_rocket_exhaust",
+      "particles_funnel_smoke"
+    ],
+    "reasons": [
+      {
+        "what": "Dry exhaust and afterburner are two effects.",
+        "why": "Lighting the burner is seen at once.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The B-52 has thin smoke and no flame.",
+        "why": "Turbofans without afterburner look like that.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Funnel smoke of the ships follows their engines, and is light.",
+        "why": "A ship that hurries can be seen from far off, and the phone can draw it.",
+        "from": "HISTORY"
+      }
+    ],
+    "questions": [
+      "\"particles_jet_exhaust\" seems to be the older effect that the other two replaced. Is it still wanted?"
+    ]
+  }
+}

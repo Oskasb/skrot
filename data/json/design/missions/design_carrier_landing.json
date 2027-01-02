@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_carrier_landing",
+    "label": "Carrier landing",
+    "intent": "The hardest thing in the game, put straight in front of the player so that it can be tried again and again.",
+    "player_goal": "Catch a wire.",
+    "teaches": [
+      "Holding the glideslope by the ball",
+      "Speed with the throttle, height with patience"
+    ],
+    "ends": "With a caught wire, or in the sea: then it starts again after a short count.",
+    "covers": ["scenario_landing_f14"],
+    "reasons": [
+      {
+        "what": "It starts on the glideslope, 3 km behind the ship, gear and hook down.",
+        "why": "All of the time is spent on the part that is difficult.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "A hit in the sea starts it again by itself.",
+        "why": "Failing costs seconds, so it is fun to fail.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The view is the pilot's.",
+        "why": "The ball has to be seen from the seat.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "scenario_landing_f14",
+        "path": "controllables.0.approach.distance",
+        "min": 2000,
+        "max": 5000,
+        "why": "m. Shorter and there is no time to settle, longer and trying again is dull."
+      },
+      {
+        "document": "scenario_landing_f14",
+        "path": "controllables.0.approach.speedKnots",
+        "min": 125,
+        "max": 175,
+        "why": "knots. Faster breaks the landing before it began."
+      },
+      {
+        "document": "scenario_landing_f14",
+        "path": "water_fail.countdown",
+        "min": 1,
+        "max": 5,
+        "why": "s until the next try."
+      }
+    ]
+  }
+}

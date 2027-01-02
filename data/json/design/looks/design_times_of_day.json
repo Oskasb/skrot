@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Look",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_times_of_day",
+    "label": "Times of day",
+    "intent": "Eight lights the player chooses from, each a mood of its own rather than a correct hour.",
+    "mood": "Early and late are warm and heroic, noon is clear and flat, night is blue and leans on lamps.",
+    "seen": "All the time, everywhere.",
+    "covers": ["environments", "sky_default"],
+    "reasons": [
+      {
+        "what": "Strong colours: gold, red and deep blue.",
+        "why": "The world is stylised by its light more than by its models.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "The menu offers sunrise to night, and starts in the early day.",
+        "why": "The first flight has good light for finding the way.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "The chosen time stays between sessions.",
+        "why": "It is the player's world.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The sky takes seconds to change.",
+        "why": "A change of light is pleasant to watch.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "sky_default",
+        "path": "transition.default",
+        "min": 3,
+        "max": 15,
+        "why": "s. Faster is a switch, slower is not noticed."
+      }
+    ],
+    "questions": [
+      "\"cave_dusty\" and \"current\" are not in the menu. Is the cave left from the old game?"
+    ]
+  }
+}

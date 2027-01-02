@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_launch_f14",
+    "label": "Catapult launch",
+    "intent": "The shortest way to the best moment: thrown off the bow in a Tomcat.",
+    "player_goal": "Get into the air from the deck and fly to the islands.",
+    "teaches": ["Throttle and catapult", "Gear up, and first turns"],
+    "ends": "It does not: the player flies on.",
+    "covers": ["scenario_launch_f14"],
+    "reasons": [
+      {
+        "what": "First entry in the menu.",
+        "why": "It is the thing to show someone who sees the game for the first time.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "No task and no time limit.",
+        "why": "The launch is the reward; after it the world is open.",
+        "from": "GUESS"
+      }
+    ]
+  }
+}

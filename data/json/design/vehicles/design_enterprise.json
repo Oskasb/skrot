@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_enterprise",
+    "label": "USS Enterprise (CVN-65)",
+    "intent": "Home. The place where the game starts, planes leave from and come back to, and a building the pilot can walk in.",
+    "role": "SHIP",
+    "based_on": "USS Enterprise, CVN-65, at its real weight, with its deck, catapults and four wires.",
+    "feel": "A moving piece of land. It hardly notices the sea, and turns as if it had all day.",
+    "strengths": [
+      "Four catapults, four wires and a landing aid",
+      "Rooms to walk in, and eight camera views of the deck",
+      "Two escorts sail with it"
+    ],
+    "weaknesses": ["No weapons of its own", "Slow to change course"],
+    "covers": ["controllable_enterprise", "arresting_gear_cvn65", "light_texture_cvn65"],
+    "reasons": [
+      {
+        "what": "The main menu is over the carrier at sea.",
+        "why": "The first picture says what the game is about.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Wires, hook and an optical landing aid whose ball follows the plane.",
+        "why": "The carrier landing is the hardest and most rewarding thing to do, and it can be learnt by looking at the ball.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Rooms from the admiral's floor up to the air boss, joined by stairs.",
+        "why": "The ship is a place, not scenery.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Lamps, edge lights and a chase along the centreline.",
+        "why": "The deck can be found and lined up with at dusk and at night.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "physical_enterprise",
+        "path": "shapes.0.mass",
+        "min": 80000000,
+        "max": 100000000,
+        "why": "kg; the real one is about 94,000 t. Much lighter and a landing F-14 would move it."
+      },
+      {
+        "document": "arresting_gear_cvn65",
+        "path": "runout",
+        "min": 70,
+        "max": 110,
+        "why": "m from the wire to a standstill. Shorter stops the plane too hard, longer ends in the sea."
+      }
+    ]
+  }
+}

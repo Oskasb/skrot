@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_edit_mode",
+    "label": "World editor",
+    "intent": "Fly freely through the world with a cannon to knock things over, for building and testing it.",
+    "player_goal": "Look at and change the world.",
+    "teaches": [],
+    "ends": "It does not.",
+    "covers": ["scenario_edit"],
+    "reasons": [
+      {
+        "what": "It stands under the tools of the menu, apart from the missions.",
+        "why": "It is for the makers, and harmless to find.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "It has the Vulcan.",
+        "why": "What a building does when it is hit can be tried at once.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

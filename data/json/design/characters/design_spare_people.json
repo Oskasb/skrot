@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_spare_people",
+    "label": "Barbarian and fighter",
+    "intent": "People for stories to come.",
+    "part": "None yet.",
+    "look": "A barbarian without armour, and a fighter.",
+    "moves": "With animation sets of their own.",
+    "covers": ["character_barbarian", "character_fighter"],
+    "reasons": [
+      {
+        "what": "Brought over with their animations, and seen in the character tool.",
+        "why": "The campaign needs guards, and the Archivist has no body yet.",
+        "from": "HISTORY"
+      }
+    ],
+    "questions": ["Who are they in the campaign?"]
+  }
+}

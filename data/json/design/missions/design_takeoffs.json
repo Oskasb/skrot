@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_takeoffs",
+    "label": "Takeoffs",
+    "intent": "One button, and the player sits lined up on a runway with the engine ready.",
+    "player_goal": "Take off.",
+    "teaches": ["When a light fighter flies, and when a heavy bomber does"],
+    "ends": "It does not.",
+    "covers": ["scenario_launch_j29", "scenario_launch_b52"],
+    "reasons": [
+      {
+        "what": "The smallest and the largest plane.",
+        "why": "The same task shows how different they are.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

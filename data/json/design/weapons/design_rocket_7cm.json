@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_rocket_7cm",
+    "label": "7 cm rocket",
+    "intent": "A small rocket in numbers. Made, but no weapon fires it yet.",
+    "based_on": "The small folding-fin rockets that jets carried in pods.",
+    "used_for": "Would be for soft targets in a spread.",
+    "skill": "Covering an area rather than hitting a point.",
+    "covers": ["controllable_rocket_7cm"],
+    "reasons": [
+      {
+        "what": "It has a body, fins and a motor, and nothing that fires it.",
+        "why": "Kept for a pod to come.",
+        "from": "CONTENT"
+      }
+    ],
+    "questions": ["Which plane should have it? Otherwise it can go."]
+  }
+}

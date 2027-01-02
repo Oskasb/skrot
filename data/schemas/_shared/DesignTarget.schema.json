@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Design Target",
+  "description": "A number of the content that carries the intent, and the range in which the intent still holds. A test checks it (designs.test.js): when a value leaves the range, either the value or the design is wrong.",
+  "type": "object",
+  "properties": {
+    "document": {
+      "type": "string",
+      "$refSchema": true,
+      "description": "The document with the number."
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where it is in the document as the game gets it, entries in place: names and list positions with dots between, e.g. shapes.0.mass."
+    },
+    "min": {
+      "type": "number",
+      "description": "Lowest value the intent allows, in the unit of the field."
+    },
+    "max": {
+      "type": "number",
+      "description": "Highest value the intent allows, in the unit of the field."
+    },
+    "why": {"type": "string", "minLength": 1, "description": "What is lost outside the range."}
+  },
+  "required": ["document", "path", "why"],
+  "anyOf": [{"required": ["min"]}, {"required": ["max"]}],
+  "additionalProperties": false
+}

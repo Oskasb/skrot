@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_main_island",
+    "label": "Main island",
+    "intent": "The big land: a place to fly low in, with a city, five airports and mountains between them.",
+    "look": "Green valleys, forest and bare peaks of over 2,000 m. Bridges and passes lead the eye.",
+    "used_for": [
+      "Takeoffs, landings and attacks",
+      "Low flying through valleys and under bridges",
+      "The campaign: most of it is fought here"
+    ],
+    "covers": [
+      "terrain_w01_20",
+      "forest_w20",
+      "vegetation_w20",
+      "vegetation_w20_near",
+      "plant_ferns_1",
+      "plant_flower_red_1",
+      "plant_flower_white_1",
+      "plant_flower_yellow_1",
+      "plant_grass_low_flowery_1",
+      "plant_grass_low_sparse_1",
+      "plant_grass_low_sparse_dry_1",
+      "plant_grass_sparse_1",
+      "plant_grass_sparse_2",
+      "plant_grass_sparse_dry_1",
+      "plant_grass_sparse_dry_2",
+      "plant_shrub_flowery_1",
+      "plant_shrub_large_leafy_1",
+      "plant_shrub_leafy_1",
+      "plant_shrub_small_1",
+      "plant_underbrush_leafy_1",
+      "lod_tree_large",
+      "lod_tree_large_2",
+      "lod_tree_medium",
+      "lod_tree_small",
+      "lod_tree_tiny"
+    ],
+    "reasons": [
+      {
+        "what": "Airports in different settings: coast, hills, city.",
+        "why": "Each landing has a look and a difficulty of its own.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Trees are in the physics: shells, bombs and vehicles break them.",
+        "why": "Where something happened can be seen afterwards.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Plants follow the ground: dry grass, flowers, underbrush.",
+        "why": "The land is worth walking on as well as flying over.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Temperate forest and meadows.",
+        "why": "Near to what a Swedish player knows, and set apart from the atoll.",
+        "from": "GUESS"
+      }
+    ]
+  }
+}

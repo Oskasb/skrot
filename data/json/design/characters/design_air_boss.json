@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_air_boss",
+    "label": "The Air Boss",
+    "intent": "The voice of the game: a barbarian in armour who runs a modern airport, and means every word.",
+    "part": "Gives the missions, in the briefing room and over the radio.",
+    "look": "An armoured barbarian among radar screens.",
+    "moves": "Stands firm, and talks with the whole body.",
+    "covers": ["character_barbarian_armored"],
+    "reasons": [
+      {
+        "what": "Serious danger told with a straight face by an absurd person.",
+        "why": "It is the tone of the whole game, and it makes old models an idea instead of a leftover.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "A moving portrait on the radio.",
+        "why": "As in the space flight games of the nineties.",
+        "from": "HISTORY"
+      }
+    ]
+  }
+}

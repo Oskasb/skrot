@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_pv9031",
+    "label": "Car 9031",
+    "intent": "The way from the tower to the planes: a small car that is quick to get into and out of.",
+    "role": "GROUND",
+    "based_on": "A police car, says the history of the project. Which model is not written down.",
+    "feel": "Light, and quick to go sideways.",
+    "strengths": ["Fastest thing on the ground", "Nothing to learn"],
+    "weaknesses": ["No weapons", "The soft target of Ground Attack"],
+    "covers": ["controllable_pv9031", "flight_schedule_car"],
+    "reasons": [
+      {
+        "what": "It stands outside the tower in Defend the City.",
+        "why": "The runway is too long to walk with a bomber on its way.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It brakes by itself below a little throttle.",
+        "why": "It stops where it is left.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "It weighs only a ton.",
+        "why": "Cheap and lively counts for more than correct.",
+        "from": "GUESS"
+      }
+    ],
+    "targets": [
+      {
+        "document": "physical_pv_9031",
+        "path": "shapes.0.mass",
+        "min": 800,
+        "max": 2000,
+        "why": "kg. Heavier and the small engine makes it dull."
+      }
+    ],
+    "questions": [
+      "Which car is it, and what should the player see as its name? The label is \"9031\"."
+    ]
+  }
+}

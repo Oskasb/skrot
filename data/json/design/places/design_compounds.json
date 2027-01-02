@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_compounds",
+    "label": "Compounds",
+    "intent": "Walled empty squares: room kept for an enemy.",
+    "look": "Long walls with gates around an open yard of about 560 by 680 m, in four places far apart.",
+    "used_for": ["Bases of the Foundry in the campaign to come"],
+    "covers": [
+      "site_compound_one",
+      "site_compound_two",
+      "site_compound_three",
+      "site_compound_four",
+      "building_compound_walls_500",
+      "building_compound_walls_corner"
+    ],
+    "reasons": [
+      {
+        "what": "The campaign gives them to the Foundry, an army that melts down other people's machines.",
+        "why": "They are easy to see from the air and have a clear inside and outside: good for an attack.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "They are empty.",
+        "why": "What is inside comes with the missions.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

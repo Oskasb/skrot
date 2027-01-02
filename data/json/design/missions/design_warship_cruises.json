@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_warship_cruises",
+    "label": "Warship cruises",
+    "intent": "Take the helm: sail along a coast with something to shoot at.",
+    "player_goal": "Sail, aim and watch the shells land.",
+    "teaches": ["Helm and turrets", "Correcting fire by the splashes"],
+    "ends": "It does not.",
+    "covers": ["scenario_tre_kronor", "scenario_battleship"],
+    "reasons": [
+      {
+        "what": "Both start at the same place off the main island.",
+        "why": "The two ships can be compared, and the shore is within range at once.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

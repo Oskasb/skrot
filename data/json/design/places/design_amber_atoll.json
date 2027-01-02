@@ -1,0 +1,66 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_amber_atoll",
+    "label": "Amber Atoll",
+    "intent": "The other world: warm, flat and friendly, with a fort that does not fit in.",
+    "look": "A ring of low palm islets around a light lagoon, and one rock in the middle with smoke in its name.",
+    "used_for": [
+      "A second base, far from the main island",
+      "Landings at Tern Airfield",
+      "Low flying over the lagoon"
+    ],
+    "covers": [
+      "terrain_atoll",
+      "forest_palms",
+      "lod_palm_leaning",
+      "lod_palm_tall",
+      "lod_palm_young",
+      "site_driftwood",
+      "site_lantern_bay",
+      "site_netmenders",
+      "site_smoker_landing",
+      "site_fort_tern",
+      "site_airport_tern",
+      "building_fishing_hut",
+      "building_fishing_hut_small",
+      "building_stilt_hut",
+      "building_longhouse",
+      "building_jetty_40",
+      "building_drying_rack",
+      "building_fishing_boat",
+      "building_barracks",
+      "building_bunker",
+      "building_radar_station",
+      "building_wall_40",
+      "building_hangar_small"
+    ],
+    "reasons": [
+      {
+        "what": "Fishing villages, a fort and an airfield on a coral ring.",
+        "why": "People live here for a reason of their own, and someone with weapons came later.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It is made by a script from a short design, and can be edited like any terrain.",
+        "why": "New land takes little work and can still be changed by hand.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Three passes lead into the lagoon.",
+        "why": "Ships have a way in that has to be found.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Huts, jetties and boats of wood, none higher than a few metres.",
+        "why": "It falls apart easily, and the fort stands out.",
+        "from": "CONTENT"
+      }
+    ],
+    "questions": ["The numbers the atoll was made from are still in atoll.mjs (M4 of the plan)."]
+  }
+}

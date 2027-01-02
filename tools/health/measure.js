@@ -21,6 +21,9 @@ function projectFiles() {
 	return [...new Set(out.split('\0'))].filter((file) => file && fs.existsSync(path.join(ROOT, file)));
 }
 
+// What a player meets, and so should have its intent written down (data/json/design).
+const DESIGNED = /^urn:skrot:(game:(Piece|Weapon|Turrets|FlightSchedule|Instruments|Scenario|MainMenu|AttackSetup|LandingSetup)|world:(World|Terrain|Site|Building|StructureGroup|Forest|Vegetation|Tree|Plant|Ocean|Sky|Clouds|Environments)|characters:(Character|CharacterMovement)|effects:ParticleEffect|visuals:LightTexture|vehicles:ArrestingGear|config:(render:Camera|physics:(World|Atmosphere)|ui:(Map|Units)))$/;
+
 export function measureSchemas(schemas) {
 	let fields = 0, described = 0, numbers = 0, limited = 0;
 	const visit = (node) => {
@@ -81,7 +84,11 @@ export function measure() {
 
 	const code = files.filter((file) => /^(client|tools|skrot|html)\/.*\.(m?js|html)$|^[^/]+\.(html|js)$/.test(file)
 		&& !file.startsWith('tools/content/migrate/') && !file.startsWith('tools/health/')).map(read).join('\n');
-	const loose = unreached(audit.files, code);
+	const loose = unreached(audit.files, code).filter(({ schema }) => !/^urn:skrot:design:/.test(schema)); // designs are for people
+
+	const subjects = audit.files.filter(({ schema, id }) => DESIGNED.test(schema) && !id.includes('__'));
+	const covered = new Set(audit.files.filter(({ schema }) => /^urn:skrot:design:/.test(schema)).flatMap(({ dependsOn }) => dependsOn).filter((ref) => ref.path.startsWith('/data/covers/')).map(({ id }) => id));
+	const withoutDesign = subjects.filter(({ id }) => !covered.has(id));
 
 	const basenames = new Set([...files.map((file) => path.posix.basename(file)), 'index.json', 'content_bundle.json', 'settings.local.json']);
 	const docs = files.filter((file) => file.endsWith('.md') && !file.startsWith('libs/') && file !== 'tools/health/PLAN.md');
@@ -110,6 +117,7 @@ export function measure() {
 		inferredSchemas: { value: schemas.filter((schema) => /^Generated from/.test(schema.$comment ?? '')).length, details: [] },
 		largestSchema: { value: sizes[0][1], details: rows(sizes.slice(0, 5)) },
 		playerConstants: { value: constants.reduce((sum, [, n]) => sum + n, 0), details: rows(constants) },
+		designedContent: { value: percent(subjects.length - withoutDesign.length, subjects.length), details: withoutDesign.map(({ id, schema }) => `${id}  ${schema}`) },
 		designSchemas: { value: schemaFiles.filter((file) => file.startsWith('data/schemas/design/')).length, details: [] },
 		longFiles: { value: long.length, details: rows(long) },
 		longestFile: { value: long[0]?.[1] ?? 0, details: rows(long.slice(0, 1)) },

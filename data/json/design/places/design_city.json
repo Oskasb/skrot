@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Place",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_city",
+    "label": "The city",
+    "intent": "What there is to lose: large, alive-looking, and it can be destroyed piece by piece.",
+    "look": "A downtown of towers, lower and older towards the edges, with a harbour, rivers and bridges.",
+    "used_for": [
+      "Defending it from the B-52",
+      "Flying between the houses",
+      "Seeing buildings collapse"
+    ],
+    "covers": [
+      "site_city_center",
+      "site_city_downtown",
+      "site_city_east",
+      "site_city_harbour",
+      "site_city_north",
+      "site_city_south",
+      "site_city_west",
+      "building_city_highrise_x60y90z40",
+      "building_city_apartments_x24y50z24",
+      "building_city_midrise_x60y42z40",
+      "building_city_office_x84y77z56",
+      "building_city_stone_x60y21z40",
+      "building_city_stone_x60y35z40",
+      "building_city_tower_x72y112z48",
+      "building_flat_x60y14z40",
+      "building_flat_x60y7z40",
+      "building_block_alpha"
+    ],
+    "reasons": [
+      {
+        "what": "288 buildings were added along its streets.",
+        "why": "It has to be big enough that losing it matters, and that a carpet of bombs leaves something standing.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Badly hit buildings collapse into rubble and drive out a cloud of dust.",
+        "why": "The player sees what failing means.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Damage stays until a new scenario loads.",
+        "why": "Actions have a trace.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "High in the middle, stone houses around.",
+        "why": "It looks grown, and has a silhouette to steer by.",
+        "from": "CONTENT"
+      }
+    ]
+  }
+}

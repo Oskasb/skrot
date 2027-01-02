@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Rule",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_camera",
+    "label": "Camera",
+    "intent": "See the machine as much as the world: the player chooses how close.",
+    "player_gets": "Orbit from half a metre to eight kilometres, a follow view behind, and the pilot's own eyes.",
+    "covers": ["config_camera"],
+    "reasons": [
+      {
+        "what": "The lens is 45 degrees high.",
+        "why": "Planes keep their shape close up, as through a camera and not a wide eye.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Orbit reaches 8 km.",
+        "why": "A single plane over the sea is one of the best pictures.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "config_camera",
+        "path": "lens.fov",
+        "min": 35,
+        "max": 60,
+        "why": "Degrees. Wider bends the planes, narrower hides what comes from the side."
+      }
+    ]
+  }
+}

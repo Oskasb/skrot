@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_battleship",
+    "label": "Battleship",
+    "intent": "The heaviest guns there are. Slow, patient, and every salvo is an event.",
+    "role": "SHIP",
+    "based_on": "An American dreadnought of the 1910s in size, weight and speed, with eight 356 mm guns in four twin turrets. No one ship.",
+    "feel": "Ponderous. Turrets creep round, and there are ten seconds to think about the last salvo.",
+    "strengths": ["Each hit is as strong as a bomb", "Hardly moved by the sea"],
+    "weaknesses": ["Slowest ship, slowest turrets, ten seconds to reload"],
+    "covers": ["controllable_battleship", "turrets_battleship"],
+    "reasons": [
+      {
+        "what": "It is playable, and it escorts the Enterprise with Tre Kronor.",
+        "why": "Two ships with the same controls and a different temper.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Its turrets turn at 5 degrees a second, those of Tre Kronor at 8.",
+        "why": "Weight is felt in everything it does.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "controllable_battleship",
+        "path": "ship.maxSpeed",
+        "min": 9,
+        "max": 13,
+        "why": "m/s, about 21 knots. It must be slower than Tre Kronor."
+      },
+      {
+        "document": "controllable_battleship",
+        "path": "ship.maxTurn",
+        "min": 0.01,
+        "max": 0.025,
+        "why": "rad/s. It must turn slower than Tre Kronor."
+      }
+    ],
+    "questions": ["Is it a certain ship? Then it deserves its name."]
+  }
+}

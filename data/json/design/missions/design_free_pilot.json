@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_free_pilot",
+    "label": "Free pilot",
+    "intent": "The world as a sandbox: walk along everything that can be driven or flown, and get in.",
+    "player_goal": "None given.",
+    "teaches": ["Walking, getting in and out", "That every vehicle in the world is usable"],
+    "ends": "It does not.",
+    "covers": ["scenario_pilot"],
+    "reasons": [
+      {
+        "what": "Every vehicle lined up at Airport Alpha.",
+        "why": "A showroom: nothing explains the game better.",
+        "from": "HISTORY"
+      }
+    ]
+  }
+}

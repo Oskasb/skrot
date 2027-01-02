@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_naval_152mm",
+    "label": "152 mm Bofors",
+    "intent": "The quick naval gun: watch the splash, correct, fire again.",
+    "based_on": "152 mm Bofors of the Tre Kronor class: weight and speed of the shell are real.",
+    "used_for": "The coast and other ships, a few kilometres away.",
+    "skill": "Correcting from where the last shells fell.",
+    "covers": ["cannon_bofors_152mm_triple", "cannon_bofors_152mm_twin"],
+    "reasons": [
+      {
+        "what": "A 46 kg shell at 900 m/s.",
+        "why": "The time of flight is right, and gives the sea its size.",
+        "from": "REAL"
+      },
+      {
+        "what": "Every shell is a tracer.",
+        "why": "The player can follow it all the way.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "A salvo every five seconds.",
+        "why": "Twice as often as the battleship: it finds its range faster.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "cannon_bofors_152mm_triple",
+        "path": "attachments.0.options.rate",
+        "min": 0.15,
+        "max": 0.3,
+        "why": "Salvos a second. It must be faster than the battleship."
+      }
+    ]
+  }
+}

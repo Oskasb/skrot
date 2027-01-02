@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_f14",
+    "label": "F-14 Tomcat",
+    "intent": "The star of the game: the plane of the carrier, with the most to do in its cockpit and the most ways to use it.",
+    "role": "FIGHTER",
+    "based_on": "F-14D Super Tomcat: its thrust, its weight when nearly empty, its weapons and its moving wings.",
+    "feel": "Big and powerful. Two engines with afterburner push it past anything else, and the wings sweep back by themselves as it gets fast.",
+    "strengths": [
+      "Most thrust of the fighters",
+      "Six Phoenix missiles for what is far away, a cannon for what is near",
+      "The only one with a hook: it can land on the carrier"
+    ],
+    "weaknesses": ["Large and heavy next to the J 29 and J 35", "Many controls to learn"],
+    "covers": ["controllable_f14", "flight_schedule_f14", "instruments_f14", "light_texture_f14"],
+    "reasons": [
+      {
+        "what": "Thrust as the real F-14D has it, in steps from idle through military power to afterburner.",
+        "why": "The throttle has places worth knowing, and sound numbers make the other aircraft comparable.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Slats, flaps and wing sweep follow the Mach number.",
+        "why": "The plane transforms in flight without giving the player more to handle; the sweep lever is there for who wants it.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Gauges, stick, levers and lamps in the cockpit move, and the indexer shows the ball of the landing aid.",
+        "why": "A carrier landing can be flown from inside.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "It has its own settings, screens and effects where the others share.",
+        "why": "It is the plane the player meets first and most.",
+        "from": "GUESS"
+      }
+    ],
+    "targets": [
+      {
+        "document": "propulsion_f14_engine",
+        "path": "envelope.militaryThrust",
+        "min": 65000,
+        "max": 80000,
+        "why": "Newtons for each engine without afterburner; the real one has about 72 kN."
+      },
+      {
+        "document": "propulsion_f14_engine",
+        "path": "force",
+        "min": 110000,
+        "max": 130000,
+        "why": "Full afterburner; the real one has about 120 kN."
+      },
+      {
+        "document": "physical_f14",
+        "path": "shapes.0.mass",
+        "min": 18000,
+        "max": 34000,
+        "why": "kg, from empty to the heaviest take-off. Lighter and it climbs like a rocket; heavier and the catapult is too weak."
+      }
+    ]
+  }
+}

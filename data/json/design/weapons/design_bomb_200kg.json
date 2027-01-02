@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_bomb_200kg",
+    "label": "200 kg bomb",
+    "intent": "Falls where the plane was going. In numbers it takes down a city block.",
+    "based_on": "A plain free-falling bomb of the 500 lb class.",
+    "used_for": "Buildings, and rows of things on a runway.",
+    "skill": "A straight run and letting go at the right moment.",
+    "covers": ["bomb_200kg_bay", "bomb_200kg_pylon", "controllable_bomb_200kg"],
+    "reasons": [
+      {
+        "what": "It falls by the physics, with fins that turn it into the wind.",
+        "why": "The bomb sight shows a place that can be trusted.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "One every tenth of a second when all are dropped.",
+        "why": "The load becomes a carpet more than a kilometre long instead of one hole.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Twice the blast of a rocket, and twice as wide.",
+        "why": "The bomber has to be worth its slowness.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Bombs in the bay are not drawn until they fall.",
+        "why": "84 more models would be seen by nobody.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "bomb_200kg_bay",
+        "path": "attachments.0.options.blast.radius",
+        "min": 25,
+        "max": 40,
+        "why": "m. It must be clearly stronger than a rocket."
+      },
+      {
+        "document": "bomb_200kg_bay",
+        "path": "attachments.0.options.salvo.interval",
+        "min": 0.05,
+        "max": 0.25,
+        "why": "s between bombs: sets how long the carpet is."
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_runway_landing",
+    "label": "Runway landing",
+    "intent": "Landing practice at the player's own level: pick the plane, the runway and how hard it should be.",
+    "player_goal": "Put the plane down and stop on the runway.",
+    "teaches": ["The approach of each plane", "Where the airports are"],
+    "ends": "On the runway, or in the sea with another try.",
+    "covers": ["landing_setup", "scenario_landing_runway"],
+    "reasons": [
+      {
+        "what": "Runway, aircraft, distance, angle and speed are choices in a form.",
+        "why": "Seven runways and four planes in one menu entry instead of a list of scenarios.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Each plane has its own speed and throttle for the approach.",
+        "why": "It starts in balance: the first seconds are calm.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "landing_setup",
+        "path": "runways.length",
+        "min": 5,
+        "why": "A choice of runways is half of the point."
+      },
+      {
+        "document": "landing_setup",
+        "path": "glideslopes.0",
+        "min": 2.5,
+        "max": 3.5,
+        "why": "Degrees. The easiest one is the real one."
+      }
+    ]
+  }
+}

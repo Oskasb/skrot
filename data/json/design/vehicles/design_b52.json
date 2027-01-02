@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Vehicle",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_b52",
+    "label": "B-52 Stratofortress",
+    "intent": "The giant: slow to answer, impossible to miss, and it changes the land it flies over. Also the threat of the first story.",
+    "role": "BOMBER",
+    "based_on": "B-52: eight engines as on the H model, the bomb load of the \"Big Belly\" D model.",
+    "feel": "Heavy. Plan every turn early, and use the whole runway.",
+    "strengths": ["108 bombs, one at a time or all in a stream", "Flies steadily by itself"],
+    "weaknesses": ["Turns and rolls slowly", "No guns, no afterburner, and a large target"],
+    "covers": ["controllable_b52"],
+    "reasons": [
+      {
+        "what": "84 bombs in the bay and 24 under the wings.",
+        "why": "The stream of bombs is the biggest thing a player can set off.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "\"Drop all\" releases the whole load.",
+        "why": "A bombing run is about the line and the moment, not about pressing fast.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Eight engines with the real thrust, thin smoke and no flame.",
+        "why": "It looks like an airliner that means harm.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "In Defend the City it flies straight and does not fight back.",
+        "why": "The player can beat it with any fighter; the clock is the enemy.",
+        "from": "HISTORY"
+      }
+    ],
+    "targets": [
+      {
+        "document": "propulsion_b52_engine",
+        "path": "force",
+        "min": 65000,
+        "max": 82000,
+        "why": "N for each of eight engines; the real one has about 76 kN."
+      },
+      {
+        "document": "physical_b52",
+        "path": "shapes.0.mass",
+        "min": 83000,
+        "max": 221000,
+        "why": "kg, from empty to the heaviest take-off. Lighter and it stops feeling heavy."
+      }
+    ],
+    "questions": [
+      "It weighs 100 t, near empty, with 108 bombs aboard. Should it lose weight as it drops them?"
+    ]
+  }
+}

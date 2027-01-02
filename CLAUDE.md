@@ -9,6 +9,7 @@ ES modules, no build step locally. Design belongs in JSON with a schema; code im
 | --- | --- |
 | `client/js/` | The game, in six layers. Read `client/js/README.md` before adding a file or import: a test checks the layers |
 | `data/json/` | Content: one document per file, `{_meta, data}`, `data.id` = file name |
+| `data/json/design/` | Why the content is as it is: intent, reasons, ranges. Not loaded by the game |
 | `data/schemas/` | JSON Schema for every document type; `urn:skrot:vehicles:Point` = `vehicles/Point.schema.json` |
 | `data/assets/`, `resources/` | What the game loads; the sources it is made from |
 | `tools/` | Editors (one folder each) and `tools/content/`: audit, generators, content writes |
@@ -29,7 +30,9 @@ node tools/content/cli/content.mjs schema game:Weapon                   # fields
 node tools/content/cli/content.mjs used-by cannon_vulcan                # also: uses, find <text> [--entries]
 ```
 
-- Look at the schema before changing a document. Edit the document's own file, or the entry's.
+- Look at the schema and the design (`used-by` shows a `design_...`) before changing a document. New content gets a
+  design, or joins one: `tools/content/README.md`, Designs. `GUESS` in a design is not a decision.
+- Edit the document's own file, or the entry's.
 - A list entry with an id is a file: `<parent folder>/<parent id>/<parent id>__<list>_<entry>.json`, and its id is in the
   parent's list. Add and remove both.
 - A new field or type goes in the schema first: description, unit, limits. `$refSchema` for ids of other documents.

@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Look",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_splashes",
+    "label": "Water splashes",
+    "intent": "Show where things meet the water: shells for aiming, hulls for weight.",
+    "mood": "Fresh and heavy water.",
+    "seen": "Close to ships, and where shells land kilometres away.",
+    "covers": ["particles_splash_water", "particles_splash_water_linger"],
+    "reasons": [
+      {
+        "what": "Lit by the sun and the sky.",
+        "why": "Water has no light of its own: at dusk it is dark.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "A second, fine splash stays in the air and varies in size and brightness.",
+        "why": "Spray hangs; without it a splash is over too soon. Tuned by Oskar several times.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "They appear where a hull cuts the surface.",
+        "why": "The bow wave comes from the ship's shape.",
+        "from": "HISTORY"
+      }
+    ]
+  }
+}

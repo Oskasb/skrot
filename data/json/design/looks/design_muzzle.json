@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Look",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:48:51.866Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_muzzle",
+    "label": "Muzzle flash",
+    "intent": "Each shot of a big gun is an event.",
+    "mood": "A punch.",
+    "seen": "From the gun's own camera and from across the bay.",
+    "covers": ["particles_muzzle_cannon"],
+    "reasons": [
+      {
+        "what": "Flame and smoke for each round.",
+        "why": "With seconds between shots, every one has to count.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Tank and ships share it.",
+        "why": "One good effect is better than three half ones.",
+        "from": "GUESS"
+      }
+    ]
+  }
+}
