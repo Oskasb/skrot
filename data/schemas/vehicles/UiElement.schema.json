@@ -1,31 +1,44 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ui Element",
-  "description": "Entry document: one element of vehicles:Ui at /items.",
-  "$comment": "Generated from 18 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A widget on the screen: a page in a frame that moves inputs of the piece and shows its state (PieceInput.js).",
   "type": "object",
   "properties": {
-    "_meta": {
-      "$ref": "urn:skrot:shared:Meta"
-    },
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
     "data": {
       "type": "object",
       "properties": {
-        "id": {
-          "$ref": "urn:skrot:shared:DataId"
-        },
+        "id": {"$ref": "urn:skrot:shared:DataId"},
         "entry_id": {
           "description": "The entry's id in its list (its \"id\" before it became a document).",
           "type": "string"
         },
         "ui": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "DomBrake",
+            "DomControlButton",
+            "DomControlButtonRow",
+            "DomFlightstick",
+            "DomGear",
+            "DomHook",
+            "DomLandingAid",
+            "DomPower",
+            "DomStatusFlight",
+            "DomSweep",
+            "DomThumbstick",
+            "DomTrim",
+            "DomYawPedals"
+          ],
+          "description": "The code that runs it, in client/js/application/ui/dom/ui. DomControlButtonRow needs selections."
         },
         "html": {
-          "type": "string"
+          "type": "string",
+          "description": "Its page: a file in skrot/html/ui, without .html."
         },
         "class": {
-          "type": "string"
+          "type": "string",
+          "description": "The CSS class of its frame (html/css/base.css), which places it where the piece has no layout."
         },
         "rows": {
           "type": "integer",
@@ -39,7 +52,8 @@
             "type": "object",
             "properties": {
               "sample": {
-                "type": "string"
+                "type": "string",
+                "description": "Not read: a button of a row is always pressed."
               },
               "select": {
                 "anyOf": [
@@ -47,63 +61,78 @@
                     "type": "object",
                     "properties": {
                       "point": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The point of the vehicle the camera turns around."
                       },
                       "min": {
-                        "type": "number"
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Closest the player can zoom to the point, m. The same as max: as from the eyes of somebody there."
                       },
                       "max": {
-                        "type": "number"
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Farthest the player can zoom from the point, m."
                       },
                       "init": {
-                        "type": "number"
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Distance from the point when the view is chosen, m."
                       },
                       "local_up": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "Up is up in the vehicle, so the view leans with it. Without it up is the sky."
                       },
                       "is_local": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "The camera takes the height the point gains or loses twice, unless it is more than 2 m in a frame."
                       }
                     },
-                    "required": [
-                      "point",
-                      "min",
-                      "max",
-                      "init"
-                    ],
+                    "required": ["point", "min", "max", "init"],
                     "additionalProperties": false
                   },
                   {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "CAM_ORBIT",
+                      "CAM_FOLLOW",
+                      "CAM_PILOT",
+                      "MODE_LANDING",
+                      "MODE_CRUISE",
+                      "MODE_HUNT",
+                      "MODE_DOGFIGHT"
+                    ],
+                    "description": "CAM_*: a camera mode, for APPLY_CAMERA_SELECTION (limits in config_camera). MODE_*: a flight mode, for APPLY_FLIGHT_MODE."
                   }
-                ]
+                ],
+                "description": "What the button chooses: a camera or flight mode by name, or a view from a point of the vehicle."
               },
               "label": {
-                "type": "string"
+                "type": "string",
+                "description": "The text on the button; the labels of the piece go before it."
               },
               "call": {
-                "type": "string"
+                "type": "string",
+                "enum": ["APPLY_CAMERA_SELECTION", "APPLY_FLIGHT_MODE"],
+                "description": "What choosing it does (Selections.js)."
               },
               "init": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "The button that is chosen when the row appears. One of a row."
               },
               "momentary": {
                 "type": "boolean",
                 "description": "The button opens something (DomControlButtonRow): it does not stay pressed, and the row keeps its selection."
               },
               "keyAdd": {
-                "type": "string"
+                "type": "string",
+                "description": "Not read: the buttons of a row have no keys."
               }
             },
-            "required": [
-              "sample",
-              "select",
-              "label",
-              "call",
-              "init"
-            ],
+            "required": ["sample", "select", "label", "call", "init"],
             "additionalProperties": false
-          }
+          },
+          "description": "The buttons of a DomControlButtonRow, of which one is chosen at a time."
         },
         "input_targets": {
           "type": "array",
@@ -111,13 +140,19 @@
             "type": "object",
             "properties": {
               "sample": {
-                "type": "string"
+                "type": "string",
+                "enum": ["PRESS", "AXIS_X", "AXIS_Y", "TRIM"],
+                "description": "What of the widget moves it. PRESS: 1 while pressed. AXIS_X, AXIS_Y: the stick or lever across and along, as in drag. TRIM: a trim widget."
               },
               "target": {
-                "type": "string"
+                "type": "string",
+                "description": "The input of the piece (INPUT_*), which must have it."
               },
               "init": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": -1,
+                "maximum": 1,
+                "description": "Where the widget, and with it the input, starts. Without it 0."
               },
               "keyAdd": {
                 "type": "string",
@@ -136,31 +171,40 @@
                 "description": "The sample moves the target by sample * rate per second from where it is, and the target holds when the sample is back at 0 (a centring stick that turns a turret while held). Negative turns the other way."
               }
             },
-            "required": [
-              "sample",
-              "target",
-              "init"
-            ],
+            "required": ["sample", "target", "init"],
             "additionalProperties": false
-          }
+          },
+          "description": "The inputs of the piece it moves. Empty for what only shows something, and for rows of buttons."
         },
-        "enabled_status": {"$ref": "urn:skrot:enums:ControllableStatus", "description": "DomControlButton: dimmed while this status of the piece is 0."},
-        "visible_input": {"type": "string", "description": "The widget is shown only while this input of the piece is on (above 0.5), e.g. INPUT_HOOK."},
-        "landing_aid": {"type": "boolean", "description": "DomLandingAid: the carrier's landing aid as the pilot of the piece sees it is given to the widget."},
+        "enabled_status": {
+          "$ref": "urn:skrot:enums:ControllableStatus",
+          "description": "DomControlButton: dimmed while this status of the piece is 0."
+        },
+        "visible_input": {
+          "type": "string",
+          "description": "The widget is shown only while this input of the piece is on (above 0.5), e.g. INPUT_HOOK."
+        },
+        "landing_aid": {
+          "type": "boolean",
+          "description": "DomLandingAid: the carrier's landing aid as the pilot of the piece sees it is given to the widget."
+        },
         "feedback": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
               "status": {
-                "anyOf": [{"$ref": "urn:skrot:enums:ControllableStatus"}, {"$ref": "urn:skrot:enums:InstanceStatus"}]
+                "anyOf": [
+                  {"$ref": "urn:skrot:enums:ControllableStatus"},
+                  {"$ref": "urn:skrot:enums:InstanceStatus"}
+                ],
+                "description": "The status."
               }
             },
-            "required": [
-              "status"
-            ],
+            "required": ["status"],
             "additionalProperties": false
-          }
+          },
+          "description": "Statuses of the piece the widget is given to show."
         },
         "drag": {
           "type": "object",
@@ -176,14 +220,22 @@
                     "enum": ["X", "Y", "PRESS"]
                   },
                   "min": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1,
+                    "description": "Lowest value of the axis: -1 for what goes both ways, 0 for a lever."
                   },
                   "max": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1,
+                    "description": "Highest value of the axis."
                   },
                   "origin": {
                     "description": "Rest value; a tap or a release with autoZero returns here.",
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
                   },
                   "margin": {
                     "description": "Extra drag length beyond the range, as a fraction of max - min (larger = less sensitive). Omitted: 0.",
@@ -212,14 +264,10 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "axis",
-                  "min",
-                  "max",
-                  "origin"
-                ],
+                "required": ["axis", "min", "max", "origin"],
                 "additionalProperties": false
-              }
+              },
+              "description": "The directions it can be dragged in."
             },
             "travel": {
               "description": "Travel of the shown stick or pedal marker, in % per unit of input.",
@@ -227,9 +275,7 @@
               "exclusiveMinimum": 0
             }
           },
-          "required": [
-            "axes"
-          ],
+          "required": ["axes"],
           "additionalProperties": false
         },
         "auto_trim": {
@@ -259,27 +305,20 @@
               "description": "Input that pauses auto trim while deflected (the stick axis), so it does not trim out what the pilot holds."
             }
           },
-          "required": [
-            "status",
-            "gain"
-          ],
+          "required": ["status", "gain"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "id",
-        "entry_id",
-        "ui",
-        "html",
-        "class",
-        "input_targets"
-      ],
-      "additionalProperties": false
+      "required": ["id", "entry_id", "ui", "html", "class", "input_targets"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"ui": {"const": "DomControlButtonRow"}}},
+          "then": {"required": ["selections"]}
+        }
+      ]
     }
   },
-  "required": [
-    "_meta",
-    "data"
-  ],
+  "required": ["_meta", "data"],
   "additionalProperties": false
 }

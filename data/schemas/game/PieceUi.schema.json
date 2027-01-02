@@ -1,26 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Piece Ui",
-  "description": "Entry document: one element of game:Piece at /ui.",
-  "$comment": "Generated from 35 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "One control or display on the screen of a piece (game:Piece ui): which one, and where and how this piece shows it.",
   "type": "object",
   "properties": {
-    "_meta": {
-      "$ref": "urn:skrot:shared:Meta"
-    },
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
     "data": {
       "type": "object",
       "properties": {
-        "id": {
-          "$ref": "urn:skrot:shared:DataId"
-        },
+        "id": {"$ref": "urn:skrot:shared:DataId"},
         "entry_id": {
           "description": "The entry's id in its list (its \"id\" before it became a document).",
           "type": "string"
         },
         "file": {
           "type": "string",
-          "$refSchema": "urn:skrot:vehicles:Ui"
+          "$refSchema": "urn:skrot:vehicles:Ui",
+          "description": "The widget: what it looks like and which inputs it moves."
         },
         "layout": {
           "type": "object",
@@ -49,32 +45,16 @@
               "type": "number",
               "description": "In from the anchored top / bottom edge; for a mid anchor, off the middle (positive down)."
             },
-            "w": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "description": "Width."
-            },
-            "h": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "description": "Height."
-            }
+            "w": {"type": "number", "exclusiveMinimum": 0, "description": "Width."},
+            "h": {"type": "number", "exclusiveMinimum": 0, "description": "Height."}
           },
-          "required": [
-            "anchor",
-            "x",
-            "y",
-            "w",
-            "h"
-          ],
+          "required": ["anchor", "x", "y", "w", "h"],
           "additionalProperties": false
         },
         "labels": {
           "type": "object",
           "description": "This piece's texts for the widget: slot -> text. Slots are the template's [data-label] elements (title, and alt / ias / ... on the flight status), and button_<i> for the buttons of a button row.",
-          "additionalProperties": {
-            "type": "string"
-          }
+          "additionalProperties": {"type": "string"}
         },
         "styles": {
           "type": "object",
@@ -86,23 +66,14 @@
             "pattern": "^[^{};<]+$",
             "description": "A CSS selector inside the widget's page: #id, [data-label=\"slot\"], or a path from an element with an id (#row_container > div:nth-of-type(2)). Child combinators (>) are allowed; { } ; and < are not."
           },
-          "additionalProperties": {
-            "$ref": "#/$defs/style"
-          }
+          "additionalProperties": {"$ref": "#/$defs/style"}
         }
       },
-      "required": [
-        "id",
-        "entry_id",
-        "file"
-      ],
+      "required": ["id", "entry_id", "file"],
       "additionalProperties": false
     }
   },
-  "required": [
-    "_meta",
-    "data"
-  ],
+  "required": ["_meta", "data"],
   "additionalProperties": false,
   "$defs": {
     "style": {
