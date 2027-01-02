@@ -17,6 +17,7 @@ const stories = fs.readdirSync(path.join(ASSETS, 'story/narratives')).map((file)
 	const details = read(`story/details/${narrative.details}.json`);
 	return { concept: read(`story/concepts/${details.concept}.json`), details, narrative };
 });
+const training = stories.find(({ narrative }) => narrative.id === 'narrative_atoll_training');
 const defend = stories.find(({ narrative }) => narrative.id === 'narrative_defend_city');
 
 for (const story of stories) {
@@ -46,6 +47,66 @@ function play(narrative, happenings) {
 	for (const type of happenings) machine.update(type === 'TIMER' ? 1000 : 0.01, (trigger) => trigger.type === type);
 	return { visited, ending: machine.state.ending };
 }
+
+test('the checks find what does not fit in carrying, targets and quests', () => {
+	const broken = (change) => {
+		const story = structuredClone(training);
+		change(story.narrative, (id) => story.narrative.states.find((state) => state.id === id));
+		return checkStory(story).map(({ text }) => text).join('\n');
+	};
+	assert.match(broken((narrative, state) => { state('carry').carry = 'hay'; }), /no cargo "hay"/);
+	assert.match(broken((narrative, state) => { state('tunnan_take_off').enter.shift(); }), /nothing RAISEs the targets "tanks"/);
+	assert.match(broken((narrative, state) => { state('range_quest').enter[0].quest = 'nap'; }), /no quest "nap"/);
+	assert.match(broken((narrative, state) => { state('choose').triggers[0].unless = ['lunch']; }), /no checkpoint "lunch"/);
+	assert.match(broken((narrative, state) => { state('tunnan_crashed').ending.retry = 'bed'; }), /no state "bed"/);
+	assert.match(broken((narrative) => { delete narrative.places.find(({ id }) => id === 'enterprise').ship; narrative.places.at(-1).pos = [0, 0, 0]; }), /needs a place with a runway or a ship/);
+});
+
+/** Plays the training. What happens is 'TYPE' or 'TYPE of what', e.g. 'TALKED cliff'. */
+function train(happenings, from = {}) {
+	const visited = [];
+	const machine = new StoryMachine(training.narrative, ({ id }) => visited.push(id), from.reached);
+	machine.start(from.state);
+	for (const happening of happenings) {
+		const [type, of] = happening.split(' ');
+		machine.update(type === 'TIMER' ? 1000 : 0.01, (trigger) => trigger.type === type
+			&& (!of || [trigger.actor, trigger.piece, trigger.cargo, trigger.targets].includes(of)));
+	}
+	return { last: visited.at(-1), visited, reached: machine.reached, markers: machine.markers().map(({ target }) => target) };
+}
+const LOADED = ['DELIVERED', 'DELIVERED', 'TIMER'];
+const RANGE = ['TALKED cliff', 'QUEST_ACCEPTED', 'TALKED cliff', 'HIT', 'HIT', 'HIT', 'HIT'];
+const TUNNAN = ['TALKED gubben', 'QUEST_ACCEPTED', 'BOARDED', 'AIRBORNE', 'NEAR', 'HIT', 'LINED_UP', 'LANDED', 'TALKED gubben'];
+const TO_SHIP = ['BOARDED', 'AIRBORNE', 'TIMER', 'TIMER', 'TIMER', 'TIMER', 'TIMER', 'NEAR', 'LANDED', 'TIMER'];
+
+test('Training on the atoll: either training is enough, and the other can be done after', () => {
+	assert.equal(train(LOADED).last, 'choose');
+	assert.deepEqual(train(LOADED).markers, ['cliff', 'gubben']);
+	for (const [first, second, left] of [[RANGE, TUNNAN, 'gubben'], [TUNNAN, RANGE, 'cliff']]) {
+		const one = train([...LOADED, ...first, 'TIMER', 'TIMER']);
+		assert.equal(one.last, 'waiting');
+		assert.deepEqual(one.markers, ['tomcat', left]);
+		const both = train([...LOADED, ...first, 'TIMER', 'TIMER', ...second, 'TIMER']);
+		assert.equal(both.last, 'waiting', 'the admiral does not call again');
+		assert.equal(both.visited.filter((id) => id === 'summons').length, 1);
+		assert.deepEqual(both.markers, ['tomcat']);
+		assert.equal(train([...LOADED, ...first, 'TIMER', 'TIMER', ...TO_SHIP]).last, 'to_be_continued');
+	}
+	assert.equal(train([...LOADED, 'TALKED cliff', 'QUEST_DECLINED', 'TALKED gubben']).last, 'tunnan_quest');
+	assert.equal(train([...LOADED, ...RANGE, 'TIMER', 'TIMER', 'TALKED gubben', 'QUEST_DECLINED']).last, 'waiting');
+});
+
+test('Training on the atoll: a crash costs the flight, not what was done before', () => {
+	const crash = train([...LOADED, ...TUNNAN.slice(0, 5), 'CRASHED']);
+	assert.equal(crash.last, 'tunnan_crashed');
+	const { ending } = training.narrative.states.find(({ id }) => id === crash.last);
+	const again = { state: ending.retry, reached: [...crash.reached] };
+	assert.equal(train([], again).last, 'tunnan_board');
+	assert.ok(train([], again).reached.has('ammo_loaded'));
+	const late = train([...LOADED, ...RANGE, 'TIMER', 'TIMER', ...TO_SHIP.slice(0, 4), 'CRASHED']);
+	assert.equal(late.last, 'f14_crashed');
+	assert.deepEqual(train([], { state: 'waiting', reached: [...late.reached] }).markers, ['tomcat', 'gubben']);
+});
 
 test('Defend the City: each way it can go', () => {
 	const begin = ['TALKED', 'QUEST_ACCEPTED', 'BOARDED'];

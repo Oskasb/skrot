@@ -8,6 +8,7 @@ import {Object3D} from "../../../../../libs/three/core/Object3D.js";
 import {registerLowFrequencySpatialCallback} from "../../player/PlayerCamera.js";
 import {streamScope} from "../../../application/load/LoadTracker.js";
 import {setSiteArea} from "../areas/AreaSystem.js";
+import {setMownGround} from "../plants/MownGround.js";
 import {terrainOrigin} from "../../../3d/three/terrain/TerrainInstances.js";
 import {once} from "../../../application/utils/ObjectUtils.js";
 
@@ -86,6 +87,7 @@ class WorldSite {
             MATH.posToLowResPoint(info.pos, info.lowResPoint)
             info.json = jsn;
             setSiteArea(fileName, jsn, origin);
+            setMownGround(fileName, jsn['mown'], origin);
             registerLowFrequencySpatialCallback(onLowResSpatialUpdate)
             if (wasActive) activateSite();
         }

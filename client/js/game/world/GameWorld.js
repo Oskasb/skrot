@@ -7,6 +7,7 @@ import {currentScope, openScope, runInScope} from "../../application/load/LoadTr
 import {updateCurrentArea} from "./areas/AreaSystem.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
 import {StoryRunner} from "../story/StoryRunner.js";
+import {getGamePlayer} from "../../application/utils/GameUtils.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {addPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
 
@@ -56,16 +57,20 @@ class GameWorld {
             activeStory = null;
         }
 
-        /** Starts a story:Narrative from its beginning, in its scenario. It ends with the next scenario, or closeStory. */
-        function startStory(id) {
+        /**
+         * Starts a story:Narrative in its scenario: from its beginning, or taken up again from {state, reached}
+         * (StoryRunner). It ends with the next scenario, or closeStory.
+         */
+        function startStory(id, from) {
             closeStory();
             const asked = storyAsked;
             let started = false; // the doc callback runs again on every reload
             loadDoc(id, function(narrative) {
                 if (started || asked !== storyAsked) return;
                 started = true;
+                const leftBehind = getGamePlayer().call.getPlayerControllable();
                 loadScenario(narrative.scenario);
-                activeStory = new StoryRunner(id, narrative);
+                activeStory = new StoryRunner(id, narrative, leftBehind, from);
             });
         }
 

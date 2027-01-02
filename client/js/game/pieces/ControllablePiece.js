@@ -103,6 +103,7 @@ class ControllablePiece {
     initControllable(id, callback, pos, rot) {
 
         index++;
+        this.pieceId = id;
         this.setStatusKey(ENUMS.ControllableStatus.CONTROLLABLE_ID, id+'_'+index);
         this.mirrorsResolved = false;
 

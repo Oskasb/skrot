@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_cliff",
+    "label": "Cliff",
+    "intent": "Angry about everything small, and the reason the player survives on foot.",
+    "part": "The sergeant. Gives training and errands.",
+    "look": "For now bare-chested in shorts: dressed for exercise.",
+    "moves": "He was there before you, and he ran.",
+    "covers": ["character_cliff"],
+    "reasons": [
+      {
+        "what": "Gives soldier's training: carrying, running, shooting.",
+        "why": "What is trained is used for real later.",
+        "from": "OWNER"
+      }
+    ],
+    "questions": [
+      "The body is borrowed from the models there are. tools/story/CAST.md says how he should look."
+    ]
+  }
+}

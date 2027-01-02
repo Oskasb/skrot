@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_gubben",
+    "label": "Gubben",
+    "intent": "Makes the player hear what they did, and wonder about the rest.",
+    "part": "The old soldier in the mess.",
+    "look": "For now the old warrior, greyed.",
+    "moves": "Slowly. Never seen getting up.",
+    "covers": ["character_gubben", "model_gubben", "material_gubben"],
+    "reasons": [
+      {
+        "what": "Sage or befuddling, in the same voice.",
+        "why": "Not knowing which is the joke.",
+        "from": "OWNER"
+      }
+    ],
+    "questions": [
+      "The body is borrowed from the models there are. tools/story/CAST.md says how he should look."
+    ]
+  }
+}

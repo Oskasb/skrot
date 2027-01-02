@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "piece_pilot__ui_trigger",
+    "entry_id": "UI_TRIGGER",
+    "file": "ui_character_trigger",
+    "layout": {"anchor": "bottom_left", "x": 53, "y": 64, "w": 140, "h": 140},
+    "labels": {"title": "Fire"}
+  }
+}

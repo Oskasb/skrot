@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_atoll_training__controllables_controllable_j29",
+    "entry_id": "controllable_j29",
+    "pos": [35080, 6.8, 13166],
+    "rot": [0, 1.5708, 0],
+    "auto_launch": false
+  }
+}

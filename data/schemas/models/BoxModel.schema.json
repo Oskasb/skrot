@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Box Model",
+  "description": "A simple thing made of coloured boxes, drawn without a model file (client/js/3d/three/assets/BoxModel.js): crates, practice targets, guns to hold.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "parts": {
+          "description": "The boxes. Its front is +Z, and a thing that stands has its foot at y 0.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "description": "Metres: [width, height, length].",
+                "type": "array",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "pos": {
+                "description": "Middle of the box, metres.",
+                "type": "array",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "rot": {"$ref": "urn:skrot:shared:Vec3", "description": "Euler angles in radians."},
+              "color": {"description": "#rrggbb", "type": "string", "pattern": "^#[0-9a-f]{6}$"}
+            },
+            "required": ["size", "pos", "color"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "held": {
+          "description": "How a character holds it: the arms reach for it (HeldObject.js).",
+          "type": "object",
+          "properties": {
+            "pos": {
+              "description": "Of the thing, metres from the feet: [left, up, ahead].",
+              "type": "array",
+              "items": {"type": "number"},
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "right": {
+              "description": "Where the right hand is on the thing, metres in its own axes.",
+              "type": "array",
+              "items": {"type": "number"},
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "left": {
+              "description": "Where the left hand is.",
+              "type": "array",
+              "items": {"type": "number"},
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": ["pos", "right", "left"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "label", "parts"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

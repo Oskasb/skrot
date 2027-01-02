@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_atoll_training",
+    "terrain": true,
+    "controllables": [
+      "scenario_atoll_training__controllables_piece_pilot",
+      "scenario_atoll_training__controllables_controllable_pv9031",
+      "scenario_atoll_training__controllables_controllable_j29",
+      "scenario_atoll_training__controllables_controllable_f14"
+    ]
+  }
+}

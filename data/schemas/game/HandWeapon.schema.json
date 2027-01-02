@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hand Weapon",
+  "description": "A gun a character holds and fires (client/js/game/characters/HandGun.js), at what is in the middle of the view.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "label": {"type": "string"},
+        "model": {
+          "type": "string",
+          "$refSchema": "urn:skrot:models:BoxModel",
+          "description": "What it looks like; it needs \"held\"."
+        },
+        "weapon": {
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Weapon",
+          "description": "How it fires: the WeaponCannon attachment of this weapon."
+        },
+        "muzzle": {
+          "description": "Where its bullets come out, metres in the axes of the model.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": ["id", "label", "model", "weapon", "muzzle"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

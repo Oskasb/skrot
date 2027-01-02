@@ -28,6 +28,9 @@ class DomStory {
         words.setAttribute('role', 'status');
         this.objective = add(words, 'div', 'story_objective');
         this.hint = add(words, 'div', 'story_hint');
+        this.count = add(words, 'div', 'story_count');
+        this.crosshair = add(this.root, 'div', 'story_crosshair');
+        this.crosshair.hidden = true;
         this.checkpoints = add(this.tracker, 'div', 'story_checkpoints');
         this.tracked = add(this.tracker, 'div', 'story_tracked');
         this.trackedName = add(this.tracked, 'span', 'story_tracked_name');
@@ -44,6 +47,17 @@ class DomStory {
         this.tracker.hidden = !text;
         setText(this.objective, text || '');
         setText(this.hint, hint || '');
+    }
+
+    /** How many of how many are done; of 0: nothing to count. */
+    setCount(done, all) {
+        this.count.hidden = !all;
+        setText(this.count, all ? `${Math.min(done, all)} of ${all}` : '');
+    }
+
+    /** Where a gun in the hands points: the middle of the view. */
+    setCrosshair(shown) {
+        this.crosshair.hidden = !shown;
     }
 
     /** [{label, reached}]: a mark each, and the name of the last one reached. */

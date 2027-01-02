@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:materials:Material",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "material_kingen",
+    "material": "MeshStandardMaterial",
+    "textures": [
+      {"slot": "map", "tx": "texture_atlas_2k_diff"},
+      {"slot": "normalMap", "tx": "texture_atlas_2k_norm"},
+      {"slot": "metalnessMap", "tx": "texture_atlas_2k_metal"},
+      {"slot": "roughnessMap", "tx": "texture_atlas_2k_rough"}
+    ],
+    "settings": {
+      "color": {"r": 1.9, "g": 1.8, "b": 1.55},
+      "metalness": 1,
+      "roughness": 1,
+      "envMapIntensity": 1
+    },
+    "shadows": {"cast": true, "receive": false}
+  }
+}

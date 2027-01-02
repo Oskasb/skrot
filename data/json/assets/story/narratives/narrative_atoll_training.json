@@ -1,0 +1,822 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:story:Narrative",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "narrative_atoll_training",
+    "label": "Training on the atoll",
+    "details": "details_atoll_training",
+    "scenario": "scenario_atoll_training",
+    "player": "skrot",
+    "start": "carry",
+    "characters": [
+      {
+        "id": "cliff",
+        "label": "Cliff",
+        "character": "character_cliff",
+        "pos": [35690, 5, 12877],
+        "heading": 270,
+        "clip": "IDLE",
+        "talk_distance": 4,
+        "marker_height": 2.3
+      },
+      {
+        "id": "trubbel",
+        "label": "Trubbel",
+        "character": "character_trubbel",
+        "pos": [35680, 5, 12878],
+        "heading": 90,
+        "clip": "IDLE",
+        "talk_distance": 3.5,
+        "marker_height": 2.3
+      },
+      {
+        "id": "gubben",
+        "label": "Gubben",
+        "character": "character_gubben",
+        "pos": [35798, 5.1, 12865.5],
+        "on_floor": true,
+        "heading": 0,
+        "clip": "IDLE",
+        "talk_distance": 4,
+        "marker_height": 2.3
+      },
+      {
+        "id": "kingen",
+        "label": "Kingen",
+        "character": "character_kingen",
+        "aboard": {"piece": "controllable_enterprise", "point": "ROOM_ADMIRAL"},
+        "clip": "IDLE",
+        "talk_distance": 4,
+        "marker_height": 2.3
+      }
+    ],
+    "places": [
+      {
+        "id": "runway",
+        "label": "Tern Airfield",
+        "runway": {"ends": [[35130, 13180], [36550, 13180]], "width": 110}
+      },
+      {"id": "tunnan", "label": "Tunnan", "pos": [35080, 9, 13166]},
+      {"id": "tomcat", "label": "F-14", "pos": [35080, 10, 13197]},
+      {"id": "sandbank", "label": "Sandbank", "pos": [39040, 8, 10510]},
+      {"id": "enterprise", "label": "Enterprise", "ship": "controllable_enterprise"}
+    ],
+    "cargo": [
+      {
+        "id": "ammo",
+        "label": "Ammunition",
+        "model": "boxmodel_ammo_crate",
+        "count": 4,
+        "from": [35685, 5.1, 12869.4],
+        "on_floor": true,
+        "to": [35685, 5, 12880.6],
+        "from_label": "Ammunition",
+        "to_label": "Into the car",
+        "reach": 1.1,
+        "speed": 0.55,
+        "vehicle": "controllable_pv9031",
+        "stow": [[0.34, 0.55, -1.9], [-0.34, 0.55, -1.9], [0.34, 0.95, -1.9], [-0.34, 0.95, -1.9]]
+      }
+    ],
+    "targets": [
+      {
+        "id": "pistol_still",
+        "label": "",
+        "model": "boxmodel_target_dummy",
+        "strength": 2,
+        "places": [
+          {"pos": [36041, 5, 13036], "heading": 270},
+          {"pos": [36043, 5, 13039], "heading": 270},
+          {"pos": [36042, 5, 13043], "heading": 270},
+          {"pos": [36047, 5, 13037], "heading": 270},
+          {"pos": [36048, 5, 13042], "heading": 270}
+        ]
+      },
+      {
+        "id": "pistol_moving",
+        "label": "",
+        "model": "boxmodel_target_dummy",
+        "strength": 2,
+        "speed": 1.8,
+        "places": [
+          {"pos": [36044, 5, 13034], "heading": 270, "to": [36044, 5, 13042]},
+          {"pos": [36047, 5, 13045], "heading": 270, "to": [36047, 5, 13037]},
+          {"pos": [36050, 5, 13035], "heading": 270, "to": [36050, 5, 13045]}
+        ]
+      },
+      {
+        "id": "rifle_still",
+        "label": "",
+        "model": "boxmodel_target_dummy",
+        "strength": 3,
+        "places": [
+          {"pos": [36057, 5, 13035], "heading": 270},
+          {"pos": [36064, 5, 13044], "heading": 270},
+          {"pos": [36072, 5, 13037], "heading": 270},
+          {"pos": [36082, 5, 13046], "heading": 270},
+          {"pos": [36092, 5, 13040], "heading": 270}
+        ]
+      },
+      {
+        "id": "rifle_moving",
+        "label": "",
+        "model": "boxmodel_target_dummy",
+        "strength": 3,
+        "speed": 2.6,
+        "places": [
+          {"pos": [36060, 5, 13033], "heading": 270, "to": [36060, 5, 13045]},
+          {"pos": [36070, 5, 13048], "heading": 270, "to": [36070, 5, 13035]},
+          {"pos": [36080, 5, 13032], "heading": 270, "to": [36080, 5, 13047]}
+        ]
+      },
+      {
+        "id": "tanks",
+        "label": "Tank",
+        "model": "boxmodel_plywood_tank",
+        "strength": 150,
+        "effects": ["particles_explosion_rocket"],
+        "places": [
+          {"pos": [39005, 5, 10460], "heading": 250},
+          {"pos": [39050, 5, 10475], "heading": 235},
+          {"pos": [39030, 5, 10530], "heading": 240},
+          {"pos": [39075, 5, 10560], "heading": 225}
+        ]
+      }
+    ],
+    "quests": [
+      {
+        "id": "range",
+        "giver": "cliff",
+        "title": "Loud Things, Small Holes",
+        "text": [
+          "YOU! With the hair! In a war somebody will shoot at you, and it is RUDE not to answer!",
+          "The car is loaded. Drive it to the range. Pistol first, then rifle. First they stand still. Then they do NOT."
+        ],
+        "objectives": [
+          "Drive to the shooting range",
+          "Hit every target with the pistol",
+          "Hit every target with the rifle"
+        ],
+        "accept": "Yes, Sergeant",
+        "decline": "Not now"
+      },
+      {
+        "id": "tunnan",
+        "giver": "gubben",
+        "title": "The Flying Barrel",
+        "text": [
+          "Sit. The soup is always hottest just before you drop it. Think about that. I do.",
+          "There is a Tunnan at the end of the runway. I flew her when she was new, and we were both thinner. Take her up, shoot my plywood tanks on the sandbank, and bring her home.",
+          "A man who lands well has not been lucky. He has been early."
+        ],
+        "objectives": [
+          "Take off in the Tunnan",
+          "Shoot down the four plywood tanks",
+          "Land and report back here"
+        ],
+        "accept": "I will fly her",
+        "decline": "Not now"
+      }
+    ],
+    "states": [
+      {
+        "id": "carry",
+        "beat": "carry",
+        "objective": "Load the ammunition into the car",
+        "hint": "Walk up to the boxes, then to the back of the car.",
+        "carry": "ammo",
+        "markers": [{"target": "ammo", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "cliff",
+            "text": "GOOD MORNING! Four boxes! Ten metres! Four times! WHY are you still standing there, för helvete?!",
+            "seconds": 8
+          }
+        ],
+        "triggers": [{"type": "DELIVERED", "cargo": "ammo", "count": 2, "goto": "carry_half"}]
+      },
+      {
+        "id": "carry_half",
+        "beat": "carry",
+        "objective": "Load the ammunition into the car",
+        "hint": "Two more.",
+        "carry": "ammo",
+        "markers": [{"target": "ammo", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "I could help. But he said it builds character, and you need it more. Two left, I counted.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "DELIVERED", "cargo": "ammo", "goto": "loaded"}]
+      },
+      {
+        "id": "loaded",
+        "beat": "carry",
+        "checkpoint": "ammo_loaded",
+        "objective": "The car is loaded",
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "cliff",
+            "text": "Forty metres of carrying and you sweat like a jävla CHEESE! Fine. Come to me for the range. Or go and listen to the old man.",
+            "seconds": 8
+          }
+        ],
+        "triggers": [{"type": "TIMER", "seconds": 5, "goto": "choose"}]
+      },
+      {
+        "id": "choose",
+        "beat": "choose",
+        "objective": "Choose your training",
+        "hint": "Cliff: the shooting range. Gubben, in the mess: a flight in the Tunnan.",
+        "markers": [
+          {"target": "cliff", "symbol": "QUEST", "unless": ["range_done"]},
+          {"target": "gubben", "symbol": "QUEST", "unless": ["tunnan_done"]}
+        ],
+        "triggers": [
+          {"type": "TALKED", "actor": "cliff", "unless": ["range_done"], "goto": "range_quest"},
+          {"type": "TALKED", "actor": "gubben", "unless": ["tunnan_done"], "goto": "tunnan_quest"}
+        ]
+      },
+      {
+        "id": "range_quest",
+        "beat": "range_quest",
+        "enter": [{"type": "OPEN_QUEST", "quest": "range"}],
+        "triggers": [
+          {"type": "QUEST_ACCEPTED", "goto": "range_drive"},
+          {"type": "QUEST_DECLINED", "after": ["summoned"], "goto": "waiting"},
+          {"type": "QUEST_DECLINED", "unless": ["summoned"], "goto": "choose"}
+        ]
+      },
+      {
+        "id": "range_drive",
+        "beat": "range_drive",
+        "objective": "Drive to the shooting range",
+        "hint": "Get into the car (X). The range is east, past the tower.",
+        "markers": [{"target": "cliff", "symbol": "QUEST"}],
+        "enter": [
+          {"type": "PLACE", "actor": "cliff", "pos": [36028.5, 5, 13035], "heading": 90},
+          {"type": "PLACE", "actor": "trubbel", "pos": [36028, 5, 13046], "heading": 90},
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "Take the car. Handbrake, mirrors, and please, the speed limit is a number, not an insult.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "TALKED", "actor": "cliff", "goto": "pistol_still"}]
+      },
+      {
+        "id": "pistol_still",
+        "beat": "pistol",
+        "objective": "Pistol: hit the targets",
+        "hint": "Drag the view to aim. F or the button fires.",
+        "markers": [{"target": "pistol_still", "symbol": "TARGET"}],
+        "enter": [
+          {"type": "RAISE", "targets": "pistol_still"},
+          {"type": "EQUIP", "weapon": "hand_pistol", "heading": 90},
+          {
+            "type": "MESSAGE",
+            "speaker": "cliff",
+            "text": "You DROVE? I RAN! Take the pistol. The thin end points AWAY from me!",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "HIT", "targets": "pistol_still", "goto": "pistol_moving"}]
+      },
+      {
+        "id": "pistol_moving",
+        "beat": "pistol",
+        "objective": "Pistol: hit the moving targets",
+        "hint": "Aim where it is going, not where it was.",
+        "markers": [{"target": "pistol_moving", "symbol": "TARGET"}],
+        "enter": [
+          {"type": "RAISE", "targets": "pistol_moving"},
+          {
+            "type": "MESSAGE",
+            "speaker": "cliff",
+            "text": "They stood STILL! My GRANDMOTHER hits things that stand still! Now they WALK!",
+            "seconds": 6
+          }
+        ],
+        "triggers": [{"type": "HIT", "targets": "pistol_moving", "goto": "rifle_still"}]
+      },
+      {
+        "id": "rifle_still",
+        "beat": "rifle",
+        "objective": "Rifle: hit the far targets",
+        "hint": "Short bursts. Scroll to bring the view closer.",
+        "markers": [{"target": "rifle_still", "symbol": "TARGET"}],
+        "enter": [
+          {"type": "LOWER", "targets": "pistol_still"},
+          {"type": "LOWER", "targets": "pistol_moving"},
+          {"type": "RAISE", "targets": "rifle_still"},
+          {"type": "EQUIP", "weapon": "hand_rifle", "heading": 90},
+          {
+            "type": "MESSAGE",
+            "speaker": "cliff",
+            "text": "RIFLE! Sixty metres! If you see the white of their eyes you are in the WRONG PLACE!",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "HIT", "targets": "rifle_still", "goto": "rifle_moving"}]
+      },
+      {
+        "id": "rifle_moving",
+        "beat": "rifle",
+        "objective": "Rifle: hit the moving targets",
+        "markers": [{"target": "rifle_moving", "symbol": "TARGET"}],
+        "enter": [
+          {"type": "RAISE", "targets": "rifle_moving"},
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "Left to right, about a brisk walk. Lead by half a person. I did not say that, he can hear me.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "HIT", "targets": "rifle_moving", "goto": "range_done"}]
+      },
+      {
+        "id": "range_done",
+        "beat": "range_done",
+        "checkpoint": "range_done",
+        "objective": "The range is done",
+        "enter": [
+          {"type": "EQUIP"},
+          {"type": "LOWER", "targets": "rifle_still"},
+          {
+            "type": "MESSAGE",
+            "speaker": "cliff",
+            "text": "Hm. Nobody is dead. Tomorrow you do it in the RAIN.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "TIMER", "seconds": 7, "after": ["summoned"], "goto": "waiting"},
+          {"type": "TIMER", "seconds": 7, "unless": ["summoned"], "goto": "summons"}
+        ]
+      },
+      {
+        "id": "tunnan_quest",
+        "beat": "tunnan_quest",
+        "enter": [{"type": "OPEN_QUEST", "quest": "tunnan"}],
+        "triggers": [
+          {"type": "QUEST_ACCEPTED", "goto": "tunnan_board"},
+          {"type": "QUEST_DECLINED", "after": ["summoned"], "goto": "waiting"},
+          {"type": "QUEST_DECLINED", "unless": ["summoned"], "goto": "choose"}
+        ]
+      },
+      {
+        "id": "tunnan_board",
+        "beat": "tunnan_board",
+        "objective": "Get into the Tunnan",
+        "hint": "At the west end of the runway. The car is faster than your feet.",
+        "markers": [{"target": "tunnan", "symbol": "VEHICLE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "gubben",
+            "text": "She is round because the world is. Be kind to her throttle.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "BOARDED", "piece": "controllable_j29", "goto": "tunnan_take_off"}]
+      },
+      {
+        "id": "tunnan_take_off",
+        "beat": "tunnan_take_off",
+        "objective": "Take off",
+        "hint": "Full throttle, straight on, and pull the stick back as you gain speed.",
+        "enter": [
+          {"type": "RAISE", "targets": "tanks"},
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "One seat. So I stay here with the binoculars. Flaps, trim, and come back.",
+            "seconds": 6
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "tunnan_board"},
+          {"type": "AIRBORNE", "metres": 25, "goto": "tunnan_find"}
+        ]
+      },
+      {
+        "id": "tunnan_find",
+        "beat": "strafe",
+        "checkpoint": "tunnan_airborne",
+        "objective": "Fly to the sandbank",
+        "hint": "North-east over the lagoon. Gear up.",
+        "markers": [{"target": "sandbank", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "gubben",
+            "text": "Four tanks on the sandbank. I painted them myself. They have never been so well.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "tunnan_board"},
+          {"type": "HIT", "targets": "tanks", "goto": "tunnan_return"},
+          {"type": "NEAR", "place": "sandbank", "metres": 3000, "goto": "tunnan_strafe"}
+        ]
+      },
+      {
+        "id": "tunnan_strafe",
+        "beat": "strafe",
+        "objective": "Shoot down the plywood tanks",
+        "hint": "A shallow dive, rockets or cannon, and pull up in time.",
+        "markers": [{"target": "tanks", "symbol": "TARGET"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "gubben",
+            "text": "Come in low and slowly down. The ground is patient. It will wait for you, so do not hurry to it.",
+            "seconds": 8
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "tunnan_board"},
+          {"type": "HIT", "targets": "tanks", "goto": "tunnan_return"}
+        ]
+      },
+      {
+        "id": "tunnan_return",
+        "beat": "tunnan_return",
+        "checkpoint": "tanks_hit",
+        "objective": "Return and line up with the runway",
+        "hint": "Landing mode, and slow down in time.",
+        "markers": [{"target": "runway", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "gubben",
+            "text": "Jäklar anamma! All four. Now I have to paint again. Come home.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "LANDED", "place": "runway", "speed": 12, "goto": "tunnan_landed"},
+          {
+            "type": "LINED_UP",
+            "place": "runway",
+            "metres": 6000,
+            "degrees": 6,
+            "goto": "tunnan_final"
+          },
+          {"type": "ON_FOOT", "goto": "tunnan_walk"}
+        ]
+      },
+      {
+        "id": "tunnan_final",
+        "beat": "tunnan_return",
+        "checkpoint": "tunnan_lined_up",
+        "objective": "Land on the runway",
+        "hint": "Gear down, little throttle, and let it sink gently.",
+        "markers": [{"target": "runway", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "Gear. Down. Is it down? I can see from here if it is down.",
+            "seconds": 6
+          }
+        ],
+        "triggers": [
+          {"type": "LANDED", "place": "runway", "speed": 12, "goto": "tunnan_landed"},
+          {"type": "ON_FOOT", "goto": "tunnan_walk"}
+        ]
+      },
+      {
+        "id": "tunnan_landed",
+        "beat": "tunnan_debrief",
+        "checkpoint": "tunnan_landed",
+        "objective": "Report to Gubben in the mess",
+        "markers": [{"target": "gubben", "symbol": "QUEST"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "gubben",
+            "text": "Every plane comes down. You chose a good day for it. There is coffee.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "TALKED", "actor": "gubben", "goto": "tunnan_debrief"}]
+      },
+      {
+        "id": "tunnan_walk",
+        "beat": "tunnan_debrief",
+        "objective": "Report to Gubben in the mess",
+        "hint": "You left the plane somewhere. He will want to know where.",
+        "markers": [{"target": "gubben", "symbol": "QUEST"}],
+        "triggers": [
+          {"type": "TALKED", "actor": "gubben", "goto": "tunnan_debrief"},
+          {"type": "LANDED", "place": "runway", "speed": 12, "goto": "tunnan_landed"}
+        ]
+      },
+      {
+        "id": "tunnan_debrief",
+        "beat": "tunnan_debrief",
+        "checkpoint": "tunnan_done",
+        "objective": "Debrief",
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "gubben",
+            "text": "You shot four tanks that could not shoot back. Remember how that felt. The next ones read the same book. Fy bubblan, the coffee is cold.",
+            "seconds": 9
+          }
+        ],
+        "triggers": [
+          {"type": "TIMER", "seconds": 9, "after": ["summoned"], "goto": "waiting"},
+          {"type": "TIMER", "seconds": 9, "unless": ["summoned"], "goto": "summons"}
+        ]
+      },
+      {
+        "id": "tunnan_crashed",
+        "beat": "tunnan_crash",
+        "ending": {
+          "result": "FAIL",
+          "title": "The Tunnan is scrap",
+          "text": "Trubbel fished you out with a boat and a list. Gubben has found another Tunnan, and says nothing about it.",
+          "delay": 2.5,
+          "retry": "tunnan_board"
+        }
+      },
+      {
+        "id": "summons",
+        "beat": "summons",
+        "checkpoint": "summoned",
+        "objective": "The admiral is calling",
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "kingen",
+            "text": "Skrot. This is the Enterprise. I have a small matter for you. Bring Trubbel, and the Tomcat. You may finish your coffee.",
+            "seconds": 9
+          }
+        ],
+        "triggers": [
+          {"type": "BOARDED", "piece": "controllable_f14", "goto": "f14_take_off"},
+          {"type": "TIMER", "seconds": 9, "goto": "waiting"}
+        ]
+      },
+      {
+        "id": "waiting",
+        "beat": "summons",
+        "objective": "Fly the F-14 to the Enterprise",
+        "hint": "It stands at the west end of the runway. Training that is left can be done first.",
+        "markers": [
+          {"target": "tomcat", "symbol": "VEHICLE"},
+          {"target": "cliff", "symbol": "QUEST", "unless": ["range_done"]},
+          {"target": "gubben", "symbol": "QUEST", "unless": ["tunnan_done"]}
+        ],
+        "enter": [
+          {
+            "type": "PLACE",
+            "actor": "trubbel",
+            "aboard": {"piece": "controllable_f14", "point": "SEAT_RIO", "seated": true},
+            "clip": "PILOT_SIT"
+          },
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "He said \"small matter\". Fan också. Last time it was small we lost a bridge. I am already in the plane.",
+            "seconds": 8
+          }
+        ],
+        "triggers": [
+          {"type": "BOARDED", "piece": "controllable_f14", "goto": "f14_take_off"},
+          {"type": "TALKED", "actor": "cliff", "unless": ["range_done"], "goto": "range_quest"},
+          {"type": "TALKED", "actor": "gubben", "unless": ["tunnan_done"], "goto": "tunnan_quest"}
+        ]
+      },
+      {
+        "id": "f14_take_off",
+        "beat": "f14_take_off",
+        "objective": "Take off",
+        "hint": "The F-14 is heavy: full throttle to the end of the detent, and pull gently.",
+        "enter": [
+          {
+            "type": "PLACE",
+            "actor": "trubbel",
+            "aboard": {"piece": "controllable_f14", "point": "SEAT_RIO", "seated": true},
+            "clip": "PILOT_SIT"
+          },
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "Two seats. As it should be. Fuel good, weather good, you have had no breakfast. Two of three.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "waiting"},
+          {"type": "AIRBORNE", "metres": 25, "goto": "news_1"}
+        ]
+      },
+      {
+        "id": "news_1",
+        "beat": "news",
+        "checkpoint": "f14_airborne",
+        "objective": "Fly to the Enterprise",
+        "hint": "West, across the main island. Gear up, and listen.",
+        "markers": [{"target": "enterprise", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "Airborne. Enterprise is west, far west. Kingen on the radio, sit up straight.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "waiting"},
+          {"type": "TIMER", "seconds": 10, "goto": "news_2"}
+        ]
+      },
+      {
+        "id": "news_2",
+        "beat": "news",
+        "objective": "Fly to the Enterprise",
+        "markers": [{"target": "enterprise", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "kingen",
+            "text": "The small matter. An hour ago one of our own B-52s took off without an order. One hundred and eight bombs. Its captain believes the war began this morning.",
+            "seconds": 12
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "waiting"},
+          {"type": "TIMER", "seconds": 14, "goto": "news_3"}
+        ]
+      },
+      {
+        "id": "news_3",
+        "beat": "news",
+        "objective": "Fly to the Enterprise",
+        "markers": [{"target": "enterprise", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "kingen",
+            "text": "He received a crossword on the emergency channel, and decoded it as an order to attack. We have sent him the solution. He considers it a trick.",
+            "seconds": 12
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "waiting"},
+          {"type": "TIMER", "seconds": 14, "goto": "news_4"}
+        ]
+      },
+      {
+        "id": "news_4",
+        "beat": "news",
+        "objective": "Fly to the Enterprise",
+        "markers": [{"target": "enterprise", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "Helvete. Can we not just call him back?",
+            "seconds": 5
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "waiting"},
+          {"type": "TIMER", "seconds": 6, "goto": "news_5"}
+        ]
+      },
+      {
+        "id": "news_5",
+        "beat": "news",
+        "objective": "Fly to the Enterprise",
+        "markers": [{"target": "enterprise", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "kingen",
+            "text": "There is a recall word. One man knew it. He retired in the spring, and is fishing. So the bomber is out over the sea, free to choose a city. I would rather it did not. Come aboard.",
+            "seconds": 14
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "waiting"},
+          {"type": "LANDED", "place": "enterprise", "speed": 6, "goto": "aboard"},
+          {"type": "TIMER", "seconds": 13, "goto": "to_ship"}
+        ]
+      },
+      {
+        "id": "to_ship",
+        "beat": "news",
+        "objective": "Fly to the Enterprise",
+        "markers": [{"target": "enterprise", "symbol": "PLACE"}],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "waiting"},
+          {"type": "LANDED", "place": "enterprise", "speed": 6, "goto": "aboard"},
+          {"type": "NEAR", "place": "enterprise", "metres": 8000, "goto": "deck"}
+        ]
+      },
+      {
+        "id": "deck",
+        "beat": "deck",
+        "checkpoint": "at_the_ship",
+        "objective": "Land on the Enterprise",
+        "hint": "Come in from behind the ship. Hook down, gear down, follow the ball.",
+        "markers": [{"target": "enterprise", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "trubbel",
+            "text": "There she is. Hook. Gear. She is moving, so aim at where she will be. I am not worried. I am reading you a list.",
+            "seconds": 8
+          }
+        ],
+        "triggers": [
+          {"type": "LANDED", "place": "enterprise", "speed": 6, "goto": "aboard"},
+          {"type": "ON_FOOT", "goto": "waiting"}
+        ]
+      },
+      {
+        "id": "aboard",
+        "beat": "aboard",
+        "checkpoint": "on_deck",
+        "objective": "Aboard the Enterprise",
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "kingen",
+            "text": "Good. You are aboard, and so is most of my aircraft. Get some sleep. I would not count on much of it.",
+            "seconds": 8
+          }
+        ],
+        "triggers": [{"type": "TIMER", "seconds": 8, "goto": "to_be_continued"}]
+      },
+      {
+        "id": "to_be_continued",
+        "beat": "aboard",
+        "ending": {
+          "result": "SUCCESS",
+          "title": "To be continued",
+          "text": "You are aboard the Enterprise. Somewhere over the sea, a B-52 is fighting a war of its own."
+        }
+      },
+      {
+        "id": "f14_crashed",
+        "beat": "f14_crash",
+        "ending": {
+          "result": "FAIL",
+          "title": "The Tomcat is scrap",
+          "text": "Trubbel pulled both handles. You were in the sea for four hours, and he made a list. Kingen sends another plane, and no comment.",
+          "delay": 2.5,
+          "retry": "waiting"
+        }
+      }
+    ],
+    "triggers": [
+      {
+        "type": "CRASHED",
+        "from": ["tunnan_take_off", "tunnan_find", "tunnan_strafe", "tunnan_return", "tunnan_final"],
+        "goto": "tunnan_crashed"
+      },
+      {
+        "type": "CRASHED",
+        "from": [
+          "f14_take_off",
+          "news_1",
+          "news_2",
+          "news_3",
+          "news_4",
+          "news_5",
+          "to_ship",
+          "deck"
+        ],
+        "goto": "f14_crashed"
+      }
+    ],
+    "checkpoints": [
+      {"id": "ammo_loaded", "label": "Ammunition loaded"},
+      {"id": "range_done", "label": "Shooting range"},
+      {"id": "tunnan_airborne", "label": "Tunnan: take-off"},
+      {"id": "tanks_hit", "label": "Tunnan: targets hit"},
+      {"id": "tunnan_lined_up", "label": "Tunnan: lined up"},
+      {"id": "tunnan_landed", "label": "Tunnan: landed"},
+      {"id": "tunnan_done", "label": "Tunnan: debriefed"},
+      {"id": "summoned", "label": "Called by the admiral"},
+      {"id": "f14_airborne", "label": "F-14: take-off"},
+      {"id": "at_the_ship", "label": "F-14: at the ship"},
+      {"id": "on_deck", "label": "F-14: on deck"}
+    ]
+  }
+}

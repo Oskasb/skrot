@@ -1,0 +1,68 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:story:Concept",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "concept_atoll_training",
+    "label": "Training on the atoll",
+    "logline": "Two friends carry boxes, shoot at plywood and fly an old barrel, until the admiral calls about a bomber that has started a war by itself.",
+    "premise": "Skrot and Trubbel are on a training week at Tern Airfield on Amber Atoll, as far from anything important as they could be sent. Sergeant Cliff has plans for them.",
+    "goal": "Get through the morning's training, then fly the F-14 to the Enterprise.",
+    "stakes": "At first a sergeant's temper. Then a B-52 with 108 bombs whose captain believes the war has begun.",
+    "tone": "A lazy, sunny morning that turns. In the spirit of the old films about bombers nobody can call back: serious danger, told with a straight face by absurd people.",
+    "cast": [
+      {
+        "id": "skrot",
+        "name": "Skrot",
+        "role": "Player",
+        "description": "A hotshot who brings every plane home. Few of them fly again."
+      },
+      {
+        "id": "trubbel",
+        "name": "Trubbel",
+        "role": "Back seat and friend",
+        "description": "Sees trouble first and says so. Always gets out."
+      },
+      {
+        "id": "cliff",
+        "name": "Cliff",
+        "role": "Quest Giver",
+        "description": "The sergeant. Angry about everything small."
+      },
+      {
+        "id": "gubben",
+        "name": "Gubben",
+        "role": "Quest Giver",
+        "description": "The old soldier in the mess. Flew the Tunnan when it was new."
+      },
+      {
+        "id": "kingen",
+        "name": "Kingen",
+        "role": "Quest Giver",
+        "description": "The admiral on the Enterprise."
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "aboard",
+        "result": "SUCCESS",
+        "title": "Aboard",
+        "description": "The F-14 is on the deck of the Enterprise, and the player knows about the B-52."
+      },
+      {
+        "id": "tunnan_lost",
+        "result": "FAIL",
+        "title": "The Tunnan is lost",
+        "description": "The player crashes on the training flight, and can try it again."
+      },
+      {
+        "id": "tomcat_lost",
+        "result": "FAIL",
+        "title": "The F-14 is lost",
+        "description": "The player crashes on the way to the ship. Trubbel ejects them both, and they can try again."
+      }
+    ]
+  }
+}

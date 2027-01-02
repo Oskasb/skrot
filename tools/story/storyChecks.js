@@ -62,6 +62,9 @@ function checkStory({ concept, details, narrative }) {
 	const states = ids(narrative.states);
 	const actors = ids(narrative.characters).concat(ids(narrative.aircraft));
 	const sites = ids(narrative.places), checkpoints = ids(narrative.checkpoints);
+	const quests = ids(narrative.quests), cargo = ids(narrative.cargo), targets = ids(narrative.targets);
+	const raised = new Set((narrative.states || []).flatMap(({ enter = [] }) => enter).filter(({ type }) => type === 'RAISE').map((action) => action.targets));
+	const decks = ids((narrative.places || []).filter(({ ship }) => ship));
 	const runways = ids((narrative.places || []).filter(({ runway }) => runway));
 	unique('narrative', states, 'states');
 	unique('narrative', sites, 'places');
@@ -70,20 +73,32 @@ function checkStory({ concept, details, narrative }) {
 	for (const id of sites) if (actors.includes(id)) wrong('narrative', `"${id}" is both a place and an actor`);
 	for (const id of checkpoints) if (!narrative.states.some(({ checkpoint }) => checkpoint === id)) wrong('narrative', `no state reaches the checkpoint "${id}"`);
 	unique('narrative', actors, 'actors');
+	unique('narrative', quests, 'quests');
+	unique('narrative', [...cargo, ...targets, ...sites, ...actors], 'things a marker can name');
 	known('narrative', narrative.player, cast, 'cast member', 'player');
 	known('narrative', narrative.start, states, 'state', 'start');
 	for (const id of actors) known('narrative', id, cast, 'cast member', 'actor');
 	for (const id of cast) if (id !== narrative.player && !actors.includes(id)) wrong('narrative', `cast member "${id}" is not in the game`);
-	if (narrative.quest) known('narrative', narrative.quest.giver, actors, 'actor', 'quest');
+	for (const { id, giver } of narrative.quests || []) known('narrative', giver, actors, 'actor', `quest "${id}"`);
+	const checkConditions = ({ after = [], unless = [] }, where) => {
+		for (const id of [...after, ...unless]) known('narrative', id, checkpoints, 'checkpoint', where);
+	};
 
 	const checkTrigger = (trigger, where) => {
 		known('narrative', trigger.goto, states, 'state', where);
 		known('narrative', trigger.actor, actors, 'actor', where);
 		known('narrative', trigger.place, sites, 'place', where);
+		known('narrative', trigger.cargo, cargo, 'cargo', where);
+		known('narrative', trigger.targets, targets, 'group of targets', where);
+		checkConditions(trigger, where);
+		if (trigger.type === 'DELIVERED' && !trigger.cargo) wrong('narrative', `${where}: DELIVERED needs a cargo`);
+		if (trigger.type === 'HIT' && !trigger.targets) wrong('narrative', `${where}: HIT needs targets`);
+		else if (trigger.type === 'HIT' && !raised.has(trigger.targets)) wrong('narrative', `${where}: nothing RAISEs the targets "${trigger.targets}"`);
 		for (const id of trigger.from || []) known('narrative', id, states, 'state', where);
 		if (WITH_ACTOR.includes(trigger.type) && !trigger.actor) wrong('narrative', `${where}: ${trigger.type} needs an actor`);
 		if (WITH_ACTOR_OR_PLACE.includes(trigger.type) && !trigger.actor === !trigger.place) wrong('narrative', `${where}: ${trigger.type} needs an actor or a place`);
-		if ((trigger.type === 'LANDED' || (trigger.type === 'LINED_UP' && trigger.place)) && !runways.includes(trigger.place)) wrong('narrative', `${where}: ${trigger.type} needs a place with a runway`);
+		if (trigger.type === 'LANDED' && !runways.includes(trigger.place) && !decks.includes(trigger.place)) wrong('narrative', `${where}: LANDED needs a place with a runway or a ship`);
+		if (trigger.type === 'LINED_UP' && trigger.place && !runways.includes(trigger.place)) wrong('narrative', `${where}: LINED_UP needs a place with a runway`);
 		if (trigger.type === 'LINED_UP' && trigger.degrees === undefined) wrong('narrative', `${where}: LINED_UP needs degrees`);
 		if (trigger.type === 'LANDED' && trigger.speed === undefined) wrong('narrative', `${where}: LANDED needs a speed`);
 		if (['NEAR', 'LINED_UP', 'AIRBORNE'].includes(trigger.type) && trigger.metres === undefined) wrong('narrative', `${where}: ${trigger.type} needs metres`);
@@ -96,12 +111,19 @@ function checkStory({ concept, details, narrative }) {
 		known('narrative', state.beat, beats, 'beat', where);
 		known('narrative', state.checkpoint, checkpoints, 'checkpoint', where);
 		known('narrative', state.track, ids(narrative.aircraft), 'aircraft', where);
-		for (const { target } of state.markers || []) if (target !== 'VEHICLES') known('narrative', target, actors.concat(sites), 'actor or place', where);
+		known('narrative', state.carry, cargo, 'cargo', where);
+		for (const marker of state.markers || []) {
+			if (marker.target !== 'VEHICLES') known('narrative', marker.target, [...actors, ...sites, ...cargo, ...targets], 'actor or place', where);
+			checkConditions(marker, where);
+		}
+		if (state.ending?.retry) known('narrative', state.ending.retry, states, 'state', where);
 		for (const trigger of state.triggers || []) checkTrigger(trigger, where);
 		for (const action of state.enter || []) {
 			known('narrative', action.speaker, actors, 'actor', where);
 			if (action.type === 'SPAWN' && !ids(narrative.aircraft).includes(action.actor)) wrong('narrative', `${where}: SPAWN needs an aircraft`);
-			if (action.type === 'OPEN_QUEST' && !narrative.quest) wrong('narrative', `${where}: there is no quest to open`);
+			if (action.type === 'OPEN_QUEST' && !quests.includes(action.quest)) wrong('narrative', `${where}: there is no quest "${action.quest}"`);
+			if (action.type === 'PLACE' && (!ids(narrative.characters).includes(action.actor) || !action.pos === !action.aboard)) wrong('narrative', `${where}: PLACE needs a character, and pos or aboard`);
+			if (['RAISE', 'LOWER'].includes(action.type) && !targets.includes(action.targets)) wrong('narrative', `${where}: ${action.type} needs targets`);
 			if (action.type === 'MESSAGE' && !action.text) wrong('narrative', `${where}: MESSAGE needs a text`);
 			if (action.type === 'CAMERA' && !(action.shots || []).length) wrong('narrative', `${where}: CAMERA needs shots`);
 			for (const shot of action.shots || []) {

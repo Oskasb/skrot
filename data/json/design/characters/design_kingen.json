@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_kingen",
+    "label": "Kingen",
+    "intent": "The one who sees the whole war, and sends the player to the worst part of it.",
+    "part": "The admiral. Gives the most dangerous missions.",
+    "look": "For now armour in white and gold.",
+    "moves": "Hardly at all.",
+    "covers": ["character_kingen", "model_kingen", "material_kingen"],
+    "reasons": [
+      {
+        "what": "Gives the dangerous missions, as briefings.",
+        "why": "He is the strategic commander.",
+        "from": "OWNER"
+      },
+      {
+        "what": "The smaller he makes it sound, the worse it is.",
+        "why": "The player learns to be frightened of politeness.",
+        "from": "GUESS"
+      }
+    ],
+    "questions": [
+      "The body is borrowed from the models there are. tools/story/CAST.md says how he should look."
+    ]
+  }
+}

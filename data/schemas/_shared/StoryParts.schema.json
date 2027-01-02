@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Story Parts",
+  "description": "What a story:Narrative brings into the world: its characters, places, aircraft, things to carry and targets, and the shots of its camera.",
+  "$defs": {
+    "aboard": {
+      "description": "They are aboard a vehicle instead, and move with it: at one of its points.",
+      "type": "object",
+      "properties": {
+        "piece": {"type": "string", "$refSchema": "urn:skrot:game:Piece"},
+        "point": {
+          "description": "Id of a point of the vehicle (vehicles:Point), e.g. SEAT_RIO.",
+          "type": "string"
+        },
+        "seated": {
+          "description": "The point is where their hips are, not their feet.",
+          "type": "boolean"
+        }
+      },
+      "required": ["piece", "point"],
+      "additionalProperties": false
+    },
+    "character": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Actor id: what markers, triggers and the quest name. A cast id of the concept.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {"description": "Name over the texts they speak.", "type": "string"},
+        "character": {"type": "string", "$refSchema": "urn:skrot:characters:Character"},
+        "pos": {
+          "description": "World position; the height is that of the ground, unless on_floor.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "on_floor": {
+          "description": "They stand at the height of pos, e.g. in a building.",
+          "type": "boolean"
+        },
+        "heading": {"description": "Degrees it faces: 0 is +Z, 90 is +X.", "type": "number"},
+        "clip": {"description": "Animation clip it plays.", "type": "string"},
+        "talk_distance": {
+          "description": "Metres within which the player can talk to them.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "marker_height": {"description": "Metres from the feet to the marker.", "type": "number"},
+        "aboard": {"$ref": "#/$defs/aboard"}
+      },
+      "required": ["id", "label", "character", "clip", "talk_distance"],
+      "additionalProperties": false,
+      "oneOf": [{"required": ["pos", "heading"]}, {"required": ["aboard"]}],
+      "description": "Stands at pos, or is aboard a vehicle."
+    },
+    "place": {
+      "description": "A point (pos), a runway, or the deck of a ship.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A place id of the details.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {"description": "Name at its marker.", "type": "string"},
+        "pos": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "runway": {
+          "type": "object",
+          "properties": {
+            "ends": {
+              "description": "[x, z] of its two thresholds. A landing comes in over the nearer one.",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+            },
+            "width": {"description": "Metres.", "type": "number", "exclusiveMinimum": 0}
+          },
+          "required": ["ends", "width"],
+          "additionalProperties": false
+        },
+        "ship": {
+          "description": "The ship whose deck it is, wherever it sails: near it, or LANDED on it.",
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Piece"
+        }
+      },
+      "required": ["id", "label"],
+      "oneOf": [{"required": ["pos"]}, {"required": ["runway"]}, {"required": ["ship"]}],
+      "additionalProperties": false
+    },
+    "aircraft": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Actor id. A cast id of the concept.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {"type": "string"},
+        "piece": {"type": "string", "$refSchema": "urn:skrot:game:Piece"},
+        "route": {
+          "type": "object",
+          "properties": {
+            "speed": {"description": "m/s", "type": "number", "exclusiveMinimum": 0},
+            "points": {
+              "description": "World points it flies to one after the other, from the first. It keeps the last course after them.",
+              "type": "array",
+              "minItems": 2,
+              "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+            }
+          },
+          "required": ["speed", "points"],
+          "additionalProperties": false
+        },
+        "inputs": {
+          "description": "Values of the piece's inputs in flight, by id.",
+          "type": "object",
+          "additionalProperties": {"type": "number"}
+        },
+        "armour": {
+          "type": "object",
+          "properties": {
+            "strength": {
+              "description": "Sum of the momentum (kg m/s) of hits it can take. A 20 mm shell brings about 100.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_hit": {
+              "description": "The most one hit counts for, e.g. a rocket.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["strength", "max_hit"],
+          "additionalProperties": false
+        },
+        "bombs": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "description": "[x, z] the middle of the bombs should hit.",
+              "type": "array",
+              "items": {"type": "number"},
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "early": {
+              "description": "Metres before the target the first bomb should hit: half the length of the row of bombs.",
+              "type": "number"
+            },
+            "arm": {
+              "description": "Inputs set for the run, by id, e.g. all bombs in one go.",
+              "type": "object",
+              "additionalProperties": {"type": "number"}
+            },
+            "release": {"description": "The input that drops them.", "type": "string"},
+            "seconds": {
+              "description": "How long it drops them: with all bombs in one go, ten in a second.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": ["target", "early", "release", "seconds"],
+          "additionalProperties": false
+        },
+        "effects": {
+          "type": "object",
+          "properties": {
+            "damaged": {
+              "description": "While it has less than half its strength, and while it falls.",
+              "type": "array",
+              "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
+            },
+            "crash": {
+              "description": "Where it hits the ground.",
+              "type": "array",
+              "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
+            }
+          },
+          "required": ["damaged", "crash"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "label", "piece", "route", "armour", "effects"],
+      "additionalProperties": false
+    },
+    "cargo": {
+      "description": "A pile of the same things, and where they go. Walking up to the pile takes one, walking up to the other end puts it down.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Named by \"carry\", DELIVERED and markers.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {"type": "string"},
+        "model": {
+          "type": "string",
+          "$refSchema": "urn:skrot:models:BoxModel",
+          "description": "What one looks like; it needs \"held\"."
+        },
+        "count": {"description": "How many there are.", "type": "integer", "minimum": 1},
+        "from": {
+          "description": "Middle of the pile; the height is that of the ground, unless on_floor.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "to": {
+          "description": "Where they are put down.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "on_floor": {
+          "description": "The pile stands at the height of from, e.g. in a building.",
+          "type": "boolean"
+        },
+        "from_label": {"description": "At the marker on the pile.", "type": "string"},
+        "to_label": {"description": "At the marker on the other end.", "type": "string"},
+        "reach": {
+          "description": "Metres from either end at which it happens.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "speed": {
+          "description": "Part of their speed the player walks with while carrying.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "vehicle": {
+          "description": "The vehicle they are put in.",
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Piece"
+        },
+        "stow": {
+          "description": "Where each lies in the vehicle, metres from its middle.",
+          "type": "array",
+          "items": {
+            "description": "[left, up, ahead]",
+            "type": "array",
+            "items": {"type": "number"},
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "model",
+        "count",
+        "from",
+        "to",
+        "from_label",
+        "to_label",
+        "reach",
+        "speed"
+      ],
+      "additionalProperties": false
+    },
+    "targets": {
+      "description": "A group of targets that fall over when they are hit.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Named by RAISE, LOWER, HIT and markers.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {"type": "string"},
+        "model": {"type": "string", "$refSchema": "urn:skrot:models:BoxModel"},
+        "strength": {
+          "description": "Sum of the momentum (kg m/s) of hits that brings one down. A 9 mm bullet brings about 3, a 20 mm shell 100. The blast of a rocket always does.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "speed": {
+          "description": "m/s of those that go to and fro.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "effects": {
+          "description": "Where one is brought down.",
+          "type": "array",
+          "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
+        },
+        "places": {
+          "description": "One target each.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pos": {
+                "description": "On the ground there.",
+                "type": "array",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "heading": {"description": "Degrees it faces: 0 is +Z, 90 is +X.", "type": "number"},
+              "to": {
+                "description": "It goes to and fro between pos and here.",
+                "type": "array",
+                "items": {"type": "number"},
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": ["pos", "heading"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["id", "label", "model", "strength", "places"],
+      "additionalProperties": false
+    },
+    "shot": {
+      "type": "object",
+      "properties": {
+        "look_at": {"description": "Actor id to look at, or none with \"point\".", "type": "string"},
+        "point": {
+          "description": "World point to look at.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "from": {
+          "description": "World position of the camera.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "offset": {
+          "description": "Instead of \"from\": metres from the actor looked at, along its course [left, up, ahead].",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "drift": {
+          "description": "m/s the camera moves.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "seconds": {"description": "How long. The last shot stays.", "type": "number"}
+      },
+      "required": ["seconds"],
+      "additionalProperties": false
+    }
+  }
+}

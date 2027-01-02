@@ -5,17 +5,24 @@ class StoryMachine {
     /**
      * @param {object} narrative  a story:Narrative
      * @param {function(object)} onEnter  (state), for each state as it begins
+     * @param {string[]} reached  ids of the checkpoints made before, when the story is taken up again
      */
-    constructor(narrative, onEnter) {
+    constructor(narrative, onEnter, reached = []) {
         this.narrative = narrative;
         this.onEnter = onEnter;
         this.state = null;
         this.time = 0; // s in the state
-        this.reached = new Set(); // ids of checkpoints
+        this.reached = new Set(reached); // ids of checkpoints
     }
 
-    start() {
-        this.enter(this.narrative.start);
+    /** @param {string} [state]  where to take it up again, instead of at its start */
+    start(state = this.narrative.start) {
+        this.enter(state);
+    }
+
+    /** Whether a trigger or marker counts: every checkpoint of its "after" was made, and none of its "unless". */
+    counts({after, unless}) {
+        return (after || []).every((id) => this.reached.has(id)) && !(unless || []).some((id) => this.reached.has(id));
     }
 
     enter(id) {
@@ -32,12 +39,17 @@ class StoryMachine {
         return (this.narrative.checkpoints || []).map(({id, label}) => ({id, label, reached: this.reached.has(id)}));
     }
 
+    /** The markers of the state that count now. */
+    markers() {
+        return (this.state.markers || []).filter((marker) => this.counts(marker));
+    }
+
     /** The triggers that count now: the state's own, then those of several states. An ending has none. */
     triggers() {
         const {state, narrative} = this;
         if (state === null || state.ending) return [];
         const shared = (narrative.triggers || []).filter(({from}) => !from || from.includes(state.id));
-        return (state.triggers || []).concat(shared);
+        return (state.triggers || []).concat(shared).filter((trigger) => this.counts(trigger));
     }
 
     /**

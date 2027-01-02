@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:characters:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "character_trubbel",
+    "label": "Trubbel",
+    "model": "model_trubbel",
+    "animations": "animations_pilot",
+    "default_clip": "IDLE",
+    "joints": {
+      "HEAD": {
+        "bone": "Bip01_Head",
+        "offset": [0, 0, 0],
+        "rot": [0, 1.57, 3.14],
+        "scale": [1.4, 1.4, 1.4]
+      },
+      "PELVIS": {
+        "bone": "Bip01_Pelvis",
+        "offset": [0, 0, 0],
+        "rot": [0, 1.57, 3.14],
+        "scale": [1.2, 1.2, 1.2]
+      },
+      "GRIP_R": {
+        "bone": "Bip01_R_Hand",
+        "offset": [0, 0, 0],
+        "rot": [-1.57, 0, 3.14],
+        "scale": [1, 1, 1]
+      },
+      "GRIP_L": {
+        "bone": "Bip01_L_Hand",
+        "offset": [0, 0, 0],
+        "rot": [-1.57, 0, 3.14],
+        "scale": [1, 1, 1]
+      },
+      "FOOT_R": {
+        "bone": "Bip01_R_Foot",
+        "offset": [0, 0, 0],
+        "rot": [-1.57, 0, 3.14],
+        "scale": [1, 1, 1]
+      },
+      "FOOT_L": {
+        "bone": "Bip01_L_Foot",
+        "offset": [0, 0, 0],
+        "rot": [-1.57, 0, 3.14],
+        "scale": [1, 1, 1]
+      }
+    }
+  }
+}

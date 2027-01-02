@@ -39,7 +39,25 @@ skipped (a lucky long shot needs no line-up) stays open. They are made of these 
 | Landed | `LANDED` on the runway of a place, slower than `speed` |
 | Debrief | `TALKED` to whoever sent the player |
 
-`places` have the ids of the places of the details. A marker with the symbol `PLACE` leads to one.
+`places` have the ids of the places of the details: a point, a `runway`, or the deck of a `ship` that sails. A marker with
+the symbol `PLACE` leads to one.
+
+**A choice.** Triggers and markers can count only `after` checkpoints, or `unless` they were made. So one state can offer
+what is left to do ("Training on the atoll": the range and the flight, in any order, and one is enough to go on).
+
+**Starting again.** An ending with `retry` starts again in that state, with the checkpoints made so far. Without it the
+story begins from its start. The world is always new: what was carried or shot lies where it began.
+
+## Carrying, shooting, riding along
+
+- `cargo`: a pile of things the player carries one at a time, in the states that name it with `carry`. Walking up to the
+  pile takes one and walking up to the other end puts it down, in a vehicle if it has one. `DELIVERED` counts them. With
+  something in their hands nobody can get into a vehicle (`StoryCargo.js`).
+- `targets`: boards that stand up with the action `RAISE` and fall when they are hit, some going to and fro. `HIT` counts
+  them (`StoryTargets.js`). A `RAISE` puts up all of the group again.
+- `EQUIP` gives the player a gun on foot (`game:HandWeapon`), and without `weapon` takes it away.
+- `PLACE` moves a character. With `aboard` they sit or stand at a point of a vehicle and go where it goes.
+- How a thing is held, and what crates, guns and targets look like, is in `models:BoxModel`.
 
 ## Who speaks
 

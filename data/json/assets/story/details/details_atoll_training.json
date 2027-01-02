@@ -1,0 +1,311 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:story:Details",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "details_atoll_training",
+    "label": "Training on the atoll",
+    "concept": "concept_atoll_training",
+    "cast": [
+      {
+        "id": "skrot",
+        "appearance": "The player: in front of the warehouse, then at the range with a gun, then in the Tunnan and the F-14."
+      },
+      {
+        "id": "trubbel",
+        "appearance": "By the car, at the range, and from Kingen's call on in the back seat of the F-14.",
+        "voice": "Dry, in lists. Shorter when it gets dangerous."
+      },
+      {
+        "id": "cliff",
+        "appearance": "In shorts, by the warehouse. At the range before the player, who drove.",
+        "voice": "Capitals about small things. Swears in every sentence."
+      },
+      {
+        "id": "gubben",
+        "appearance": "At a table in the mess, an open shelter by the hangars.",
+        "voice": "Warm and slow. A third useful, a third true, a third nonsense."
+      },
+      {
+        "id": "kingen",
+        "appearance": "Only as a moving portrait on the radio. He stands on the admiral's floor of the Enterprise.",
+        "voice": "Quiet, whole sentences. The smaller he makes it, the worse it is."
+      }
+    ],
+    "places": [
+      {
+        "id": "warehouse",
+        "label": "The warehouse",
+        "description": "The westernmost hangar of Tern Airfield, with the car in front of its door."
+      },
+      {
+        "id": "mess",
+        "label": "The mess",
+        "description": "A roof on posts with two tables, between the hangars and the tower."
+      },
+      {
+        "id": "range",
+        "label": "The shooting range",
+        "description": "East of the tower, between the runway and Fort Tern: a counter to shoot over and walls 125 m away."
+      },
+      {
+        "id": "runway",
+        "label": "The runway",
+        "description": "Tern Airfield's only one. The Tunnan and the F-14 stand at its west end."
+      },
+      {"id": "tunnan", "label": "The Tunnan", "description": "At the west end of the runway."},
+      {"id": "tomcat", "label": "The F-14", "description": "Beside the Tunnan."},
+      {
+        "id": "sandbank",
+        "label": "The sandbank",
+        "description": "In the north-east of the lagoon, four kilometres from the runway."
+      },
+      {
+        "id": "sea",
+        "label": "The way west",
+        "description": "From the atoll over the main island, about 40 km."
+      },
+      {
+        "id": "carrier",
+        "label": "The Enterprise",
+        "description": "West of the main island, and sailing."
+      },
+      {"id": "enterprise", "label": "The deck", "description": "Where the F-14 lands."}
+    ],
+    "beats": [
+      {
+        "id": "carry",
+        "title": "Four boxes",
+        "place": "warehouse",
+        "summary": "Cliff starts the day: four boxes of ammunition, ten metres from the warehouse to the car, one at a time.",
+        "player_goal": "Carry all four to the car.",
+        "feedback": "The arms hold the box and the steps get slower. A marker on the pile, then on the car. A count. The boxes lie in the car.",
+        "next": [{"when": "A few seconds later", "beat": "choose"}]
+      },
+      {
+        "id": "choose",
+        "title": "Choose",
+        "place": "warehouse",
+        "summary": "Training is open: the range with Cliff, or a flight for Gubben.",
+        "player_goal": "Talk to one of them.",
+        "feedback": "A golden mark over each.",
+        "next": [
+          {"when": "The player talks to them", "beat": "range_quest"},
+          {"when": "The player talks to them", "beat": "tunnan_quest"}
+        ]
+      },
+      {
+        "id": "range_quest",
+        "title": "Cliff asks",
+        "place": "warehouse",
+        "summary": "Cliff explains the range, loudly.",
+        "player_goal": "Decide.",
+        "feedback": "A quest panel.",
+        "next": [
+          {"when": "Accepted", "beat": "range_drive"},
+          {"when": "Declined: the offer stands", "beat": "summons"},
+          {"when": "Declined: the offer stands", "beat": "choose"}
+        ]
+      },
+      {
+        "id": "range_drive",
+        "title": "To the range",
+        "place": "range",
+        "summary": "The loaded car goes to the range. Cliff is there first: he ran.",
+        "player_goal": "Drive there and talk to Cliff.",
+        "feedback": "The mark over Cliff, and the distance.",
+        "next": [{"when": "The player talks to them", "beat": "pistol"}]
+      },
+      {
+        "id": "pistol",
+        "title": "Pistol",
+        "place": "range",
+        "summary": "Five targets that stand still, then three that walk.",
+        "player_goal": "Hit them all.",
+        "feedback": "A gun in both hands, the view over the shoulder, a dot in the middle. Targets fall over when hit. A count.",
+        "next": [{"when": "All targets are down", "beat": "rifle"}]
+      },
+      {
+        "id": "rifle",
+        "title": "Rifle",
+        "place": "range",
+        "summary": "Five targets from 25 to 60 metres, then three that walk.",
+        "player_goal": "Hit them all.",
+        "feedback": "The same with a longer gun that keeps firing.",
+        "next": [{"when": "All targets are down", "beat": "range_done"}]
+      },
+      {
+        "id": "range_done",
+        "title": "Almost praise",
+        "place": "range",
+        "summary": "Cliff cannot praise, and it shows.",
+        "feedback": "The gun is put away.",
+        "next": [{"when": "A few seconds later", "beat": "summons"}]
+      },
+      {
+        "id": "tunnan_quest",
+        "title": "Gubben asks",
+        "place": "mess",
+        "summary": "Gubben offers the Tunnan, and some advice.",
+        "player_goal": "Decide.",
+        "feedback": "A quest panel.",
+        "next": [
+          {"when": "Accepted", "beat": "tunnan_board"},
+          {"when": "Declined: the offer stands", "beat": "summons"},
+          {"when": "Declined: the offer stands", "beat": "choose"}
+        ]
+      },
+      {
+        "id": "tunnan_board",
+        "title": "To the Tunnan",
+        "place": "runway",
+        "summary": "The Tunnan waits at the west end of the runway.",
+        "player_goal": "Get in.",
+        "feedback": "A marker on the plane.",
+        "next": [{"when": "The player gets into the plane", "beat": "tunnan_take_off"}]
+      },
+      {
+        "id": "tunnan_take_off",
+        "title": "Take off",
+        "place": "runway",
+        "summary": "Down the runway and up. Trubbel stays behind: there is one seat.",
+        "player_goal": "Get into the air.",
+        "feedback": "Trubbel on the radio.",
+        "next": [
+          {"when": "The player gets out", "beat": "tunnan_board"},
+          {"when": "In the air", "beat": "strafe"},
+          {"when": "The plane crashes", "beat": "tunnan_crash"}
+        ]
+      },
+      {
+        "id": "strafe",
+        "title": "Plywood tanks",
+        "place": "sandbank",
+        "summary": "Four painted tanks on a sandbank in the lagoon.",
+        "player_goal": "Bring down all four, with rockets or the cannon.",
+        "feedback": "A crosshair on each that stands, a count, and a burst when one falls.",
+        "next": [
+          {"when": "The player gets out", "beat": "tunnan_board"},
+          {"when": "All targets are down", "beat": "tunnan_return"},
+          {"when": "The plane crashes", "beat": "tunnan_crash"}
+        ]
+      },
+      {
+        "id": "tunnan_return",
+        "title": "Home",
+        "place": "runway",
+        "summary": "Back to Tern Airfield.",
+        "player_goal": "Land on the runway.",
+        "feedback": "A marker on the end of the runway to come in over.",
+        "next": [
+          {"when": "Landed", "beat": "tunnan_debrief"},
+          {"when": "The plane crashes", "beat": "tunnan_crash"}
+        ]
+      },
+      {
+        "id": "tunnan_debrief",
+        "title": "Coffee",
+        "place": "mess",
+        "summary": "Gubben says what it meant. Some of it is useful.",
+        "player_goal": "Report to Gubben.",
+        "feedback": "The mark is over Gubben again.",
+        "next": [{"when": "A few seconds later", "beat": "summons"}]
+      },
+      {
+        "id": "tunnan_crash",
+        "title": "Crashed in the Tunnan",
+        "summary": "The Tunnan is lost, the pilot is not.",
+        "feedback": "An explosion, then a screen from which the flight can be tried again.",
+        "next": [],
+        "outcome": "tunnan_lost"
+      },
+      {
+        "id": "summons",
+        "title": "A small matter",
+        "place": "runway",
+        "summary": "Kingen calls on the radio. What is left of the training can still be done. Trubbel sits in the F-14 already.",
+        "player_goal": "Get into the F-14.",
+        "feedback": "Kingen in the corner of the screen, for the first time. A marker on the F-14.",
+        "next": [
+          {"when": "The player gets into the plane", "beat": "f14_take_off"},
+          {"when": "The player talks to them", "beat": "range_quest"},
+          {"when": "The player talks to them", "beat": "tunnan_quest"}
+        ]
+      },
+      {
+        "id": "f14_take_off",
+        "title": "Take off together",
+        "place": "runway",
+        "summary": "Both seats taken.",
+        "player_goal": "Get into the air.",
+        "feedback": "Trubbel, from the back seat.",
+        "next": [
+          {"when": "The player gets out", "beat": "summons"},
+          {"when": "In the air", "beat": "news"},
+          {"when": "The plane crashes", "beat": "f14_crash"}
+        ]
+      },
+      {
+        "id": "news",
+        "title": "The rogue B-52",
+        "place": "sea",
+        "summary": "On the way Kingen tells it in pieces: a B-52 has taken off by itself to fight a war that has not begun, and nobody can call it back.",
+        "player_goal": "Fly west and listen.",
+        "feedback": "His portrait on the radio. The quieter he says it, the worse it is.",
+        "next": [
+          {"when": "The player gets out", "beat": "summons"},
+          {"when": "The plane crashes", "beat": "f14_crash"},
+          {"when": "Landed", "beat": "aboard"},
+          {"when": "Near enough", "beat": "deck"}
+        ]
+      },
+      {
+        "id": "deck",
+        "title": "The deck",
+        "place": "carrier",
+        "summary": "The ship is in sight, and sails on.",
+        "player_goal": "Land on it.",
+        "feedback": "Trubbel reads the list.",
+        "next": [
+          {"when": "Landed", "beat": "aboard"},
+          {"when": "The player gets out", "beat": "summons"},
+          {"when": "The plane crashes", "beat": "f14_crash"}
+        ]
+      },
+      {
+        "id": "aboard",
+        "title": "Aboard",
+        "place": "carrier",
+        "summary": "Kingen welcomes them. The bomber is still out there.",
+        "feedback": "The end screen, to be continued.",
+        "next": [],
+        "outcome": "aboard"
+      },
+      {
+        "id": "f14_crash",
+        "title": "Crashed in the F-14",
+        "summary": "The plane is lost. Trubbel got them both out, as always.",
+        "feedback": "An explosion, then a screen from which the flight can be tried again.",
+        "next": [],
+        "outcome": "tomcat_lost"
+      }
+    ],
+    "balance": [
+      {
+        "subject": "The carry",
+        "intent": "Ten metres each way, at half speed with a box. About a minute in all: long enough to be a joke, short enough not to be a chore."
+      },
+      {
+        "subject": "The range",
+        "intent": "Nobody can fail. One pistol bullet or rifle bullet brings a target down, and there is no clock."
+      },
+      {
+        "subject": "The choice",
+        "intent": "One of the two is enough for Kingen to call. The other can still be done after."
+      },
+      {"subject": "Crashing", "intent": "Costs the flight, never what was done before it."}
+    ]
+  }
+}

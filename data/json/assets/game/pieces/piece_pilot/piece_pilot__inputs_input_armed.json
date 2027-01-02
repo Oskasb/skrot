@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceInput",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "piece_pilot__inputs_input_armed",
+    "entry_id": "INPUT_ARMED",
+    "state": {"min": 0, "max": 1, "value": 0, "speed": 40}
+  }
+}

@@ -8,6 +8,7 @@ import {groundAt, terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {MATH} from "../../../application/MATH.js";
 import {getSetting} from "../../../application/utils/StatusUtils.js";
 import {poolFetch} from "../../../application/utils/PoolUtils.js";
+import {isMown} from "./MownGround.js";
 import {getCamera} from "../../../3d/three/ThreeContext.js";
 
 const tempVec = new Vector3();
@@ -66,7 +67,7 @@ class TerrainPlantsSection {
                 let height = terrainAt(pos, tempVec);
 
 
-                if (groundData.z < 0.01 && tempVec.y > 0.8) {
+                if (groundData.z < 0.01 && tempVec.y > 0.8 && !isMown(pos.x, pos.z)) {
 
                     pos.y = height;
 

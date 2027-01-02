@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Weapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_hand_guns",
+    "label": "Pistol and rifle",
+    "intent": "What Skrot has on foot: the pistol for near and always, the rifle for far.",
+    "based_on": "A 9 mm service pistol and a 5.56 mm assault rifle.",
+    "used_for": "Practice targets for now; guards in the campaign.",
+    "skill": "Holding the dot on the target, and ahead of one that moves.",
+    "covers": [
+      "hand_pistol",
+      "hand_rifle",
+      "pistol_9mm",
+      "rifle_556mm",
+      "boxmodel_pistol",
+      "boxmodel_rifle",
+      "ui_character_trigger"
+    ],
+    "reasons": [
+      {
+        "what": "It fires at the middle of the view, seen over the shoulder.",
+        "why": "Aiming is looking, also on a phone.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Every bullet is seen.",
+        "why": "Where it went teaches where to aim.",
+        "from": "GUESS"
+      },
+      {"what": "No magazines yet.", "why": "Training is no place to run out.", "from": "GUESS"}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Site",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_range_tern",
+    "label": "Shooting Range",
+    "category": "compound",
+    "terrain": "terrain_atoll",
+    "pos": [5312, 5, 7920],
+    "mown": [[5296, 7896, 5440, 7944]],
+    "area": [[5285, 7875], [5445, 7875], [5445, 7965], [5285, 7965]],
+    "design": {"density": 0, "buildingHeight": [3, 6], "seed": 1},
+    "buildings": [
+      "site_range_tern__buildings_building_range_counter",
+      "site_range_tern__buildings_building_wall_40",
+      "site_range_tern__buildings_building_wall_40_2",
+      "site_range_tern__buildings_building_fishing_hut_small"
+    ]
+  }
+}

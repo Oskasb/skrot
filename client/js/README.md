@@ -36,8 +36,12 @@ Where to find the most used parts:
   `HuntView.js` the narrower view, `HuntPilot.js` what flies to the target and softens the stick (`piece.assist`). Their numbers are in `flight_assist.json` (`FlightAssist.js`).
   Markers over the world, also those of a story: `application/ui/dom/DomMarkers.js`.
 - **Stories** (`game/story/`): missions as data. `StoryRunner.js` plays a `story:Narrative` in its scenario:
-  `StoryMachine.js` has its states and triggers, `StoryCharacter.js` and `StoryAircraft.js` are the actors, `CrashWatch.js`
-  and `StoryCamera.js` what their names say, and `application/ui/dom/DomStory.js` is what the player sees. `GameWorld`
+  `StoryMachine.js` has its states and triggers, `StoryCharacter.js` and `StoryAircraft.js` are the actors, `StoryCargo.js`
+  and `StoryTargets.js` what is carried and shot at, `CrashWatch.js` and `StoryCamera.js` what their names say, and `application/ui/dom/DomStory.js` is what the player sees. `GameWorld`
   starts one (`startStory`). The three layers of a story and its tool: `tools/story/DESIGN.md`.
+- **In the hands of a character** (`game/characters/`): `HeldObject.js` bends the arms to a crate or gun, `HandGun.js`
+  aims it at the middle of the view and fires it with the `WeaponCannon` of the vehicles.
+- **Cars:** `application/physics/WheelDrive.js` turns the wheels (engine, brakes, steering) of a vehicle whose
+  `physics:PhysicalBody` has a `drive`. Aircraft only roll on theirs, and the Sherman is still pushed like one.
 - **Physics** (`application/physics/`): the rest of the code calls `window.AmmoAPI` (`AmmoAPI.js`), which uses
   `AmmoWorld.js` (steps, contacts), `AmmoBodies.js`, `AmmoTerrain.js`, `AmmoForces.js` and `AmmoRaycast.js`.

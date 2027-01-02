@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Character",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_trubbel",
+    "label": "Trubbel",
+    "intent": "The friend who sees trouble first, and teaches the player without a help text.",
+    "part": "Back seat of the F-14, wingman where there is one seat, on the radio on foot.",
+    "look": "For now the pilot, in olive.",
+    "moves": "Careful feet, busy hands. For now he stands, or sits in his seat.",
+    "covers": ["character_trubbel", "model_trubbel", "material_trubbel"],
+    "reasons": [
+      {
+        "what": "He always gets out and is rescued.",
+        "why": "He can be missed for a mission, never lost.",
+        "from": "OWNER"
+      },
+      {
+        "what": "Hints come from him as worries.",
+        "why": "The player listens to a friend, not to a manual.",
+        "from": "GUESS"
+      }
+    ],
+    "questions": [
+      "The body is borrowed from the models there are. tools/story/CAST.md says how he should look."
+    ]
+  }
+}

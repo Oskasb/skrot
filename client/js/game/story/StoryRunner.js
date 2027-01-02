@@ -16,6 +16,8 @@ import {StoryMachine} from "./StoryMachine.js";
 import {StoryCharacter} from "./StoryCharacter.js";
 import {StoryAircraft} from "./StoryAircraft.js";
 import {StoryPlace} from "./StoryPlace.js";
+import {StoryCargo} from "./StoryCargo.js";
+import {StoryTargets} from "./StoryTargets.js";
 import {StoryPortrait} from "./StoryPortrait.js";
 import {StoryCamera} from "./StoryCamera.js";
 import {CrashWatch} from "./CrashWatch.js";
@@ -29,7 +31,10 @@ const VEHICLES = 'VEHICLES';
 const TARGET_SIZE = 56;     // m across: the wings of a B-52
 const EARSHOT = 20;         // m: someone farther away speaks over the radio, with their portrait
 
+const PRACTICE_SIZE = 1.5;  // m across: a practice target's marker
+
 const nose = new Vector3();
+const drift = new Vector3();
 const toActor = new Vector3();
 
 function onWheels(piece) {
@@ -37,8 +42,13 @@ function onWheels(piece) {
 }
 
 class StoryRunner {
-    /** @param {string} id  @param {object} narrative */
-    constructor(id, narrative) {
+    /**
+     * @param {string} id  @param {object} narrative
+     * @param {ControllablePiece|null} leftBehind  what the player was in before: the story waits until they have another
+     * @param {{state: string, reached: string[]}} [from]  where to take it up again, with the checkpoints made by then
+     */
+    constructor(id, narrative, leftBehind, from = {}) {
+        this.leftBehind = leftBehind;
         this.id = id;
         this.narrative = narrative;
         this.actors = new Map();
@@ -54,11 +64,15 @@ class StoryRunner {
             this.portraits.set(config.id, new StoryPortrait(config.character));
         }
         this.places = new Map((narrative.places || []).map((config) => [config.id, new StoryPlace(config)]));
+        this.cargo = new Map((narrative.cargo || []).map((config) => [config.id, new StoryCargo(config)]));
+        this.targets = new Map((narrative.targets || []).map((config) => [config.id, new StoryTargets(config)]));
+        this.equipped = null;       // {weapon, heading} for the player's character
+        this.armed = null;          // the character that has it
         preloadWorldEffects(CRASH_FX);
         this.crash = new CrashWatch();
         this.dom = new DomStory();
-        this.machine = new StoryMachine(narrative, (state) => this.enter(state));
-        this.machine.start();
+        this.machine = new StoryMachine(narrative, (state) => this.enter(state), from.reached);
+        this.machine.start(from.state);
         this.update = this.update.bind(this);
         registerPrerenderCallback(this.update);
     }
@@ -72,6 +86,7 @@ class StoryRunner {
         if (state.ending) this.dom.clearMessage(); // e.g. good advice for a flight that is over
         this.dom.setObjective(state.objective, state.hint);
         this.dom.setCheckpoints(this.machine.checkpoints());
+        if (!state.carry) for (const cargo of this.cargo.values()) cargo.letGo();
         for (const action of actions) this.run(action);
         if (state.ending) this.endingTimer = setTimeout(() => this.showEnding(state.ending), (state.ending.delay || 0) * 1000);
     }
@@ -81,10 +96,19 @@ class StoryRunner {
             if (this.actors.has(action.actor)) return; // the state is entered again
             this.actors.set(action.actor, new StoryAircraft(this.narrative.aircraft.find(({id}) => id === action.actor)));
         } else if (action.type === 'OPEN_QUEST') {
-            const {quest} = this.narrative;
+            const quest = this.narrative.quests.find(({id}) => id === action.quest);
             this.dom.openQuest(quest, this.labelOf(quest.giver), () => this.events.add('QUEST_ACCEPTED'), () => this.events.add('QUEST_DECLINED'));
         } else if (action.type === 'MESSAGE') {
             this.say(action);
+        } else if (action.type === 'PLACE') {
+            this.actors.get(action.actor).place(action);
+        } else if (action.type === 'RAISE') {
+            this.targets.get(action.targets).raise();
+        } else if (action.type === 'LOWER') {
+            this.targets.get(action.targets).lower();
+        } else if (action.type === 'EQUIP') {
+            this.equipped = {weapon: action.weapon || null, heading: action.heading};
+            this.armed = null;
         } else if (action.type === 'CAMERA') {
             this.releaseCamera();
             this.watching = getGamePlayer().call.getPlayerControllable();
@@ -115,7 +139,8 @@ class StoryRunner {
     }
 
     showEnding(ending) {
-        const again = {label: ending.result === 'FAIL' ? 'Try again' : 'Play again', onClick: () => getGameWorld().call.startStory(this.id)};
+        const from = ending.retry && {state: ending.retry, reached: [...this.machine.reached]};
+        const again = {label: ending.result === 'FAIL' ? 'Try again' : 'Play again', onClick: () => getGameWorld().call.startStory(this.id, from)};
         // After a success the player can stay in the world, unless the plane they sit in is a wreck.
         const leave = ending.result === 'FAIL' || this.crash.crashed
             ? {label: 'Main menu', onClick: resetGame}
@@ -125,7 +150,7 @@ class StoryRunner {
 
     // ---------------------------------------------------------------------------------- triggers
 
-    isTrue({type, actor: id, place: placeId, metres, degrees, speed}) {
+    isTrue({type, actor: id, place: placeId, metres, degrees, speed, piece: pieceId, cargo, targets, count}) {
         const piece = getGamePlayer().call.getPlayerControllable();
         const actor = this.actors.get(id);
         const place = this.places.get(placeId);
@@ -134,7 +159,7 @@ class StoryRunner {
             case 'TALKED': return this.events.has('TALKED ' + id);
             case 'QUEST_ACCEPTED':
             case 'QUEST_DECLINED': return this.events.has(type);
-            case 'BOARDED': return isAircraft(piece);
+            case 'BOARDED': return isAircraft(piece) && (!pieceId || piece.pieceId === pieceId);
             case 'ON_FOOT': return onFoot;
             case 'AIRBORNE': return !!piece && !onFoot && !onWheels(piece)
                 && piece.getPos().y - Math.max(0, terrainAt(piece.getPos())) > metres;
@@ -147,10 +172,12 @@ class StoryRunner {
                 return toActor.length() < metres && toActor.angleTo(nose) * 180 / Math.PI < degrees;
             }
             case 'LANDED': return isAircraft(piece) && !!place && onWheels(piece) && place.isOn(piece.getPos())
-                && piece.assetInstance.getAssetBodyVelocity().length() < speed;
+                && drift.copy(piece.assetInstance.getAssetBodyVelocity()).sub(place.getVelocity(nose)).length() < speed;
             case 'DESTROYED': return !!actor && actor.destroyed;
             case 'BOMBS_DROPPED': return !!actor && actor.bombsDropped;
             case 'CRASHED': return this.crash.crashed;
+            case 'DELIVERED': return this.cargo.get(cargo).delivered >= (count || this.cargo.get(cargo).config.count);
+            case 'HIT': return this.targets.get(targets).hits >= (count || this.targets.get(targets).count);
             default: return false;
         }
     }
@@ -160,10 +187,16 @@ class StoryRunner {
     update() {
         const {tpf} = getFrame();
         const piece = getGamePlayer().call.getPlayerControllable();
+        if (piece && piece === this.leftBehind) return;
+        this.leftBehind = null;
         const ready = !!(piece && piece.assetInstance && activePieces.includes(piece));
         for (const actor of this.actors.values()) {
             if (ready && actor.canTalk) actor.update(tpf, piece.getPos());
         }
+        const person = ready && piece.json['character'] ? piece.assetInstance : null;
+        for (const cargo of this.cargo.values()) cargo.update(cargo.config.id === this.machine.state.carry ? person : null);
+        for (const targets of this.targets.values()) targets.update(tpf);
+        this.equip(person);
         this.talkTo(ready ? piece : null);
         if (this.crash.crashed && !this.crashShown) explode(piece.getPos(), CRASH_FX, null);
         this.crashShown = this.crash.crashed;
@@ -173,6 +206,28 @@ class StoryRunner {
         this.dom.setMarkers(this.markers(ready ? piece : null));
         this.dom.setInVehicle(ready && !piece.json['character'] && !this.camera);
         this.showTracked();
+        this.showCount();
+        this.dom.setCrosshair(!!(person && person.gun && !this.camera));
+    }
+
+    /** The gun of the story, in the hands of whoever the player walks as. */
+    equip(person) {
+        if (!this.equipped || !person || person === this.armed) return;
+        person.equip(this.equipped.weapon, this.equipped.heading === undefined ? undefined : this.equipped.heading / 180 * Math.PI);
+        this.armed = person;
+    }
+
+    /** How far the player is with what the state has them carry or hit. */
+    showCount() {
+        const {carry, triggers} = this.machine.state;
+        const hit = (triggers || []).find(({type}) => type === 'HIT');
+        if (carry) {
+            const cargo = this.cargo.get(carry);
+            this.dom.setCount(cargo.delivered, cargo.config.count);
+        } else if (hit) {
+            const targets = this.targets.get(hit.targets);
+            this.dom.setCount(targets.hits, hit.count || targets.count);
+        } else this.dom.setCount(0, 0);
     }
 
     /** The key does what a click on the marker of someone near does. */
@@ -181,7 +236,7 @@ class StoryRunner {
         const pressed = key && !this.keyDown;
         this.keyDown = key;
         if (!pressed || !piece) return;
-        const marked = (this.machine.state.markers || []).find(({target}) => this.canTalk(target, piece));
+        const marked = this.machine.markers().find(({target}) => this.canTalk(target, piece));
         if (marked) this.events.add('TALKED ' + marked.target);
     }
 
@@ -193,7 +248,7 @@ class StoryRunner {
     markers(piece) {
         if (this.camera) return [];
         const markers = [];
-        for (const {target, symbol, label} of this.machine.state.markers || []) {
+        for (const {target, symbol, label} of this.machine.markers()) {
             if (target === VEHICLES) {
                 for (const vehicle of activePieces) {
                     if (vehicle === piece || vehicle.isStoryPiece || !vehicle.assetInstance) continue;
@@ -201,6 +256,17 @@ class StoryRunner {
                     if (!seat) continue;
                     seat.updateDynamicPoint();
                     markers.push({key: vehicle, symbol, label: label || vehicle.getLabel(), position: seat.getPos(), rise: 2, onClick: null});
+                }
+                continue;
+            }
+            if (this.cargo.has(target)) {
+                const cargo = this.cargo.get(target);
+                markers.push({key: target, symbol, label: label || cargo.markerLabel, position: cargo.getMarkerPos().clone(), rise: 0, onClick: null});
+                continue;
+            }
+            if (this.targets.has(target)) {
+                for (const board of this.targets.get(target).standing()) {
+                    markers.push({key: board, symbol, label: label || this.targets.get(target).label, position: board.getCentre(new Vector3()), rise: 0, size: symbol === 'TARGET' ? PRACTICE_SIZE : 0, onClick: null});
                 }
                 continue;
             }
@@ -234,6 +300,9 @@ class StoryRunner {
         this.releaseCamera();
         this.crash.close();
         for (const actor of this.actors.values()) actor.close();
+        for (const cargo of this.cargo.values()) cargo.close();
+        for (const targets of this.targets.values()) targets.close();
+        if (this.armed && this.armed.gun) this.armed.equip(null);
         this.dom.close();
         for (const portrait of this.portraits.values()) portrait.close();
     }

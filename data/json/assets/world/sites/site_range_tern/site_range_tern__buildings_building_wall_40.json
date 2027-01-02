@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:SiteBuilding",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "site_range_tern__buildings_building_wall_40",
+    "entry_id": "building_wall_40",
+    "pos": [125, 0, -20],
+    "rot": [0, 1.5708, 0],
+    "scale": [1, 1, 1]
+  }
+}

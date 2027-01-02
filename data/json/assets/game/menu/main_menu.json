@@ -111,6 +111,13 @@
         "text": "Missions with someone to meet and something at stake.",
         "entries": [
           {
+            "label": "Training on the atoll",
+            "tag": "The beginning",
+            "text": "Ammunition boxes, an angry sergeant and a Tunnan. Then the admiral calls.",
+            "call": "START_STORY",
+            "select": "narrative_atoll_training"
+          },
+          {
             "label": "Defend the City",
             "tag": "3 fighters",
             "text": "A B-52 is on its way to the city. Bring it down before it gets there.",

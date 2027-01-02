@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_mess_shelter",
+    "structures": ["building_mess_shelter__structures_structure_mess_shelter"],
+    "lods": [
+      {
+        "screen_size": 0.15,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 3.4, 0],
+            "rot": [0, 0, 0],
+            "scale": [12.4, 0.25, 9.6]
+          },
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 1.6, -4.2],
+            "rot": [0, 0, 0],
+            "scale": [11.2, 3, 0.2]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -0.2, 0],
+            "rot": [0, 0, 0],
+            "scale": [12, 0.7, 9]
+          }
+        ]
+      },
+      {
+        "screen_size": 0.05,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 3.4, 0],
+            "rot": [0, 0, 0],
+            "scale": [12.4, 0.25, 9.6]
+          }
+        ]
+      }
+    ]
+  }
+}

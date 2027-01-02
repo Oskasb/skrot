@@ -12,7 +12,8 @@
     "used_for": [
       "A second base, far from the main island",
       "Landings at Tern Airfield",
-      "Low flying over the lagoon"
+      "Low flying over the lagoon",
+      "The beginning of the story: training"
     ],
     "covers": [
       "terrain_atoll",
@@ -37,7 +38,10 @@
       "building_bunker",
       "building_radar_station",
       "building_wall_40",
-      "building_hangar_small"
+      "building_hangar_small",
+      "site_range_tern",
+      "building_range_counter",
+      "building_mess_shelter"
     ],
     "reasons": [
       {
@@ -59,6 +63,11 @@
         "what": "Huts, jetties and boats of wood, none higher than a few metres.",
         "why": "It falls apart easily, and the fort stands out.",
         "from": "CONTENT"
+      },
+      {
+        "what": "A shooting range and a mess by the airfield.",
+        "why": "The training of the story needs a place for each.",
+        "from": "OWNER"
       }
     ],
     "questions": ["The numbers the atoll was made from are still in atoll.mjs (M4 of the plan)."]

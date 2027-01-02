@@ -29,6 +29,8 @@ const REF_FOLDERS = {
 	'urn:skrot:game:Piece': '/game/pieces/',
 	'urn:skrot:characters:Character': '/characters/',
 	'urn:skrot:effects:ParticleEffect': '/effects/particles/',
+	'urn:skrot:models:BoxModel': '/models/boxes/',
+	'urn:skrot:game:HandWeapon': '/game/hand_weapons/',
 };
 const REF_NAMES = { 'urn:skrot:characters:Character': /^character_/ };
 
@@ -36,10 +38,10 @@ const REF_NAMES = { 'urn:skrot:characters:Character': /^character_/ };
 const LINKS = {
 	concept: {},
 	details: { place: 'place', beat: 'beat', outcome: 'outcome' },
-	narrative: { player: 'cast', start: 'state', goto: 'state', from: 'state', beat: 'beat', actor: 'actor', speaker: 'actor', place: 'site', checkpoint: 'checkpoint', giver: 'actor', look_at: 'actor', track: 'aircraft', target: 'marker' },
+	narrative: { player: 'cast', start: 'state', goto: 'state', from: 'state', beat: 'beat', actor: 'actor', speaker: 'actor', place: 'site', checkpoint: 'checkpoint', giver: 'actor', look_at: 'actor', track: 'aircraft', target: 'marker', carry: 'cargo', cargo: 'cargo', targets: 'targets', quest: 'quest', retry: 'state', after: 'checkpoint', unless: 'checkpoint' },
 };
 // Actors have the ids of the cast, and places in the game those of the details; a marker names either.
-const SAME_IDS = { actor: ['cast'], aircraft: ['cast'], site: ['place'], marker: ['cast', 'place'] };
+const SAME_IDS = { actor: ['cast'], aircraft: ['cast'], site: ['place'], marker: ['cast', 'place', 'cargo', 'targets'] };
 
 const el = (id) => document.getElementById(id);
 const state = {
@@ -75,7 +77,10 @@ const CHOICES = {
 	actor: () => [...named(dataOf('narrative').characters), ...named(dataOf('narrative').aircraft)],
 	site: () => named(dataOf('narrative').places),
 	checkpoint: () => named(dataOf('narrative').checkpoints),
-	marker: () => [...CHOICES.actor(), ...CHOICES.site(), { value: 'VEHICLES', label: 'VEHICLES (every one the player can get into)' }],
+	cargo: () => named(dataOf('narrative').cargo),
+	targets: () => named(dataOf('narrative').targets),
+	quest: () => named(dataOf('narrative').quests),
+	marker: () => [...CHOICES.actor(), ...CHOICES.site(), ...CHOICES.cargo(), ...CHOICES.targets(), { value: 'VEHICLES', label: 'VEHICLES (every one the player can get into)' }],
 };
 
 /** The kind of id a field holds: one it names, or one it gives itself ({own: true}). */
@@ -87,6 +92,8 @@ function kindOf(layer, path) {
 	if (layer === 'narrative' && path[0] === 'states') return { kind: 'state', own: true };
 	if (layer === 'narrative' && path[0] === 'checkpoints') return { kind: 'checkpoint', own: true };
 	if (layer === 'narrative' && path[0] === 'places') return { kind: 'place' };
+	const OWN = { cargo: 'cargo', targets: 'targets', quests: 'quest' };
+	if (layer === 'narrative' && OWN[path[0]]) return { kind: OWN[path[0]], own: true };
 	return { kind: 'cast' };
 }
 
@@ -278,12 +285,18 @@ function addStoryOption(id) {
 	return option;
 }
 
+const PARTS_URN = 'urn:skrot:shared:StoryParts';
+const schemaText = async (name) => (await fetch(`/data/schemas/${name}.schema.json`, { cache: 'no-store' })).text();
+
 /** The schemas of the layers, and the ids their fields can name. */
 async function loadChoices() {
 	await loadIndex();
 	for (const layer of LAYERS) {
 		const name = layer[0].toUpperCase() + layer.slice(1);
-		state.schemas[layer] = await (await fetch(`/data/schemas/story/${name}.schema.json`, { cache: 'no-store' })).json();
+		// The form knows the definitions of one schema: those of the shared parts come along.
+		const text = await schemaText(`story/${name}`);
+		state.schemas[layer] = JSON.parse(text.replaceAll(PARTS_URN, ''));
+		if (text.includes(PARTS_URN)) Object.assign(state.schemas[layer].$defs, JSON.parse(await schemaText('_shared/StoryParts')).$defs);
 		state.refs['urn:skrot:story:' + name] = await listDocIds((id) => docPath(id).includes(`/story/${FOLDERS[layer]}/`));
 	}
 	for (const [urn, folder] of Object.entries(REF_FOLDERS)) {

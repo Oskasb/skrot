@@ -25,7 +25,9 @@
       "site_airport_tern__buildings_building_hangar_small_2",
       "site_airport_tern__buildings_building_hangar_small_3",
       "site_airport_tern__buildings_building_tower_alpha",
-      "site_airport_tern__buildings_building_terminal_x60y7z40"
-    ]
+      "site_airport_tern__buildings_building_terminal_x60y7z40",
+      "site_airport_tern__buildings_building_mess_shelter"
+    ],
+    "mown": [[5069, 7738, 5087, 7755], [4335, 8018, 4420, 8108]]
   }
 }

@@ -33,17 +33,17 @@
         "characters": {
           "description": "People who stand in the world from the start.",
           "type": "array",
-          "items": {"$ref": "#/$defs/character"}
+          "items": {"$ref": "urn:skrot:shared:StoryParts#/$defs/character"}
         },
         "aircraft": {
           "description": "Aircraft the game flies. They come with a SPAWN action.",
           "type": "array",
-          "items": {"$ref": "#/$defs/aircraft"}
+          "items": {"$ref": "urn:skrot:shared:StoryParts#/$defs/aircraft"}
         },
         "places": {
           "description": "Places that markers and triggers name.",
           "type": "array",
-          "items": {"$ref": "#/$defs/place"}
+          "items": {"$ref": "urn:skrot:shared:StoryParts#/$defs/place"}
         },
         "checkpoints": {
           "description": "The steps of the mission in their order. Each is reached when a state that names it begins; the player sees how far they are, and at the end which they made.",
@@ -51,14 +51,32 @@
           "items": {
             "type": "object",
             "properties": {
-              "id": {"description": "Unique in this story.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+              "id": {
+                "description": "Unique in this story.",
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
               "label": {"description": "What has been done then, in a few words.", "type": "string"}
             },
             "required": ["id", "label"],
             "additionalProperties": false
           }
         },
-        "quest": {"$ref": "#/$defs/quest"},
+        "quests": {
+          "description": "What characters offer: OPEN_QUEST shows one.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/quest"}
+        },
+        "cargo": {
+          "description": "Things the player carries by hand, in the states that name them with \"carry\".",
+          "type": "array",
+          "items": {"$ref": "urn:skrot:shared:StoryParts#/$defs/cargo"}
+        },
+        "targets": {
+          "description": "Groups of practice targets. They stand up with a RAISE action.",
+          "type": "array",
+          "items": {"$ref": "urn:skrot:shared:StoryParts#/$defs/targets"}
+        },
         "states": {
           "description": "The steps of the game. One is active at a time.",
           "type": "array",
@@ -78,165 +96,10 @@
   "required": ["_meta", "data"],
   "additionalProperties": false,
   "$defs": {
-    "character": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "description": "Actor id: what markers, triggers and the quest name. A cast id of the concept.",
-          "type": "string",
-          "pattern": "^[a-z0-9_]+$"
-        },
-        "label": {"description": "Name over the texts they speak.", "type": "string"},
-        "character": {"type": "string", "$refSchema": "urn:skrot:characters:Character"},
-        "pos": {
-          "description": "World position; the height is that of the ground, unless on_floor.",
-          "type": "array",
-          "items": {"type": "number"},
-          "minItems": 3,
-          "maxItems": 3
-        },
-        "on_floor": {
-          "description": "They stand at the height of pos, e.g. in a building.",
-          "type": "boolean"
-        },
-        "heading": {"description": "Degrees it faces: 0 is +Z, 90 is +X.", "type": "number"},
-        "clip": {"description": "Animation clip it plays.", "type": "string"},
-        "talk_distance": {
-          "description": "Metres within which the player can talk to them.",
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "marker_height": {"description": "Metres from the feet to the marker.", "type": "number"}
-      },
-      "required": ["id", "label", "character", "pos", "heading", "clip", "talk_distance"],
-      "additionalProperties": false
-    },
-    "place": {
-      "description": "A point (pos) or a runway.",
-      "type": "object",
-      "properties": {
-        "id": {"description": "A place id of the details.", "type": "string", "pattern": "^[a-z0-9_]+$"},
-        "label": {"description": "Name at its marker.", "type": "string"},
-        "pos": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
-        "runway": {
-          "type": "object",
-          "properties": {
-            "ends": {
-              "description": "[x, z] of its two thresholds. A landing comes in over the nearer one.",
-              "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
-              "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
-            },
-            "width": {"description": "Metres.", "type": "number", "exclusiveMinimum": 0}
-          },
-          "required": ["ends", "width"],
-          "additionalProperties": false
-        }
-      },
-      "required": ["id", "label"],
-      "oneOf": [{"required": ["pos"]}, {"required": ["runway"]}],
-      "additionalProperties": false
-    },
-    "aircraft": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "description": "Actor id. A cast id of the concept.",
-          "type": "string",
-          "pattern": "^[a-z0-9_]+$"
-        },
-        "label": {"type": "string"},
-        "piece": {"type": "string", "$refSchema": "urn:skrot:game:Piece"},
-        "route": {
-          "type": "object",
-          "properties": {
-            "speed": {"description": "m/s", "type": "number", "exclusiveMinimum": 0},
-            "points": {
-              "description": "World points it flies to one after the other, from the first. It keeps the last course after them.",
-              "type": "array",
-              "minItems": 2,
-              "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
-            }
-          },
-          "required": ["speed", "points"],
-          "additionalProperties": false
-        },
-        "inputs": {
-          "description": "Values of the piece's inputs in flight, by id.",
-          "type": "object",
-          "additionalProperties": {"type": "number"}
-        },
-        "armour": {
-          "type": "object",
-          "properties": {
-            "strength": {
-              "description": "Sum of the momentum (kg m/s) of hits it can take. A 20 mm shell brings about 100.",
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "max_hit": {
-              "description": "The most one hit counts for, e.g. a rocket.",
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
-          },
-          "required": ["strength", "max_hit"],
-          "additionalProperties": false
-        },
-        "bombs": {
-          "type": "object",
-          "properties": {
-            "target": {
-              "description": "[x, z] the middle of the bombs should hit.",
-              "type": "array",
-              "items": {"type": "number"},
-              "minItems": 2,
-              "maxItems": 2
-            },
-            "early": {
-              "description": "Metres before the target the first bomb should hit: half the length of the row of bombs.",
-              "type": "number"
-            },
-            "arm": {
-              "description": "Inputs set for the run, by id, e.g. all bombs in one go.",
-              "type": "object",
-              "additionalProperties": {"type": "number"}
-            },
-            "release": {"description": "The input that drops them.", "type": "string"},
-            "seconds": {
-              "description": "How long it drops them: with all bombs in one go, ten in a second.",
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
-          },
-          "required": ["target", "early", "release", "seconds"],
-          "additionalProperties": false
-        },
-        "effects": {
-          "type": "object",
-          "properties": {
-            "damaged": {
-              "description": "While it has less than half its strength, and while it falls.",
-              "type": "array",
-              "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
-            },
-            "crash": {
-              "description": "Where it hits the ground.",
-              "type": "array",
-              "items": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
-            }
-          },
-          "required": ["damaged", "crash"],
-          "additionalProperties": false
-        }
-      },
-      "required": ["id", "label", "piece", "route", "armour", "effects"],
-      "additionalProperties": false
-    },
     "quest": {
       "type": "object",
       "properties": {
+        "id": {"description": "Named by OPEN_QUEST.", "type": "string", "pattern": "^[a-z0-9_]+$"},
         "giver": {
           "description": "Actor id of who gives it.",
           "type": "string",
@@ -258,20 +121,30 @@
         "accept": {"description": "Text of the button.", "type": "string"},
         "decline": {"description": "Text of the button.", "type": "string"}
       },
-      "required": ["giver", "title", "text", "objectives", "accept", "decline"],
+      "required": ["id", "giver", "title", "text", "objectives", "accept", "decline"],
       "additionalProperties": false
     },
     "marker": {
       "type": "object",
       "properties": {
         "target": {
-          "description": "An actor id, a place id, or VEHICLES: every vehicle the player can get into.",
+          "description": "An actor id, a place id, a cargo id (the pile, or where it goes), a targets id (each that stands), or VEHICLES: every vehicle the player can get into.",
           "type": "string"
         },
         "symbol": {"type": "string", "enum": ["QUEST", "VEHICLE", "PLACE", "TARGET"]},
         "label": {
           "description": "Text with it. Without: the name of what it marks.",
           "type": "string"
+        },
+        "after": {
+          "description": "Counts only when these checkpoints have been made.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}
+        },
+        "unless": {
+          "description": "Counts only while none of these checkpoints has been made.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}
         }
       },
       "required": ["target", "symbol"],
@@ -281,7 +154,7 @@
       "type": "object",
       "properties": {
         "type": {
-          "description": "TALKED to actor; QUEST_ACCEPTED; QUEST_DECLINED; BOARDED an aircraft; ON_FOOT; AIRBORNE: metres above the ground; NEAR: within metres of actor or place; LINED_UP: in the air, within metres, with the nose within degrees of actor, or on the final approach to the runway of place; LANDED: on the runway of place, slower than speed; DESTROYED: actor shot down; BOMBS_DROPPED by actor; CRASHED: the player's aircraft; TIMER: seconds in the state.",
+          "description": "TALKED to actor; QUEST_ACCEPTED; QUEST_DECLINED; BOARDED an aircraft (or only piece); ON_FOOT; AIRBORNE: metres above the ground; NEAR: within metres of actor or place; LINED_UP: in the air, within metres, with the nose within degrees of actor, or on the final approach to the runway of place; LANDED: on the runway or deck of place, slower than speed; DESTROYED: actor shot down; BOMBS_DROPPED by actor; CRASHED: the player's aircraft; DELIVERED: count of cargo; HIT: count of targets; TIMER: seconds in the state.",
           "type": "string",
           "enum": [
             "TALKED",
@@ -296,6 +169,8 @@
             "DESTROYED",
             "BOMBS_DROPPED",
             "CRASHED",
+            "DELIVERED",
+            "HIT",
             "TIMER"
           ]
         },
@@ -304,13 +179,39 @@
           "type": "string",
           "pattern": "^[a-z0-9_]+$"
         },
-        "place": {"description": "NEAR, LINED_UP (instead of actor), LANDED.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "place": {
+          "description": "NEAR, LINED_UP (instead of actor), LANDED.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
         "metres": {"description": "NEAR, LINED_UP, AIRBORNE.", "type": "number"},
         "degrees": {"description": "LINED_UP.", "type": "number", "exclusiveMinimum": 0},
         "speed": {"description": "LANDED: m/s.", "type": "number", "exclusiveMinimum": 0},
         "seconds": {"description": "TIMER.", "type": "number"},
         "from": {
           "description": "Only in these states (for the triggers of several states).",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}
+        },
+        "piece": {
+          "description": "BOARDED: only this one.",
+          "type": "string",
+          "$refSchema": "urn:skrot:game:Piece"
+        },
+        "cargo": {"description": "DELIVERED.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "targets": {"description": "HIT.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "count": {
+          "description": "DELIVERED, HIT: how many. Without: all.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "after": {
+          "description": "Counts only when these checkpoints have been made.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}
+        },
+        "unless": {
+          "description": "Counts only while none of these checkpoints has been made.",
           "type": "array",
           "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}
         },
@@ -323,52 +224,15 @@
       "required": ["type", "goto"],
       "additionalProperties": false
     },
-    "shot": {
-      "type": "object",
-      "properties": {
-        "look_at": {"description": "Actor id to look at, or none with \"point\".", "type": "string"},
-        "point": {
-          "description": "World point to look at.",
-          "type": "array",
-          "items": {"type": "number"},
-          "minItems": 3,
-          "maxItems": 3
-        },
-        "from": {
-          "description": "World position of the camera.",
-          "type": "array",
-          "items": {"type": "number"},
-          "minItems": 3,
-          "maxItems": 3
-        },
-        "offset": {
-          "description": "Instead of \"from\": metres from the actor looked at, along its course [left, up, ahead].",
-          "type": "array",
-          "items": {"type": "number"},
-          "minItems": 3,
-          "maxItems": 3
-        },
-        "drift": {
-          "description": "m/s the camera moves.",
-          "type": "array",
-          "items": {"type": "number"},
-          "minItems": 3,
-          "maxItems": 3
-        },
-        "seconds": {"description": "How long. The last shot stays.", "type": "number"}
-      },
-      "required": ["seconds"],
-      "additionalProperties": false
-    },
     "action": {
       "type": "object",
       "properties": {
         "type": {
-          "description": "SPAWN actor (an aircraft); OPEN_QUEST: the quest dialog; MESSAGE: text by speaker for seconds; CAMERA: takes the camera for its shots, until a state that neither has one nor is an ending.",
+          "description": "SPAWN actor (an aircraft); OPEN_QUEST: the quest dialog; MESSAGE: text by speaker for seconds; CAMERA: takes the camera for its shots, until a state that neither has one nor is an ending; PLACE: puts actor (a character) somewhere else; RAISE, LOWER: targets stand up, all of them new, or are put away; EQUIP: the player on foot takes weapon in their hands, or without one puts it away.",
           "type": "string",
-          "enum": ["SPAWN", "OPEN_QUEST", "MESSAGE", "CAMERA"]
+          "enum": ["SPAWN", "OPEN_QUEST", "MESSAGE", "CAMERA", "PLACE", "RAISE", "LOWER", "EQUIP"]
         },
-        "actor": {"description": "SPAWN.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "actor": {"description": "SPAWN, PLACE.", "type": "string", "pattern": "^[a-z0-9_]+$"},
         "speaker": {
           "description": "MESSAGE: actor id. Someone far from the player speaks over the radio: their portrait is shown in the top-left corner.",
           "type": "string",
@@ -376,7 +240,38 @@
         },
         "text": {"description": "MESSAGE.", "type": "string"},
         "seconds": {"description": "MESSAGE.", "type": "number"},
-        "shots": {"description": "CAMERA.", "type": "array", "items": {"$ref": "#/$defs/shot"}}
+        "shots": {
+          "description": "CAMERA.",
+          "type": "array",
+          "items": {"$ref": "urn:skrot:shared:StoryParts#/$defs/shot"}
+        },
+        "quest": {"description": "OPEN_QUEST.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "targets": {"description": "RAISE, LOWER.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "pos": {
+          "description": "PLACE: as for a character.",
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "on_floor": {"description": "PLACE: as for a character.", "type": "boolean"},
+        "heading": {
+          "description": "PLACE: degrees they face. EQUIP: degrees the player turns to. 0 is +Z, 90 is +X.",
+          "type": "number"
+        },
+        "clip": {
+          "description": "PLACE: animation clip; without, the character's own.",
+          "type": "string"
+        },
+        "aboard": {
+          "$ref": "urn:skrot:shared:StoryParts#/$defs/aboard",
+          "description": "PLACE: as for a character."
+        },
+        "weapon": {
+          "description": "EQUIP.",
+          "type": "string",
+          "$refSchema": "urn:skrot:game:HandWeapon"
+        }
       },
       "required": ["type"],
       "additionalProperties": false
@@ -387,7 +282,12 @@
         "result": {"type": "string", "enum": ["SUCCESS", "FAIL"]},
         "title": {"description": "Large on the screen.", "type": "string"},
         "text": {"description": "What happened.", "type": "string"},
-        "delay": {"description": "Seconds until the screen appears.", "type": "number"}
+        "delay": {"description": "Seconds until the screen appears.", "type": "number"},
+        "retry": {
+          "description": "The state \"Try again\" starts in, with the checkpoints made so far and everything else as at the start. Without: from the beginning.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        }
       },
       "required": ["result", "title", "text"],
       "additionalProperties": false
@@ -428,7 +328,12 @@
           "type": "array",
           "items": {"$ref": "#/$defs/trigger"}
         },
-        "ending": {"$ref": "#/$defs/ending"}
+        "ending": {"$ref": "#/$defs/ending"},
+        "carry": {
+          "description": "Cargo the player carries in this state.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        }
       },
       "required": ["id", "beat"],
       "additionalProperties": false

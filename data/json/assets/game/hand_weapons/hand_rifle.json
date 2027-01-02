@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:HandWeapon",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "hand_rifle",
+    "label": "Rifle",
+    "model": "boxmodel_rifle",
+    "weapon": "rifle_556mm",
+    "muzzle": [0, 0.035, 0.62]
+  }
+}

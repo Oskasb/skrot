@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Mission",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_atoll_training",
+    "label": "Training on the atoll: who stands where",
+    "intent": "The stage for the beginning of the story: everything a few minutes apart on one airfield.",
+    "player_goal": "See concept_atoll_training.",
+    "teaches": [
+      "Walking and carrying",
+      "Driving",
+      "Aiming on foot",
+      "Take-off, attack and landing in a simple plane",
+      "A carrier landing"
+    ],
+    "ends": "As the story says.",
+    "covers": [
+      "scenario_atoll_training",
+      "boxmodel_ammo_crate",
+      "boxmodel_target_dummy",
+      "boxmodel_plywood_tank"
+    ],
+    "reasons": [
+      {
+        "what": "It begins with carrying boxes.",
+        "why": "The player meets the cast and the controls with nothing at stake.",
+        "from": "OWNER"
+      },
+      {
+        "what": "Both planes stand ready from the start.",
+        "why": "What comes later can be seen from the first minute.",
+        "from": "GUESS"
+      }
+    ]
+  }
+}

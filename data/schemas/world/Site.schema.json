@@ -34,6 +34,11 @@
           "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
           "minItems": 3
         },
+        "mown": {
+          "description": "Ground kept free of grass and flowers: rectangles [x0, z0, x1, z1] in the terrain's own frame (m), lowest x and z first.",
+          "type": "array",
+          "items": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}
+        },
         "design": {
           "description": "Design input for generating the site. No code reads it yet.",
           "type": "object",

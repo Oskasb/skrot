@@ -48,22 +48,25 @@
         }
       }
     ],
-    "quest": {
-      "giver": "air_boss",
-      "title": "The Beast in the Sky",
-      "text": [
-        "Pilot! Sit. No, stand, there is no time.",
-        "A beast with eight fires under its wings comes over the sea from the south-west. A B-52. Its belly is full of bombs, and it flies straight for the city. My axe does not reach that high.",
-        "The car is outside. Drive to the runway, take one of the three planes, and bring the beast down. Then bring my plane back!"
-      ],
-      "objectives": [
-        "Drive to the runway and get into a fighter",
-        "Shoot down the B-52 before it reaches the city",
-        "Land at the airport and report back here"
-      ],
-      "accept": "Accept",
-      "decline": "Decline"
-    },
+    "quests": [
+      {
+        "id": "stop_bomber",
+        "giver": "air_boss",
+        "title": "The Beast in the Sky",
+        "text": [
+          "Pilot! Sit. No, stand, there is no time.",
+          "A beast with eight fires under its wings comes over the sea from the south-west. A B-52. Its belly is full of bombs, and it flies straight for the city. My axe does not reach that high.",
+          "The car is outside. Drive to the runway, take one of the three planes, and bring the beast down. Then bring my plane back!"
+        ],
+        "objectives": [
+          "Drive to the runway and get into a fighter",
+          "Shoot down the B-52 before it reaches the city",
+          "Land at the airport and report back here"
+        ],
+        "accept": "Accept",
+        "decline": "Decline"
+      }
+    ],
     "states": [
       {
         "id": "meeting",
@@ -76,7 +79,7 @@
       {
         "id": "quest",
         "beat": "quest",
-        "enter": [{"type": "OPEN_QUEST"}],
+        "enter": [{"type": "OPEN_QUEST", "quest": "stop_bomber"}],
         "triggers": [
           {"type": "QUEST_ACCEPTED", "goto": "choose_plane"},
           {"type": "QUEST_DECLINED", "goto": "meeting"}

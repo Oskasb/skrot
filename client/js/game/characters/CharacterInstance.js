@@ -8,6 +8,9 @@ import {getFrame} from "../../application/utils/DataUtils.js";
 import {activatePhysicsProbe} from "../../application/physics/PhysicsLodGrid.js";
 import {AnimatedCharacter} from "./AnimatedCharacter.js";
 import {CharacterBody} from "./CharacterBody.js";
+import {HandGun} from "./HandGun.js";
+import {HeldObject} from "./HeldObject.js";
+import {getCameraControls} from "../../application/utils/GameUtils.js";
 import {addToScene, getCamera, removeFromScene} from "../../3d/three/ThreeContext.js";
 import {addPostrenderCallback, unregisterPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
 
@@ -16,6 +19,9 @@ import {addPostrenderCallback, unregisterPostrenderCallback} from "../../applica
 //
 //   INPUT_MOVE_X / INPUT_MOVE_Y   the stick, right / towards the camera; its deflection sets the speed
 //   INPUT_JUMP                    jumps when pressed
+//   INPUT_TRIGGER                 fires the gun in its hands; INPUT_ARMED is 1 while it has one (shows the button)
+//
+// hold() gives it a thing to carry, equip() a gun: it then faces where the camera looks, over its shoulder.
 //
 // sit() puts it in a vehicle's seat, as a part of the vehicle's model without physics or controls; stand() ends that.
 //
@@ -29,6 +35,9 @@ const HEAD_CLEARANCE = 1;             // m; a camera closer to its head sits in 
 const BODY_CLEARANCE = 0.6;           // m; the same while it walks: the camera is pushed up to it by a wall
 const GAIT_MARGIN = 0.2;              // m/s; walk and run change over this much past run_from
 const MOVING_SPEED = 0.25;            // m/s; slower counts as standing
+
+const SHOULDER = {right: 0.55, up: 0.12}; // m from the head: what the camera turns around with a gun
+const AIM_DISTANCE = 2.8;             // m from there to the camera when the gun comes out
 
 const move = new Vector3();
 const forward = new Vector3();
@@ -50,6 +59,9 @@ class CharacterInstance {
         this.wantedHeading = 0;
         this.jumpHeld = false;
         this.jumps = 0;          // of the body that have been animated
+        this.held = null;        // HeldObject it carries
+        this.carrySpeed = 1;     // part of its speed while it does
+        this.gun = null;         // HandGun
         this.viewPoint = this.createViewPoint();
 
         this.stepPhysics = this.stepPhysics.bind(this);
@@ -93,6 +105,11 @@ class CharacterInstance {
                 point.position.copy(this.obj3d.position);
                 point.position.y += this.movement.body.height * VIEW_HEIGHT;
                 point.quaternion.copy(this.obj3d.quaternion);
+                if (this.gun && this.active) {
+                    move.setFromMatrixColumn(getCamera().matrixWorld, 0).setY(0).normalize();
+                    point.position.addScaledVector(move, SHOULDER.right);
+                    point.position.y += SHOULDER.up;
+                }
             },
             getObj3d:() => point,
             getPos:() => point.position,
@@ -126,10 +143,30 @@ class CharacterInstance {
         }
     }
 
+    /** Carries a thing (the data of a models:BoxModel) at a part of its speed; null: puts it away. */
+    hold(model, speed = 1) {
+        if (this.held) this.held.close();
+        this.held = model ? new HeldObject(this.character, model) : null;
+        this.carrySpeed = model ? speed : 1;
+    }
+
+    /** Takes a gun (id of a game:HandWeapon) in its hands; null: puts it away. heading: rad to turn to with it. */
+    equip(weaponId, heading) {
+        if (this.gun) this.gun.close();
+        this.gun = weaponId ? new HandGun(this.character, weaponId, (gun) => gun.setVisible(!this.seated)) : null;
+        if (this.piece.inputs['INPUT_ARMED']) this.piece.setInputTargetState('INPUT_ARMED', weaponId ? 1 : 0);
+        if (!weaponId || heading === undefined || this.seated) return;
+        this.heading = this.wantedHeading = heading;
+        const controls = getCameraControls();
+        controls.target.copy(this.obj3d.position).setY(this.obj3d.position.y + this.movement.body.height * VIEW_HEIGHT);
+        getCamera().position.set(-Math.sin(heading), 0.08, -Math.cos(heading)).multiplyScalar(AIM_DISTANCE).add(controls.target);
+    }
+
     /** Sits down at a point (DynamicPoint) of a vehicle (AssetInstance), facing the point's +Z. */
     sit(vehicleInstance, point) {
         const {character, obj3d} = this;
         this.setActive(false);
+        if (this.gun) this.gun.setVisible(false);
         character.play(this.movement.animation.seat || this.movement.animation.idle, 0);
         character.update(0);
         obj3d.removeFromParent();
@@ -152,6 +189,7 @@ class CharacterInstance {
     /** Gets up with the feet at a world position, moving with the ground there. */
     stand(pos, heading, velocity) {
         this.leaveSeat();
+        if (this.gun) this.gun.setVisible(true);
         this.call.addToScene();
         this.placeAt(pos, heading);
         this.body.setVelocity(velocity);
@@ -175,6 +213,8 @@ class CharacterInstance {
     }
 
     close() {
+        this.hold(null);
+        this.equip(null);
         this.leaveSeat();
         while (this.closeCallbacks.length) this.closeCallbacks.pop()();
         this.setActive(false);
@@ -216,7 +256,11 @@ class CharacterInstance {
         move.clampLength(0, 1);
         if (move.lengthSq() > 0.0025) this.wantedHeading = Math.atan2(move.x, move.z);
         else move.set(0, 0, 0);
-        move.multiplyScalar(this.movement.ground.speed);
+        if (this.gun) {
+            this.wantedHeading = Math.atan2(forward.x, forward.z);
+            this.gun.setTrigger(this.inputValue('INPUT_TRIGGER'));
+        }
+        move.multiplyScalar(this.movement.ground.speed * this.carrySpeed);
 
         const jumpHeld = this.inputValue('INPUT_JUMP') > 0.5;
         this.body.step(dt, move, jumpHeld && !this.jumpHeld);
@@ -264,6 +308,8 @@ class CharacterInstance {
             character.setRate(1);
         }
         character.update(tpf);
+        if (this.held) this.held.update();
+        if (this.gun) this.gun.update();
     }
 }
 

@@ -252,15 +252,14 @@ the player hears that what they did mattered, without a screen of numbers.
 
 | Who | There today | Missing |
 | --- | --- | --- |
-| Skrot | The pilot's model, movement, clips for pistol, rifle and melee | Jacket and painted helmet; weapons in the hand |
-| Trubbel | The pilot's model and its clip for sitting in a cockpit | A look of his own, a place in the back seat, lines that follow the flight, flying as wingman |
-| Kingen | The admiral's floor with furniture; talking and the radio portrait | A model; a story that starts aboard |
-| Cliff | The flight deck; checkpoints | A model; a timer, targets, hits that count |
-| Gubben | Talking | A model; the mess, as the Enterprise has none; lines chosen by what has happened |
+| Skrot | The pilot's model, movement, pistol and rifle in the hand, carrying | Jacket and painted helmet |
+| Trubbel | The pilot's model in olive, the back seat of the F-14, lines on the way | A look of his own, lines that follow the flight, flying as wingman |
+| Kingen | The admiral's floor, where he stands; the radio portrait; white and gold armour that is not his | A model; a story that starts aboard |
+| Cliff | The range at Tern Airfield, targets, hits that count; a body in shorts that is not his | A model; a timer |
+| Gubben | A mess at Tern Airfield; an old warrior's body that is not his | A model; a mess on the Enterprise; lines chosen by what has happened |
 
 Cheapest first: **Kingen**, as the room, the talk and the portrait exist and he hardly moves. Then **Gubben**, who only sits.
-**Trubbel** gives the player most, beginning as a voice from the back seat. **Cliff** waits for weapons on foot, but the
-run can come before.
+**Trubbel** gives the player most. All five are in "Training on the atoll" with borrowed bodies.
 
 ## Decided
 

@@ -196,12 +196,12 @@ doors. Outdoors: the wall, the yard and the hills around a compound.
 
 | Part | There today | Missing |
 | --- | --- | --- |
-| Mission | Scenario, states, checkpoints, radio, endings | Result handed to a campaign; starting at a checkpoint |
+| Mission | Scenario, states, checkpoints, radio, endings, starting again at a checkpoint | Result handed to a campaign |
 | Carrier | The Enterprise, catapult launch, landing aid, arresting gear | A story that starts there |
 | Survey | Places and distance triggers | A photo trigger |
 | Enemies in the air and on the ground | One bomber on a fixed route | Fighters that fight, guns and tanks with a crew |
-| On foot | Walking, jumping, getting in and out; the pilot's clips for pistol, rifle and melee | Weapons in hand, hits on people, strength, cover, enemies |
-| Weapons to hold | A sword and an axe | Pistol and rifle models |
+| On foot | Walking, jumping, carrying, getting in and out, pistol and rifle | Hits on people, strength, cover, enemies |
+| Weapons to hold | A sword and an axe; pistol and rifle made of boxes | Real models for them |
 | Buildings to enter | The tower of Airport Alpha | Guard room, barracks, bunkers; the compounds are only walls |
 | Base | Briefing room and lounge | People in it, the board, the armoury |
 | Saving | Storage in the browser | Campaign progress |
@@ -218,6 +218,11 @@ The same three layers again. `campaign:Concept` and `campaign:Details` hold the 
 A mission does not know its campaign. It reads facts and reports a result with its checkpoints, so each one can still be
 played on its own, as Defend the City is today. The Story tool gets a view of the graph, and the checks make sure every
 node can be reached and every path ends.
+
+## Before it: Training on the atoll
+
+`narrative_atoll_training` is the prologue: a morning at Tern Airfield with Cliff and Gubben, then Kingen calls and the
+F-14 goes to the Enterprise. It ends as the rogue B-52 is out, where Defend the City can begin.
 
 ## Order of work
 

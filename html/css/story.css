@@ -48,6 +48,27 @@
     color: #e4dac4;
 }
 
+.story_count {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Where a gun in the hands points. */
+.story_crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    background: radial-gradient(circle, #ff5a3c 0 2px, transparent 2.5px);
+    box-shadow: 0 0 3px #000;
+}
+
 .story_tracked {
     display: flex;
     flex-wrap: wrap;

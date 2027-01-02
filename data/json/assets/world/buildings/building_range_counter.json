@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:world:Building",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T15:54:44.834Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "building_range_counter",
+    "structures": ["building_range_counter__structures_structure_range_counter"],
+    "lods": [
+      {
+        "screen_size": 0.05,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_wood",
+            "pos": [0, 0.55, 0],
+            "rot": [0, 0, 0],
+            "scale": [12.2, 0.9, 0.5]
+          }
+        ]
+      }
+    ]
+  }
+}
