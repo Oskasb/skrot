@@ -20,6 +20,7 @@ test('a document is reached by name from code, or through one that is', () => {
 	const doc = (id, ...uses) => ({ id, dependsOn: uses.map((use) => ({ id: use })) });
 	const reports = [doc('piece_a', 'model_a'), doc('model_a'), doc('site_harbour'), doc('old_a', 'old_b'), doc('old_b')];
 	assert.deepEqual(unreached(reports, "load('piece_a')").map(({ id }) => id), ['old_a', 'old_b']);
+	assert.deepEqual(unreached(reports, "ids.filter((id) => id.startsWith('old_'))").map(({ id }) => id), ['piece_a', 'model_a'], 'editors list by the start of a name');
 });
 
 test('numbers in top-level constants are counted, not those in names, texts, comments or functions', () => {

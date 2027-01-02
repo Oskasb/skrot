@@ -14,7 +14,6 @@ class ControlState {
 
 
         function applyStateToDynamicTarget(value, target) {
-            currentValue = value;
             // A status target writes the value to an instance status (e.g. STATUS_BRAKE), which sampled dynamics
             // and the physics read.
             if (target.status) {
@@ -41,6 +40,7 @@ class ControlState {
         function setControlState(value) {
             if (targetValue !== value) {
                 targetValue = value;
+                currentValue = value; // also without targets: the gear lever of an aircraft whose gear does not move
                 for (let i = 0; i < targets.length; i++) {
                     applyStateToDynamicTarget(value, targets[i]);
                 }

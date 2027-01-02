@@ -44,7 +44,6 @@
     "controls": [
       "controllable_b52__controls_controls_flight",
       "controllable_b52__controls_controls_gear",
-      "controllable_b52__controls_controls_weapons",
       "controllable_b52__controls_controls_brake",
       "controllable_b52__controls_controls_trim",
       "controllable_b52__controls_controls_bombs"

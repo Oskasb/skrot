@@ -45,8 +45,9 @@ export function measureSchemas(schemas) {
 export function unreached(reports, code) {
 	const names = new Set(code.match(/[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*/g));
 	const byId = new Map(reports.map((report) => [report.id, report]));
-	// Sites are listed by the start of their name (SiteSystem.js).
-	const queue = [...byId.keys()].filter((id) => names.has(id) || /^site_[^_]/.test(id) && !id.includes('__'));
+	// Lists by the start of a name: sites in the game (SiteSystem.js), and what the editors offer to choose from.
+	const starts = ['site_', ...[...code.matchAll(/\.startsWith\('([a-z0-9]+_(?:[a-z0-9]+_)*)'\)/g)].map((match) => match[1])];
+	const queue = [...byId.keys()].filter((id) => names.has(id) || !id.includes('__') && starts.some((start) => id.startsWith(start)));
 	const seen = new Set();
 	while (queue.length) {
 		const id = queue.pop();

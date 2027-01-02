@@ -25,8 +25,7 @@
       "controllable_pv9031__inputs_input_exit"
     ],
     "controls": [
-      "controllable_pv9031__controls_controls_flight",
-      "controllable_pv9031__controls_controls_weapons"
+      "controllable_pv9031__controls_controls_flight"
     ],
     "propulsion": [{"point": "ENGINE_A", "file": "propulsion_car_engine"}],
     "surfaces": [{"point": "FUSELAGE", "file": "surface_pv9031_fuselage"}],

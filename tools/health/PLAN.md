@@ -23,15 +23,16 @@ carry on with the plan, type `/improve`: it takes one slice of the next step, ch
 ## M1 Clear the ground
 
 First, because it makes the next step smaller: without the old content 73 of the 186 schemas go, and the described
-fields rise from 29% to 56%. 1,711 of the unreached documents are in folders of the old game (`data/json/game`, `ui`,
-`threedata`, `effects`, `physics`, `world`), and no document that is used refers to them.
+fields rise from 29% to 56%. 1,711 of the unreached documents were in folders of the old game, and no
+document that is used refers to them.
 
-- [ ] Agree with Oskar which old content goes: items, stats and abilities may be wanted for the campaign
-- [ ] Remove it one folder at a time. After each: `npm run check`, then start the game and open the tools that load content, and look for failed loads in the console
+- [x] The old RPG content (`data/json/game`: items, stats, abilities, armour, actors; 903 documents) is not wanted for the campaign, and is removed with its schemas
+- [ ] Agree with Oskar on the other old folders: `ui` without `ui/config`, `threedata`, `effects`, `physics`, `world` (814 documents)
+- [ ] Remove them one folder at a time. After each: `npm run check`, then start the game and open the tools that load content, and look for failed loads in the console
 - [ ] Remove the schemas nothing uses any more
-- [ ] Go through what is left unreached under `assets` (F-14 modules, 7 cm rocket, two characters): use it or remove it
-- [ ] Solve the 9 audit warnings: B-52, PV 9031 and J 35 use names they do not define
-- [ ] `tools/world/DESIGN.md`: its opening says the game loads one terrain, which is no longer so; leave what is true today, and move the finished proposal out
+- [ ] Go through what is left unreached under `assets` (141 documents: the old F-14 modules, carrier points, a few textures and plants): use it or remove it
+- [x] Solve the 9 audit warnings: B-52, PV 9031 and J 35 used names they did not define
+- [x] `tools/world/DESIGN.md` says what is true today; the finished proposal is in git (`553499c8`)
 
 ## M2 Schemas explain the content
 

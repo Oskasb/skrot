@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Control",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "controls_b52_gear__input_gear", "entry_id": "INPUT_GEAR", "targets": []}
+}

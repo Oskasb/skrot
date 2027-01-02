@@ -60,6 +60,7 @@ Say what you could not check, such as how something looks or flies. Do not stop 
 - Oskar edits content in the tools while you work. Changed files you did not touch may be those edits: leave them,
   and name them before they go into a commit.
 - Search our code, not the whole repository: `git grep <text> -- client tools tests`.
-- Commit and push only when asked. Messages say what changed for the player or designer, in one plain sentence.
+- A hobby project in rapid iteration: when work is finished and `npm run check` passes, commit and push to `main` without
+  asking. It publishes the site. Messages say what changed for the player or designer, in one plain sentence.
 - Comments and documents are in plain words and short. Change the README or DESIGN file with the code it describes.
 - Animated light and HUD textures are made on the GPU (WebGPU compute, storage textures), not with canvas 2D.

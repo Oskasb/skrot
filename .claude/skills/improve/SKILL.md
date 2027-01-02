@@ -16,4 +16,4 @@ description: Carry on with the project's improvement plan (tools/health/PLAN.md)
      values in use, no files split only for their length.
 4. Do it, then `npm run check`. What a test cannot see (the game, an editor), start and look at, or say it was not checked.
 5. `npm run health -- --record`, and tick the box in the plan if it is wholly done. When the plan turned out wrong, change it.
-6. Report: what changed, the numbers before and after, and what the next slice is. Commit only when asked.
+6. Report: what changed, the numbers before and after, and what the next slice is. Commit and push to `main`.
