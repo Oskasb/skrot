@@ -1,0 +1,2 @@
+# Left out of searches (ripgrep, and with it Claude). Still in git. To search it: give its path, or rg --no-ignore.
+/libs/

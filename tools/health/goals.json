@@ -1,0 +1,112 @@
+{
+  "steps": [
+    {"id": "M0", "title": "Foundation holds"},
+    {"id": "M1", "title": "Clear the ground"},
+    {"id": "M2", "title": "Schemas explain the content"},
+    {"id": "M3", "title": "Design pipeline, first use: flight modes and hunt"},
+    {"id": "M4", "title": "Design pipeline for worlds, buildings and the campaign"},
+    {"id": "M5", "title": "Skills for the jobs that come back"},
+    {"id": "M6", "title": "Files small enough to read whole"}
+  ],
+  "measures": {
+    "auditErrors": {
+      "step": "M0",
+      "better": "less",
+      "limit": 0,
+      "goal": 0,
+      "what": "errors in the content audit"
+    },
+    "missingDocNames": {
+      "step": "M0",
+      "better": "less",
+      "limit": 0,
+      "goal": 0,
+      "what": "files the documentation names that are not there"
+    },
+    "claudeMdLines": {
+      "step": "M0",
+      "better": "less",
+      "limit": 100,
+      "goal": 100,
+      "budget": true,
+      "what": "lines of CLAUDE.md, read in every session"
+    },
+    "unreachedDocuments": {
+      "step": "M1",
+      "better": "less",
+      "limit": 1918,
+      "goal": 60,
+      "what": "documents no code, page or tool leads to"
+    },
+    "auditWarnings": {
+      "step": "M1",
+      "better": "less",
+      "limit": 9,
+      "goal": 0,
+      "what": "warnings in the content audit"
+    },
+    "largestSchema": {
+      "step": "M1",
+      "better": "less",
+      "limit": 66345,
+      "goal": 20000,
+      "what": "bytes of the largest schema"
+    },
+    "describedFields": {
+      "step": "M2",
+      "better": "more",
+      "limit": 29.2,
+      "goal": 85,
+      "what": "% of schema fields with a description"
+    },
+    "limitedNumbers": {
+      "step": "M2",
+      "better": "more",
+      "limit": 24,
+      "goal": 75,
+      "what": "% of number fields with limits"
+    },
+    "inferredSchemas": {
+      "step": "M2",
+      "better": "less",
+      "limit": 142,
+      "goal": 20,
+      "what": "schemas made from data and not worked over"
+    },
+    "playerConstants": {
+      "step": "M3",
+      "better": "less",
+      "limit": 91,
+      "goal": 30,
+      "what": "numbers in constants of client/js/game/player"
+    },
+    "designSchemas": {
+      "step": "M4",
+      "better": "more",
+      "limit": 0,
+      "goal": 4,
+      "what": "schemas in data/schemas/design"
+    },
+    "projectSkills": {
+      "step": "M5",
+      "better": "more",
+      "limit": 2,
+      "goal": 5,
+      "what": "skills in .claude/skills"
+    },
+    "longFiles": {
+      "step": "M6",
+      "better": "less",
+      "limit": 17,
+      "goal": 6,
+      "what": "scripts of more than 500 lines"
+    },
+    "longestFile": {
+      "step": "M6",
+      "better": "less",
+      "limit": 1828,
+      "goal": 1000,
+      "what": "lines of the longest script"
+    }
+  }
+}

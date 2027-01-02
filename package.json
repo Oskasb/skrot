@@ -6,6 +6,10 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "check": "node tools/health/check.mjs",
+    "health": "node tools/health/health.mjs",
+    "health:sessions": "node tools/health/sessions.mjs",
+    "content": "node tools/content/cli/content.mjs",
     "audit:content": "node tools/content/cli/audit.mjs",
     "test:content": "node --test \"tests/content/**/*.test.js\"",
     "build:index": "node tools/content/cli/build-index.mjs",

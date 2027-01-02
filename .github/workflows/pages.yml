@@ -1,5 +1,6 @@
 # Publishes the site to GitHub Pages with a fresh content index and bundle (tools/content/contentIndex.js), and the
 # game's code in one file (tools/site/bundle-game.mjs).
+# Only when the content audit and the tests pass.
 # Needs Settings > Pages > Source: GitHub Actions.
 
 name: Publish to GitHub Pages
@@ -20,7 +21,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Audit, enums and tests
+        run: node tools/health/check.mjs audit enums tests
+      - name: Health (for information)
+        continue-on-error: true
+        run: node tools/health/health.mjs --check
+
   publish:
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -36,7 +53,7 @@ jobs:
       - name: Collect the site
         run: |
           mkdir _site
-          rsync -a --exclude=/_site --exclude=/.git --exclude=/.github --exclude=/resources --exclude=/node_modules \
+          rsync -a --exclude=/_site --exclude=/.git --exclude=/.github --exclude=/.claude --exclude=/resources --exclude=/node_modules \
             --exclude=/Server --exclude=/server.js --exclude=/tests ./ _site/
       - name: Bundle the game's code
         run: |

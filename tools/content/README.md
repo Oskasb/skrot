@@ -18,6 +18,15 @@ npm run audit:content -- data/json/assets/controllable   # only report issues un
 npm run audit:content -- --coverage                # folders whose documents are still on the Untyped placeholder
 npm run audit:content -- --json report.json        # machine-readable report, incl. dependencies per data.id
 npm run test:content
+npm run check                                      # audit, enums, tests and health at the same time
+```
+
+To look something up, without opening its many small files (`contentQuery.js`; reads only):
+
+```bash
+node tools/content/cli/content.mjs show controllable_f14 --follow 1   # with entries in place, and what it uses
+node tools/content/cli/content.mjs schema game:Weapon                 # the fields of a schema, one line each
+node tools/content/cli/content.mjs used-by cannon_vulcan              # also: uses, find <text> [--entries]
 ```
 
 ## Document format
