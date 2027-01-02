@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Particle Spawner",
-  "description": "Documents in assets/effects/spawners.",
-  "$comment": "Generated from 6 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "One layer of an effect: how many particles, how they fly, grow, turn and fade (NodeParticleSpawner.js, ParticleNodes.js). The effects tool shows it while it is changed.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,16 +9,28 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "geometry": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleGeometry"},
-        "material": {"type": "string", "$refSchema": "urn:skrot:materials:Material"},
+        "geometry": {
+          "type": "string",
+          "$refSchema": "urn:skrot:effects:ParticleGeometry",
+          "description": "The pool the particles are in."
+        },
+        "material": {
+          "type": "string",
+          "$refSchema": "urn:skrot:materials:Material",
+          "description": "Atlas of 8 x 8 pictures, with the texture of colour curves as alphaMap, and how they are blended."
+        },
         "sample_gain": {
           "type": "object",
           "properties": {
-            "velocity_base": {"type": "integer"},
-            "velocity_gain_factor": {"type": "integer"}
+            "velocity_base": {
+              "type": "number",
+              "description": "Speed at gain 0, m/s, along the emitter. Its own speed is added."
+            },
+            "velocity_gain_factor": {"type": "number", "description": "Speed added at gain 1, m/s."}
           },
           "required": ["velocity_base", "velocity_gain_factor"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Speed of the particles out of an emitter that runs, such as an engine: velocity_base + velocity_gain_factor x gain, with a gain of 1 at most."
         },
         "gain_response": {
           "type": "object",
@@ -40,38 +51,117 @@
         "curves": {
           "type": "object",
           "properties": {
-            "color": {"$ref": "urn:skrot:enums:ColorCurve"},
-            "alpha": {"$ref": "urn:skrot:enums:ColorCurve"},
-            "spread": {"$ref": "urn:skrot:enums:ColorCurve"},
-            "drag": {"$ref": "urn:skrot:enums:ColorCurve"}
+            "color": {"$ref": "urn:skrot:enums:ColorCurve", "description": "Colour over the life."},
+            "alpha": {"$ref": "urn:skrot:enums:ColorCurve", "description": "Alpha over the life."},
+            "spread": {
+              "$ref": "urn:skrot:enums:ColorCurve",
+              "description": "Not read by the shader."
+            },
+            "drag": {
+              "$ref": "urn:skrot:enums:ColorCurve",
+              "description": "Not read by the shader: drag is pVelInherit."
+            }
           },
           "required": ["color", "alpha", "spread", "drag"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Rows of the curve texture, read from birth to end of life."
         },
         "params": {
           "type": "object",
           "properties": {
-            "pSprite": {"type": "array", "items": {"type": "integer"}},
-            "pPosSpread": {"type": "array", "items": {"type": "number"}},
-            "pVelSpread": {"type": "array", "items": {"type": "number"}},
-            "pVelInherit": {"type": "array", "items": {"type": "number"}},
-            "pVelVariance": {"type": "array", "items": {"type": "number"}},
-            "pLifeTime": {"type": "array", "items": {"type": "number"}},
-            "pSizeFrom": {"type": "array", "items": {"type": "number"}},
-            "pSizeTo": {"type": "array", "items": {"type": "number"}},
-            "pSizeMod": {"type": "array", "items": {"type": "number"}},
-            "pIntensity": {"type": "array", "items": {"type": "number"}},
-            "pScaleExp": {"type": "array", "items": {"type": "number"}},
-            "pEmitRate": {"description": "[particles per second, max particles per frame]. Optional; without pEmitRate and pSpacing an emitter emits one particle per frame.", "$ref": "#/$defs/pair"},
-            "pSpacing": {"description": "[max gap along the emitter path (m), max gap along the particle travel (m)]; 0 = off. Adds sub-frame particles so fast emitters and fast particles form a continuous stream.", "$ref": "#/$defs/pair"},
-            "pBurst": {"description": "[min, max] particles emitted at once by a one-shot emitter (activateWorldEffects). Default [1, 1].", "$ref": "#/$defs/pair"},
-            "pRotation": {"description": "Start rotation, random between min and max (degrees).", "$ref": "#/$defs/pair"},
-            "pSpin": {"description": "Rotation speed, random between min and max (degrees per second).", "$ref": "#/$defs/pair"},
-            "pBrightness": {"description": "Brightness multiplier, random between min and max. Default [1, 1].", "$ref": "#/$defs/pair"},
-            "pSpriteVar": {"description": "Atlas tiles to pick from at random: [columns, rows] starting at pSprite. Default [1, 1].", "$ref": "#/$defs/pair"},
-            "pGravity": {"description": "[acceleration (m/s², negative pulls down), unused].", "$ref": "#/$defs/pair"},
-            "pEmitterResponse": {"description": "[brightness weight, length weight]: how much the emitter's own brightness and length (an engine's afterburner stage) change these particles; 0 = not at all, 1 = fully. Default [1, 1].", "$ref": "#/$defs/pair"},
-            "pLight": {"description": "[share, gain]: how much the environment's sun and ambient light colours the particles (0 = they glow by themselves, 1 = fully lit) and the factor on that light. Default [0, 0.5].", "$ref": "#/$defs/pair"}
+            "pSprite": {
+              "description": "[column, row] of the picture in the atlas, 0 to 7 from the top left.",
+              "$ref": "#/$defs/tile"
+            },
+            "pPosSpread": {
+              "description": "[min, max] m: how wide around the emitter particles start.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pVelSpread": {
+              "description": "[min, max]: random speed in every direction, as a factor on the emitter's speed.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pVelInherit": {
+              "description": "[share of the emitter's speed the particles get, how much they slow down over their life]. At 1 they have stopped at the end, above 1 sooner.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pVelVariance": {
+              "description": "[min, max]: random change of the speed, as a share of it; -0.5 is half the speed.",
+              "type": "array",
+              "items": {"type": "number", "minimum": -1},
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "pLifeTime": {
+              "description": "[min, max] s: how long a particle lives.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pSizeFrom": {
+              "description": "[size at the start, m; not read].",
+              "$ref": "#/$defs/amounts"
+            },
+            "pSizeTo": {
+              "description": "[factor on the size at the end of the life, reached evenly; not read].",
+              "$ref": "#/$defs/amounts"
+            },
+            "pSizeMod": {
+              "description": "[min, max] m: how much it grows over its life, before pSizeTo.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pIntensity": {
+              "description": "[strength of colour and alpha; not read]. Above 1 the colour gets brighter too.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pScaleExp": {
+              "description": "[shape of the growth by pSizeMod; not read]: 1 even, below 1 fast at first, above 1 late.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pEmitRate": {
+              "description": "[particles per second, max particles per frame]. Optional; without pEmitRate and pSpacing an emitter emits one particle per frame.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pSpacing": {
+              "description": "[max gap along the emitter path (m), max gap along the particle travel (m)]; 0 = off. Adds sub-frame particles so fast emitters and fast particles form a continuous stream.",
+              "$ref": "#/$defs/amounts"
+            },
+            "pBurst": {
+              "description": "[min, max] particles emitted at once by a one-shot emitter (activateWorldEffects). Default [1, 1].",
+              "$ref": "#/$defs/amounts"
+            },
+            "pRotation": {
+              "description": "Start rotation, random between min and max (degrees).",
+              "$ref": "#/$defs/pair"
+            },
+            "pSpin": {
+              "description": "Rotation speed, random between min and max (degrees per second).",
+              "$ref": "#/$defs/pair"
+            },
+            "pBrightness": {
+              "description": "Brightness multiplier, random between min and max. Default [1, 1].",
+              "$ref": "#/$defs/amounts"
+            },
+            "pSpriteVar": {
+              "description": "Atlas tiles to pick from at random: [columns, rows] starting at pSprite. Default [1, 1].",
+              "$ref": "#/$defs/tiles"
+            },
+            "pGravity": {
+              "description": "[acceleration (m/s², negative pulls down), unused].",
+              "$ref": "#/$defs/pair"
+            },
+            "pEmitterResponse": {
+              "description": "[brightness weight, length weight]: how much the emitter's own brightness and length (an engine's afterburner stage) change these particles; 0 = not at all, 1 = fully. Default [1, 1].",
+              "$ref": "#/$defs/shares"
+            },
+            "pLight": {
+              "description": "[share, gain]: how much the environment's sun and ambient light colours the particles (0 = they glow by themselves, 1 = fully lit) and the factor on that light. Default [0, 0.5].",
+              "type": "array",
+              "prefixItems": [
+                {"type": "number", "minimum": 0, "maximum": 1},
+                {"type": "number", "minimum": 0}
+              ],
+              "items": false,
+              "minItems": 2
+            }
           },
           "required": [
             "pSprite",
@@ -86,7 +176,8 @@
             "pIntensity",
             "pScaleExp"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Pairs of numbers. Two of a kind are a range each particle takes a random value of."
         }
       },
       "required": ["id", "geometry", "material", "sample_gain", "curves", "params"],
@@ -94,8 +185,38 @@
     }
   },
   "$defs": {
-    "gainFactors": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
-    "pair": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+    "gainFactors": {
+      "type": "array",
+      "items": {"type": "number", "minimum": 0},
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[factor at gain 0, factor at gain 1]."
+    },
+    "pair": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "amounts": {
+      "type": "array",
+      "items": {"type": "number", "minimum": 0},
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "shares": {
+      "type": "array",
+      "items": {"type": "number", "minimum": 0, "maximum": 1},
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "tile": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 0, "maximum": 7},
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "tiles": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1, "maximum": 8},
+      "minItems": 2,
+      "maxItems": 2
+    }
   },
   "required": ["_meta", "data"],
   "additionalProperties": false

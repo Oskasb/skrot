@@ -41,7 +41,7 @@ A described field saves Claude from reading the code to learn what a number does
 - [x] Weapons, vehicle dynamics, controls and inputs, propulsion and surfaces: meaning, unit, limits
 - [x] Pieces, physical bodies
 - [x] Piece UI and UI elements
-- [ ] Materials, light textures and effects
+- [x] Materials, light textures and effects
 - [ ] Remove the "Generated from" comment of a schema only when all its fields were checked against the code that reads them
 
 Limits come from what the code can take, not from the lowest and highest value in use.
@@ -50,7 +50,7 @@ Limits come from what the code can take, not from the lowest and highest value i
 
 Small, quick to try in flight, and it needs both kinds of output: content and a JS table.
 
-    data/design/**.json   --npm run gen:design-->   data/json/**  and  *.generated.js
+    data/json/design/**.json   --npm run gen:design-->   data/json/**  and  *.generated.js
     intent, targets, parameters                     what the game loads
 
 - [ ] `urn:skrot:design:FlightAssist`: every mode with its intent, and its numbers with units
@@ -72,7 +72,9 @@ Rules:
 - [ ] Atoll: the design numbers in `atoll.mjs` become a document. Seeded: making it again must not overwrite edits made in the terrain tool without being told to
 - [ ] Airport tower: the same for `towerBuilding.mjs`
 - [ ] Campaign: `tools/story/CAMPAIGN.md` becomes `design:Campaign` (chapters, missions, front, endings), checked like `storyChecks.js` checks a story
-- [ ] Publish no design documents with the site, unless the game reads them
+- [x] Publish no design documents with the site, unless the game reads them
+- [x] The intent behind what there is: `data/json/design`, a first version by Claude (`tools/content/README.md`, Designs)
+- [ ] Oskar reads the designs: confirms or changes each, answers its questions, sets `status` to APPROVED
 
 ## M5 Skills for the jobs that come back
 

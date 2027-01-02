@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Light Instrument",
+  "description": "One instrument on a cockpit screen of a light texture (visuals:LightTexture displays): a value of the flight, drawn from sprites of the atlas.",
+  "type": "object",
+  "properties": {
+    "id": {"type": "string", "description": "Name of the instrument."},
+    "type": {
+      "$ref": "urn:skrot:enums:LightTextureInstrument",
+      "description": "How the value is shown. Each type has fields of its own."
+    },
+    "value": {"$ref": "#/$defs/value"},
+    "factor": {
+      "type": "number",
+      "default": 1,
+      "description": "Multiplies the value before it is shown (unit conversion, sign)."
+    }
+  },
+  "required": ["id", "type", "value"],
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "digits"}}},
+      "then": {
+        "description": "The value as a whole number.",
+        "properties": {
+          "id": true,
+          "type": true,
+          "value": true,
+          "factor": true,
+          "at": {"$ref": "#/$defs/point", "description": "Top-left corner of the first digit."},
+          "glyphs": {"$ref": "#/$defs/glyphs"},
+          "advance": {
+            "type": "number",
+            "description": "Distance between digits on the screen.",
+            "exclusiveMinimum": 0
+          },
+          "digits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 5,
+            "description": "Most digits shown."
+          },
+          "hideBelow": {
+            "type": "number",
+            "description": "Nothing is shown while the value is below this."
+          }
+        },
+        "required": ["at", "glyphs", "advance"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "ruler"}}},
+      "then": {
+        "description": "A fixed scale with an arrow moving along it.",
+        "properties": {
+          "id": true,
+          "type": true,
+          "value": true,
+          "factor": true,
+          "center": {"$ref": "#/$defs/point", "description": "Middle of the scale."},
+          "scale": {
+            "$ref": "#/$defs/rect",
+            "description": "Sprite of the scale, centred on center."
+          },
+          "arrow": {"$ref": "#/$defs/rect", "description": "Sprite of the arrow."},
+          "arrowX": {
+            "type": "number",
+            "description": "Horizontal offset of the arrow from the centre."
+          },
+          "pixelsPerUnit": {
+            "type": "number",
+            "description": "Upward arrow movement per unit of value."
+          }
+        },
+        "required": ["center", "scale", "arrow", "arrowX", "pixelsPerUnit"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "tape"}}},
+      "then": {
+        "description": "A horizontal heading tape: ticks scroll past a fixed centre, labelled in tens of degrees.",
+        "properties": {
+          "id": true,
+          "type": true,
+          "value": true,
+          "factor": true,
+          "at": {
+            "$ref": "#/$defs/point",
+            "description": "Centre of the tape, at the bottom of the ticks."
+          },
+          "width": {
+            "type": "number",
+            "description": "Visible width of the tape.",
+            "exclusiveMinimum": 0
+          },
+          "tick": {"$ref": "#/$defs/rect", "description": "Sprite drawn at every tick."},
+          "spacing": {
+            "type": "number",
+            "description": "Pixels between ticks.",
+            "exclusiveMinimum": 0
+          },
+          "degreesPerTick": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Degrees from one tick to the next."
+          },
+          "glyphs": {"$ref": "#/$defs/glyphs"},
+          "advance": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Distance between the digits of a label."
+          },
+          "labelGap": {
+            "type": "number",
+            "description": "Pixels between the bottom of a label and the top of its tick."
+          }
+        },
+        "required": ["at", "width", "tick", "spacing", "degreesPerTick", "glyphs", "advance"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "ladder"}}},
+      "then": {
+        "description": "A pitch ladder: rungs move with pitch and turn with roll around the centre (value is pitch; roll comes from the roll value).",
+        "properties": {
+          "id": true,
+          "type": true,
+          "value": true,
+          "factor": true,
+          "center": {
+            "$ref": "#/$defs/point",
+            "description": "Middle of the ladder: where the horizon is in level flight."
+          },
+          "up": {"$ref": "#/$defs/rect", "description": "Rung above the horizon."},
+          "down": {"$ref": "#/$defs/rect", "description": "Rung below the horizon."},
+          "flat": {"$ref": "#/$defs/rect", "description": "Horizon line."},
+          "flatStretch": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1,
+            "description": "Horizontal stretch of the horizon line."
+          },
+          "pixelsPerRadian": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Movement of the ladder per radian of pitch."
+          },
+          "spacing": {
+            "type": "number",
+            "description": "Pixels between rungs.",
+            "exclusiveMinimum": 0
+          },
+          "rungs": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Rungs shown around the centre."
+          },
+          "ground": {
+            "type": "object",
+            "description": "Fill below the horizon.",
+            "properties": {
+              "color": {"$ref": "#/$defs/color", "description": "Colour of the ground."},
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Brightness of the ground."
+              }
+            },
+            "required": ["color", "amount"],
+            "additionalProperties": false
+          },
+          "marks": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/mark"},
+            "description": "Fixed symbols (aircraft symbol, reference lines)."
+          }
+        },
+        "required": ["center", "up", "down", "flat", "pixelsPerRadian", "spacing", "rungs"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "rose"}}},
+      "then": {
+        "description": "A sprite turning around its centre with the value (compass rose).",
+        "properties": {
+          "id": true,
+          "type": true,
+          "value": true,
+          "factor": true,
+          "center": {"$ref": "#/$defs/point", "description": "Point it turns around."},
+          "sprite": {
+            "$ref": "#/$defs/rect",
+            "description": "The picture in the atlas, turned around its middle."
+          }
+        },
+        "required": ["center", "sprite"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "$defs": {
+    "rect": {
+      "type": "array",
+      "items": {"type": "number", "minimum": 0, "maximum": 4096},
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[x, y, width, height] in atlas pixels, from the top-left corner."
+    },
+    "point": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, y] in atlas pixels."
+    },
+    "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "#rrggbb."},
+    "value": {
+      "$ref": "urn:skrot:enums:LightTextureValue",
+      "description": "Flight value the instrument shows: pitch, roll, heading and aoa in radians (heading 0 = north, -z, clockwise), altitude in metres, speed and climb in metres per second."
+    },
+    "glyphs": {
+      "type": "object",
+      "description": "The digits 0-9 side by side in the atlas.",
+      "properties": {
+        "origin": {"$ref": "#/$defs/point", "description": "Top-left corner of the 0."},
+        "size": {"$ref": "#/$defs/point", "description": "Width and height of one digit."},
+        "step": {
+          "type": "number",
+          "description": "Distance from one digit to the next in the atlas.",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["origin", "size", "step"],
+      "additionalProperties": false
+    },
+    "mark": {
+      "type": "object",
+      "description": "A fixed sprite on the screen.",
+      "properties": {
+        "sprite": {"$ref": "#/$defs/rect", "description": "The picture in the atlas."},
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Centre of the sprite, relative to the instrument centre."
+        },
+        "stretch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1,
+          "description": "Horizontal stretch."
+        }
+      },
+      "required": ["sprite", "at"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Material",
-  "description": "Documents in assets/materials/mats_enterprise, assets/materials/mats_f14, assets/materials/mats_j29 and 3 more folders.",
-  "$comment": "Generated from 25 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A surface: the three.js material it is drawn with, its textures and its settings (ModelMaterial.js).",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,162 +9,391 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "material": {"type": "string"},
+        "material": {
+          "type": "string",
+          "enum": [
+            "MeshBasicMaterial",
+            "MeshBasicNodeMaterial",
+            "MeshLambertNodeMaterial",
+            "MeshLambertMaterial",
+            "MeshStandardMaterial",
+            "MeshStandardNodeMaterial",
+            "MeshPhysicalMaterial",
+            "MeshSpecialTerrainNodeMaterial",
+            "MeshSpecialOceanNodeMaterial",
+            "MeshSpecialPhongOceanNodeMaterial",
+            "MeshSpecialPhongTerrainNodeMaterial",
+            "MeshSpecialBasicOceanNodeMaterial",
+            "MeshParticleLambertNodeMaterial",
+            "TiledSpriteNodeMaterial8x8",
+            "SpriteNodeMaterial",
+            "MeshPhongNodeMaterial",
+            "TiledLambertNodeMaterial8x8",
+            "MeshScrollUvStandardNodeMaterial"
+          ],
+          "description": "The class of the material. The Special, Tiled and ScrollUv ones are our own: ocean, terrain, particles of an 8x8 atlas, and tracks whose texture moves."
+        },
         "textures": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "slot": {"type": "string"},
-              "tx": {"type": "string", "$refSchema": "urn:skrot:textures:Texture"}
+              "slot": {
+                "type": "string",
+                "description": "The map of the three.js material the texture is set as, e.g. map (colour), normalMap, roughnessMap. aoMap uses the model's second set of uv coordinates. For particles alphaMap is the texture of colour curves."
+              },
+              "tx": {
+                "type": "string",
+                "$refSchema": "urn:skrot:textures:Texture",
+                "description": "The texture."
+              }
             },
             "required": ["slot", "tx"],
             "additionalProperties": false
-          }
+          },
+          "description": "The textures and where they go."
         },
         "settings": {
           "type": "object",
           "properties": {
             "color": {
               "anyOf": [
-                {"$ref": "urn:skrot:shared:Vec3"},
+                {
+                  "$ref": "urn:skrot:shared:Vec3",
+                  "description": "NOT READ: a list does nothing and the colour stays white. Write r, g and b."
+                },
                 {
                   "type": "object",
                   "properties": {
-                    "r": {"type": "number"},
-                    "g": {"type": "number"},
-                    "b": {"type": "number"}
+                    "r": {"type": "number", "minimum": 0, "description": "Red."},
+                    "g": {"type": "number", "minimum": 0, "description": "Green."},
+                    "b": {"type": "number", "minimum": 0, "description": "Blue."}
                   },
                   "required": ["r", "g", "b"],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "description": "Read by the code."
                 }
-              ]
+              ],
+              "description": "Colour that multiplies the texture."
             },
-            "metalness": {"type": "number"},
-            "roughness": {"type": "number"},
-            "aoMapIntensity": {"type": "number"},
-            "side": {"type": "string"},
-            "alphaTest": {"type": "number"},
-            "transparent": {"type": "boolean"},
-            "depthWrite": {"type": "boolean"},
-            "opacity": {"type": "number"},
+            "metalness": {
+              "type": "number",
+              "minimum": 0,
+              "description": "0 is not metal, 1 is metal. Multiplies metalnessMap, so it can be above 1 to make a dark map count."
+            },
+            "roughness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "0 is a mirror, 1 is dull. Multiplies roughnessMap."
+            },
+            "aoMapIntensity": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much aoMap darkens corners; 1 is as in the map."
+            },
+            "side": {
+              "type": "string",
+              "enum": ["FrontSide", "BackSide", "DoubleSide"],
+              "description": "Which side of the faces is drawn."
+            },
+            "alphaTest": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Pixels with less alpha than this are not drawn. For leaves and decals without blending."
+            },
+            "transparent": {
+              "type": "boolean",
+              "description": "Blended with what is behind it, and drawn after everything that is not."
+            },
+            "depthWrite": {
+              "type": "boolean",
+              "description": "Hides what is drawn later behind it. Off for particles and glass."
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Multiplies the alpha; only with transparent. Above 1 makes a faint texture stronger."
+            },
             "normalScale": {
               "type": "object",
-              "properties": {"x": {"type": "number"}, "y": {"type": "number"}},
+              "properties": {
+                "x": {"type": "number", "description": "Along u."},
+                "y": {"type": "number", "description": "Along v."}
+              },
               "required": ["x", "y"],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Strength of normalMap along u and v; negative turns it round."
             },
             "blendColor": {
               "type": "object",
               "properties": {
-                "r": {"type": "number"},
-                "g": {"type": "number"},
-                "b": {"type": "number"}
+                "r": {"type": "number", "minimum": 0, "description": "Red."},
+                "g": {"type": "number", "minimum": 0, "description": "Green."},
+                "b": {"type": "number", "minimum": 0, "description": "Blue."}
               },
               "required": ["r", "g", "b"],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "The constant colour of the blend factors named Constant..."
             },
-            "blendAlpha": {"type": "number"},
-            "alphaToCoverage": {"type": "boolean"},
-            "blendEquation": {"type": "string"},
-            "blending": {"type": "string"},
-            "blendDstAlpha": {"type": "string"},
-            "blendSrc": {"type": "string"},
-            "blendDst": {"type": "string"},
-            "envMapIntensity": {"type": "integer"},
-            "specularIntensity": {"type": "number"},
-            "clearcoatRoughness": {"type": "number"},
+            "blendAlpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "The constant alpha of the blend factors named Constant..."
+            },
+            "alphaToCoverage": {
+              "type": "boolean",
+              "description": "Soft edges from alpha through antialiasing, without blending."
+            },
+            "blendEquation": {
+              "type": "string",
+              "enum": [
+                "AddEquation",
+                "SubtractEquation",
+                "ReverseSubtractEquation",
+                "MinEquation",
+                "MaxEquation"
+              ],
+              "description": "How source and destination are put together. Only for CustomBlending."
+            },
+            "blending": {
+              "type": "string",
+              "enum": [
+                "NoBlending",
+                "NormalBlending",
+                "AdditiveBlending",
+                "SubtractiveBlending",
+                "MultiplyBlending",
+                "CustomBlending"
+              ],
+              "description": "How it is blended with what is behind it. CustomBlending uses the blend fields below."
+            },
+            "blendDstAlpha": {
+              "type": "string",
+              "enum": [
+                "ZeroFactor",
+                "OneFactor",
+                "SrcColorFactor",
+                "OneMinusSrcColorFactor",
+                "SrcAlphaFactor",
+                "OneMinusSrcAlphaFactor",
+                "DstAlphaFactor",
+                "OneMinusDstAlphaFactor",
+                "DstColorFactor",
+                "OneMinusDstColorFactor",
+                "SrcAlphaSaturateFactor",
+                "ConstantColorFactor",
+                "OneMinusConstantColorFactor",
+                "ConstantAlphaFactor",
+                "OneMinusConstantAlphaFactor"
+              ],
+              "description": "Factor on the alpha behind it. Without it blendDst is used."
+            },
+            "blendSrc": {
+              "type": "string",
+              "enum": [
+                "ZeroFactor",
+                "OneFactor",
+                "SrcColorFactor",
+                "OneMinusSrcColorFactor",
+                "SrcAlphaFactor",
+                "OneMinusSrcAlphaFactor",
+                "DstAlphaFactor",
+                "OneMinusDstAlphaFactor",
+                "DstColorFactor",
+                "OneMinusDstColorFactor",
+                "SrcAlphaSaturateFactor",
+                "ConstantColorFactor",
+                "OneMinusConstantColorFactor",
+                "ConstantAlphaFactor",
+                "OneMinusConstantAlphaFactor"
+              ],
+              "description": "Factor on the colour of this material. Only for CustomBlending."
+            },
+            "blendDst": {
+              "type": "string",
+              "enum": [
+                "ZeroFactor",
+                "OneFactor",
+                "SrcColorFactor",
+                "OneMinusSrcColorFactor",
+                "SrcAlphaFactor",
+                "OneMinusSrcAlphaFactor",
+                "DstAlphaFactor",
+                "OneMinusDstAlphaFactor",
+                "DstColorFactor",
+                "OneMinusDstColorFactor",
+                "SrcAlphaSaturateFactor",
+                "ConstantColorFactor",
+                "OneMinusConstantColorFactor",
+                "ConstantAlphaFactor",
+                "OneMinusConstantAlphaFactor"
+              ],
+              "description": "Factor on the colour behind it. Only for CustomBlending."
+            },
+            "envMapIntensity": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Strength of the reflected sky."
+            },
+            "specularIntensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Strength of the highlights of what is not metal. MeshPhysicalMaterial."
+            },
+            "clearcoatRoughness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Roughness of the layer of lacquer on top: 0 a mirror, 1 dull. MeshPhysicalMaterial."
+            },
             "specularColor": {
               "type": "object",
               "properties": {
-                "r": {"type": "number"},
-                "g": {"type": "number"},
-                "b": {"type": "number"}
+                "r": {"type": "number", "minimum": 0, "description": "Red."},
+                "g": {"type": "number", "minimum": 0, "description": "Green."},
+                "b": {"type": "number", "minimum": 0, "description": "Blue."}
               },
               "required": ["r", "g", "b"],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Colour of the highlights of what is not metal. MeshPhysicalMaterial."
             },
             "emissive": {
               "type": "object",
               "properties": {
-                "r": {"type": "integer"},
-                "g": {"type": "integer"},
-                "b": {"type": "integer"}
+                "r": {"type": "number", "minimum": 0, "description": "Red."},
+                "g": {"type": "number", "minimum": 0, "description": "Green."},
+                "b": {"type": "number", "minimum": 0, "description": "Blue."}
               },
               "required": ["r", "g", "b"],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Light of its own. Multiplies emissiveMap, so black turns the map off."
             },
-            "depthTest": {"type": "boolean"},
-            "generateMipmaps": {"type": "boolean"},
-            "emissiveIntensity": {"type": "integer"},
-            "_alphaTest": {"type": "number"},
+            "depthTest": {"type": "boolean", "description": "Hidden by what is in front of it."},
+            "generateMipmaps": {
+              "type": "boolean",
+              "description": "NOT READ: three.js has it on textures, and ours never make mipmaps."
+            },
+            "emissiveIntensity": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Strength of emissive."
+            },
+            "_alphaTest": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "NOT READ: alphaTest, switched off by its name."
+            },
             "specular": {
               "type": "object",
               "properties": {
-                "r": {"type": "number"},
-                "g": {"type": "number"},
-                "b": {"type": "number"}
+                "r": {"type": "number", "minimum": 0, "description": "Red."},
+                "g": {"type": "number", "minimum": 0, "description": "Green."},
+                "b": {"type": "number", "minimum": 0, "description": "Blue."}
               },
               "required": ["r", "g", "b"],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Colour of the highlights. Phong materials."
             },
-            "shininess": {"type": "integer"}
+            "shininess": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Sharpness of the highlights; higher is smaller and sharper. Phong materials."
+            }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Values set on the three.js material under the same name. Text is the name of a three.js constant. Colours are linear; above 1 they are brighter than white."
         },
         "shadows": {
           "type": "object",
-          "properties": {"cast": {"type": "boolean"}, "receive": {"type": "boolean"}},
+          "properties": {
+            "cast": {"type": "boolean", "description": "Casts shadows."},
+            "receive": {"type": "boolean", "description": "Shadows fall on it."}
+          },
           "required": ["cast", "receive"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Shadows of the meshes with this material. Without it, as the model says."
         },
         "textures_": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "slot": {"type": "string"},
-              "tx": {"type": "string", "$refSchema": "urn:skrot:textures:Texture"}
+              "slot": {"type": "string", "description": "As in textures."},
+              "tx": {
+                "type": "string",
+                "$refSchema": "urn:skrot:textures:Texture",
+                "description": "As in textures."
+              }
             },
             "required": ["slot", "tx"],
             "additionalProperties": false
-          }
+          },
+          "description": "NOT READ: textures, switched off by its name."
         },
-        "material__": {"type": "string"},
-        "material_": {"type": "string"},
+        "material__": {
+          "type": "string",
+          "description": "NOT READ: material, switched off by its name."
+        },
+        "material_": {
+          "type": "string",
+          "description": "NOT READ: material, switched off by its name."
+        },
         "settings_": {
           "type": "object",
           "properties": {
             "color": {
               "type": "object",
               "properties": {
-                "r": {"type": "integer"},
-                "g": {"type": "integer"},
-                "b": {"type": "integer"}
+                "r": {"type": "number", "minimum": 0, "description": "Red."},
+                "g": {"type": "number", "minimum": 0, "description": "Green."},
+                "b": {"type": "number", "minimum": 0, "description": "Blue."}
               },
               "required": ["r", "g", "b"],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "As in settings."
             },
             "specular": {
               "type": "object",
               "properties": {
-                "r": {"type": "integer"},
-                "g": {"type": "integer"},
-                "b": {"type": "integer"}
+                "r": {"type": "number", "minimum": 0, "description": "Red."},
+                "g": {"type": "number", "minimum": 0, "description": "Green."},
+                "b": {"type": "number", "minimum": 0, "description": "Blue."}
               },
               "required": ["r", "g", "b"],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "As in settings."
             },
-            "reflectivity": {"type": "integer"}
+            "reflectivity": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Strength of an environment map."
+            }
           },
           "required": ["color", "specular", "reflectivity"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "NOT READ: settings, switched off by its name."
         },
         "nodes": {
           "type": "object",
-          "properties": {"positionNode": {"type": "string"}, "colorNode_": {"type": "string"}},
+          "properties": {
+            "positionNode": {
+              "type": "string",
+              "enum": ["POSITION_NODE_VEGETATION", "POSITION_DEBUG", "NORMAL_NODE_VEGETATION"],
+              "description": "Moves the vertices: POSITION_NODE_VEGETATION is for plants."
+            },
+            "colorNode_": {
+              "type": "string",
+              "description": "NOT READ: colorNode, switched off by its name."
+            }
+          },
           "required": ["positionNode", "colorNode_"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Shader code of ours in place of a part of the material (MaterialNodes.js)."
         }
       },
       "required": ["id", "material", "textures", "settings"],

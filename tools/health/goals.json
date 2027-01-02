@@ -48,28 +48,28 @@
     "largestSchema": {
       "step": "M1",
       "better": "less",
-      "limit": 17420,
+      "limit": 17045,
       "goal": 20000,
       "what": "bytes of the largest schema"
     },
     "describedFields": {
       "step": "M2",
       "better": "more",
-      "limit": 69.8,
+      "limit": 79.1,
       "goal": 85,
       "what": "% of schema fields with a description"
     },
     "limitedNumbers": {
       "step": "M2",
       "better": "more",
-      "limit": 70.2,
+      "limit": 78.2,
       "goal": 75,
       "what": "% of number fields with limits"
     },
     "inferredSchemas": {
       "step": "M2",
       "better": "less",
-      "limit": 45,
+      "limit": 40,
       "goal": 20,
       "what": "schemas made from data and not worked over"
     },
@@ -80,10 +80,17 @@
       "goal": 30,
       "what": "numbers in constants of client/js/game/player"
     },
+    "designedContent": {
+      "step": "M4",
+      "better": "more",
+      "limit": 100,
+      "goal": 100,
+      "what": "% of what the player meets that has its intent written down"
+    },
     "designSchemas": {
       "step": "M4",
       "better": "more",
-      "limit": 0,
+      "limit": 7,
       "goal": 4,
       "what": "schemas in data/schemas/design"
     },

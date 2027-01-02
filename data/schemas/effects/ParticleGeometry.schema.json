@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Particle Geometry",
-  "description": "Documents in assets/effects/geometries.",
-  "$comment": "Generated from 6 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "A pool of particles. Spawners that name the same one share its limit and its drift.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,13 +9,26 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "max_instance_count": {"type": "integer", "minimum": 0, "description": "The most particles the pool may hold; the newest then replace the oldest. Without it, or 0: 16384. The pool is only as large as its live particles need."},
-        "geometry": {"$ref": "urn:skrot:enums:ParticleGeometryType"},
+        "max_instance_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The most particles the pool may hold; the newest then replace the oldest. Without it, or 0: 16384. The pool is only as large as its live particles need."
+        },
+        "geometry": {
+          "$ref": "urn:skrot:enums:ParticleGeometryType",
+          "description": "Sprite: turned to the camera. Quad: lies flat on the ground or the water."
+        },
         "shared_uniforms": {
           "type": "object",
-          "properties": {"gravity": {"type": "integer"}},
+          "properties": {
+            "gravity": {
+              "type": "number",
+              "description": "A steady vertical speed added to every particle, m/s; negative sinks. It is not an acceleration: that is pGravity of the spawner."
+            }
+          },
           "required": ["gravity"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "What is the same for every particle of the pool."
         }
       },
       "required": ["id", "geometry"],

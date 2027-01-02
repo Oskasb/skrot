@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Texture",
-  "description": "Documents in assets/textures.",
-  "$comment": "Generated from 36 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "An image a material or an effect uses. It repeats in both directions and has no mipmaps (AssetTexture.js).",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,8 +9,15 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "file": {"type": "string"},
-        "channel": {"type": "integer"}
+        "file": {
+          "type": "string",
+          "description": "The image: its file name in data/assets/images/textures, without extension."
+        },
+        "channel": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "NOT READ: the set of uv coordinates follows from the slot in the material (the second for aoMap)."
+        }
       },
       "required": ["id", "file"],
       "additionalProperties": false
