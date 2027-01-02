@@ -9,6 +9,7 @@
   },
   "data": {
     "id": "batch_trees_leafy",
+    "usual_instances": 2048,
     "geometries": [
       "leafy_stump_1",
       "leafy_trunk_1",

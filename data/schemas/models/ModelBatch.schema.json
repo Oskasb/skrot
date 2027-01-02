@@ -12,6 +12,7 @@
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "geometries": {"type": "array", "items": {"type": "string"}},
         "material": {"type": "string", "$refSchema": "urn:skrot:materials:Material"},
+        "usual_instances": {"description": "How many of them are drawn at once in a busy place. Its buffers start at this size and grow in steps of it, so that they are seldom made anew while flying. Without it: 256.", "type": "integer", "minimum": 64, "maximum": 16384},
         "trunks": {
           "type": "object",
           "description": "Trees: the physics primitive of each geometry, along its trunk, in the geometry's units (scaled with the tree). A geometry without one has no body.",

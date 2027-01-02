@@ -6,6 +6,7 @@
   },
   "data": {
     "id": "batch_structure_shapes",
+    "usual_instances": 4096,
     "geometries": [
       "box_metal",
       "box_wood",

@@ -11,7 +11,8 @@ const MIN_INSTANCES = 256;
 const tempMatrix = new Matrix4();
 
 // Geometries of one material drawn as a BatchedMesh. Its instance buffers are as large as the instances in use need: the
-// whole matrix texture goes to the GPU when any instance moves.
+// whole matrix texture goes to the GPU when any instance moves. A batch whose count rises in bursts (flying into a city)
+// says how many it usually has (usual_instances): it starts with room for those, and never has less.
 
 class AssetBatchGeometry {
     constructor(fileName) {
@@ -77,7 +78,7 @@ class AssetBatchGeometry {
 
             }
             console.log("Geo: ", vertexCount, indexCount);
-            size = new BufferCapacity(MIN_INSTANCES);
+            size = new BufferCapacity(json['usual_instances'] || MIN_INSTANCES);
             instances = new Map();
             batchedMesh = new GroupedBatchedMesh(size.capacity, vertexCount, indexCount, batchMaterial);
             batchedMesh.frustumCulled = false;

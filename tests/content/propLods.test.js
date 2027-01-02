@@ -111,3 +111,17 @@ test('every building ends in a single shape', () => {
 		assert.ok(lods.every((lod, i) => i === 0 || lod.screen_size < lods[i - 1].screen_size), `${id}: the finest first`);
 	}
 });
+
+test('a large building of the city has a version between its structures and a few boxes', async () => {
+	const { cityBuildings } = await import('../../tools/content/props/cityBuildings.mjs');
+	const { buildingShapes, data } = await import('../../tools/content/props/propDocs.mjs');
+	const large = cityBuildings().filter((id) => buildingShapes(id).full >= 60);
+	assert.ok(large.length >= 9);
+	for (const id of large) {
+		const { full, shapes } = buildingShapes(id);
+		const [near] = data(id).lods;
+		assert.equal(near.shapes.length, shapes.length, `${id}: as its structures' simpler versions, run tools/content/props/nearLods.mjs`);
+		assert.ok(near.shapes.length < full * 0.6, id);
+		assert.ok(near.screen_size > 0.5, `${id}: full detail is for close by`);
+	}
+});

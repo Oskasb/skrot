@@ -37,6 +37,185 @@
     ],
     "lods": [
       {
+        "screen_size": 0.7,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [0, -1.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 5, 40]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-37.5, -1.6, 0],
+            "rot": [0, 0, 0.4],
+            "scale": [8.5, 2, 8]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-32, -1.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [4, 5, 8]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 4, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 7.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 11, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 14.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 18, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 21.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 25, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 28.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 32, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 35.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 39, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 42.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 46, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 49.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 53, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 56.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 60, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 63.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 67, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 70.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 74, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 77.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 81, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 84.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          },
+          {
+            "batched": "batched_proxy_panes_metal_1",
+            "pos": [0, 88, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 6, 40]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 91.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [60, 1, 40]
+          }
+        ]
+      },
+      {
         "screen_size": 0.1,
         "shapes": [
           {

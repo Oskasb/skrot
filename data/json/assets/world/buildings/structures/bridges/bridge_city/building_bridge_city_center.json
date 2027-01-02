@@ -12,6 +12,203 @@
     ],
     "lods": [
       {
+        "screen_size": 0.7,
+        "shapes": [
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-148.5, -7, 0],
+            "rot": [0, 0, 0.23],
+            "scale": [76, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-62.7, 5.5, 0],
+            "rot": [0, 0, 0.054],
+            "scale": [54, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-100, -60, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-100, -18.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-17.5, 7, 0],
+            "rot": [0, 0, 0],
+            "scale": [35, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [-190, -38.5, 0],
+            "rot": [0, 0, 0],
+            "scale": [18, 20, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-100, 3, 0],
+            "rot": [0, 0, 0.1],
+            "scale": [20, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [0, 59, 14],
+            "rot": [0, 0, 0],
+            "scale": [200, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-100, 20, 14],
+            "rot": [0, 0, 0],
+            "scale": [4, 74, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-100, 20, -14],
+            "rot": [0, 0, 0],
+            "scale": [4, 74, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-184, 0, 14],
+            "rot": [0, 0, 0],
+            "scale": [4, 64, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-184, 0, -14],
+            "rot": [0, 0, 0],
+            "scale": [4, 64, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-100, 58, 0],
+            "rot": [0, 0, 0],
+            "scale": [6, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-184, 32, 0],
+            "rot": [0, 0, 0],
+            "scale": [6, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-143, 46.5, 14],
+            "rot": [0, 0, 0.3],
+            "scale": [88, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-143, 46.5, -14],
+            "rot": [0, 0, 0.3],
+            "scale": [88, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [148.5, -7, -0.209],
+            "rot": [-3.14159, -0.00431, -2.91159],
+            "scale": [76, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [62.7, 5.5, 0.161],
+            "rot": [-3.14159, -0.00431, -3.08759],
+            "scale": [54, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [100, -60, 0],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [100, -18.5, 0],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [28, 4, 38]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [17.501, 7, 0.355],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [35, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_stone",
+            "pos": [189.999, -38.5, -0.388],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [18, 20, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [100, 3, 0],
+            "rot": [-3.14159, -0.00431, -3.04159],
+            "scale": [20, 1, 24]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [-0.059, 59, -13.569],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [200, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [99.94, 20, -14],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [4, 74, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [100.06, 20, 14],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [4, 74, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [183.939, 0, -14.362],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [4, 64, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [184.06, 0, 13.638],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [4, 64, 3]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [100, 58, 0],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [6, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [183.999, 32, -0.362],
+            "rot": [-3.14159, -0.00431, -3.14159],
+            "scale": [6, 1, 32]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [142.939, 46.5, -14.185],
+            "rot": [-3.14159, -0.00431, -2.84159],
+            "scale": [88, 2, 2]
+          },
+          {
+            "batched": "batched_proxy_box_metal",
+            "pos": [143.06, 46.5, 13.815],
+            "rot": [-3.14159, -0.00431, -2.84159],
+            "scale": [88, 2, 2]
+          }
+        ]
+      },
+      {
         "screen_size": 0.055,
         "shapes": [
           {

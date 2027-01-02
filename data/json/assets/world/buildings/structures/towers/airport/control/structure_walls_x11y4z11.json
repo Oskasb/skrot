@@ -79,7 +79,7 @@
     ],
     "lods": [
       {
-        "screen_size": 0.1,
+        "screen_size": 0.7,
         "shapes": [
           {
             "batched": "batched_proxy_panes_metal_1",
