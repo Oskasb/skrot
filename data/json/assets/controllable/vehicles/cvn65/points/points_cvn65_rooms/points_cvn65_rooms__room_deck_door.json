@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_cvn65_rooms__room_deck_door",
+    "entry_id": "ROOM_DECK_DOOR",
+    "pos": [-16.4, 21.6, -28.4],
+    "rot": [0, -1.5708, 0]
+  }
+}

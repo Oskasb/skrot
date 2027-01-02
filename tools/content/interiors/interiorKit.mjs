@@ -5,7 +5,9 @@
 //   room()             collision walls along the outline of a room the model has, with doorways
 //   slab()             a box that is both seen and solid, with a doorway in it if wanted
 //   flight()           stairs: steps to see, a ramp to walk on
-//   put()              furniture of the airport's tower (towerModels.mjs), solid unless told otherwise
+//   solidAround()      the same with a shaft left free in it
+//   put()              furniture of the airport's tower (towerModels.mjs) and of a bridge (shipModels.mjs), solid unless
+//                      told otherwise
 //
 // Each box has a "part", the room or block it belongs to: what the next run replaces, and what the check reports.
 
@@ -16,8 +18,11 @@ import { Vector3 } from '../../../libs/three/math/Vector3.js';
 import { formatJson } from '../jsonFormat.js';
 import { Kit } from '../props/modelKit.mjs';
 import { Mesh, writeGlb } from '../props/proxyMesh.mjs';
-import { models } from '../props/towerModels.mjs';
+import { models as towerModels } from '../props/towerModels.mjs';
 import { findFile, ROOT } from './shipMesh.mjs';
+import { models as shipModels } from './shipModels.mjs';
+
+const models = { ...towerModels, ...shipModels };
 
 export const PORT = 0, STARBOARD = Math.PI, AFT = Math.PI / 2, BOW = -Math.PI / 2; // what furniture faces
 
@@ -48,6 +53,16 @@ export class Interior {
 
 	solid(lo, hi) {
 		return this.box(lo.map((v, k) => (v + hi[k]) / 2), lo.map((v, k) => hi[k] - v));
+	}
+
+	/** A solid block with an upright shaft through it: [[x0, z0], [x1, z1]], which may reach past its sides. */
+	solidAround(lo, hi, [[x0, z0], [x1, z1]]) {
+		const part = (a, b) => { if (b[0] - a[0] > 0.01 && b[1] - a[1] > 0.01) this.solid([a[0], lo[1], a[1]], [b[0], hi[1], b[1]]); };
+		part([lo[0], lo[2]], [hi[0], z0]);
+		part([lo[0], z1], [hi[0], hi[2]]);
+		part([lo[0], z0], [x0, Math.min(z1, hi[2])]);
+		part([x1, z0], [hi[0], Math.min(z1, hi[2])]);
+		return this;
 	}
 
 	/**
@@ -129,7 +144,7 @@ export class Interior {
 		return this.box([(from[0] + to[0]) / 2 + down[0], (from[1] + to[1]) / 2 + down[1], mid], [length, thick, width], [0, 0, slope]);
 	}
 
-	/** A model of towerModels.mjs with its foot there. size: other than its own (null: keep). solid: false for what is flat or on the wall. */
+	/** A model of towerModels.mjs or shipModels.mjs with its foot there. size: other than its own (null: keep). solid: false for what is flat or on the wall. */
 	put(name, pos, facing = PORT, { size = [], solid = true } = {}) {
 		const model = models[name];
 		if (!model) throw new Error(`No model ${name}; there are ${Object.keys(models).join(', ')}`);

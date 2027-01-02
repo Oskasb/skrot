@@ -23,6 +23,7 @@ walking through it between missions. So:
 | `tools/content/interiors/survey.mjs` | Measures the model: levels, plans, sections as PNG |
 | `tools/content/interiors/interiorCheck.mjs` | Walks the rooms without the game; compares boxes with what is seen |
 | `tools/content/interiors/gameWalk.mjs` | Walks them in the game and takes pictures |
+| `tools/content/interiors/shipModels.mjs` | Furniture of a ship's bridge: helm, telegraph, captain's chair, flag locker |
 | `points_cvn65_rooms` | A point per room, at the feet: start places (`aboard` in a scenario) and what the checks walk to |
 
 The layout writes `physical_enterprise` (the boxes, each with a `part`), `cvn_65_rooms.glb` (what the ship's model lacks)
@@ -32,8 +33,10 @@ Axes are the ship's, in metres: +Z bow, +X port, so the island is at -X. Decks i
 
 | Floor | Ceiling | |
 |---|---|---|
+| 21.60 | 25.07 | Flight deck: a lobby and the door to the deck (x -18, z -28.4). **Done** |
+| 25.28, 28.95, 32.63 | | Landings of the stairwell only; the island around them is solid but hollow in the model: space for rooms |
 | 36.30 | 39.60 | Admiral's floor: **done** |
-| 39.80 | 42.80 | Bridge: modelled, but a solid block for now. The stairwell has a landing at 39.87 with a closed door (x -20.3, z -26.2) |
+| 39.84 | 42.76 | Bridge: **done**. The doors to the walkways outside (z -27.6) are shut |
 | 43.44 | 46.75 | Air boss: **done** |
 
 The hangar (`cvn_65_hangar.glb`) is not in the ship's model yet, and the hull below the flight deck is solid (`ent_conv_*`).
@@ -52,10 +55,11 @@ The hangar (`cvn_65_hangar.glb`) is not in the ship's model yet, and the hull be
 3. **Line it up.** Give `room()` the outline of the inner faces, corner by corner; walls stand outside of it. Openings in
    the ship's model need both a door in `room()` and an `opening()`.
 4. **Connect it** with `flight()` and landings. A deck is about 3.5 m: two flights of 2.7 m.
-5. **Furnish** with `put()` (models: `tools/content/props/towerModels.mjs`). Flat things and what hangs on a wall: `solid: false`.
+5. **Furnish** with `put()` (models: `tools/content/props/towerModels.mjs`, `shipModels.mjs`). Flat things and what hangs on a wall: `solid: false`.
 6. **Add its point** to `points_cvn65_rooms` (id `ROOM_...`), on free floor.
    The toolbar of the vehicle tool (`/tools/vehicles/`) then has a button that puts the pilot there. Places on the flight
-   deck, which no stairs lead to yet, are in `points_cvn65_deck` (id `DECK_...`): the checks below do not walk to those.
+   deck are in `points_cvn65_deck` (id `DECK_...`). The checks below stop at a small part of it outside the island's
+   door (boxes of the part `deck`): the deck itself is a hull, which they do not know.
 7. **Run and check**, until all of it is right:
    ```bash
    node tools/content/interiors/enterprise.mjs && node tools/content/interiors/interiorCheck.mjs vehicle_enterprise --draw <scratchpad>

@@ -6,6 +6,11 @@
   },
   "data": {
     "id": "points_cvn65_rooms",
-    "items": ["points_cvn65_rooms__room_admiral", "points_cvn65_rooms__room_air_boss"]
+    "items": [
+      "points_cvn65_rooms__room_admiral",
+      "points_cvn65_rooms__room_bridge",
+      "points_cvn65_rooms__room_air_boss",
+      "points_cvn65_rooms__room_deck_door"
+    ]
   }
 }

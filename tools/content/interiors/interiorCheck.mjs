@@ -4,7 +4,7 @@
 //   node tools/content/interiors/interiorCheck.mjs <vehicle id> [--draw folder]
 //
 //   - every room's point is reached on foot
-//   - there is no edge to fall from
+//   - there is no edge to fall from. Boxes of the part "deck" lie in the hull's flight deck, which goes on around them
 //   - what is seen and what is solid agree: no walking through walls, no invisible ones, feet on the floor
 //
 // --draw: a plan of each floor as PNG: green what can be walked on, grey the boxes, red the model. Exit code 1 when a room
@@ -21,6 +21,7 @@ const CELL = 0.1;             // m: the grid that is walked
 const FALL = 0.35;            // m: a lower floor than this below is an edge
 const REACH = 1.5;            // m: how far around the feet model and boxes are compared
 const SEEN_MARGIN = 0.2;      // m they may differ by
+const OUTSIDE = 'deck';       // part of the boxes that stand for the flight deck
 
 const point = new Vector3();
 
@@ -120,9 +121,9 @@ export function walkRooms(vehicleId) {
 	};
 	if (visit(Math.round(start[0] / CELL), Math.round(start[2] / CELL), start[1]) !== 'floor') throw new Error(`No room to stand at ${rooms[0].entry_id}`);
 	while (queue.length) {
-		const { i, j, y } = queue.pop();
+		const { i, j, y, part } = queue.pop();
 		if (reached.size > 200000) throw new Error('The way leads out of the rooms: more than 2000 m2 reached');
-		for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (visit(i + di, j + dj, y) === 'edge') edges.push([(i + di) * CELL, y, (j + dj) * CELL]);
+		for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (visit(i + di, j + dj, y) === 'edge' && part !== OUTSIDE) edges.push([(i + di) * CELL, y, (j + dj) * CELL]);
 	}
 	const cells = [...reached.values()];
 	const missing = rooms.filter(({ pos }) => !cells.some((c) => Math.abs(c.x - pos[0]) < CELL && Math.abs(c.z - pos[2]) < CELL && Math.abs(c.y - pos[1]) < 0.15)).map((r) => r.entry_id);
@@ -170,7 +171,7 @@ export function compareSeen({ vehicle, boxes, cells }) {
 		const around = boxes.filter((b) => Math.hypot(b.pos[0] - x, b.pos[1] - y, b.pos[2] - z) < b.radius + reach);
 		const solid = (o, d, length) => around.reduce((best, b) => { const hit = b.ray(o, d); return hit && hit[1] > 0 ? Math.min(best, Math.max(0, hit[0])) : best; }, length);
 		const down = [x, y + 0.6, z], floorSeen = 0.6 - rayTriangles(close, down, [0, -1, 0], 2);
-		if (Math.abs(floorSeen) > 0.12) note(floorSeen > 0 ? 'feet in the floor' : 'feet above the floor', cell, y, [0, -1, 0], Math.abs(floorSeen));
+		if (Math.abs(floorSeen) > 0.12 && cell.part !== OUTSIDE) note(floorSeen > 0 ? 'feet in the floor' : 'feet above the floor', cell, y, [0, -1, 0], Math.abs(floorSeen));
 		for (const height of [0.6, 1.3]) for (let n = 0; n < 8; n++) {
 			const d = [Math.round(Math.cos(n * Math.PI / 4) * 1e6) / 1e6, 0, Math.round(Math.sin(n * Math.PI / 4) * 1e6) / 1e6], o = [x + 0.011, y + height, z + 0.013];
 			const seen = rayTriangles(close, o, d, REACH), wall = solid(o, d, REACH);
