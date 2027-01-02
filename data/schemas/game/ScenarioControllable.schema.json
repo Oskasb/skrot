@@ -63,6 +63,7 @@
         },
         "auto_launch": {"type": "boolean"},
         "point": {"type": "string"},
+        "aboard": {"description": "Starts the piece, a character, on foot in the host carrier: a point of its ROOMS list (points_cvn65_rooms), e.g. ROOM_AIR_BOSS. The point is at the feet, its +Z where the character looks.", "type": "string"},
         "status": {
           "type": "array",
           "items": {

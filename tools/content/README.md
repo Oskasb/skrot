@@ -193,6 +193,7 @@ An open tool follows the files under `data/`, whoever changes them: another tool
 | `tools/content/migrate/` | The one-off migrations (envelope, entry split, schema generation). |
 | `tools/content/jsonFormat.js` | Compact JSON formatting for generated files. |
 | `client/js/data_pipeline/ContentEnvelope.js` | Entry rules and `assemblePayload()`, shared by the client and the tools. |
+| `tools/content/interiors/` | Rooms to walk in aboard the Enterprise: the layout, its checks and the measuring tool. How to: `.claude/skills/ship-interior/SKILL.md`. |
 | `tools/launcher/` | Launcher styles and the tool API routes mounted in `server.js`. |
 | `tools/auditor/` | The auditor page. |
 | `tests/content/` | Fixture tree exercising every check. |

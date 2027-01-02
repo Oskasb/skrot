@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:VehiclePoint",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "vehicle_enterprise__points_rooms",
+    "entry_id": "ROOMS",
+    "file": "points_cvn65_rooms"
+  }
+}

@@ -9,7 +9,7 @@ import {MATH} from "../MATH.js";
 import {getPhysicsWorldConfig} from "./PhysicsConfig.js";
 import {ACTIVATION_STATE as STATE, COLLISION_FLAGS, COLLISION_GROUPS, PARK_POSITIONS} from "./AmmoConstants.js";
 import {
-    ammoBoxShape, ammoCompoundShape, ammoTrunkShapes, createConvexHullFromBuffer, createTriMeshFromBuffer
+    addCompoundChildren, ammoBoxShape, ammoCompoundShape, ammoTrunkShapes, createConvexHullFromBuffer, createTriMeshFromBuffer
 } from "./AmmoShapes.js";
 import {Ammo, QUAT_AUX, TRANSFORM_AUX, VECTOR_AUX, setBtOrigin, setQuatAux} from "./AmmoAux.js";
 
@@ -271,7 +271,11 @@ function createRigidBody(obj3d, shapeKey, mass, friction, pos, rot, scale, asset
 
     if (shapeKey === "compound") {
 
-        rigidBody = pooledBody(dataKey, mass, () => ammoCompoundShape(children));
+        // The boxes of rooms (physics:PhysicalBody "part") come once the body has its inertia, as the hulls do when they
+        // have loaded: a ship rolls and pitches the same with rooms in it.
+        let newShape = null;
+        rigidBody = pooledBody(dataKey, mass, () => newShape = ammoCompoundShape(children.filter((child) => !child.part)));
+        if (newShape !== null) addCompoundChildren(newShape, children.filter((child) => child.part));
         MATH.vec3FromArray(position, pos);
         setBodyTransform(rigidBody, position, quaternion, friction, material);
         onReady(rigidBody)

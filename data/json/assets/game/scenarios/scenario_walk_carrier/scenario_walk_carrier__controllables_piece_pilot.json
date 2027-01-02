@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:ScenarioControllable",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_walk_carrier__controllables_piece_pilot",
+    "entry_id": "piece_pilot",
+    "aboard": "ROOM_ADMIRAL",
+    "auto_launch": true
+  }
+}

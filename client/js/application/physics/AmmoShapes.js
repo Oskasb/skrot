@@ -66,7 +66,10 @@ const zeroQuat = [0, 0, 0, 1];
 
 /** A compound of child entries (pos, rot); convex children are added when their model buffer arrives. */
 function ammoCompoundShape(children) {
-    const compoundShape = new Ammo.btCompoundShape();
+    return addCompoundChildren(new Ammo.btCompoundShape(), children);
+}
+
+function addCompoundChildren(compoundShape, children) {
     for (let i = 0; i < children.length; i++) {
         const offset = children[i].pos || zeroPos;
         const quat = MATH.quatFromRotArray(children[i].rot || zeroQuat);
@@ -176,6 +179,7 @@ function releaseTerrainShape(shapeKey) {
 
 export {
     setShapesAmmo,
+    addCompoundChildren,
     ammoBoxShape,
     ammoCompoundShape,
     ammoTrunkShapes,

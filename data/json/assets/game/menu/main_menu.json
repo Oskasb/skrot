@@ -42,6 +42,13 @@
             "select": "scenario_solo_f14"
           },
           {
+            "label": "Walk the island",
+            "tag": "On foot",
+            "text": "From the admiral's floor up to the air boss.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_walk_carrier"
+          },
+          {
             "label": "Cruiser",
             "tag": "Tre Kronor",
             "text": "Sail along the coast with 152 mm guns.",

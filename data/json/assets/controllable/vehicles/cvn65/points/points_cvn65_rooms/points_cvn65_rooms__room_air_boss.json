@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_cvn65_rooms__room_air_boss",
+    "entry_id": "ROOM_AIR_BOSS",
+    "pos": [-16.6, 43.44, -24.6],
+    "rot": [0, 1.5708, 0]
+  }
+}

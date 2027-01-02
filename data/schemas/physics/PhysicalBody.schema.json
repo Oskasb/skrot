@@ -92,7 +92,8 @@
                     "scale": {"$ref": "urn:skrot:shared:Vec3"},
                     "rot": {"$ref": "urn:skrot:shared:Vec3"},
                     "pos": {"$ref": "urn:skrot:shared:Vec3"},
-                    "asset": {"type": "string"}
+                    "asset": {"type": "string"},
+                    "part": {"type": "string", "description": "The room or block of the vehicle a box belongs to, e.g. air_boss. Such boxes are made by tools/content/interiors, which replaces them when it runs, and do not count for the body's inertia."}
                   },
                   "required": ["shape"],
                   "additionalProperties": false

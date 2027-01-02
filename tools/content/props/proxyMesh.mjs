@@ -174,4 +174,4 @@ function saveColliders(colliders) {
 	}
 }
 
-export { CAPS, Mesh, SIDES, readGlb, saveColliders, saveModels, saveTreeModels, tile };
+export { CAPS, Mesh, SIDES, readGlb, writeGlb, saveColliders, saveModels, saveTreeModels, tile };

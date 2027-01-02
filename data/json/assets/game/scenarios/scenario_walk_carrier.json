@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "scenario_walk_carrier",
+    "controllables": ["scenario_walk_carrier__controllables_piece_pilot"],
+    "terrain": false
+  }
+}

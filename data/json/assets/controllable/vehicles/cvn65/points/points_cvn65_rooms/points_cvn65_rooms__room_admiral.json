@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:Point",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T12:00:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "points_cvn65_rooms__room_admiral",
+    "entry_id": "ROOM_ADMIRAL",
+    "pos": [-24.9, 36.3, -25.1],
+    "rot": [0, 0, 0]
+  }
+}

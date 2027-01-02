@@ -197,6 +197,36 @@ class GameScenario {
             getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, failed)
         }
 
+        // A character in a room of the carrier. The carrier sails on while it loads: it is put there once it has.
+        function loadAboardCharacter(cfg) {
+            const point = hostPiece.getDynamicPoint(cfg['aboard']);
+            if (!point) {
+                console.warn('Scenario ' + fileName + ': the carrier has no point ' + cfg['aboard']);
+                loadControlable(json);
+                return;
+            }
+
+            function scenarioPieceLoaded(ctrlPiece) {
+                if (closed) return dropPiece(ctrlPiece);
+                ctrlPiece.addToScene();
+                point.updateDynamicPoint();
+                const facing = new Vector3(0, 0, 1).applyQuaternion(point.getQuat());
+                ctrlPiece.assetInstance.placeAt(point.getPos(), Math.atan2(facing.x, facing.z));
+                ctrlPiece.assetInstance.body.setVelocity(hostPiece.assetInstance.getAssetBodyVelocity());
+                if (cfg['auto_launch']) {
+                    hostControllable.detachUi();
+                    givePlayer(ctrlPiece);
+                    buttonLayer.call.close(buttonLayer);
+                    loadInBackground();
+                } else {
+                    loadControlable(json);
+                }
+            }
+
+            point.updateDynamicPoint();
+            getGameWorld().call.loadGamePiece(cfg['id'], scenarioPieceLoaded, point.getPos().toArray(), [0, 0, 0], () => loadControlable(json));
+        }
+
         // On the landing approach to the carrier or a runway, for the player to fly (ApproachStart).
         function loadApproachControllable(cfg) {
             let target = null;
@@ -260,6 +290,8 @@ class GameScenario {
                 announcePieces();
                 if (cfg['point']) {
                     loadCarrierControllable(cfg)
+                } else if (cfg['aboard']) {
+                    loadAboardCharacter(cfg)
                 } else if (cfg['approach']) {
                     loadApproachControllable(cfg)
                 } else if (cfg['pos']) {
