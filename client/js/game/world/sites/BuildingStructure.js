@@ -38,7 +38,7 @@ class BuildingStructure{
             building:null,
             state:null,         // the building's BuildingState, and the structure's index in it
             index:0,
-            disturbed:new Set() // shapes that move or are out of place
+            disturbed:new Set() // shapes that move, are out of place or broken
         }
 
         this.info = info;
@@ -160,20 +160,11 @@ class BuildingStructure{
             redraw();
         }
 
-        function simulatePhysical() {
-            debugDraqBStruct()
-            for (let i = 0; i < info.shapes.length; i++) {
-                const shape = info.shapes[i];
-                shape.call.activatePhysicsSimulation()
-            }
-        }
-
         this.call = {
             setLod:setLod,
             updateLod:updateLod,
             noteDisturbed:noteDisturbed,
             cover:cover,
-            simulatePhysical:simulatePhysical,
             load:(fileName) => structureDocument.open(fileName),
             applyTrx:applyTrx,
             close:close,

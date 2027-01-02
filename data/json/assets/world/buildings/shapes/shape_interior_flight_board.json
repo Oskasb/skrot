@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_interior_flight_board",
     "batched": "batched_interior_flight_board",
-    "physical": "physical_dynamic_box_1"
+    "physical": "physical_dynamic_box_1",
+    "hitpoints": 100
   }
 }

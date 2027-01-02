@@ -5,6 +5,9 @@ import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {initBatchedShape} from "./BatchedShape.js";
 import {bodyForObj3dByParams, bodyTransformToObj3d, getBodyPointer, registerBodyActivationCB} from "../../../application/utils/PhysicsUtils.js";
 import {Box3, Vector3} from "three";
+import {blastDamage, hitpointsOf, impactShare} from "./ShapeDamage.js";
+import {preloadDebris, showDebris} from "./ShapeDebris.js";
+import {stopWatchingHits, watchHits} from "../../pieces/weapons/WeaponHits.js";
 import {
     activatePhysicsProbe,
     physIndexForPos,
@@ -16,18 +19,26 @@ import "../../../application/event/evt.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 
+// A shape of a structure: drawn, and with a body while something is near. It stands still until it is hit or loses what it
+// rests on; then it alone is simulated, until it comes to rest. Hits, blasts and falls take hitpoints (ShapeDamage); with
+// none left it breaks: it turns into dust and chunks (ShapeDebris) and is out of the simulation.
+
 const MOVED = [0.05, 0.02];     // m, rad from where it was built: less is only its body settling
 const OUT_OF_PLACE = [0.5, 0.1]; // the same: more shows from afar, so a simpler version does not fit (PropLod)
+const GIVES_WAY = [0.05, 0.02]; // the same: what rests on it starts to move too
+const TOUCHING = 0.2;           // m between shapes that rest on each other, at most
 const FALL_SECONDS = 45;        // at most, for one that does not come to rest
 const BLAST_SPEED = 0.015;      // m/s for each unit of a blast's impulse, where it starts
 const BLAST_VOLUME = 1000;      // m3: bigger shapes get less of it
-const BLAST_WAKES = 0.35;       // of a blast's strength at its middle: less than this does nothing to a building
+const BLAST_WAKES = 0.35;       // of a blast's strength at its middle: less than this moves nothing
 const BLAST_LIFT = 0.35;        // of the push that goes up
 const SEA_FLOOR = -30;          // m: where sunken ones stop
 
 const withBody = new Set();     // the shapes that have a body now and can come loose
 const push = new Vector3();
 const pushedAt = new Vector3();
+const center = new Vector3();
+const near = new Box3();
 
 class StructureShape{
     constructor() {
@@ -54,7 +65,11 @@ class StructureShape{
             state:null,         // BuildingState, and the shape's key in it
             key:null,
             activationTime:0,   // when something last hit it
-            startTime:0         // when it last came loose
+            startTime:0,        // when it last came loose
+            broken:false,
+            hitpoints:Infinity, // when whole
+            carries:false,      // what rests on it has not been told that it moves
+            speed:0             // m/s, last frame
         }
 
         const bodyParams = {}
@@ -73,10 +88,20 @@ class StructureShape{
             const pose = state.poseOf(key);
             obj3d.position.copy((pose || home).position);
             obj3d.quaternion.copy((pose || home).quaternion);
-            info.box.setFromCenterAndSize(obj3d.position, obj3d.scale)
+            measureBox();
             physIndexForPos(obj3d.position, info.physIndexPos)
+            info.hitpoints = Infinity;
+            info.broken = state.isBroken(key);
+            if (info.broken) return parent.call.noteDisturbed(struct, true);
             parent.call.noteDisturbed(struct, pose !== null && (pose.falling || isPast(OUT_OF_PLACE)));
             shapeDocument.open(fileName);
+        }
+
+        function measureBox() {
+            obj3d.updateMatrix();
+            info.box.min.set(-0.5, -0.5, -0.5);
+            info.box.max.set(0.5, 0.5, 0.5);
+            info.box.applyMatrix4(obj3d.matrix);
         }
 
         function isPast([distance, angle]) {
@@ -86,9 +111,19 @@ class StructureShape{
         /** Each frame while its body moves. */
         function update() {
             bodyTransformToObj3d(info.body, obj3d);
+            const velocity = info.body.getLinearVelocity();
+            const speed = Math.hypot(velocity.x(), velocity.y(), velocity.z());
+            const impact = impactShare(info.speed - speed);
+            info.speed = speed;
+            if (impact > 0 && damage(impact * info.hitpoints)) return;
             if (info.visual) info.visual.applyTransformObj3d(obj3d);
             info.state.store(info.key, obj3d, true);
             activatePhysicsProbe(obj3d.position); // the ground and what else it falls on
+
+            if (info.carries && isPast(GIVES_WAY)) {
+                info.carries = false;
+                info.parent.info.building.call.loseSupport(info.box); // where it was
+            }
 
             const now = getFrame().gameTime;
             if (now - info.activationTime > 5 && AmmoAPI.testBodyRelaxing(info.body)) {
@@ -103,6 +138,8 @@ class StructureShape{
             if (bodyParams.mass === 0 || info.body === null || info.dynamicActive) return;
             info.dynamicActive = true;
             info.startTime = getFrame().gameTime;
+            info.carries = true;
+            info.speed = 0;
             info.parent.call.noteDisturbed(struct, true);
             AmmoAPI.requestBodyActivation(info.body);
             registerPrerenderCallback(update);
@@ -127,7 +164,7 @@ class StructureShape{
                 obj3d.quaternion.copy(home.quaternion);
                 if (info.visual) info.visual.applyTransformObj3d(obj3d);
             }
-            info.box.setFromCenterAndSize(obj3d.position, obj3d.scale)
+            measureBox();
             info.parent.call.noteDisturbed(struct, isPast(OUT_OF_PLACE));
 
             unregisterPhysicsGridCallback(info.physIndexPos, physicsActivationCB)
@@ -136,11 +173,45 @@ class StructureShape{
             if (info.deactivating) detachBody();
         }
 
-        function notifyDynamicActivation() {
+        /** Something hit it, or is about to: it can move until it is at rest. */
+        function wake() {
+            if (info.broken || info.dynamicMass === 0) return;
             info.activationTime = getFrame().gameTime;
-            if (info.dynamicActive === false) {
-                info.parent.info.building.call.wakePhysics();
+            if (info.body !== null) {
+                activatePhysicsSimulation();
+            } else { // as soon as it has a body
+                info.state.store(info.key, obj3d, true);
+                activatePhysicsProbe(obj3d.position);
             }
+        }
+
+        /** What was in box gave way. It matters to what touched it and is higher up. */
+        function loseSupport(box) {
+            if (info.broken || info.dynamicActive || info.dynamicMass === 0) return;
+            if (!near.copy(box).expandByScalar(TOUCHING).intersectsBox(info.box)) return;
+            if (info.box.getCenter(center).y > near.getCenter(pushedAt).y) wake();
+        }
+
+        /** Takes hitpoints; returns whether that broke it. */
+        function damage(hitpoints) {
+            if (info.broken || info.hitpoints === Infinity) return false;
+            if (info.state.damage(info.key, hitpoints) < info.hitpoints) return false;
+            breakUp();
+            return true;
+        }
+
+        function breakUp() {
+            info.broken = true;
+            deactivatePhysics();
+            shapeDocument.close();
+            physicalDocument.close();
+            info.activating = false;
+            info.deactivating = false;
+            deactivateVisualStructure();
+            info.state.breakShape(info.key);
+            info.parent.call.noteDisturbed(struct, true);
+            showDebris(obj3d);
+            info.parent.info.building.call.loseSupport(info.box);
         }
 
         function attachBody(body) {
@@ -158,8 +229,10 @@ class StructureShape{
 
             if (bodyParams.mass !== 0) {
                 withBody.add(struct);
+                preloadDebris();
                 AmmoAPI.requestBodyDeactivation(info.body);
-                registerBodyActivationCB(getBodyPointer(info.body), notifyDynamicActivation)
+                registerBodyActivationCB(getBodyPointer(info.body), wake)
+                watchHits(getBodyPointer(info.body), damage);
                 const pose = info.state.poseOf(info.key);
                 if (pose && pose.falling) {
                     info.activationTime = getFrame().gameTime;
@@ -168,12 +241,12 @@ class StructureShape{
             }
         }
 
-        /** An explosion (Weapon option blast): wakes the building and throws the shape away from it. */
+        /** An explosion (Weapon option blast): damages the shape, and throws it away if that does not break it. */
         function blast(burst, {radius, impulse}) {
             info.box.clampPoint(burst, pushedAt);
             const strength = 1 - pushedAt.distanceTo(burst) / radius;
-            if (strength < BLAST_WAKES) return;
-            notifyDynamicActivation();
+            if (strength <= 0 || damage(blastDamage(strength, impulse)) || strength < BLAST_WAKES) return;
+            wake();
             if (!info.dynamicActive) return;
             const size = obj3d.scale.x * obj3d.scale.y * obj3d.scale.z;
             const speed = impulse * BLAST_SPEED * strength * Math.min(1, Math.cbrt(BLAST_VOLUME / size));
@@ -190,6 +263,7 @@ class StructureShape{
                 withBody.delete(struct);
                 info.deactivating = false;
                 if (info.body !== null) {
+                    stopWatchingHits(getBodyPointer(info.body));
                     AmmoAPI.excludeBody(info.body);
                     info.body = null;
                 }
@@ -224,6 +298,7 @@ class StructureShape{
         }
 
         function activateVisualStructure() {
+            if (info.broken) return;
 
             if (info.visual !== null) {
                 console.log("Visual not null", info)
@@ -264,6 +339,7 @@ class StructureShape{
             bodyParams.assetId = cfg['asset'] || null;
             bodyParams.convex = cfg['convex'] || false;
             bodyParams.children = false;
+            if (info.dynamicMass > 0) info.hitpoints = hitpointsOf(obj3d.scale, info.json['hitpoints']);
             activatePhysics()
         }
 
@@ -295,7 +371,7 @@ class StructureShape{
             blast:blast,
             activateVisualStructure:activateVisualStructure,
             deactivateVisualStructure:deactivateVisualStructure,
-            activatePhysicsSimulation:activatePhysicsSimulation,
+            loseSupport:loseSupport,
             init:init
         }
 
@@ -308,6 +384,7 @@ class StructureShape{
         this.info.parent = null;
         this.info.state = null;
         this.info.activationTime = 0;
+        this.info.dynamicMass = 0;
         this.info.json = null; // a reused shape must not show the previous shape before its own data arrives
         poolReturn(this);
     }
@@ -320,7 +397,7 @@ class StructureShape{
 
 
 
-/** An explosion near buildings. Only where their bodies are in the physics: what explodes has probed there. */
+/** An explosion near buildings; those it breaks leave the set meanwhile. Only where their bodies are in the physics: what explodes has probed there. */
 function blastBuildings(burst, blast) {
     for (const struct of withBody) struct.call.blast(burst, blast);
 }

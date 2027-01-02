@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_tower_cab_floor_left",
     "batched": "batched_tower_cab_floor_left",
-    "physical": "physical_tower_cab_floor_left"
+    "physical": "physical_tower_cab_floor_left",
+    "hitpoints": 500
   }
 }

@@ -11,7 +11,8 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "batched": {"type": "string", "$refSchema": "urn:skrot:world:BatchedBuilding"},
-        "physical": {"type": "string", "$refSchema": "urn:skrot:physics:PhysicalShape"}
+        "physical": {"type": "string", "$refSchema": "urn:skrot:physics:PhysicalShape"},
+        "hitpoints": {"type": "number", "exclusiveMinimum": 0, "description": "What it takes before it breaks into particles, for a shape of 1 m3: the momentum (kg m/s) of the hits, e.g. 100 for a round of a 20 mm cannon. Grows with the cube root of the volume. Without it: 300. Only for shapes that have a mass."}
       },
       "required": ["id", "batched", "physical"],
       "additionalProperties": false

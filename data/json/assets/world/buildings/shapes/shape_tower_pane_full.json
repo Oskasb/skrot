@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_tower_pane_full",
     "batched": "batched_tower_pane_full",
-    "physical": "physical_tower_pane_full"
+    "physical": "physical_tower_pane_full",
+    "hitpoints": 40
   }
 }

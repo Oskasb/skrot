@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleSpawner",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2027-01-02T08:41:04.675Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "spawner_debris_small_dust",
+    "geometry": "geometry_particles_debris_small_dust",
+    "material": "material_particles_8x8",
+    "sample_gain": {
+      "velocity_base": 10,
+      "velocity_gain_factor": 0
+    },
+    "curves": {
+      "color": "whiteToGrey",
+      "alpha": "oneToZero",
+      "spread": "zeroOneZero",
+      "drag": "zeroToOne"
+    },
+    "params": {
+      "pSprite": [3, 0],
+      "pPosSpread": [0.2, 0.9],
+      "pVelSpread": [0.1, 0.3],
+      "pLifeTime": [1, 2],
+      "pSizeFrom": [0.6, 0],
+      "pSizeTo": [0.5, 0],
+      "pSizeMod": [1, 2],
+      "pIntensity": [0.55, 0.6],
+      "pScaleExp": [0.4, 1],
+      "pGravity": [-0.4, 0],
+      "pBurst": [1, 2],
+      "pSpin": [-25, 25],
+      "pBrightness": [0.8, 1.2],
+      "pVelInherit": [0, 0.4],
+      "pVelVariance": [0, 0],
+      "pRotation": [0, 360],
+      "pLight": [1, 0.5]
+    }
+  }
+}

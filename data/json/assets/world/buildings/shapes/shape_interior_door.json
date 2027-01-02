@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_interior_door",
     "batched": "batched_interior_door",
-    "physical": "physical_dynamic_box_1"
+    "physical": "physical_dynamic_box_1",
+    "hitpoints": 100
   }
 }

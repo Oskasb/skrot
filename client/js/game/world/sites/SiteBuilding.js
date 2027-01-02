@@ -214,9 +214,11 @@ class SiteBuilding{
             closeStructures();
         }
 
-        /** Something hit it: all its shapes can move until they are at rest. */
-        function wakePhysics() {
-            for (const struct of info.structures) struct.call.simulatePhysical();
+        /** What stood in box gave way: the shapes that rested on it can move, and theirs when they do. The rest stands still. */
+        function loseSupport(box) {
+            for (const struct of info.structures) {
+                for (const shape of struct.info.shapes) shape.call.loseSupport(box);
+            }
         }
 
         function debugDrawStructures(color) {
@@ -229,7 +231,7 @@ class SiteBuilding{
             updateLod:updateLod,
             load:load,
             closeBuilding:closeBuilding,
-            wakePhysics:wakePhysics,
+            loseSupport:loseSupport,
             clearBuilding:clearBuilding,
             applyTrx:applyTrx,
             debugDrawStructures:debugDrawStructures

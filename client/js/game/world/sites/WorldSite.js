@@ -96,9 +96,9 @@ class WorldSite {
             info.states = [];
         }
 
-        /** The same, if the physics has moved any part of them. */
+        /** The same, if any part of them was moved, hit or broken. */
         function restore() {
-            if (info.states.some((state) => state && state.isDisturbed)) reset();
+            if (info.states.some((state) => state && state.isTouched)) reset();
         }
 
         this.reset = reset;

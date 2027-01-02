@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_interior_bookshelf",
     "batched": "batched_interior_bookshelf",
-    "physical": "physical_dynamic_box_1"
+    "physical": "physical_dynamic_box_1",
+    "hitpoints": 100
   }
 }

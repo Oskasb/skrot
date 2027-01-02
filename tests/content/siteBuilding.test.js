@@ -120,3 +120,13 @@ test('a broken building keeps them', () => {
 	frame(0.01, 60);
 	assert.equal(count(), 3);
 });
+
+test('where a shape gives way, every shape of the building is asked whether it rested on it', () => {
+	const { b, frame, loaded } = stand();
+	frame(0.2);
+	loaded();
+	const asked = [], box = {};
+	b.info.structures.forEach((s) => { s.info.shapes = [{ call: { loseSupport: (gone) => asked.push(gone) } }]; });
+	b.call.loseSupport(box);
+	assert.deepEqual(asked, [box, box, box]);
+});

@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_interior_sign_airport",
     "batched": "batched_interior_sign_airport",
-    "physical": "physical_dynamic_box_1"
+    "physical": "physical_dynamic_box_1",
+    "hitpoints": 100
   }
 }

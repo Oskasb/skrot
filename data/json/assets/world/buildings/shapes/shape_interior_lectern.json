@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_interior_lectern",
     "batched": "batched_interior_lectern",
-    "physical": "physical_dynamic_box_1"
+    "physical": "physical_dynamic_box_1",
+    "hitpoints": 100
   }
 }

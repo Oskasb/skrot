@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_tower_cab_carpet",
     "batched": "batched_tower_cab_carpet",
-    "physical": "physical_tower_cab_carpet"
+    "physical": "physical_tower_cab_carpet",
+    "hitpoints": 100
   }
 }

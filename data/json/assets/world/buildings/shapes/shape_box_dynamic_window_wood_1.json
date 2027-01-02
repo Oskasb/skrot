@@ -10,6 +10,7 @@
   "data": {
     "id": "shape_box_dynamic_window_wood_1",
     "batched": "batched_box_wood_window_1",
-    "physical": "physical_dynamic_box_1"
+    "physical": "physical_dynamic_box_1",
+    "hitpoints": 200
   }
 }

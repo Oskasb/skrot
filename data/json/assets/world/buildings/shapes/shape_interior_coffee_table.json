@@ -7,6 +7,7 @@
   "data": {
     "id": "shape_interior_coffee_table",
     "batched": "batched_interior_coffee_table",
-    "physical": "physical_dynamic_box_1"
+    "physical": "physical_dynamic_box_1",
+    "hitpoints": 100
   }
 }
