@@ -79,6 +79,11 @@ function terrainAt(pos, normalStore) {
     return TerrainFunctions.getHeightAt(instanceLocalPos, terrainData.heights[d], p.spacing, p.width, p.width - 1, normalStore, terrainScale, worldBox.min);
 }
 
+/** Height of what is below a position: the ground, or the sea where there is none or no land is loaded. */
+function surfaceAt(pos) {
+    return terrainData.ready ? Math.max(0, terrainAt(pos)) : 0;
+}
+
 /** How coarse the ground is that groundAt reads at a position now: 0 is its best, which comes with the camera. */
 function groundCoarsenessAt(pos) {
     const dataset = toTerrainLocal(pos, instanceLocalPos);
@@ -127,6 +132,7 @@ export {
     getGroundDataArray,
     getTerrainParams,
     terrainAt,
+    surfaceAt,
     groundAt,
     groundCoarsenessAt
 }

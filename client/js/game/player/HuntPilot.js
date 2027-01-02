@@ -2,7 +2,7 @@ import {Quaternion, Vector3} from "../../../../libs/three/Three.Core.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {getCameraControls} from "../../application/utils/GameUtils.js";
 import {addPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
-import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
+import {surfaceAt} from "../../3d/three/terrain/TerrainData.js";
 import {isHigherThan} from "../pieces/PieceHeight.js";
 import {getSelectedTarget} from "./TargetSelection.js";
 import {flightAssist} from "./FlightAssist.js";
@@ -98,7 +98,7 @@ function findAim(piece, ahead, speed) {
     let lowest = -Infinity;
     for (const seconds of [0, 4, 8]) {
         point.copy(piece.getPos()).addScaledVector(velocity, seconds);
-        lowest = Math.max(lowest, Math.max(0, terrainAt(point)) + hunt.clear);
+        lowest = Math.max(lowest, surfaceAt(point) + hunt.clear);
     }
     aim.y = Math.max(aim.y, lowest - piece.getPos().y);
     aim.normalize();
