@@ -39,7 +39,7 @@ is a barbarian in armour.
 | "Trubbel" | Back seat, wingman, friend | Sees trouble first, and says so. |
 | "Kingen" | Admiral, gives the most dangerous missions | Commands from the Enterprise. The smaller he makes it sound, the worse it is. |
 | Cliff | Sergeant, gives training and errands | Shouts about small things. |
-| "Yoda" | Old soldier in the mess | Comments on the state of the world. Some of the advice is good. |
+| "Gubben" | Old soldier in the mess | Comments on the state of the world. Some of the advice is good. |
 | Air Boss | Gives the missions of the day | Runs Airport Alpha. Short, loud sentences. |
 | "Magnet" | Rival, then wingman | Flies the other fighter. Keeps count of who is ahead. |
 | The Archivist | Gives the missions on foot | Knows what every machine is, where it was, and who took it. |
