@@ -775,6 +775,9 @@ div.icon_camera_flight {
 div.icon_settings {
     background-image: url("/skrot/images/icons/icon_settings.png");
 }
+div.icon_sound {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20 34h14l18-15v50L34 54H20z' fill='%23cfe9e6' stroke='%23123' stroke-width='2'/%3E%3Cpath d='M60 33q8 11 0 22M69 25q15 19 0 38' fill='none' stroke='%2327e7ce' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
 div.icon_joystick {
     background-image: url("/skrot/images/icons/icon_joystick.png");
 }
@@ -2128,6 +2131,49 @@ div.height_024 {
     left: 0.0em;
     position: relative;
     color: black;
+}
+
+.audio_controls {
+    pointer-events: auto;
+    min-width: 11em;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.audio_control, .audio_mute {
+    display: flex;
+    align-items: center;
+    height: 2.4em;
+    margin: 0.1em;
+    padding: 0 0.4em;
+    box-sizing: border-box;
+    color: #fdedff;
+    background: rgba(20, 73, 66, 0.68);
+    border: 0.2em ridge #27e7ce;
+    border-radius: 0.5em;
+}
+
+.audio_control label {
+    flex: 0 0 4em;
+}
+
+.audio_control input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8em;
+}
+
+.audio_control output {
+    flex: 0 0 2.4em;
+    text-align: right;
+    color: #ffd974;
+}
+
+.audio_mute input {
+    width: 1.2em;
+    height: 1.2em;
+    margin: 0 0.5em 0 0;
 }
 
 div.item_slider {

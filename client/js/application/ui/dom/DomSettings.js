@@ -1,6 +1,6 @@
 import {poolFetch, poolReturn} from "../../utils/PoolUtils.js";
 import {getSetting, getSettingsTable, setSetting} from "../../utils/StatusUtils.js";
-import {settingByKey} from "../../utils/SettingsTable.js";
+import {settingByKey, visiblePages} from "../../utils/SettingsTable.js";
 import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, clearDivArray, createDivElement, removeElementClass} from "./DomUtils.js";
 import {getEnvironment} from "../../../3d/three/ThreeContext.js";
@@ -18,16 +18,13 @@ function lastEnvironment(fallback) {
 }
 
 // The menu pages come from the settings table (ui/config/SettingsTable.js, live copy in the doc ui_settings) and are
-// rebuilt each time the menu opens. Pages marked hidden are defined but not shown.
+// rebuilt each time the menu opens. Pages marked hidden are defined but not shown, nor is the sound page without audio.
 function buildPages() {
     let table = getSettingsTable();
-    let tablePages = table.pages || [];
+    let tablePages = visiblePages(table, audioCallbacks ? ['audio'] : []);
     let list = [];
     for (let i = 0; i < tablePages.length; i++) {
         let page = tablePages[i];
-        if (page.hidden) {
-            continue;
-        }
         let settings = [];
         for (let j = 0; j < page.keys.length; j++) {
             let key = page.keys[j];
@@ -41,7 +38,7 @@ function buildPages() {
                 default:setting.default
             });
         }
-        list.push({label:page.label, icon_class:page.icon || '', settings:settings});
+        list.push({label:page.label, icon_class:page.icon || '', controls:page.controls, settings:settings});
     }
     return list;
 }
@@ -52,6 +49,11 @@ let audioCallbacks = null;
 let audioControls = null;
 
 let activePage = null;
+
+function clearAudioControls() {
+    if (audioControls) audioControls.dispose();
+    audioControls = null;
+}
 
 function attachSettingControl(parent, setting, htmlElem) {
     let key = setting.key;
@@ -92,12 +94,12 @@ function activatePage(page) {
     activePage = page;
     addElementClass(page.buttonDiv, 'bar_button_active');
     clearDivArray(settingContainers);
+    clearAudioControls();
     let dynamicContainer = htmlElement.call.getChildElement('dynamic_container');
     for (let i = 0; i < page.settings.length; i++) {
         attachSettingControl(dynamicContainer, page.settings[i], htmlElement)
     }
-
-
+    if (page.controls === 'audio') audioControls = new DomAudioControls(dynamicContainer, audioCallbacks);
 }
 
 function attachPageSelectionButton(page, parent, pageIndex) {
@@ -120,7 +122,6 @@ function onReady() {
         attachPageSelectionButton(pages[i], leftTopBar, i);
     }
     activatePage(pages[0])
-    if (audioCallbacks) audioControls = new DomAudioControls(htmlElement.call.getChildElement('dynamic_container'), audioCallbacks);
 
     const resetButton = htmlElement.call.getChildElement('button_reset');
     if (onReset) addClickFunction(resetButton, onReset);
@@ -162,8 +163,7 @@ class DomSettings {
 
     closeDomSettings() {
     //    this.htmlElement.revealHiddenRootElements();
-        if (audioControls) audioControls.dispose();
-        audioControls = null;
+        clearAudioControls();
         audioCallbacks = null;
         htmlElement.closeHtmlElement();
         poolReturn(htmlElement);

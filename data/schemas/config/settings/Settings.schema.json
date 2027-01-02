@@ -111,6 +111,10 @@
                 "description": "Defined but not shown in the menu.",
                 "type": "boolean"
               },
+              "controls": {
+                "description": "A group of controls made in code, shown below the keys. audio: the volumes and mute (DomAudioControls), stored with the player's audio preferences. The page is left out where the group is not available, such as in the editors.",
+                "enum": ["audio"]
+              },
               "keys": {
                 "description": "Setting keys shown on the page, in order.",
                 "type": "array",

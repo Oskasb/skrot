@@ -95,6 +95,7 @@ const SETTINGS_FALLBACK = {
     ],
     pages:[
         {label:'GENERAL', icon:'icon_settings', keys:['ENVIRONMENT_INDEX', 'LOD_BIAS', 'VEGETATION_RANGE', 'VEGETATION_DENSITY', 'TORQUE_BOOST', 'SHOW_PIECE_POINTS', 'DEBUG_VIEW_WHEELS', 'SHOW_FLIGHT_FORCES', 'ADD_SURFACE_UP_FORCE']},
+        {label:'SOUND', icon:'icon_sound', controls:'audio', keys:[]},
         {label:'UI', icon:'CRAFT', keys:['OFFSET_MINIMAP_X', 'OFFSET_MINIMAP_Y', 'SCALE_MINIMAP', 'MAP_CSS', 'OFFSET_RBAR_X', 'OFFSET_RBAR_Y', 'SCALE_RBAR']},
         {label:'WORLD CAMERA', icon:'icon_camera', keys:['CHARACTER_STIFFNESS', 'ABOVE_HEIGHT', 'LOOK_ABOVE', 'LOOK_AHEAD', 'RIG_STIFFNESS', 'CAMERA_TERRAIN_MIN', 'ROTATION_COMPENSATION', 'OBSTRUCTION_REACTIVITY', 'OBSTRUCTION_PENETRATION', 'ZOOM_MAX', 'ZOOM_MIN'], hidden:true},
         {label:'FLiGHT CAMERA', icon:'icon_camera_flight', keys:['FLIGHT_LOOK_ABOVE', 'FLIGHT_LOOK_AHEAD', 'FLIGHT_ELEVATION', 'FLIGHT_STIFFNESS', 'THROTTLE_INFLUENCE', 'ROLL_INFLUENCE', 'PITCH_INFLUENCE', 'YAW_INFLUENCE', 'FLIGHT_ROTATION_COMPENSATION'], hidden:true},
@@ -145,4 +146,9 @@ function settingByKey(table, key) {
     return null;
 }
 
-export {SETTINGS_FALLBACK, settingsDefaults, settingByKey}
+/** The pages the menu shows: not the hidden ones, nor those whose code-made controls are not in availableControls. */
+function visiblePages(table, availableControls) {
+    return (table.pages || []).filter((page) => !page.hidden && (!page.controls || availableControls.includes(page.controls)));
+}
+
+export {SETTINGS_FALLBACK, settingsDefaults, settingByKey, visiblePages}

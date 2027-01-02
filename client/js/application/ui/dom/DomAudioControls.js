@@ -11,9 +11,6 @@ class DomAudioControls {
 		this.root = document.createElement('fieldset');
 		this.root.className = 'audio_controls';
 		this.root.setAttribute('aria-label', 'Audio controls');
-		const legend = document.createElement('legend');
-		legend.textContent = 'Audio';
-		this.root.append(legend);
 
 		for (const [bus, labelText] of VOLUMES) {
 			const row = document.createElement('div');

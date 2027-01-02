@@ -575,6 +575,7 @@
           "ADD_SURFACE_UP_FORCE"
         ]
       },
+      {"label": "SOUND", "icon": "icon_sound", "controls": "audio", "keys": []},
       {
         "label": "UI",
         "icon": "CRAFT",
