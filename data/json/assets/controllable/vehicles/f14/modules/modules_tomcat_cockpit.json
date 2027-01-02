@@ -10,20 +10,10 @@
       {
         "MODULES": {
           "COCKPIT_F14": [
-            "modules_tomcat_cockpit__cockpit_f14_mst_light",
             "modules_tomcat_cockpit__cockpit_f14_form_lights",
             "modules_tomcat_cockpit__cockpit_f14_collision_lights",
             "modules_tomcat_cockpit__cockpit_f14_landing_lights",
-            "modules_tomcat_cockpit__cockpit_f14_navigation_lights",
-            "modules_tomcat_cockpit__cockpit_f14_stick_pitch",
-            "modules_tomcat_cockpit__cockpit_f14_stick_roll",
-            "modules_tomcat_cockpit__cockpit_f14_trim_pitch",
-            "modules_tomcat_cockpit__cockpit_f14_trim_roll",
-            "modules_tomcat_cockpit__cockpit_f14_trim_yaw",
-            "modules_tomcat_cockpit__cockpit_f14_throttle_l",
-            "modules_tomcat_cockpit__cockpit_f14_throttle_r",
-            "modules_tomcat_cockpit__cockpit_f14_pedal_l",
-            "modules_tomcat_cockpit__cockpit_f14_pedal_r"
+            "modules_tomcat_cockpit__cockpit_f14_navigation_lights"
           ]
         }
       }

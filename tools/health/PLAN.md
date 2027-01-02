@@ -30,7 +30,7 @@ document that is used refers to them.
 - [x] The other old folders, `ui` without `ui/config`, `threedata`, `effects`, `physics` and `world` (814 documents), are removed too
 - [x] The game and the editors load as before, without failed loads
 - [x] Remove the schemas nothing used any more
-- [ ] Go through what is left unreached under `assets` (141 documents: the old F-14 modules, carrier points, a few textures and plants): use it or remove it
+- [x] What was left unreached under `assets` is removed (133 documents), but for the F-14's wing-sweep lever and the catapult controls, which may be connected later. `modules_tomcat_cockpit` stays for the four light systems the F-14's light texture uses
 - [x] Solve the 9 audit warnings: B-52, PV 9031 and J 35 used names they did not define
 - [x] `tools/world/DESIGN.md` says what is true today; the finished proposal is in git (`553499c8`)
 

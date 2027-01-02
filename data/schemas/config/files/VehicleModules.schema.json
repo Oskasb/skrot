@@ -21,45 +21,6 @@
                   "COCKPIT_F14": {
                     "type": "array",
                     "items": {"type": "string", "$refSchema": "urn:skrot:config:modules:CockpitF14"}
-                  },
-                  "WAKE_EMITTERS_F14": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "$refSchema": "urn:skrot:config:modules:WakeEmittersF14"
-                    }
-                  },
-                  "EXTERNAL_F14": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "$refSchema": "urn:skrot:config:modules:ExternalF14"
-                    }
-                  },
-                  "GEAR_F14": {
-                    "type": "array",
-                    "items": {"type": "string", "$refSchema": "urn:skrot:config:modules:GearF14"}
-                  },
-                  "EXTERNAL_LIGHTS_F14": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "$refSchema": "urn:skrot:config:modules:ExternalLightsF14"
-                    }
-                  },
-                  "PROPULSION_F14": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "$refSchema": "urn:skrot:config:modules:PropulsionF14"
-                    }
-                  },
-                  "SURFACES_F14": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "$refSchema": "urn:skrot:config:modules:SurfacesF14"
-                    }
                   }
                 },
                 "additionalProperties": false
