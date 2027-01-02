@@ -1,6 +1,6 @@
 # Plan: a project that is easy to design and build in with Claude
 
-The aim: design is data with a schema, content and tables are made from it, and Claude finds what it needs without
+The aim: design is data with a schema, next to the content it is about, and Claude finds what it needs without
 reading the project again. Measured 2027-01-02; the numbers live in `goals.json`, not here.
 
 ```bash
@@ -13,6 +13,31 @@ npm run health:sessions                 # what Claude's sessions cost, per week 
 
 **A step is done when all its numbers are at their goal and all its boxes are ticked**; `npm run health` says so. To
 carry on with the plan, type `/improve`: it takes one slice of the next step, checks it and records the gain.
+
+## Resume here
+
+Paused 2027-01-02 at `daf1dcf9`: M0 to M3 are done, M4 is next. Take out of this list what is done.
+
+Next slices, in this order:
+
+1. **M4 atoll**: start from `DESIGN` and `VILLAGES` in `tools/content/terrain/atoll.mjs`. `design_amber_atoll` already has the
+   intent; the document adds the numbers. Do not run the script without asking: it overwrites edits.
+2. **M4 airport tower**: `towerBuilding.mjs`, the same way and with the same care.
+3. **M4 campaign**: `tools/story/CAMPAIGN.md` as `design:Campaign`.
+4. **M5, M6**: with the next real job of each kind, as they say.
+
+Waits for Oskar. Ask, do not decide:
+
+- The designs in `data/json/design` are guesses (`DRAFT`). Their open questions are in `questions`, e.g. whether the Phoenix seeks
+  its target, and whether the J 29 and J 35 get guns of their own.
+- Materials with `color` as a list: the code ignores it and they stay white. All say white but
+  `material_sherman_track` (0.9). Write r, g, b (the tracks get slightly darker), or take the field out?
+- Fields nothing reads: `NOT READ` and "Not read" in the schemas (`git grep -i "not read" data/schemas`). Remove them from
+  schemas and content? List them first.
+- M6: `longestFile` has the goal 1000, but `ENUMS.js` (1443 lines) and `MATH.js` (1210) may stay as they are. Leave them out of the
+  measure, or split them?
+
+Not checked: the last 300 m of the hunt in the game (it was watched down to 386 m, and the test covers the rest).
 
 ## M0 Foundation holds
 
