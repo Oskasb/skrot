@@ -1,10 +1,7 @@
 {
   "_meta": {
     "$schema": "urn:skrot:vehicles:Dynamic",
-    "lineage": {
-      "author": "Oskar Åsbrink",
-      "createdAt": "2025-03-12T13:52:07.000Z"
-    },
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-03-12T13:52:07.000Z"},
     "status": "DRAFT"
   },
   "data": {
@@ -15,12 +12,22 @@
       {
         "joints": [
           {"bone": "steer", "call": "setBoneRotation", "args": ["rotateY"], "factor": -3},
-          {"bone": "left_f_susp", "call": "setBoneRotation", "args": ["rotateY"], "factor":  0.9, "offset": 0},
-          {"bone": "right_f_susp", "call": "setBoneRotation", "args": ["rotateY"], "factor":  0.9, "offset": 0}
+          {
+            "bone": "left_f_susp",
+            "call": "setBoneRotation",
+            "args": ["rotateY"],
+            "factor": 0.61,
+            "offset": 0
+          },
+          {
+            "bone": "right_f_susp",
+            "call": "setBoneRotation",
+            "args": ["rotateY"],
+            "factor": 0.61,
+            "offset": 0
+          }
         ],
-        "status": [
-          {"key": "STEERING_YAW", "factor": -1}
-        ]
+        "status": [{"key": "STEERING_YAW", "factor": -1}]
       }
     ]
   }

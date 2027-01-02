@@ -16,7 +16,7 @@ import {jsonAsset} from "../../application/utils/AssetUtils.js";
 //     its wheels and about standing still over the ground or deck; STATUS_CAN_EXIT tells the exit button.
 //   - A vehicle nobody sits in is parked: gear down, brake on. Its parking brake stays on until the next driver opens
 //     the throttle (an F-14's idling engines would move it).
-//   - A character near such a vehicle gets an "Enter" button at the seat (or presses ENTER_KEY).
+//   - A character near such a vehicle, with its hands free, gets an "Enter" button at the seat (or presses ENTER_KEY).
 //
 // Distances and speeds: boarding.json (game:Boarding).
 
@@ -132,7 +132,7 @@ class VehicleBoarding {
 
         function canEnter(character, vehicle) {
             const point = seatOf(vehicle);
-            if (!point || vehicle.driver || vehicle.driverLoading || !vehicle.getAmmoBody() || !onWheels(vehicle)) return false;
+            if (!point || character.assetInstance.held || vehicle.driver || vehicle.driverLoading || !vehicle.getAmmoBody() || !onWheels(vehicle)) return false;
             point.updateDynamicPoint();
             const feet = character.getObj3d().position, to = point.getPos();
             return Math.hypot(to.x - feet.x, to.z - feet.z) < rules.enter.distance
@@ -185,13 +185,19 @@ class VehicleBoarding {
             vehicle.controlsParked = true;
         }
 
+        /** Of its lever, or of its engine where the stick moves that too (a car). */
+        function openThrottle(vehicle) {
+            const engine = vehicle.assetInstance.status.getStatus(ENUMS.InstanceStatus.STATUS_THROTTLE) || 0;
+            return Math.max(Math.abs(vehicle.getInputState('INPUT_POWER')), Object.keys(vehicle.propulsion).length ? 0 : Math.abs(engine));
+        }
+
         function updateParked(playerPiece) {
             for (const vehicle of activePieces) {
                 if (!vehicle.assetInstance || !seatOf(vehicle)) continue;
                 if (vehicle !== playerPiece && !vehicle.driver) {
                     vehicle.parked = true;
                     if (!vehicle.controlsParked) parkControls(vehicle);
-                } else if (!vehicle.inputs['INPUT_POWER'] || Math.abs(vehicle.getInputState('INPUT_POWER')) > rules.open_throttle) vehicle.parked = false;
+                } else if (!vehicle.inputs['INPUT_POWER'] || openThrottle(vehicle) > rules.open_throttle) vehicle.parked = false;
                 vehicle.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.PARKING_BRAKE, vehicle.parked ? 1 : 0);
             }
         }

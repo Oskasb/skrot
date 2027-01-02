@@ -13,7 +13,7 @@
     "feel": "Light, and quick to go sideways.",
     "strengths": ["Fastest thing on the ground", "Nothing to learn"],
     "weaknesses": ["No weapons", "The soft target of Ground Attack"],
-    "covers": ["controllable_pv9031", "flight_schedule_car"],
+    "covers": ["controllable_pv9031", "flight_schedule_car", "physical_pv_9031"],
     "reasons": [
       {
         "what": "It stands outside the tower in Defend the City.",
@@ -21,13 +21,23 @@
         "from": "HISTORY"
       },
       {
-        "what": "It brakes by itself below a little throttle.",
+        "what": "It brakes gently by itself with the throttle let go.",
         "why": "It stops where it is left.",
         "from": "CONTENT"
       },
       {
         "what": "It weighs only a ton.",
         "why": "Cheap and lively counts for more than correct.",
+        "from": "GUESS"
+      },
+      {
+        "what": "The engine turns all four wheels, and the tyres push the car.",
+        "why": "It goes where the front wheels point. Pushed by a force in its middle, as before, it stood still with the wheels at full lock.",
+        "from": "OWNER"
+      },
+      {
+        "what": "Throttle the other way brakes first, then reverses.",
+        "why": "One stick is enough to drive.",
         "from": "GUESS"
       }
     ],

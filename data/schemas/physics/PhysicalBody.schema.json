@@ -46,6 +46,10 @@
                 "type": "boolean",
                 "description": "It steers, and has the front tuning. Without it a main wheel."
               },
+              "driven": {
+                "type": "boolean",
+                "description": "The engine turns it. For a vehicle with drive."
+              },
               "pos": {
                 "$ref": "urn:skrot:shared:Vec3",
                 "description": "Where the suspension is fixed to the body, m: the wheel hangs sus_length below it."
@@ -55,6 +59,57 @@
             "additionalProperties": false
           },
           "description": "The wheels, in the order of the statuses SUSP_COMP_WHEEL_0 and ROTATION_WHEEL_0, _1 and on, that move their parts of the model. Needs tuning."
+        },
+        "drive": {
+          "type": "object",
+          "properties": {
+            "force": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The most its engine pushes with from standing still, N, shared by the driven wheels. More than the grip of the tyres (friction_slip x weight) spins them."
+            },
+            "power": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Of the engine, W: the faster it goes, the less force is left (force = power / speed)."
+            },
+            "top_speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m/s ahead: there the engine lets go."
+            },
+            "reverse_speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m/s backwards."
+            },
+            "brake": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Of its brakes when they are fully on, m/s2. The throttle against the way it goes brakes too."
+            },
+            "steer_slow": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Degrees the front wheels turn at full lock, standing still."
+            },
+            "steer_fast": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The same at top speed."
+            }
+          },
+          "required": [
+            "force",
+            "power",
+            "top_speed",
+            "reverse_speed",
+            "brake",
+            "steer_slow",
+            "steer_fast"
+          ],
+          "additionalProperties": false,
+          "description": "An engine that turns the wheels marked driven, with its brakes and steering (client/js/application/physics/WheelDrive.js). Its throttle is STATUS_THROTTLE, below 0 backwards. Without it nothing turns the wheels: what flies is pushed by its propulsion."
         },
         "tuning": {
           "type": "object",
@@ -258,7 +313,7 @@
       },
       "required": ["id", "buoyancy", "shapes"],
       "additionalProperties": false,
-      "dependentRequired": {"wheels": ["tuning"], "tuning": ["wheels"]}
+      "dependentRequired": {"wheels": ["tuning"], "tuning": ["wheels"], "drive": ["wheels"]}
     }
   },
   "required": ["_meta", "data"],

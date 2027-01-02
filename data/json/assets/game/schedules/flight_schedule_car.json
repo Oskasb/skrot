@@ -6,6 +6,6 @@
   },
   "data": {
     "id": "flight_schedule_car",
-    "autoBrake": {"throttleBelow": 0.4, "gain": 2}
+    "autoBrake": {"throttleBelow": 0.05, "gain": 5, "bothWays": true}
   }
 }

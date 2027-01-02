@@ -39,6 +39,7 @@ class MovingGroundWheels {
         const grips = [];
         for (let i = 0; i < count; i++) grips[i] = vehicle.getWheelInfo(i).get_m_frictionSlip();
         let taken = false;
+        this.along = 0;         // m/s of the ground below it, along the vehicle; 0 on standing ground
 
         function setTaken(on) {
             if (on === taken) return;
@@ -66,10 +67,12 @@ class MovingGroundWheels {
          * Every physics step.
          * @param {number} mass  of the vehicle
          * @param {number} brake  impulse a braked wheel can give in a step, as Bullet's setBrake
+         * @param {number[]} [push]  impulse of the engine on each wheel in the step (WheelDrive)
          */
-        this.update = function(stepTime, mass, brake) {
+        this.update = function(stepTime, mass, brake, push) {
             const ground = findGround();
             setTaken(ground !== null);
+            this.along = 0;
             if (ground === null) return;
             const center = body.getWorldTransform().getOrigin();
             const share = mass / count;
@@ -85,7 +88,8 @@ class MovingGroundWheels {
                 velocityAt(ground, point, groundVel);
                 velocityAt(body, point, slip).sub(groundVel);
                 const sideways = -slip.dot(side) * share * 0.5; // half of it each step: the wheels share the body
-                const rolling = MATH.clamp(-slip.dot(forward) * share, -brake, brake);
+                const rolling = MATH.clamp(-slip.dot(forward) * share, -brake, brake) + (push ? push[i] : 0);
+                this.along = groundVel.dot(forward);
                 impulse.copy(side).multiplyScalar(sideways).addScaledVector(forward, rolling);
                 impulse.clampLength(0, info.get_m_wheelsSuspensionForce() * grips[i] * stepTime);
                 // Low on the body, as Bullet's roll influence does: the full lever would tip it over.
