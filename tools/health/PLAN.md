@@ -39,7 +39,7 @@ document that is used refers to them.
 A described field saves Claude from reading the code to learn what a number does. Order: what is tuned most.
 
 - [x] Weapons, vehicle dynamics, controls and inputs, propulsion and surfaces: meaning, unit, limits
-- [ ] Pieces, physical bodies
+- [x] Pieces, physical bodies
 - [ ] Piece UI and UI elements
 - [ ] Materials, light textures and effects
 - [ ] Remove the "Generated from" comment of a schema only when all its fields were checked against the code that reads them
