@@ -15,9 +15,10 @@
           "properties": {
             "time": {"type": "number", "exclusiveMinimum": 0, "description": "Fixed physics step, seconds. Step callbacks get this as their dt."},
             "maxSubSteps": {"type": "integer", "minimum": 1, "description": "Bullet sub steps per step (stepSimulation maxSubSteps)."},
-            "maxCatchUpSteps": {"type": "integer", "minimum": 0, "description": "Steps taken in one frame to catch up with the render clock; past this the physics clock jumps forward."}
+            "maxCatchUpSteps": {"type": "integer", "minimum": 0, "description": "Steps taken in one frame to catch up with the render clock; past this the physics clock jumps forward."},
+            "maxCatchUpMs": {"type": "number", "exclusiveMinimum": 0, "description": "Milliseconds the steps of one frame may take; past this the physics clock jumps forward, and the world runs slower instead of the frames."}
           },
-          "required": ["time", "maxSubSteps", "maxCatchUpSteps"],
+          "required": ["time", "maxSubSteps", "maxCatchUpSteps", "maxCatchUpMs"],
           "additionalProperties": false
         },
         "sleep": {

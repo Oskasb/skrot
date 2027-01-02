@@ -63,7 +63,7 @@ function updatePhysicalWorld(world, dt) {
         world.stepSimulation(MODEL.PhysicsStepTime, MODEL.PhysicsMaxSubSteps, MODEL.PhysicsStepTime);
         MODEL.SimulatedTime += MODEL.PhysicsStepTime;
         step++;
-        if (step > maxCleanSteps) {
+        if (step > maxCleanSteps || performance.now() - timePre > worldCfg.step.maxCatchUpMs) {
             MODEL.PhysicsTotalTime = MODEL.TotalRenderTime + MODEL.PhysicsStepTime
         }
     }

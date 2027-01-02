@@ -15,7 +15,8 @@ const PHYSICS_WORLD = {
     step: {
         time: 0.01,         // fixed physics step, seconds
         maxSubSteps: 1,     // Bullet sub steps per step
-        maxCatchUpSteps: 5  // steps taken in one frame before the physics clock jumps to the render clock
+        maxCatchUpSteps: 5, // steps taken in one frame before the physics clock jumps to the render clock
+        maxCatchUpMs: 16    // the same: time they may take. Else slow steps make the next frame need more of them
     },
     sleep: {
         linear: 1.0,        // dynamic body sleeping thresholds (btRigidBodyConstructionInfo)

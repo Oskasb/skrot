@@ -8,7 +8,7 @@ import {createGeometryInstance} from "../../../3d/three/assets/GeometryInstance.
 import {evt} from "../../../application/event/evt.js";
 import {ENUMS} from "../../../application/ENUMS.js";
 import {activatePhysicsProbe} from "../../../application/physics/PhysicsLodGrid.js";
-import {stepShell} from "./Ballistics.js";
+import {isNearGround, stepShell} from "./Ballistics.js";
 import {explode} from "./MissileImpact.js";
 import {reportHit} from "./WeaponHits.js";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
@@ -116,7 +116,7 @@ class ActiveBullet {
                 evt.dispatch(ENUMS.Event.SPLASH_OCEAN, splashEvt)
                 explode(splashEvt.pos, info.blast_fx, info.blast);
                 closeBullet()
-            } else {
+            } else if (isNearGround(obj3d.position, vel)) {
                 activatePhysicsProbe(obj3d.position)
             }
 

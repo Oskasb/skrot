@@ -12,6 +12,8 @@ const GROUND_SPACING = 20;  // m of flight between two looks at the ground's hei
 const RAY_SPACING = 200;    // m of flight, at most, that is tested for bodies as one straight line ...
 const RAY_TIME = 0.25;      // s ... and at most so long, as the path is bent
 const PATH_POINTS = 96;
+const HIGHEST = 300;        // m over the ground: nothing that stands there is higher
+const LOOK_AHEAD = 0.25;    // s
 
 const next = new Vector3();
 const groundFrom = new Vector3();
@@ -25,6 +27,13 @@ function stepShell(position, velocity, drag, stepTime, out) {
     out.copy(position).addScaledVector(velocity, stepTime);
     velocity.multiplyScalar(drag);
     return out;
+}
+
+/** Whether something in flight could hit the ground or what stands on it soon: only then does it have to have a body. */
+function isNearGround({x, y, z}, velocity) {
+    if (y < terrainAt(next.set(x, y, z)) + HIGHEST) return true;
+    next.addScaledVector(velocity, LOOK_AHEAD);
+    return next.y < terrainAt(next) + HIGHEST;
 }
 
 /** What predictImpact fills in; path: x, y, z of points on the way, the impact last. */
@@ -109,4 +118,4 @@ function predictImpact(position, velocity, flight, step, impact) {
     return false;
 }
 
-export {stepShell, predictImpact, createImpact};
+export {isNearGround, stepShell, predictImpact, createImpact};
