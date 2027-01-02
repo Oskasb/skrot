@@ -20,6 +20,7 @@ import {CrashWatch} from "./CrashWatch.js";
 const TALK_KEY = 'x';       // the key for getting into vehicles too
 const CRASH_FX = ['particles_explosion_bomb'];
 const VEHICLES = 'VEHICLES';
+const TARGET_SIZE = 56;     // m across: the wings of a B-52
 
 class StoryRunner {
     /** @param {string} id  @param {object} narrative */
@@ -168,7 +169,7 @@ class StoryRunner {
             const actor = this.actors.get(target);
             if (!actor || actor.crashed) continue;
             const talk = this.canTalk(target, piece) ? () => this.events.add('TALKED ' + target) : null;
-            markers.push({key: target, symbol, label: talk ? 'Talk (X)' : label || actor.label, position: actor.getMarkerPos(), rise: 0, onClick: talk});
+            markers.push({key: target, symbol, label: talk ? 'Talk (X)' : label || actor.label, position: actor.getMarkerPos(), rise: 0, size: symbol === 'TARGET' ? TARGET_SIZE : 0, onClick: talk});
         }
         const from = piece ? piece.getPos() : null;
         for (const marker of markers) marker.distance = from ? marker.position.distanceTo(from) : null;

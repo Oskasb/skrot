@@ -6,7 +6,8 @@ import {addCameraCallback, removeCameraCallback} from "../../utils/FrameCallback
 // of an enemy and the time left, messages of its characters, markers on what they should go to, and the ending.
 
 const EDGE = {x: 0.6, y: 0.5};      // of half the screen: how far out markers go, between the controls at the sides
-const SYMBOLS = {QUEST: '!', VEHICLE: '▼', TARGET: '◆'};
+const SYMBOLS = {QUEST: '!', VEHICLE: '▼', TARGET: ''}; // a target has a crosshair around it (story.css)
+const CROSSHAIR = {min: 44, max: 0.8, margin: 1.25}; // px across; of the screen's height; of the target's size
 const LAST = {capture: true};       // Escape is also a key of others: the open panel takes it first
 
 const view = new Vector3();
@@ -162,7 +163,7 @@ class DomStory {
         return entry;
     }
 
-    /** [{key, symbol, label, position, rise (m over it), distance, onClick or null}]: all there are now. */
+    /** [{key, symbol, label, position, rise (m over it), size (m across, of a TARGET), distance, onClick or null}]: all there are now. */
     setMarkers(markers) {
         const keys = new Set(markers.map(({key}) => key));
         for (const [key, entry] of this.markers) {
@@ -189,6 +190,11 @@ class DomStory {
             view.y += marker.rise;
             view.applyMatrix4(camera.matrixWorldInverse);
             const behind = view.z > 0;
+            if (marker.size && !behind) {
+                const across = marker.size / Math.max(1, -view.z) * camera.projectionMatrix.elements[5] * window.innerHeight / 2;
+                const px = Math.min(CROSSHAIR.max * window.innerHeight, Math.max(CROSSHAIR.min, across * CROSSHAIR.margin));
+                el.style.setProperty('--crosshair', px.toFixed(1) + 'px');
+            }
             // Behind the camera the projection would turn it round.
             let x = view.x, y = view.y;
             if (!behind) {
