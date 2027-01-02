@@ -21,17 +21,18 @@
       "pVelSpread": [0.001, 0.001],
       "pVelInherit": [0.03, 0.8],
       "pVelVariance": [-0.001, 0.001],
-      "pLifeTime": [118, 118],
-      "pSizeFrom": [0, 0],
-      "pSizeTo": [0, 55],
-      "pSizeMod": [29, 142.3],
-      "pIntensity": [0.1, 0.7],
+      "pLifeTime": [25, 200],
+      "pSizeFrom": [0.1, 0],
+      "pSizeTo": [0.5, 5],
+      "pSizeMod": [15, 60],
+      "pIntensity": [0.5, 0.7],
       "pScaleExp": [0.18, 0.8],
-      "pLight": [1, 0.5],
+      "pLight": [1, 1],
       "pBurst": [2, 2],
       "pRotation": [0, 360],
-      "pSpin": [-3, 3],
-      "pBrightness": [0.85, 1.1]
+      "pSpin": [-8, 8],
+      "pBrightness": [1.7, 1.9],
+      "pEmitRate": [2, 5]
     }
   }
 }
