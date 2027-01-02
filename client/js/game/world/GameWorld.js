@@ -2,7 +2,7 @@ import {poolFetch} from "../../application/utils/PoolUtils.js";
 import {GameScenario, clearScenarios} from "./scenarios/GameScenario.js";
 import {restoreSites} from "./sites/SiteSystem.js";
 import {restoreForest} from "./woods/ForestPhysics.js";
-import {closeLandingSetup} from "../../application/ui/dom/DomLandingSetup.js";
+import {closeMainMenu} from "../../application/ui/dom/DomMainMenu.js";
 import {currentScope, openScope, runInScope} from "../../application/load/LoadTracker.js";
 import {updateCurrentArea} from "./areas/AreaSystem.js";
 import {loadDoc} from "../../application/load/ConfigDocs.js";
@@ -61,9 +61,9 @@ class GameWorld {
             });
         }
 
-        /** chosen: controllables instead of the scenario's own (GameScenario). */
+        /** chosen: parts of the scenario instead of its own (GameScenario). */
         function loadScenario(fileName, chosen = null) {
-            closeLandingSetup();
+            closeMainMenu();
             closeStory();
             if (activeScenario !== null) {
                 activeScenario.call.close();
@@ -76,7 +76,7 @@ class GameWorld {
 
         /** No scenario: its pieces, UI and timers are gone. The world's terrain stays loaded. */
         function closeScenario() {
-            closeLandingSetup();
+            closeMainMenu();
             closeStory();
             if (activeScenario !== null) activeScenario.call.close();
             activeScenario = null;

@@ -1,0 +1,106 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:AttackSetup",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T09:27:34.888Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "attack_setup",
+    "scenario": "scenario_ground_attack",
+    "height": 500,
+    "targets": [
+      {
+        "label": "Cars",
+        "text": "6, soft",
+        "place": "A column of cars on the runway of Airport South.",
+        "objective": "Destroy the cars",
+        "done": "Nothing of the column drives on.",
+        "at": [2400, 20022.5],
+        "bearing": 90,
+        "strength": 300,
+        "max_hit": 5000,
+        "pieces": [
+          {"piece": "controllable_pv9031", "pos": [2250, 30, 20022.5], "heading": 90},
+          {"piece": "controllable_pv9031", "pos": [2310, 30, 20022.5], "heading": 90},
+          {"piece": "controllable_pv9031", "pos": [2370, 30, 20022.5], "heading": 90},
+          {"piece": "controllable_pv9031", "pos": [2430, 30, 20022.5], "heading": 90},
+          {"piece": "controllable_pv9031", "pos": [2490, 30, 20022.5], "heading": 90},
+          {"piece": "controllable_pv9031", "pos": [2550, 30, 20022.5], "heading": 90}
+        ]
+      },
+      {
+        "label": "Sherman tanks",
+        "text": "4, armoured",
+        "place": "Tanks on the runway of Airport Island, up in the hills.",
+        "objective": "Destroy the tanks",
+        "done": "The tanks are burning.",
+        "at": [13792.5, 3800],
+        "bearing": 180,
+        "strength": 1700,
+        "max_hit": 5000,
+        "pieces": [
+          {"piece": "controllable_sherman", "pos": [13792.5, 193.9, 3680], "heading": 0},
+          {"piece": "controllable_sherman", "pos": [13792.5, 193.9, 3760], "heading": 0},
+          {"piece": "controllable_sherman", "pos": [13792.5, 193.9, 3840], "heading": 0},
+          {"piece": "controllable_sherman", "pos": [13792.5, 193.9, 3920], "heading": 0}
+        ]
+      },
+      {
+        "label": "Parked planes",
+        "text": "4, in a row",
+        "place": "Four aircraft side by side at Airport Alpha.",
+        "objective": "Destroy the planes",
+        "done": "Those will not take off again.",
+        "at": [1865, 2320],
+        "bearing": 270,
+        "strength": 900,
+        "max_hit": 5000,
+        "pieces": [
+          {"piece": "controllable_j29", "pos": [1828, 40, 2315], "heading": 180},
+          {"piece": "controllable_j35", "pos": [1844, 40.2, 2320], "heading": 180},
+          {"piece": "controllable_f14", "pos": [1864.5, 40.8, 2322], "heading": 180},
+          {"piece": "controllable_b52", "pos": [1908, 43, 2331], "heading": 180}
+        ]
+      }
+    ],
+    "planes": [
+      {
+        "label": "J29",
+        "text": "Rockets, cannon",
+        "piece": "controllable_j29",
+        "speedKnots": 300,
+        "inputs": {"INPUT_POWER": 0.3, "INPUT_GEAR": 0},
+        "ready": {"INPUT_SIGHT": 1},
+        "camera": "CAM_FOLLOW"
+      },
+      {
+        "label": "J35",
+        "text": "Cannon",
+        "piece": "controllable_j35",
+        "speedKnots": 350,
+        "inputs": {"INPUT_POWER": 0.13, "INPUT_GEAR": 0},
+        "ready": {"INPUT_SIGHT": 1},
+        "camera": "CAM_FOLLOW"
+      },
+      {
+        "label": "F14",
+        "text": "Missiles, cannon",
+        "piece": "controllable_f14",
+        "speedKnots": 320,
+        "inputs": {"INPUT_POWER": 0.18, "INPUT_GEAR": 0},
+        "ready": {"INPUT_SIGHT": 1},
+        "camera": "CAM_FOLLOW"
+      },
+      {
+        "label": "B52",
+        "text": "108 bombs",
+        "piece": "controllable_b52",
+        "speedKnots": 300,
+        "inputs": {"INPUT_POWER": 0.3},
+        "ready": {"INPUT_GEAR": 0, "INPUT_SIGHT": 1},
+        "camera": "CAM_FOLLOW"
+      }
+    ],
+    "distances": [3000, 5000, 8000]
+  }
+}

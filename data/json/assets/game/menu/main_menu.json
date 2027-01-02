@@ -1,0 +1,128 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:MainMenu",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T09:27:34.884Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "main_menu",
+    "title": "SKROT",
+    "sections": [
+      {
+        "id": "carrier",
+        "label": "Carrier Ops",
+        "text": "Fly from the deck of the Enterprise, or take the helm of a warship.",
+        "entries": [
+          {
+            "label": "Catapult launch",
+            "tag": "F-14",
+            "text": "Off the bow and on to the islands.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_launch_f14"
+          },
+          {
+            "label": "Carrier landing",
+            "tag": "F-14",
+            "text": "On the approach, hook down. Catch a wire.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_landing_f14"
+          },
+          {
+            "label": "Full deck",
+            "tag": "4 x F-14",
+            "text": "A Tomcat on every catapult. Pick yours.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_fill"
+          },
+          {
+            "label": "Open ocean",
+            "tag": "F-14",
+            "text": "Just the carrier, the sea and the sky. Loads fastest.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_solo_f14"
+          },
+          {
+            "label": "Cruiser",
+            "tag": "Tre Kronor",
+            "text": "Sail along the coast with 152 mm guns.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_tre_kronor"
+          },
+          {
+            "label": "Battleship",
+            "tag": "356 mm guns",
+            "text": "Sail along the coast with the heaviest guns there are.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_battleship"
+          }
+        ]
+      },
+      {
+        "id": "airport",
+        "label": "Airport Ops",
+        "text": "Take off, land, or walk out to the planes.",
+        "entries": [
+          {
+            "label": "Runway landing",
+            "tag": "4 aircraft",
+            "text": "Choose runway, aircraft and approach.",
+            "setup": {"kind": "LANDING", "id": "landing_setup"}
+          },
+          {
+            "label": "Fighter takeoff",
+            "tag": "J29",
+            "text": "Lined up and ready to go.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_launch_j29"
+          },
+          {
+            "label": "Bomber takeoff",
+            "tag": "B-52",
+            "text": "Eight engines and a full load of bombs.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_launch_b52"
+          },
+          {
+            "label": "Free pilot",
+            "tag": "On foot",
+            "text": "Walk the apron at Airport Alpha and get into any vehicle.",
+            "call": "APPLY_SCENARIO",
+            "select": "scenario_pilot"
+          }
+        ]
+      },
+      {
+        "id": "attack",
+        "label": "Ground Attack",
+        "text": "Pick a target and a plane. Destroy every one of them.",
+        "setup": {"kind": "ATTACK", "id": "attack_setup"}
+      },
+      {
+        "id": "story",
+        "label": "Story",
+        "text": "Missions with someone to meet and something at stake.",
+        "entries": [
+          {
+            "label": "Defend the City",
+            "tag": "3 fighters",
+            "text": "A B-52 is on its way to the city. Bring it down before it gets there.",
+            "call": "START_STORY",
+            "select": "narrative_defend_city"
+          }
+        ]
+      }
+    ],
+    "time": "3",
+    "times": [
+      {"select": "1", "label": "Sunrise"},
+      {"select": "2", "label": "Morning"},
+      {"select": "3", "label": "Early Day"},
+      {"select": "4", "label": "Day"},
+      {"select": "5", "label": "Noon"},
+      {"select": "6", "label": "Evening"},
+      {"select": "7", "label": "Sunset"},
+      {"select": "8", "label": "Night"}
+    ],
+    "tools": [{"label": "World editor", "call": "APPLY_SCENARIO", "select": "scenario_edit"}]
+  }
+}

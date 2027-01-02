@@ -11,9 +11,7 @@
     "carrierPropulsion": "propulsion_cvn65",
     "arrestingGear": "arresting_gear_cvn65",
     "ui": [
-      "controllable_enterprise__ui_camera",
-      "controllable_enterprise__ui_env_select",
-      "controllable_enterprise__ui_scenario"
+      "controllable_enterprise__ui_camera"
     ],
     "inputs": [
       "controllable_enterprise__inputs_input_yaw",

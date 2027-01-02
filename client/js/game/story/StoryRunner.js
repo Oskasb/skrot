@@ -118,7 +118,7 @@ class StoryRunner {
         const again = {label: ending.result === 'FAIL' ? 'Try again' : 'Play again', onClick: () => getGameWorld().call.startStory(this.id)};
         // After a success the player can stay in the world, unless the plane they sit in is a wreck.
         const leave = ending.result === 'FAIL' || this.crash.crashed
-            ? {label: 'Back to start', onClick: resetGame}
+            ? {label: 'Main menu', onClick: resetGame}
             : {label: 'Carry on', onClick: () => getGameWorld().call.closeStory()};
         this.dom.showEnding(ending, [again, leave], this.machine.checkpoints());
     }

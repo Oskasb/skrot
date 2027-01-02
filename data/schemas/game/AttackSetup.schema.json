@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Attack Setup",
+  "description": "What the player can choose for a ground attack (AttackSetup.js, in the main menu). The scenario then starts with the chosen aircraft in the air, flying level towards the chosen targets; it is won when all are destroyed (AttackMission.js).",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "scenario": {"type": "string", "$refSchema": "urn:skrot:game:Scenario"},
+        "height": {"description": "Metres over the ground at the targets the aircraft starts at.", "type": "number", "exclusiveMinimum": 0},
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {"type": "string", "minLength": 1},
+              "text": {"description": "A few words under the label.", "type": "string"},
+              "place": {"description": "A sentence: where they are.", "type": "string"},
+              "objective": {"description": "Shown while they are attacked.", "type": "string"},
+              "done": {"description": "Shown when all are destroyed.", "type": "string"},
+              "at": {
+                "description": "[x, z] the run-in leads to.",
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {"type": "number"}
+              },
+              "bearing": {
+                "description": "Direction of the run-in in degrees: 0 flies north, 90 east. The content tests fly every one over the terrain heights.",
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 360
+              },
+              "strength": {"$ref": "#/$defs/strength"},
+              "max_hit": {"$ref": "#/$defs/max_hit"},
+              "pieces": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "piece": {"type": "string", "$refSchema": "urn:skrot:game:Piece"},
+                    "pos": {"$ref": "urn:skrot:shared:Vec3"},
+                    "heading": {"description": "Degrees about the vertical; 0 faces +Z, south.", "type": "number"}
+                  },
+                  "required": ["piece", "pos", "heading"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["label", "text", "place", "objective", "done", "at", "bearing", "strength", "max_hit", "pieces"],
+            "additionalProperties": false
+          }
+        },
+        "planes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {"type": "string", "minLength": 1},
+              "text": {"description": "Its weapons.", "type": "string"},
+              "piece": {"type": "string", "$refSchema": "urn:skrot:game:Piece"},
+              "speedKnots": {"type": "number", "exclusiveMinimum": 0},
+              "inputs": {
+                "description": "Values of its inputs by id. INPUT_POWER is where the search for the throttle that holds the speed starts. Only inputs that move something on the aircraft: the start waits until they have (the B-52's gear has no moving parts, it goes in ready).",
+                "type": "object",
+                "additionalProperties": {"type": "number"},
+                "required": ["INPUT_POWER"]
+              },
+              "ready": {
+                "description": "Inputs set when it is let go, e.g. INPUT_SIGHT 1.",
+                "type": "object",
+                "additionalProperties": {"type": "number"}
+              },
+              "camera": {"description": "The piece's camera selection to start with.", "type": "string"}
+            },
+            "required": ["label", "text", "piece", "speedKnots", "inputs"],
+            "additionalProperties": false
+          }
+        },
+        "distances": {
+          "description": "Metres from the targets the run-in starts at; the first is chosen at first.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        }
+      },
+      "required": ["id", "scenario", "height", "targets", "planes", "distances"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false,
+  "$defs": {
+    "strength": {
+      "description": "Momentum (kg m/s) of hits it can take: a 20 mm shell brings about 100. A blast counts three times its impulse in its middle.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "max_hit": {"description": "The most a single hit counts for.", "type": "number", "exclusiveMinimum": 0}
+  }
+}

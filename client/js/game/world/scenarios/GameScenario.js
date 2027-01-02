@@ -10,9 +10,10 @@ import {getCarrierControl} from "../../player/CarrierControl.js";
 import {DomThumbstick} from "../../../application/ui/dom/ui/DomThumbstick.js";
 import {activateSites, closeSiteButtons, editSites} from "../sites/SiteSystem.js";
 import {startOnApproach} from "./ApproachStart.js";
-import {carrierTarget, runwayTarget} from "./ApproachTarget.js";
-import {approachGround, runwayApproach} from "../../../application/utils/LandingRunway.js";
+import {carrierTarget, levelTarget, runwayTarget} from "./ApproachTarget.js";
+import {approachGround, levelApproach, runwayApproach} from "../../../application/utils/LandingRunway.js";
 import {failOnWater} from "./WaterFail.js";
+import {AttackMission} from "./AttackMission.js";
 import {activePieces} from "../../pieces/ActivePieces.js";
 import {WeaponCannon} from "../../pieces/weapons/WeaponCannon.js";
 import {DomControlButton} from "../../../application/ui/dom/ui/DomControlButton.js";
@@ -51,20 +52,20 @@ function applyParkedStatus(ctrlPiece) {
     status.setStatusKey(ENUMS.InstanceStatus.SLAT_ENGAGE, 1.01);
 }
 
-// The ground a piece starts from: where it stands, or the runway it comes in to and the start of that approach.
+// The ground a piece starts from: where it stands, or the place it flies to and the start of that approach.
 function groundOf(cfg) {
     if (cfg['pos']) return [{x: cfg['pos'][0], z: cfg['pos'][2]}];
-    const runway = cfg['approach'] && cfg['approach']['runway'];
-    if (!runway) return [];
-    const approach = runwayApproach(runway, runway.over, runway.touchdown);
+    const {runway, level} = cfg['approach'] || {};
+    if (!runway && !level) return [];
+    const approach = runway ? runwayApproach(runway, runway.over, runway.touchdown) : levelApproach(level.at, level.bearing);
     return [0, cfg['approach'].distance].map((distance) => approachGround(approach, distance)).map(([x, z]) => ({x, z}));
 }
 
 class GameScenario {
     /**
      * @param {string} fileName  a game:Scenario
-     * @param {object[]} [chosen]  controllables (the data of a game:ScenarioControllable) the player has put together,
-     *   instead of the scenario's own
+     * @param {object} [chosen]  what the player has put together (DomSetupForm), instead of the scenario's own: controllables
+     *   (each the data of a game:ScenarioControllable; those to destroy with their armour) and attack (AttackMission)
      */
     constructor(fileName, chosen = null) {
 
@@ -76,6 +77,7 @@ class GameScenario {
         const hostControllable = getGamePlayer().call.getPlayerControllable() || hostPiece;
         let stopEditing = null;
         let stopWaterFail = null;
+        let mission = null;
 
         // What the scenario loads: its terrain, then its pieces one after the other. Timers go back into the scope.
         const name = fileName.replace('scenario_', '').replace(/^./, (c) => c.toUpperCase());
@@ -158,8 +160,15 @@ class GameScenario {
         function loadWorldControllable(cfg) {
             const id = cfg['id'];
 
+            // The ground has a body only near what is in the world already: a piece that comes far from all of that would
+            // fall through before it gets one.
+            function makeGround() {
+                activatePhysicsProbe(new Vector3().fromArray(cfg['pos']));
+            }
+
             function scenarioPieceLoaded(ctrlPiece) {
                 if (closed) return dropPiece(ctrlPiece);
+                makeGround(); // again: an unused one is removed after a while
                 ctrlPiece.addToScene();
 
                 if (cfg['auto_launch']) {
@@ -170,15 +179,22 @@ class GameScenario {
                     // The pieces listed after the player's own stand by in the world: they come while the player plays.
                     loadInBackground();
                 } else {
-                    pieces.push(ctrlPiece);
+                    if (mission && cfg['armour']) mission.addTarget(ctrlPiece, cfg['armour']);
+                    else pieces.push(ctrlPiece);
                     applyParkedStatus(ctrlPiece);
                     loadControlable(json)
                 }
             }
 
+            function failed() {
+                if (mission && cfg['armour']) mission.targetMissing();
+                loadControlable(json);
+            }
+
             const posArray = cfg['pos'];
             const rotArray = cfg['rot'];
-            getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, () => loadControlable(json))
+            makeGround();
+            getGameWorld().call.loadGamePiece(id, scenarioPieceLoaded, posArray, rotArray, failed)
         }
 
         // On the landing approach to the carrier or a runway, for the player to fly (ApproachStart).
@@ -191,6 +207,7 @@ class GameScenario {
                     if (json['water_fail'] && !closed) {
                         stopWaterFail = failOnWater(ctrlPiece, json['water_fail'], () => getGameWorld().call.loadScenario(fileName, chosen));
                     }
+                    if (mission && !closed) mission.begin(ctrlPiece);
                     loadInBackground();
                 }, () => loadScope.seal());
             }
@@ -202,6 +219,11 @@ class GameScenario {
 
             if (cfg['approach']['runway']) {
                 target = runwayTarget(cfg['approach']['runway']);
+                load();
+                return;
+            }
+            if (cfg['approach']['level']) {
+                target = levelTarget(cfg['approach']['level']);
                 load();
                 return;
             }
@@ -259,12 +281,14 @@ class GameScenario {
 
         function onJson(jsn) {
             // The list is used up while loading: the document itself stays whole for the next time.
-            json = {...jsn, controllables: [...(chosen || jsn['controllables'] || [])]};
+            json = {...jsn, ...chosen};
+            json['controllables'] = [...(json['controllables'] || [])];
             if (closed) {
                 loadScope.seal();
                 return;
             }
             announcePieces();
+            if (json['attack']) mission = new AttackMission(json['attack'], () => getGameWorld().call.loadScenario(fileName, chosen));
 
             if (json['keep_ui'] !== true) {
                 hostControllable.detachUi();
@@ -399,6 +423,7 @@ class GameScenario {
             if (latestScope === loadScope) latestScope = null;
             if (stopEditing) stopEditing();
             if (stopWaterFail) stopWaterFail();
+            if (mission) mission.close();
             buttonLayer.call.close();
             pieces.length = 0;
             const playerPiece = getGamePlayer().call.getPlayerControllable();

@@ -1,0 +1,407 @@
+/* The main menu (client/js/application/ui/dom/DomMainMenu.js): a sidebar with a page beside it, below the
+   buttons at the right and the settings menu. */
+
+.main_menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 99999;
+    display: flex;
+    max-width: 100vw;
+    pointer-events: none;
+    color: #e6f1fb;
+    font: 15px/1.35 system-ui, sans-serif;
+    text-align: left;
+}
+
+.main_menu * {
+    box-sizing: border-box;
+}
+
+.main_menu button {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.main_menu button:focus-visible,
+.main_menu input:focus-visible + .menu_option_face {
+    outline: 2px solid #ffffff;
+    outline-offset: -2px;
+}
+
+/* The sidebar */
+.menu_side {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 250px;
+    padding: 34px 0 20px env(safe-area-inset-left, 0);
+    overflow-y: auto;
+    pointer-events: auto;
+    background-color: rgba(5, 15, 27, 0.9);
+}
+
+.menu_title {
+    padding: 0 24px 26px;
+    font: 40px/1 'Russo One', sans-serif;
+    letter-spacing: 0.06em;
+    color: #ffd27a;
+}
+
+.main_menu .menu_section {
+    display: block;
+    width: 100%;
+    padding: 15px 20px;
+    border-left: 4px solid transparent;
+    font: 19px/1.2 'Russo One', sans-serif;
+    color: #b4cbe0;
+}
+
+.main_menu .menu_section[aria-current="page"] {
+    border-left-color: #ffd27a;
+    background-color: #16466e;
+    color: #ffffff;
+}
+
+.menu_foot {
+    margin-top: auto;
+    padding: 16px 16px 0;
+}
+
+.menu_time {
+    display: flex;
+    align-items: center;
+    border: 1px solid rgba(140, 200, 255, 0.35);
+    border-radius: 4px;
+}
+
+.menu_time_label {
+    flex: 1;
+    text-align: center;
+}
+
+.main_menu .menu_step {
+    width: 44px;
+    height: 42px;
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
+}
+
+.main_menu .menu_tool {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 0;
+    color: #a9c4dc;
+    text-align: center;
+}
+
+/* The page */
+.menu_page {
+    align-self: flex-start;
+    width: 470px;
+    min-width: 0;
+    max-height: 100%;
+    padding: 34px 24px 20px;
+    overflow-y: auto;
+    touch-action: pan-y;
+    pointer-events: auto;
+    background-color: rgba(8, 24, 41, 0.9);
+    border-bottom-right-radius: 6px;
+}
+
+.menu_head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.main_menu .menu_back {
+    width: 44px;
+    height: 44px;
+    margin: -6px 0 -6px -12px;
+    font-size: 30px;
+    line-height: 1;
+    text-align: center;
+}
+
+.menu_page_title {
+    margin: 0;
+    font: 27px/1.2 'Russo One', sans-serif;
+    color: #ffffff;
+}
+
+.menu_page_text {
+    margin: 4px 0 0;
+    color: #b9cfe2;
+}
+
+.menu_entries {
+    margin-top: 16px;
+}
+
+.main_menu .menu_entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1px 12px;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 11px 14px;
+    border-radius: 4px;
+    background-color: rgba(70, 130, 180, 0.24);
+}
+
+.menu_entry_label {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.menu_entry_tag {
+    color: #ffd27a;
+}
+
+.menu_entry_text {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    color: #b9cfe2;
+}
+
+@media (hover: hover) {
+    .main_menu .menu_section:hover,
+    .main_menu .menu_tool:hover,
+    .main_menu .menu_back:hover,
+    .main_menu .menu_step:hover {
+        color: #ffffff;
+        background-color: rgba(70, 130, 180, 0.3);
+    }
+
+    .main_menu .menu_entry:hover {
+        background-color: #1a5382;
+    }
+}
+
+/* A setup */
+.menu_form {
+    margin: 14px 0 0;
+}
+
+.menu_form_rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 18px;
+}
+
+.menu_form_row {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.menu_form_row_wide {
+    grid-column: 1 / -1;
+}
+
+.menu_form_row legend {
+    padding: 0 0 4px;
+    color: #a9c4dc;
+    font-size: 13px;
+}
+
+.menu_options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.menu_option {
+    position: relative;
+    cursor: pointer;
+}
+
+.menu_option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.menu_option_face {
+    height: 100%;
+    padding: 9px 12px;
+    border: 1px solid rgba(140, 200, 255, 0.35);
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.menu_option_text {
+    font-size: 12px;
+    color: #b9cfe2;
+}
+
+.menu_option input:checked + .menu_option_face {
+    border-color: #8fd0ff;
+    background-color: #1f6fae;
+    color: #ffffff;
+}
+
+.menu_option input:checked + .menu_option_face .menu_option_text {
+    color: #e3f1fd;
+}
+
+.menu_form_summary {
+    margin: 14px 0;
+    color: #c9dcec;
+}
+
+.main_menu .menu_start {
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 4px;
+    background-color: #ffd27a;
+    color: #1d1503;
+    font: 18px/1.2 'Russo One', sans-serif;
+    text-align: center;
+}
+
+/* A phone held sideways: tighter, and the start button stays in sight. */
+@media (max-height: 500px) {
+    .menu_side {
+        width: calc(178px + env(safe-area-inset-left, 0px));
+        padding-top: 14px;
+        padding-bottom: 8px;
+    }
+
+    .menu_title {
+        padding: 0 16px 10px;
+        font-size: 26px;
+    }
+
+    .main_menu .menu_section {
+        padding: 12px;
+        font-size: 16px;
+    }
+
+    .menu_foot {
+        padding: 8px 10px 0;
+    }
+
+    .main_menu .menu_step {
+        height: 38px;
+    }
+
+    .main_menu .menu_tool {
+        margin-top: 2px;
+        padding: 9px 0;
+    }
+
+    .menu_page {
+        width: 440px;
+        padding: 12px 16px 10px;
+    }
+
+    .menu_page_title {
+        font-size: 20px;
+    }
+
+    .menu_entry_text {
+        font-size: 13px;
+    }
+
+    .menu_page_text {
+        display: none;
+    }
+
+    .menu_entries,
+    .menu_form {
+        margin-top: 8px;
+    }
+
+    .main_menu .menu_entry {
+        padding: 7px 12px;
+    }
+
+    .menu_form_rows {
+        gap: 7px 14px;
+    }
+
+    .menu_option_face {
+        padding: 7px 10px;
+    }
+
+    .menu_form_foot {
+        position: sticky;
+        bottom: -10px;
+        padding: 6px 0 10px;
+        background-color: #0c2337;
+    }
+
+    .menu_form_summary {
+        margin: 0 0 6px;
+        font-size: 13px;
+    }
+
+    .main_menu .menu_start {
+        padding: 10px 16px;
+    }
+}
+
+/* A phone held upright: the sections in a row over the page. */
+@media (max-width: 620px) and (orientation: portrait) {
+    .main_menu {
+        right: 0;
+        flex-direction: column;
+    }
+
+    .menu_side {
+        width: 100%;
+        padding: 12px 52px 8px 0; /* beside the buttons at the right */
+    }
+
+    .menu_title {
+        padding: 0 16px 8px;
+        font-size: 26px;
+    }
+
+    .menu_sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .main_menu .menu_section {
+        padding: 12px;
+        font-size: 16px;
+    }
+
+    .menu_foot {
+        display: flex;
+        gap: 10px;
+        padding: 8px 12px 0;
+    }
+
+    .menu_time {
+        flex: 1;
+    }
+
+    .main_menu .menu_tool {
+        width: auto;
+        margin: 0;
+        padding: 10px 12px;
+    }
+
+    .menu_page {
+        flex: 0 1 auto;
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 0;
+    }
+}

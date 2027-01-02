@@ -1,4 +1,5 @@
-// Who wants to know that a weapon hit a body: bullets (ActiveBullet) and missiles (MissileImpact) report here.
+// Who wants to know that a weapon hit a body, or that something exploded: bullets (ActiveBullet) and missiles
+// (MissileImpact) report here.
 
 const listeners = new Map(); // body pointer -> function(momentum, position)
 
@@ -16,4 +17,19 @@ function reportHit(ptr, momentum, position) {
     if (listener) listener(momentum, position);
 }
 
-export {watchHits, stopWatchingHits, reportHit};
+const blastListeners = new Set();
+
+/** listener(position, {radius, impulse}) for every explosion with a blast, until stopWatchingBlasts. */
+function watchBlasts(listener) {
+    blastListeners.add(listener);
+}
+
+function stopWatchingBlasts(listener) {
+    blastListeners.delete(listener);
+}
+
+function reportBlast(position, blast) {
+    for (const listener of [...blastListeners]) listener(position, blast);
+}
+
+export {watchBlasts, stopWatchingBlasts, reportBlast, watchHits, stopWatchingHits, reportHit};

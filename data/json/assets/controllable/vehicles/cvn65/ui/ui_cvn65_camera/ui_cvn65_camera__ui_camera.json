@@ -10,6 +10,7 @@
     "ui": "DomControlButtonRow",
     "html": "ui_cam_controls",
     "class": "ui_cam_controls_cvn65",
+    "rows": 2,
     "selections": [
       {
         "sample": "PRESS",

@@ -35,6 +35,17 @@
               "required": ["ends", "over", "touchdown", "glideslope"],
               "additionalProperties": false
             },
+            "level": {
+              "description": "Starts in level flight towards a place, instead of on the approach to a landing. distance is to that place.",
+              "type": "object",
+              "properties": {
+                "at": {"description": "[x, z] in the world, m.", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+                "bearing": {"description": "Direction of flight in degrees: 0 is north, 90 east.", "type": "number"},
+                "height": {"description": "Metres over the ground at that place.", "type": "number"}
+              },
+              "required": ["at", "bearing", "height"],
+              "additionalProperties": false
+            },
             "inputs": {"description": "Values of the piece's inputs by id, e.g. INPUT_POWER, the throttle lever (0.21 shows as 30% on an engine whose military power is at 0.7). The pitch trim is found by the balance.", "type": "object", "additionalProperties": {"type": "number"}},
             "camera": {"description": "The piece's camera selection to start with, e.g. CAM_PILOT.", "type": "string"}
           },

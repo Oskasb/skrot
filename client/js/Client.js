@@ -10,6 +10,7 @@ import {ENUMS} from "./application/ENUMS.js";
 import {updateKeyboardFrame} from "./application/ui/input/KeyboardState.js";
 import {MATH} from "./application/MATH.js";
 import {setupSocket} from "./application/utils/SocketUtils.js";
+import {openMainMenu} from "./application/ui/dom/DomMainMenu.js";
 import {showAreaNames} from "./application/ui/dom/DomAreaBanner.js";
 import {DomWorldHud} from "./application/ui/dom/DomWorldHud.js";
 import {ThreeBloom} from "./3d/three/fx/ThreeBloom.js";
@@ -66,6 +67,7 @@ let linkedStory = new URLSearchParams(window.location.hash.slice(1)).get('story'
 
 function startLinkedStory() {
     if (linkedStory) gameWorld.call.startStory(linkedStory);
+    else openMainMenu();
     linkedStory = null;
 }
 
@@ -85,7 +87,7 @@ function loadTick() {
 
 let tickTO;
 
-// The carrier of the start: its scenario selection is the start screen.
+// The carrier of the start: the main menu is over it.
 let startHost = null;
 let hostReady = false;
 
@@ -118,7 +120,7 @@ function spawnHost(host) {
 }
 
 /**
- * Back to the scenario selection without loading the page again: every piece, scenario and building state goes, and a
+ * Back to the main menu without loading the page again: every piece, scenario and building state goes, and a
  * new carrier comes as at the start. Settings, loaded files and the terrain stay. False while the carrier still loads.
  */
 function resetGame() {

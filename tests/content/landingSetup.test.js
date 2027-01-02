@@ -4,29 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { runwayApproach, approachGround, glideHeight } from '../../client/js/application/utils/LandingRunway.js';
+import { surfaceAt } from './worldHeights.js';
 
 const read = (path) => fs.readFileSync(new URL('../../data/' + path, import.meta.url));
 const setup = JSON.parse(read('json/assets/game/landing/landing_setup.json')).data;
-const doc = (id) => JSON.parse(read(`json/assets/world/terrain/${id}.json`)).data;
-// Every terrain of the world, at its origin.
-const terrains = JSON.parse(read('json/assets/world/world_main.json')).data.terrains.map(({ terrain, origin }) => {
-	const grid = doc(doc(terrain).heights);
-	const bytes = read(`assets/terrain/${grid.heights}.r32`);
-	return { ...grid, origin, samples: new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)) };
-});
 
 const HALF_WIDTH = 60;     // m to each side of the centreline
 const FINAL = 600;         // m before the touchdown point, from where on it is close to the ground
 const CLEARANCE = 25;      // m over the ground (its trees) or the sea before that
-
-/** Height of the ground, or of the sea over it and between the terrains. */
-function surfaceAt(x, z) {
-	for (const { origin, spacing, width, height, samples } of terrains) {
-		const i = Math.round((x - origin[0]) / spacing), j = Math.round((z - origin[1]) / spacing);
-		if (i >= 0 && j >= 0 && i < width && j < height) return Math.max(0, samples[j * width + i]);
-	}
-	return 0;
-}
 
 const approaches = setup.runways.flatMap((runway) => runway.over.map((over) => ({ name: `${runway.label} over end ${over}`, runway, over, approach: runwayApproach(runway, over, setup.touchdown) })));
 

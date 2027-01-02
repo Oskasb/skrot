@@ -6,7 +6,7 @@ import {ENUMS} from "../../../application/ENUMS.js";
 import {blastForest} from "../../world/woods/ForestPhysics.js";
 import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {blastBuildings} from "../../world/sites/StructureShape.js";
-import {reportHit} from "./WeaponHits.js";
+import {reportBlast, reportHit} from "./WeaponHits.js";
 
 // Finds what a flying missile hits, a step ahead of its nose, and sets off its explosion there (Weapon option hit_fx).
 // The ray starts at the nose, outside the missile's own body, and reaches past this step's travel, so neither a fast
@@ -26,11 +26,12 @@ const impulse = new Vector3();
 const blast = new Object3D();
 const splashEvt = { pos: new Vector3(), normal: new Vector3(), velocity: new Vector3(), hitDot: 1 };
 
-/** An explosion: its effects, and its blast { radius, impulse } on the trees around; either can be missing. */
+/** An explosion: its effects, and its blast { radius, impulse } on trees, buildings and vehicles around; either can be missing. */
 function explode(pos, hitFx, pressure) {
     if (pressure) {
         blastForest(pos, pressure);
         blastBuildings(pos, pressure);
+        reportBlast(pos, pressure);
     }
     if (!hitFx) return;
     blast.position.copy(pos);

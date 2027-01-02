@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:Scenario",
+    "lineage": {"author": "skrot", "createdAt": "2027-01-02T09:27:34.890Z"},
+    "status": "DRAFT"
+  },
+  "data": {"id": "scenario_ground_attack", "controllables": [], "terrain": true}
+}

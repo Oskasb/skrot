@@ -54,13 +54,19 @@ function controlsLoaded(piece, inputs) {
         piece.getControlStateTargets(id).every((target) => !target.dynamic || piece.assetInstance.getControlDynamic(target.dynamic)));
 }
 
-function controlsSettled(piece, inputs) {
-    return Object.keys(inputs).every((id) => Math.abs(piece.getInputState(id) - inputs[id]) < SETTLED &&
-        piece.getControlStateTargets(id).every((target) => {
-            if (!target.dynamic) return true;
-            const state = piece.assetInstance.getControlDynamic(target.dynamic).state;
-            return Math.abs(state.value - state.targetValue) < SETTLED;
-        }));
+/** Everything the inputs move is where it was put, or has stopped short of it, as parts of a gear that is up do. last: a Map. */
+function controlsSettled(piece, inputs, last) {
+    let settled = true;
+    for (const id in inputs) {
+        if (Math.abs(piece.getInputState(id) - inputs[id]) >= SETTLED) settled = false;
+        for (const {dynamic} of piece.getControlStateTargets(id)) {
+            if (!dynamic) continue;
+            const {value, targetValue} = piece.assetInstance.getControlDynamic(dynamic).state;
+            if (Math.abs(value - targetValue) >= SETTLED && value !== last.get(dynamic)) settled = false;
+            last.set(dynamic, value);
+        }
+    }
+    return settled;
 }
 
 /**
@@ -76,6 +82,7 @@ function startOnApproach(piece, target, approach, givePiece, onReleased, onClose
     const inputs = Object.assign({}, approach.inputs);
     const held = new Object3D();
     const heldVelocity = new Vector3();
+    const lastValues = new Map(); // dynamic -> its value a step ago
     let noseAngle = 0;      // degrees above the flight path
     let trim = 0;
     let phase = 'load';
@@ -145,7 +152,8 @@ function startOnApproach(piece, target, approach, givePiece, onReleased, onClose
                 phase = 'balance';
             }
         } else if (phase === 'balance') {
-            const done = balance(body) && controlsSettled(piece, inputs);
+            const settled = controlsSettled(piece, inputs, lastValues);
+            const done = balance(body) && settled;
             balancedSteps = done ? balancedSteps + 1 : 0;
             if (balancedSteps >= BALANCED_STEPS || ++steps > MAX_STEPS) {
                 if (balancedSteps < BALANCED_STEPS) console.warn('Approach of ' + piece.getLabel() + ': not in balance at this speed and throttle');

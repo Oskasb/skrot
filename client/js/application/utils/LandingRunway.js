@@ -27,6 +27,11 @@ function runwayApproach(runway, over, touchdown) {
     };
 }
 
+/** The same for a flight towards a place, [x, z], in a direction of so many degrees: {dir, aim}. */
+function levelApproach(at, bearing) {
+    return {dir: [Math.sin(bearing / DEG), -Math.cos(bearing / DEG)], aim: at};
+}
+
 /** [x, z] on the approach, metres before the aim point. */
 function approachGround(approach, distance) {
     return [approach.aim[0] - approach.dir[0] * distance, approach.aim[1] - approach.dir[1] * distance];
@@ -54,4 +59,4 @@ function alongRunway(runway, over, x, z) {
     return {dir, length, before: -(dx * dir[0] + dz * dir[1]), aside: dz * dir[0] - dx * dir[1]};
 }
 
-export {runwayApproach, nearerEnd, alongRunway, approachGround, glideHeight}
+export {runwayApproach, levelApproach, nearerEnd, alongRunway, approachGround, glideHeight}

@@ -69,9 +69,7 @@ iframe.ui_missile { bottom: 80em; left: calc(350px + 190em); width: 140em; heigh
 iframe.ui_sight { bottom: 80em; left: calc(350px + 190em); width: 110em; height: 110em; }
 iframe.ui_target { bottom: 80em; left: calc(350px + 340em); width: 140em; height: 140em; }
 iframe.ui_cam_controls { top: 20em; left: calc(350px + 20em); width: 300em; height: 74em; }
-iframe.ui_cam_controls_cvn65 { top: 20em; left: calc(350px + 20em); width: 800em; height: 74em; }
-iframe.ui_env_select_cvn65 { top: 150em; left: calc(350px + 20em); width: 600em; height: 74em; }
-iframe.ui_scenario_cvn65 { top: 250em; left: calc(350px + 20em); width: 600em; height: 150em; }
+iframe.ui_cam_controls_cvn65 { top: 20em; left: calc(350px + 20em); width: 310em; height: 150em; }
 iframe.ui_power { bottom: 60em; right: 430em; left: auto; top: auto; width: 120em; height: 260em; }
 iframe.ui_brake { bottom: 60em; right: 560em; left: auto; top: auto; width: 100em; height: 200em; }
 iframe.ui_trim_pitch { top: auto; bottom: 400em; right: 10em; left: auto; width: 70em; height: 130em; }

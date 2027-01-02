@@ -34,7 +34,7 @@ function setGameReset(reset) {
     gameReset = reset;
 }
 
-/** Back to the scenario selection (see Client.js). False when that is not possible now. */
+/** Back to the main menu (see Client.js). False when that is not possible now. */
 function resetGame() {
     return gameReset ? gameReset() : false;
 }

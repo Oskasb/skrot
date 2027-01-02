@@ -16,7 +16,7 @@ tool and in `tests/content/story.test.js`.
 
 `GameWorld.call.startStory(id)` loads the scenario and a `StoryRunner`. Ways to start one:
 
-- a button of a control row with `"call": "START_STORY"` and the narrative's id in `select`
+- an entry of the main menu (`game:MainMenu`) with `"call": "START_STORY"` and the narrative's id in `select`
 - the address `app.html#story=<narrative id>` (the tool's "Play in the game")
 
 One state is active at a time. When it begins, its `enter` actions are done; then the first of its triggers that is true

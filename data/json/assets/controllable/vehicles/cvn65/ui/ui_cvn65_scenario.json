@@ -1,8 +1,0 @@
-{
-  "_meta": {
-    "$schema": "urn:skrot:vehicles:Ui",
-    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2025-02-23T15:51:10.000Z"},
-    "status": "DRAFT"
-  },
-  "data": {"id": "ui_cvn65_scenario", "items": ["ui_cvn65_scenario__ui_scenario"]}
-}
