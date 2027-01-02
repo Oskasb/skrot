@@ -8,7 +8,7 @@
     "id": "design_pilot",
     "label": "The Pilot",
     "intent": "The player's body: what ties ships, cars and planes together.",
-    "part": "The player. Good, and knows it, says the campaign.",
+    "part": "The player: Skrot, a hotshot pilot and young special operations soldier. Who that is: tools/story/CAST.md.",
     "look": "A pilot in flight gear, who also sits in the cockpit that is flown.",
     "moves": "Quickly and obediently: runs at 4.5 m/s, turns at once, forgives a jump that comes a moment late.",
     "covers": ["character_pilot", "movement_pilot", "piece_pilot"],
