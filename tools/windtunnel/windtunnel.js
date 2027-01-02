@@ -25,6 +25,9 @@ import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { bodyTransformToObj3d, getBodyVelocity } from '../../client/js/application/utils/PhysicsUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { debugDrawControllable } from '../../client/js/application/utils/DebugUtils.js';
+import { listDocIds } from '../shared/contentClient.js';
+import { keptView, placeOf, setPlace } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
 import { SurfaceEditor } from './surfaceEditor.js';
 import { setParticleFrameVelocity } from '../../client/js/3d/three/fx/ParticleNodes.js';
 import { engineState, throttleForStage } from '../../client/js/application/utils/EngineEnvelope.js';
@@ -602,19 +605,26 @@ function buildSidebar() {
 			.map((d) => `<span style="color:${d.css}">■</span> ${d.label.split(' (')[0]}`).join(' · ');
 }
 
-async function buildVehicleList() {
+async function followList(change) {
+	if (change.any((id) => id.startsWith('controllable_'))) await listVehicles();
+}
+
+async function listVehicles() {
 	const select = document.getElementById('vehicle');
 	let ids = [];
 	try {
-		const index = await (await fetch('/data/json/index.json', { cache: 'no-store' })).json();
-		const files = index.json || index.files?.json || index;
-		ids = Object.keys(files).filter((k) => k.startsWith('controllable_') && !k.includes('__')).sort();
+		ids = await listDocIds((id) => id.startsWith('controllable_'));
 	} catch (e) {
 		ids = [DEFAULT_VEHICLE];
 	}
 	if (!ids.includes(settings.vehicle)) ids.unshift(settings.vehicle);
 	select.innerHTML = ids.map((id) => `<option value="${id}">${id.replace('controllable_', '')}</option>`).join('');
 	select.value = settings.vehicle;
+}
+
+async function buildVehicleList() {
+	const select = document.getElementById('vehicle');
+	await listVehicles();
 	// Pieces own physics bodies and step callbacks that are not torn down, so a new vehicle starts a fresh page.
 	select.addEventListener('change', () => {
 		if (editor && editor.hasUnsavedChanges() && !confirm('Discard the unsaved surface changes?')) {
@@ -629,6 +639,20 @@ async function buildVehicleList() {
 	});
 }
 
+const kept = keptView() || {}; // what keepView() gave before the page started again
+const inputSliders = [];
+
+/** What the page shows, over a new start; places are seen from the vehicle. */
+function keepView() {
+	return {
+		camera: store.camera.position.clone().sub(controls.target).toArray(),
+		target: controls.target.clone().sub(piece.getObj3d().position).toArray(),
+		inputs: Object.fromEntries(inputSliders.map((s) => [s.id, s.get()])),
+		surface: editor && editor.selected,
+		sidebar: placeOf(document.getElementById('sidebar')),
+	};
+}
+
 function buildInputs() {
 	const box = document.getElementById('inputs');
 	const ids = Object.keys(piece.inputs);
@@ -636,7 +660,7 @@ function buildInputs() {
 		box.innerHTML = '<div class="muted small">This vehicle has no inputs.</div>';
 		return;
 	}
-	const sliders = [];
+	const sliders = inputSliders;
 	for (const id of ids) {
 		const st = piece.inputs[id].state;
 		const el = document.createElement('div');
@@ -653,7 +677,7 @@ function buildInputs() {
 		};
 		range.addEventListener('input', () => set(range.value));
 		value.textContent = (+st.value).toFixed(2);
-		sliders.push({ id, set, center: st.min < 0 ? 0 : st.value });
+		sliders.push({ id, set, get: () => +range.value, center: st.min < 0 ? 0 : st.value });
 		box.appendChild(el);
 		if (id === 'INPUT_POWER') addThrottleStages(box, set);
 	}
@@ -944,6 +968,11 @@ function loadVehicle() {
 		applyGravity();
 		releaseFree = true;
 		buildInputs();
+		for (const s of inputSliders) if (kept.inputs && s.id in kept.inputs) s.set(kept.inputs[s.id]);
+		if (kept.camera) {
+			controls.target.fromArray(kept.target).add(mountPos);
+			store.camera.position.fromArray(kept.camera).add(controls.target);
+		}
 		buildHud();
 		startLights(loaded);
 		// Mirrored surfaces are added once their points have loaded (ControllablePiece.resolveMirroredSurfaces).
@@ -956,9 +985,12 @@ function loadVehicle() {
 				`${loaded.getLabel()} · ${surfaces} surfaces · ${engines} engines · ${(loaded.getMass() || 0).toLocaleString()} kg`;
 			setLoadState(surfaces ? 'Running' : 'Running (no aerodynamic surfaces on this piece)');
 			editor = new SurfaceEditor(document.getElementById('surface-editor'), loaded, settings.vehicle);
+			editor.selected = kept.surface || null;
 			editor.load().catch((e) => {
 				document.getElementById('surface-editor').innerHTML = `<div class="se-status small" data-kind="error">Surface editor: ${e.message}</div>`;
-			});
+			}).then(() => { if (kept.sidebar) setPlace(document.getElementById('sidebar'), kept.sidebar); });
+			// A vehicle is put together once: what it is made of shows after a new start, which keeps the view.
+			followGame({ update: followList, unsaved: () => editor.hasUnsavedChanges(), view: keepView });
 		}, 100);
 	}, [mountPos.x, mountPos.y, mountPos.z], [0, 0, 0]);
 }

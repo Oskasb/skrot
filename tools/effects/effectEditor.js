@@ -164,8 +164,15 @@ class EffectEditor {
 				this.usage.get(s).push(e.id);
 			}
 		}
+		this.dirty.clear();
+		this.needsReload = false;
 		this.render();
 		if (this.onInfo) this.onInfo(`${spawnerIds.length} spawner${spawnerIds.length === 1 ? '' : 's'}: ${spawnerIds.map((s) => s.replace('spawner_', '')).join(', ')}`);
+	}
+
+	/** The documents edited here. */
+	docIds() {
+		return [this.effectId, ...(this.spawners || []).flatMap((s) => [s.rec.id, s.geometry && s.geometry.id])].filter(Boolean);
 	}
 
 	hasUnsavedChanges() {

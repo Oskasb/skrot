@@ -24,7 +24,9 @@ import { docPath, writeContent } from '../shared/contentClient.js';
 import { treeLook, treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { getSetting } from '../../client/js/application/utils/StatusUtils.js';
 import { distanceForScreenSize } from '../../client/js/game/world/lod/PropLod.js';
-import { KINDS, PropModel, forgetData, listProps, listChildren, listProxies } from './propModel.js';
+import { askConflict, keepPlace, keptView } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
+import { KINDS, PropModel, usedDocs, forgetData, listProps, listChildren, listProxies } from './propModel.js';
 import { planesId, updateTreePictures } from './treePlanePictures.js';
 import { generateLod, SCREEN_SIZE } from './lodGenerate.js';
 import { PropView } from './propView.js';
@@ -66,6 +68,7 @@ const proxy = new Object3D(); // the gizmo's target: the selected entry's transf
 const view = new PropView();
 let model = null;
 let selected = -1; // component (entry) index
+let kept = keptView(); // {selected} of before the page started again, for the prop it opens first
 let propIds = [];
 let childIds = [];
 let proxyIds = [];
@@ -144,6 +147,43 @@ async function loadPropList() {
 	if (id) openProp(kind, id);
 }
 
+/** Props, or what they are made of, changed on disk: shown at once, with the selection, the version and the view kept. */
+async function follow(change) {
+	const used = model ? await usedDocs(model) : new Set();
+	forgetData([...change.ids, ...change.removed]);
+	const { kind } = settings;
+	[propIds, childIds, proxyIds] = await Promise.all([listProps(kind), listChildren(kind), listProxies()]);
+	if (!model || (change.removed.has(model.id) && !pendingFiles().length)) {
+		model = null;
+		await loadPropList(); // the next one of this kind
+		return [];
+	}
+	const shown = [...used].filter(change.has);
+	const own = [model.id, ...model.entries.map((e) => e.id)].filter(change.has);
+	if (own.length && pendingFiles().length) askConflict({ ids: [model.id], take: takeProp });
+	else if (own.length) await takeProp();
+	else if (shown.length) await keepPlace($('sidebar'), () => rebuild());
+	fillPropSelect();
+	return shown;
+}
+
+/** The prop shown, as it is on disk now. */
+async function takeProp() {
+	const next = new PropModel(model.kind, model.id);
+	await next.load();
+	const { level, choice } = model;
+	if (next.kind === 'tree') {
+		if (next.data.trunks.includes(choice.trunk)) next.choice.trunk = choice.trunk;
+		if (next.data.branches.includes(choice.branch)) next.choice.branch = choice.branch;
+		treeChoice = { ...next.choice };
+	}
+	next.level = Math.min(level, next.lods.length);
+	model = next;
+	autoLevels = null;
+	await keepPlace($('sidebar'), () => rebuild());
+	updateButtons();
+}
+
 function fillPropSelect() {
 	const filter = $('prop-filter').value.trim().toLowerCase();
 	const sel = $('prop');
@@ -170,13 +210,15 @@ async function openProp(kind, id) {
 	settings.kind = kind;
 	settings.props[kind] = id;
 	saveSettings();
-	selected = -1;
+	selected = kept ? kept.selected : -1;
+	const isKept = !!kept;
+	kept = null;
 	history.undo.length = 0;
 	history.redo.length = 0;
 	if (kind === 'tree') treeChoice = { trunk: m.data.trunks[0], branch: m.data.branches[0] };
 	document.querySelectorAll('#kind button').forEach((b) => b.classList.toggle('active', b.dataset.kind === kind));
 	fillPropSelect();
-	await rebuild(true);
+	await rebuild(!isKept);
 	setLoadState('Running');
 }
 
@@ -853,5 +895,6 @@ startEngine({
 		view.setVisual(settings.showVisual);
 		view.showPhysical = settings.showPhysical;
 		setKind(settings.kind);
+		followGame({ update: follow, unsaved: () => pendingFiles().length > 0, view: () => ({ selected }), isBusy: () => saving });
 	},
 });

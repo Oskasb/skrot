@@ -62,6 +62,17 @@ function notifyAssetUpdated(url, entry, hash) {
     }
 }
 
+/**
+ * Documents changed on disk, entry documents too (their hashes are set): loads the documents in use again, each once.
+ * Resolves when everything that uses them has the new content.
+ */
+function reloadDocuments(ids) {
+    const urls = pipelineAPI.configCache.gameDataPipeline.jsonPipe.forgetEntries(ids.filter(isEntryDocumentId));
+    const names = new Set(ids.filter((id) => !isEntryDocumentId(id)));
+    for (const url of urls) names.add(url.split('/').pop().replace(/\.json$/, ''));
+    return Promise.all([...names].filter((name) => jsonAssets[name]).map((name) => jsonAssets[name].reload()));
+}
+
 /** Load a file of the index with a loader: from the content store, or directly when the index has no hash for it. */
 function loadIndexedFile(loader, url, onLoad, onProgress, onError) {
     const fileUrl = assetFileUrl(url);
@@ -227,6 +238,7 @@ function getBoneWorldTransform(bone, obj3d) {
 export {
     jsonAsset,
     notifyAssetUpdated,
+    reloadDocuments,
     loadAsset,
     loadModelAsset,
     loadImageAsset,

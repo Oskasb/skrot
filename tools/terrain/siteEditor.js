@@ -40,6 +40,17 @@ class SiteEditor {
 		}
 	}
 
+	/** The buildings of sites changed on disk: their pads are measured again, and the ground under them follows. */
+	async measureAgain() {
+		const covered = () => this.configs.reduce((r, c) => unionRect(r, this.footprint(c)), null);
+		const before = covered();
+		this.cache.clear();
+		await this.ensureAll();
+		this.apply();
+		this.layers.invalidate(unionRect(before, covered()));
+		this.onChange();
+	}
+
 	/** Pads of a site if computed, else null. */
 	padsOf(siteId) {
 		const v = this.cache.get(siteId);

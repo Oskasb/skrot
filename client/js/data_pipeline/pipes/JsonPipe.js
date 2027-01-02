@@ -152,6 +152,16 @@ class JsonPipe {
 			return true;
 		};
 
+		/** Entry files changed: they are fetched again the next time. Returns the urls of the documents that use them. */
+		forgetEntries(entryIds) {
+			const urls = new Set();
+			for (const id of entryIds) {
+				delete this.entryCache[id];
+				for (const rootUrl in this.entryRoots[id]) urls.add(rootUrl);
+			}
+			return [...urls];
+		};
+
 		loadJsonFromUrl(url, dataUpdated, fail) {
 		    let _this = this;
 			const scope = currentScope(); // gone when the worker answers

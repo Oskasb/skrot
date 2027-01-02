@@ -23,6 +23,8 @@ import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.j
 import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { AnimatedCharacter } from '../../client/js/game/characters/AnimatedCharacter.js';
 import { fetchDoc, listDocIds } from '../shared/contentClient.js';
+import { keptView, placeOf, setPlace } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
 import { SaveBar } from '../vehicles/saveBar.js';
 import { ControlsPanel } from './controlsPanel.js';
 import {
@@ -79,6 +81,7 @@ let characterDoc = null;
 let clipSave = null;
 let jointSave = null;
 let leaving = false;
+const kept = keptView() || {}; // what keepView() gave before the page started again
 const unsaved = () => [clipSave, jointSave, drive].some((bar) => bar && bar.hasUnsavedChanges());
 
 function setPaused(on) {
@@ -293,14 +296,19 @@ function buildSidebar() {
 	showTab(settings.tab);
 }
 
-async function buildCharacterList() {
+async function listCharacters() {
 	const select = el('character');
 	const found = await Promise.all((await listDocIds((id) => id.startsWith('character_'))).map(fetchDoc));
 	const list = found.filter((rec) => rec.doc._meta && rec.doc._meta.$schema === CHARACTER_SCHEMA);
 	if (!list.length) throw new Error('no character documents in the content index');
 	if (!list.some((rec) => rec.id === settings.character)) settings.character = list[0].id;
-	for (const rec of list) select.add(new Option(rec.doc.data.label, rec.id));
+	select.replaceChildren(...list.map((rec) => new Option(rec.doc.data.label, rec.id)));
 	select.value = settings.character;
+}
+
+async function buildCharacterList() {
+	const select = el('character');
+	await listCharacters();
 	// Loaded documents and models are shared by the page, edits included, so another character starts a fresh one.
 	select.addEventListener('change', () => {
 		if (unsaved() && !confirm('Discard the unsaved changes?')) {
@@ -407,10 +415,31 @@ function characterReady(loaded) {
 	lastPosition.copy(obj3d.position);
 	controls.target.set(0, PAD.top + VIEW_HEIGHT, 0);
 	store.camera.position.set(1.6, PAD.top + 1.6, 3.4);
+	if (kept.camera) {
+		controls.target.fromArray(kept.target).add(lastPosition);
+		store.camera.position.fromArray(kept.camera).add(lastPosition);
+		setPaused(kept.paused);
+		character.setTime(Math.min(kept.time, character.getDuration()));
+	}
 	showClips();
 	showJoints();
 	setLoadState('Running');
-	startControls().catch((e) => { el('controls').textContent = `Could not load the controls: ${e.message}`; });
+	startControls().catch((e) => { el('controls').textContent = `Could not load the controls: ${e.message}`; })
+		.then(() => { if (kept.sidebar) setPlace(el('sidebar'), kept.sidebar); });
+	// A character is put together once: what it is made of shows after a new start, which keeps the view.
+	followGame({ update: followList, unsaved, view: keepView });
+}
+
+/** What the page shows, over a new start; places are seen from the character. */
+const keepView = () => ({
+	camera: store.camera.position.clone().sub(lastPosition).toArray(),
+	target: controls.target.clone().sub(lastPosition).toArray(),
+	paused, time: character.getTime(),
+	sidebar: placeOf(el('sidebar')),
+});
+
+async function followList(change) {
+	if (change.any((id) => id.startsWith('character_'))) await listCharacters();
 }
 
 async function loadCharacter() {

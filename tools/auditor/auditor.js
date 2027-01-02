@@ -2,6 +2,7 @@
 // and renders its snapshot: stage progress, schema and data file reports, failures and the trace.
 
 import { parentIdOf } from '/client/js/data_pipeline/ContentEnvelope.js';
+import { followContent, tellUpdated } from '/tools/shared/liveContent.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -485,6 +486,16 @@ function init() {
 		});
 	}
 	act(async () => load(await api('GET', '/api/audit/state')));
+	// Content changed: an audit that was finished is done again; one under way starts over.
+	followContent({
+		isBusy: () => ui.busy,
+		async update({ ids, removed }) {
+			const wasFinished = ui.snap?.finished;
+			await reset();
+			if (wasFinished) await auto();
+			tellUpdated(new Set([...ids, ...removed]));
+		},
+	});
 }
 
 init();

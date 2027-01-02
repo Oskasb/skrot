@@ -21,6 +21,8 @@ import { initWorldTerrain } from '../../client/js/game/world/WorldTerrain.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { EnvironmentDocs } from './environmentDocs.js';
+import { askConflict, keepPlace } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
 import { makeSections, rounded } from './controls.js';
 import {
 	initEnvironment, initThreeScene, requestFrameRender
@@ -245,6 +247,15 @@ async function save() {
 	}
 }
 
+/** Environments, sky or clouds changed on disk. */
+async function follow(change) {
+	const { taken, conflicts } = await docs.follow(change);
+	for (const id of conflicts) askConflict({ ids: [id], take: () => docs.take(id), keep: () => docs.keep(id) });
+	if (taken.length) await keepPlace(el('sidebar'), changed);
+	else refreshLists();
+	return taken;
+}
+
 function setTab(tab) {
 	settings.tab = TABS.includes(tab) ? tab : 'light';
 	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === settings.tab));
@@ -345,6 +356,7 @@ function startLoop() {
 	const timer = new Timer();
 	const frame = getFrame();
 	const lastNotify = new Vector3(Infinity, 0, 0);
+	let notifiedAt = 0; // ms
 	setInterval(showInfo, 500);
 
 	function tick() {
@@ -359,8 +371,10 @@ function startLoop() {
 
 		window.AmmoAPI.updatePhysicsSimulation(frame.tpf);
 		controls.update();
-		if (store.camera.position.distanceTo(lastNotify) > 100) {
+		// Also while it stands still: sites that have loaded since are to know where it is.
+		if (store.camera.position.distanceTo(lastNotify) > 100 || performance.now() - notifiedAt > 1000) {
 			lastNotify.copy(store.camera.position);
+			notifiedAt = performance.now();
 			notifyLowFrequencySpatial(store.camera.position);
 		}
 		updateCamera();
@@ -397,6 +411,8 @@ startEngine({
 			initWorldTerrain(() => {
 				activateSites();
 				setLoadState('Running');
+				// What this tool edits it gives to the world itself (apply).
+				followGame({ update: follow, owns: (id) => docs.docs.has(id) || /^(environments|sky_|clouds_)/.test(id), unsaved: () => docs.unsaved().length > 0, view: () => ({}), isBusy: () => saving });
 			});
 		});
 		new ThreeShadows(store);

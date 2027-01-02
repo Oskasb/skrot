@@ -25,7 +25,7 @@ import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { notifyLowFrequencySpatial } from '../../client/js/game/player/PlayerCamera.js';
 import { getTerrainEditAccess } from '../../client/js/3d/three/terrain/TerrainEditing.js';
 import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/TerrainInstances.js';
-import { docPath, fetchDoc, filePath, listDocIds, loadIndex, writeContent } from '../shared/contentClient.js';
+import { docPath, fetchDoc, filePath, listDocIds, loadIndex, postContent, writeContent } from '../shared/contentClient.js';
 import { TerrainBrush } from './terrainBrush.js';
 import { GroundPainter, LAYERS, describeValue } from './groundPainter.js';
 import { TerrainLayers, basePathFor } from './terrainLayers.js';
@@ -38,6 +38,8 @@ import { AreaEditor, textOf, written } from './areaEditor.js';
 import { AreaPanel } from './areaPanel.js';
 import { suggestOutline } from './areaOutline.js';
 import { OceanEditor } from './oceanEditor.js';
+import { askConflict, keptView, placeOf, setPlace } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
 import { WorldMapUpdate } from './worldMapUpdate.js';
 import { ROAD_TYPES, SURFACE_TYPES, designatorsOf, endNames, surfaceAxis } from './surfaces.js';
 import {
@@ -394,6 +396,12 @@ const PLAN_LABELS = { baseHeights: 'base heights', heights: 'heights', baseGroun
 function unsaved() {
 	const plan = savePlan();
 	return Object.keys(PLAN_LABELS).filter((k) => plan[k]).map((k) => PLAN_LABELS[k]);
+}
+
+/** Whether a new start would lose work. The final heights and ground map follow from the rest: it makes them again. */
+function hasEdits() {
+	const plan = savePlan();
+	return ['baseHeights', 'baseGround'].some((kind) => layers && layers.changes()[kind]) || plan.roads || plan.areas || plan.ocean;
 }
 
 function bindPointer(canvas) {
@@ -761,6 +769,67 @@ async function saveAreas() {
 	return entries.length;
 }
 
+// ---------------------------------------------------------------------------------------------- following the files
+
+const SITE_PARTS = /^(site|building|structure|shape|physical)_/;
+
+/** Areas, sites or the ocean changed on disk: shown at once. The ground and the roads need a new start (restartsFor). */
+async function follow(change) {
+	const shown = [];
+	const offer = (id, isEdited, take, keep) => {
+		if (isEdited) return askConflict({ ids: [id], take, keep });
+		take();
+		shown.push(id);
+	};
+	const edited = new Set(areaEditor.changed());
+	for (const entry of [...areaEditor.sites.values(), areaEditor.terrain]) {
+		const id = entry.doc.data.id;
+		if (!change.any((other) => other.split('__')[0] === id) || !docPath(id)) continue;
+		const { doc } = await fetchDoc(id);
+		if (textOf(doc) === entry.saved) continue;
+		const { take, keep } = areaEditor.changedOnDisk(entry, doc);
+		offer(id, edited.has(entry), take, keep);
+	}
+	if (oceanEditor.doc && change.has(oceanEditor.docId)) {
+		const data = JSON.stringify((await fetchDoc(oceanEditor.docId)).doc.data);
+		if (data !== oceanEditor.onDisk) offer(oceanEditor.docId, oceanEditor.dirty, () => oceanEditor.load().then(updateUndoButtons), () => { oceanEditor.onDisk = data; updateUndoButtons(); });
+	}
+	if (change.any((id) => SITE_PARTS.test(id))) {
+		for (const id of [...change.ids, ...change.removed]) dataCache.delete(id);
+		await siteEditor.measureAgain();
+		siteList = null;
+		updateSitePanel();
+		shown.push(...[...change.ids].filter((id) => SITE_PARTS.test(id)));
+	}
+	return shown;
+}
+
+/** What the page shows, over a new start; the camera and the tab are in the settings. */
+const keepView = () => ({
+	area: areaEditor.selected, road: roadEditor.selected, surface: surfaceEditor.selected, site: siteEditor.selected,
+	sidebar: placeOf(document.getElementById('sidebar')),
+});
+
+function startFollowing() {
+	const kept = keptView();
+	if (kept) {
+		if (kept.area && areaEditor.data(kept.area)) areaEditor.select(kept.area);
+		if (roadEditor.roads[kept.road.road]) roadEditor.select(kept.road.road, kept.road.node);
+		if (surfaceEditor.surfaces[kept.surface]) surfaceEditor.select(kept.surface);
+		if (kept.site) siteEditor.select(kept.site);
+		areaPanel.update();
+		updateRoadPanel();
+		setPlace(document.getElementById('sidebar'), kept.sidebar);
+	}
+	followGame({
+		update: follow, view: keepView,
+		owns: (id) => id === oceanEditor.docId,
+		restartsFor: (change) => [selection.worldId, selection.terrainId, ROADS_DOC].filter(change.has),
+		unsaved: hasEdits,
+		isBusy: () => saving || !!painting,
+	});
+}
+
 // ---------------------------------------------------------------------------------------------- saving
 
 function toBase64(bytes) {
@@ -777,14 +846,7 @@ function setStatus(text, kind) {
 }
 
 async function postAsset(path, bytes) {
-	const res = await fetch('/api/content/asset', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ path, base64: toBase64(bytes) }),
-	});
-	const body = await res.json().catch(() => ({}));
-	if (!res.ok) throw new Error(body.problems ? body.problems.join('\n') : body.error || res.statusText);
-	return body.bytes;
+	return (await postContent('/api/content/asset', { path, base64: toBase64(bytes) })).bytes;
 }
 
 async function canvasPng(canvas) {
@@ -1576,6 +1638,7 @@ function startLoop() {
 	const timer = new Timer();
 	const frame = getFrame();
 	const lastNotify = new Vector3(Infinity, 0, 0);
+	let notifiedAt = 0; // ms
 	let toggleClock = 0;
 	let infoClock = 0;
 
@@ -1593,8 +1656,10 @@ function startLoop() {
 		controls.update();
 
 		// Sites (buildings) activate from low-frequency camera callbacks, as PlayerCamera sends them in the game.
-		if (store.camera.position.distanceTo(lastNotify) > 100) {
+		// Also while it stands still: sites that have loaded since are to know where it is.
+		if (store.camera.position.distanceTo(lastNotify) > 100 || performance.now() - notifiedAt > 1000) {
 			lastNotify.copy(store.camera.position);
+			notifiedAt = performance.now();
 			notifyLowFrequencySpatial(store.camera.position);
 		}
 
@@ -1754,6 +1819,7 @@ startEngine({
 				updateUndoButtons();
 				applyToggles();
 				setLoadState('Running');
+				startFollowing();
 			}));
 		});
 		new ThreeShadows(store);

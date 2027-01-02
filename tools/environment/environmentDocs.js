@@ -137,6 +137,55 @@ class EnvironmentDocs {
 
 	// ---- disk
 
+	/** The environments, parts and clouds that are on disk and not here yet; and not those that are gone. */
+	async loadMissing() {
+		const add = async (id) => {
+			if (this.docs.has(id)) return this.data(id);
+			const { path, doc } = await fetchDoc(id);
+			this.docs.set(id, { path, doc: clone(doc), saved: JSON.stringify(doc.data) });
+			return doc.data;
+		};
+		const clouds = await listDocIds((id) => id.startsWith('clouds_'));
+		await Promise.all(clouds.map(add));
+		await Promise.all(this.data(LIST).items.map(async (id) => Promise.all((await add(id)).configs.map(add))));
+		const used = new Set(this.environments().map((e) => e.clouds));
+		for (const id of this.cloudIds()) if (this.docs.get(id).saved !== null && !clouds.includes(id) && !used.has(id)) this.docs.delete(id);
+	}
+
+	/**
+	 * Documents changed on disk: takes them over, all but those with unsaved edits. Returns {taken: ids, conflicts: ids};
+	 * take(id) then shows the version on disk, keep(id) goes on with the edits.
+	 */
+	async follow(change) {
+		this.commit();
+		const taken = [], conflicts = [];
+		for (const id of change.ids) {
+			const here = this.docs.get(id);
+			if (!here) continue;
+			const { doc } = await fetchDoc(id);
+			const text = JSON.stringify(doc.data);
+			if (text === here.saved) continue;
+			if (JSON.stringify(here.doc.data) === here.saved) {
+				Object.assign(here, { doc: clone(doc), saved: text });
+				taken.push(id);
+			} else conflicts.push(id);
+		}
+		await this.loadMissing();
+		return { taken, conflicts };
+	}
+
+	async take(id) {
+		const { doc } = await fetchDoc(id);
+		Object.assign(this.docs.get(id), { doc: clone(doc), saved: JSON.stringify(doc.data) });
+		await this.loadMissing();
+		this.onChange();
+	}
+
+	async keep(id) {
+		this.docs.get(id).saved = JSON.stringify((await fetchDoc(id)).doc.data);
+		this.onChange();
+	}
+
 	unsaved() {
 		return [...this.docs].filter(([, d]) => JSON.stringify(d.doc.data) !== d.saved).map(([id]) => id);
 	}
@@ -149,7 +198,7 @@ class EnvironmentDocs {
 			const { saved } = this.docs.get(id);
 			if (saved === null) continue;
 			const { doc } = await fetchDoc(id);
-			if (JSON.stringify(doc.data) !== saved) throw new Error(`${id} changed on disk since this tab loaded it. Nothing was saved. Reload the tool to pick the change up.`);
+			if (JSON.stringify(doc.data) !== saved) throw new Error(`${id} changed on disk since this tab loaded it. Nothing was saved. Choose which version to use first.`);
 		}
 		const writes = ids.map((id) => ({ path: this.docs.get(id).path, doc: clone(this.docs.get(id).doc) }));
 		await writeContent({ writes });

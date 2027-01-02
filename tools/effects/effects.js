@@ -21,6 +21,8 @@ import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { DebugLines } from '../../client/js/application/debug/lines/DebugLines.js';
 import { activateWorldEffects } from '../../client/js/3d/three/assets/WorldEffect.js';
 import { listDocIds } from '../shared/contentClient.js';
+import { askConflict, keepPlace, keptView, placeOf, setPlace } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
 import { EffectEditor } from './effectEditor.js';
 import { initThreeScene, requestFrameRender } from '../../client/js/3d/three/ThreeAPI.js';
 import { addToScene, getSetup, updateCamera, updateSceneMatrixWorld } from '../../client/js/3d/three/ThreeContext.js';
@@ -286,12 +288,35 @@ function showMotionFields() {
 
 let editor = null;
 
-async function buildEffectList() {
-	const select = document.getElementById('effect');
+async function listEffects() {
 	const ids = await listDocIds((id) => id.startsWith('particles_'));
 	if (!ids.includes(settings.effect)) settings.effect = ids[0];
+	const select = document.getElementById('effect');
 	select.innerHTML = ids.map((id) => `<option value="${id}">${id.replace('particles_', '')}</option>`).join('');
 	select.value = settings.effect;
+}
+
+/** Spawners changed on disk: the particles follow already, the panel does here. */
+async function follow(change) {
+	if (change.any((id) => id.startsWith('particles_'))) await listEffects();
+	const ids = editor ? editor.docIds().filter(change.has) : [];
+	if (!ids.length) return [];
+	const take = () => keepPlace(document.getElementById('sidebar'), () => editor.load());
+	if (editor.hasUnsavedChanges()) askConflict({ ids, take });
+	else await take();
+	return ids;
+}
+
+/** The view and the opened parts of the panel, over a new start. */
+const view = () => ({
+	camera: store.camera.position.clone().sub(rig.position).toArray(),
+	target: controls.target.clone().sub(rig.position).toArray(),
+	sidebar: placeOf(document.getElementById('sidebar')),
+});
+
+async function buildEffectList() {
+	const select = document.getElementById('effect');
+	await listEffects();
 	select.addEventListener('change', () => {
 		if (editor && editor.hasUnsavedChanges() && !confirm('Discard the unsaved effect changes?')) {
 			select.value = settings.effect;
@@ -310,7 +335,7 @@ function selectEffect() {
 	editor = new EffectEditor(document.getElementById('effect-editor'), settings.effect, (info) => {
 		document.getElementById('effect-info').textContent = info;
 	});
-	editor.load().catch((e) => {
+	return editor.load().catch((e) => {
 		document.getElementById('effect-editor').innerHTML = `<div class="se-status small" data-kind="error">${e.message}</div>`;
 	});
 }
@@ -444,7 +469,14 @@ startEngine({
 		initScene();
 		startLoop();
 		await buildEffectList();
-		selectEffect();
+		const kept = keptView();
+		if (kept) {
+			store.camera.position.fromArray(kept.camera).add(rig.position);
+			controls.target.fromArray(kept.target).add(rig.position);
+		}
+		await selectEffect();
+		if (kept) setPlace(document.getElementById('sidebar'), kept.sidebar);
 		setLoadState('Running');
+		followGame({ update: follow, unsaved: () => !!editor && editor.hasUnsavedChanges(), view });
 	},
 });

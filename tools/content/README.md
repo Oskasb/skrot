@@ -168,6 +168,17 @@ what was kept and fetched, and `contentStore.clear()` forgets everything.
 The workflow also bundles the game's code into one file (`tools/site/bundle-game.mjs`). Locally the game and the tools
 load the single files, without a build step.
 
+## Live updates in the tools
+
+An open tool follows the files under `data/`, whoever changes them: another tool, an editor, a script or a git pull.
+
+- `Server/editor/FileProcessor.js` watches the files and sends each change over the WebSocket, with the page that saved it (the `X-Skrot-Page` header), so a tool leaves its own saves alone.
+- `tools/shared/liveContent.js`: `followContent({ update })` gives a tool what changed, many files at once, also after the server was restarted. `tools/shared/liveEngine.js`: `followGame()` does the same for tools that run the game's code, and has the game load the changed documents again.
+- Shown at once, with the selection and the view kept: story, world, environment, props, effects, and the areas, sites and ocean of terrain. The auditor runs again.
+- The page starts again by itself and restores the view for what the game puts together only once: vehicles, characters, wind tunnel, UI design, the ground and roads of terrain, and any model, texture or material in use. A tab in the background waits until it is looked at.
+- Unsaved edits are never dropped: the tool asks which version to use, or whether to reload.
+- Changed code (`client/`, `tools/`, `html/`) gives a notice with a Reload button.
+
 ## Layout
 
 | Path | What |

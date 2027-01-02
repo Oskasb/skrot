@@ -1,4 +1,5 @@
 import {jsonAsset} from "../../../application/utils/AssetUtils.js";
+import {LatestAsset} from "../../../application/load/LatestAsset.js";
 import {activateParticleEffectConfig, updateEmitterGain} from "./NodeParticles.js";
 import {Object3D, Vector3} from "three/webgpu";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
@@ -18,6 +19,8 @@ class NodeParticleSpawner {
         let gain = 0;
         let particleConfig = null;
         let isActive = false;
+        let hasEmitted = false; // of a one-shot emitter: a later update of the document does not repeat it
+        const spawnerDocument = new LatestAsset(jsonAsset, setSpawnerConfig);
         const emitter = new Object3D();
         const modulation = { brightness: 1, length: 1, rate: 1 };
 
@@ -37,7 +40,8 @@ class NodeParticleSpawner {
             activateParticleEffectConfig(config);
             particleConfig = config;
 
-            if (point.isObject3D === true) {
+            if (point.isObject3D === true && !hasEmitted) {
+                hasEmitted = true;
                 // A plain Object3D is a one-shot emitter (activateWorldEffects): it emits pBurst particles once.
                 point.userData.oneShot = true;
                 point.userData.gain = 1;
@@ -50,7 +54,8 @@ class NodeParticleSpawner {
 
         function activatePointSpawner(file, dynamicPoint) {
             point = dynamicPoint;
-            jsonAsset(file, setSpawnerConfig)
+            hasEmitted = false;
+            spawnerDocument.open(file);
         }
 
         function update() {

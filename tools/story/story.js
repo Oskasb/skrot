@@ -10,6 +10,7 @@
 // #<story:Narrative id> in the address opens that story.
 
 import { loadIndex, docPath, fetchDoc, listDocIds, writeContent } from '../shared/contentClient.js';
+import { askConflict, followContent, keepPlace, tellUpdated } from '../shared/liveContent.js';
 import { renderForm, element } from './schemaForm.js';
 import { LAYERS, checkStory, triggersOf } from './storyChecks.js';
 
@@ -277,14 +278,8 @@ function addStoryOption(id) {
 	return option;
 }
 
-async function start() {
-	for (const [id, label] of TABS) {
-		const tab = element(el('tabs'), 'button', '', label);
-		tab.type = 'button';
-		tab.dataset.tab = id;
-		tab.setAttribute('role', 'tab');
-		tab.addEventListener('click', () => selectTab(id));
-	}
+/** The schemas of the layers, and the ids their fields can name. */
+async function loadChoices() {
 	await loadIndex();
 	for (const layer of LAYERS) {
 		const name = layer[0].toUpperCase() + layer.slice(1);
@@ -294,6 +289,53 @@ async function start() {
 	for (const [urn, folder] of Object.entries(REF_FOLDERS)) {
 		state.refs[urn] = await listDocIds((id) => docPath(id).includes(folder) && (!REF_NAMES[urn] || REF_NAMES[urn].test(id)));
 	}
+}
+
+/** A document as it is on disk takes the place of a layer. */
+function takeLayer(layer, doc) {
+	state.docs[layer] = doc;
+	state.saved[layer] = JSON.stringify(doc);
+}
+
+const showAgain = () => keepPlace(document.scrollingElement, () => { changed(); showContent(); });
+
+/** The story, its schemas or what it can name changed on disk: shown at once, on the same tab and place. */
+async function follow(change) {
+	if (!state.docs.narrative) return;
+	const { id } = dataOf('narrative');
+	const choices = JSON.stringify([state.schemas, state.refs]);
+	await loadChoices();
+	const known = state.refs['urn:skrot:story:Narrative'];
+	el('story').replaceChildren();
+	for (const other of new Set([...known, id])) addStoryOption(other); // a new one that is not saved stays
+	el('story').value = id;
+	const shown = new Set();
+	for (const layer of LAYERS) {
+		const own = dataOf(layer).id;
+		if (!change.ids.has(own)) continue;
+		const { doc } = await fetchDoc(own);
+		if (JSON.stringify(doc) === state.saved[layer]) continue;
+		if (isChanged(layer)) {
+			askConflict({ ids: [own], take: () => { takeLayer(layer, doc); showAgain(); }, keep: () => { state.saved[layer] = JSON.stringify(doc); changed(); } });
+			continue;
+		}
+		takeLayer(layer, doc);
+		shown.add(own);
+	}
+	if (!isDirty() && (dataOf('narrative').details !== dataOf('details').id || dataOf('details').concept !== dataOf('concept').id)) await open(id);
+	if (shown.size || choices !== JSON.stringify([state.schemas, state.refs])) await showAgain();
+	tellUpdated(shown);
+}
+
+async function start() {
+	for (const [id, label] of TABS) {
+		const tab = element(el('tabs'), 'button', '', label);
+		tab.type = 'button';
+		tab.dataset.tab = id;
+		tab.setAttribute('role', 'tab');
+		tab.addEventListener('click', () => selectTab(id));
+	}
+	await loadChoices();
 	const ids = state.refs['urn:skrot:story:Narrative'];
 	if (!ids.length) throw new Error('There is no story in the content index.');
 	ids.forEach(addStoryOption);
@@ -324,6 +366,7 @@ async function start() {
 	});
 	window.addEventListener('beforeunload', (e) => { if (isDirty()) e.preventDefault(); });
 	await open(el('story').value);
+	followContent({ update: follow });
 }
 
 async function open(id) {

@@ -27,6 +27,8 @@ import { debugDrawControllable } from '../../client/js/application/utils/DebugUt
 import { updateKeyboardFrame } from '../../client/js/application/ui/input/KeyboardState.js';
 import { EffectEditor } from '../effects/effectEditor.js';
 import { docPath, fetchDoc, loadIndex } from '../shared/contentClient.js';
+import { keptView, placeOf, setPlace } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
 import { LightEditor } from './lightEditor.js';
 import { PointEditor } from './pointEditor.js';
 import { ShapeEditor } from './shapeEditor.js';
@@ -334,6 +336,7 @@ let shapeEditor = null;
 let pointEditor = null;
 let effectEditor = null;
 let leaving = false;
+const kept = keptView() || {}; // what keepView() gave before the page started again
 let vehicleControls = null; // the vehicle's own on-screen controls (Show vehicle controls)
 const unsaved = () => [lightEditor, shapeEditor, pointEditor, effectEditor].some((e) => e && e.hasUnsavedChanges());
 
@@ -367,13 +370,18 @@ function buildSidebar() {
 	showTab(settings.tab);
 }
 
-async function buildVehicleList() {
+async function listVehicles() {
 	const select = el('vehicle');
 	const index = await loadIndex();
 	const ids = Object.keys(index.json || index).filter((k) => k.startsWith('controllable_') && !k.includes('__')).sort();
 	if (!ids.includes(settings.vehicle)) settings.vehicle = DEFAULT_VEHICLE;
-	for (const id of ids) select.add(new Option(id.replace('controllable_', ''), id));
+	select.replaceChildren(...ids.map((id) => new Option(id.replace('controllable_', ''), id)));
 	select.value = settings.vehicle;
+}
+
+async function buildVehicleList() {
+	const select = el('vehicle');
+	await listVehicles();
 	// Pieces own physics bodies and step callbacks that are not torn down, so a new vehicle starts a fresh page.
 	select.addEventListener('change', () => {
 		if (unsaved() && !confirm('Discard the unsaved changes?')) {
@@ -389,6 +397,7 @@ async function buildVehicleList() {
 }
 
 const inputSliders = {};
+let gearToSet = null; // the gear input a loading vehicle gets in a moment
 
 function buildInputs() {
 	const box = el('inputs');
@@ -397,7 +406,7 @@ function buildInputs() {
 	for (const id of ids) {
 		const st = piece.inputs[id].state;
 		const s = slider(id.replace(/^INPUT_/, ''), st.min, st.max, (st.max - st.min) / 200, '', st.value, (v) => piece.setInputTargetState(id, v));
-		inputSliders[id] = { set: s.set, center: st.min < 0 ? 0 : st.value };
+		inputSliders[id] = { set: s.set, center: st.min < 0 ? 0 : st.value, get: () => parseFloat(s.box.querySelector('input').value) };
 		box.appendChild(s.box);
 	}
 	el('reset-inputs').addEventListener('click', () => {
@@ -455,7 +464,7 @@ async function startEffects() {
 		await next.load();
 		if (select.value === id) effectEditor = next;
 	};
-	let shown = settings.state === 'water' || !own.length ? WATER_EFFECTS[0] : own[0];
+	let shown = all.includes(kept.effect) ? kept.effect : settings.state === 'water' || !own.length ? WATER_EFFECTS[0] : own[0];
 	const show = (id) => open(id).catch((e) => { el('effect-editor').textContent = `Could not load ${id}: ${e.message}`; });
 	select.value = shown;
 	select.addEventListener('change', () => {
@@ -466,7 +475,7 @@ async function startEffects() {
 		shown = select.value;
 		show(shown);
 	});
-	show(shown);
+	await show(shown);
 }
 
 function startLights() {
@@ -474,11 +483,11 @@ function startLights() {
 		el('lights').innerHTML = '<div class="muted small">This vehicle has no lights texture, so there are no lamps to edit. The F-14 and the Enterprise have one.</div>';
 		return;
 	}
-	piece.lights.whenReady((lt) => {
+	return new Promise((resolve) => piece.lights.whenReady((lt) => {
 		lights = lt;
 		const editor = new LightEditor(el('lights'), lt, { approach: viewApproach });
-		editor.load().then(() => { lightEditor = editor; }, (e) => { el('lights').textContent = `Could not load the lights: ${e.message}`; });
-	});
+		editor.load().then(() => { lightEditor = editor; }, (e) => { el('lights').textContent = `Could not load the lights: ${e.message}`; }).then(resolve);
+	}));
 }
 
 /** The 3D view, for the editors with a gizmo. */
@@ -486,12 +495,14 @@ const editorView = () => ({ camera: store.camera, dom: store.renderer.domElement
 
 function startShapes() {
 	const editor = new ShapeEditor(el('shapes'), piece, bounds, editorView(), settings);
-	editor.load().then(() => { shapeEditor = editor; }, (e) => { el('shapes').textContent = `Could not load the shapes: ${e.message}`; });
+	for (const kind in kept.shapes || {}) editor.lists[kind].selected = kept.shapes[kind];
+	return editor.load().then(() => { shapeEditor = editor; }, (e) => { el('shapes').textContent = `Could not load the shapes: ${e.message}`; });
 }
 
 function startPoints() {
 	const editor = new PointEditor(el('points'), piece, bounds, editorView());
-	editor.load().then(() => { pointEditor = editor; }, (e) => { el('points').textContent = `Could not load the points: ${e.message}`; });
+	editor.selected = kept.point || null;
+	return editor.load().then(() => { pointEditor = editor; }, (e) => { el('points').textContent = `Could not load the points: ${e.message}`; });
 }
 
 function loadVehicle() {
@@ -529,16 +540,49 @@ function vehicleReady(loaded) {
 	// The model loads with its gear down while the input says up, and the joints only move when the input changes:
 	// lower it first, then raise it for the states without wheels on the ground.
 	setGear(true);
-	setTimeout(() => setGear(settings.state === 'ground'), 3000);
-	startLights();
-	startShapes();
-	startPoints();
-	startEffects().catch((e) => { el('effect-editor').textContent = `Could not list the effects: ${e.message}`; });
+	const gear = kept.inputs?.INPUT_GEAR ?? (settings.state === 'ground' ? 1 : 0);
+	gearToSet = gear;
+	setTimeout(() => {
+		gearToSet = null;
+		setGear(gear);
+	}, 3000);
+	for (const id in kept.inputs || {}) if (id !== 'INPUT_GEAR' && inputSliders[id]) inputSliders[id].set(kept.inputs[id]);
+	const panels = [startLights(), startShapes(), startPoints(),
+		startEffects().catch((e) => { el('effect-editor').textContent = `Could not list the effects: ${e.message}`; })];
+	Promise.all(panels).then(() => { if (kept.sidebar) setPlace(el('sidebar'), kept.sidebar); });
 	const size = bounds.getSize(new Vector3());
 	frameVehicle(size.length());
+	if (kept.camera) {
+		store.camera.position.fromArray(kept.camera).add(lastTarget);
+		controls.target.fromArray(kept.target).add(lastTarget);
+	}
 	el('vehicle-info').textContent = `${loaded.getLabel()} · ${(loaded.getMass() || 0).toLocaleString()} kg · ${size.z.toFixed(1)} × ${size.x.toFixed(1)} × ${size.y.toFixed(1)} m`;
 	setLoadState('Running');
 	setTimeout(buildViews, 1000); // view points load after the vehicle
+	// A vehicle is put together once: what it is made of shows after a new start, which keeps the view.
+	followGame({ update: followList, unsaved, view: keepView });
+}
+
+/** What the page shows, over a new start; places are seen from the vehicle. */
+function keepView() {
+	const inputs = {};
+	for (const id in inputSliders) inputs[id] = inputSliders[id].get();
+	if (gearToSet !== null) inputs.INPUT_GEAR = gearToSet;
+	const shapes = {};
+	if (shapeEditor) for (const kind in shapeEditor.lists) shapes[kind] = shapeEditor.lists[kind].selected;
+	return {
+		inputs, shapes,
+		camera: store.camera.position.clone().sub(lastTarget).toArray(),
+		target: controls.target.clone().sub(lastTarget).toArray(),
+		viewPoint: el('view').value,
+		effect: el('effect').value,
+		point: pointEditor && pointEditor.selected,
+		sidebar: placeOf(el('sidebar')),
+	};
+}
+
+async function followList(change) {
+	if (change.any((id) => id.startsWith('controllable_'))) await listVehicles();
 }
 
 // ---------------------------------------------------------------------------------------------- camera
@@ -562,6 +606,10 @@ function frameVehicle(size) {
 function buildViews() {
 	const points = piece.assetInstance.dynamicPoints.filter((p) => /VIEW/.test(p.id));
 	for (const p of points) el('view').add(new Option(p.id.replace(/_/g, ' ').toLowerCase(), p.id));
+	if (points.some((p) => p.id === kept.viewPoint)) {
+		el('view').value = kept.viewPoint;
+		setView(kept.viewPoint);
+	}
 }
 
 function setView(id) {

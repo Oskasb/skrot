@@ -9,6 +9,7 @@
 //   text(url)             a document
 //   blob(url, progress)   a model, image or streamed file
 //   setHash(url, hash)    the file changed while the page is open
+//   isUsed(path)          whether the page has asked for it
 //
 // Urls may be relative ("./data/json/...", "assets/..." as in the index) or absolute. knows(url) is false for a file
 // without a hash in the index: load that directly. Without IndexedDB all of this works for the session only.
@@ -94,6 +95,7 @@ class ContentStore {
         this.db = null;
         this.base = null;           // absolute url of data/
         this.hashes = new Map();    // path -> hash in the index
+        this.used = new Set();      // paths asked for
         this.docs = new Map();      // path -> { hash, text }
         this.loading = new Map();   // path and hash -> promise of what is being fetched
         this.counts = { documentsKept: 0, documentsFetched: 0, documentsFromBundle: 0, filesKept: 0, filesFetched: 0 };
@@ -178,6 +180,11 @@ class ContentStore {
         return this.hashes.has(dataPath(url));
     }
 
+    /** Whether the page has asked for the file (path under data/), or for one in the folder. */
+    isUsed(path) {
+        return this.used.has(path) || [...this.used].some((used) => used.startsWith(path + '/'));
+    }
+
     setHash(url, hash) {
         if (hash) this.hashes.set(dataPath(url), hash);
         else this.hashes.delete(dataPath(url));
@@ -200,6 +207,7 @@ class ContentStore {
 
     async text(url) {
         const path = dataPath(url);
+        this.used.add(path);
         const hash = this.hashes.get(path);
         const kept = this.docs.get(path);
         if (kept && kept.hash === hash) {
@@ -220,6 +228,7 @@ class ContentStore {
 
     async blob(url, progress) {
         const path = dataPath(url);
+        this.used.add(path);
         const hash = this.hashes.get(path);
         return this.once(path, hash, async () => {
             const kept = await this.keptFile(path);

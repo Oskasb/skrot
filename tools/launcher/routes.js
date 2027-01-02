@@ -28,12 +28,15 @@
 //                                     against its schema, then write / delete (tools/content/contentWrite.js)
 //   POST /api/content/asset        -> body {path, base64}: write a binary asset under data/assets or
 //                                     resources/assets (.r32 height grids, .png), for the terrain tool
+//   The header X-Skrot-Page names the page that writes: the change it makes is announced with it, so the page knows its
+//   own (Server/editor/FileProcessor.js, tools/shared/contentClient.js).
 //
 // The API only answers loopback requests.
 
 import { runAudit, AuditRun } from '../content/audit.js';
 import { writeContent, writeAsset } from '../content/contentWrite.js';
 import { writeMapTiles } from '../content/terrainChunks.js';
+import { onContentChanged, writeAs } from '../../Server/editor/FileProcessor.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +48,7 @@ const MAX_ASSET_BODY = 64 * 1024 * 1024; // a 2048 x 2048 Float32 height grid is
 
 let session = null;
 const getSession = () => (session ||= new AuditRun());
+onContentChanged(() => { session = null; }); // it describes the old content
 
 function isLoopback(request) {
 	const addr = request.socket.remoteAddress || '';
@@ -82,11 +86,7 @@ const routes = {
 	},
 	'POST /api/content/asset': (url, body) => writeAsset(body),
 	'POST /api/content/map-tiles': (url, body) => writeMapTiles(body),
-	'POST /api/content/write': (url, body) => {
-		const result = writeContent(body);
-		session = null; // the stepped audit session describes the old content
-		return result;
-	},
+	'POST /api/content/write': (url, body) => writeContent(body),
 };
 
 function serveClientTemplate(name, response) {
@@ -179,7 +179,8 @@ export function handleToolRequest(request, response) {
 	};
 	if (request.method === 'POST' && pathname.startsWith('/api/content/')) {
 		const limit = pathname === '/api/content/write' ? MAX_BODY : MAX_ASSET_BODY;
-		readJsonBody(request, limit).then(respond, (e) => sendJson(response, 400, { error: e.message }));
+		const page = request.headers['x-skrot-page'] || null;
+		readJsonBody(request, limit).then((body) => writeAs(page, () => respond(body)), (e) => sendJson(response, 400, { error: e.message }));
 	} else {
 		respond(null);
 	}

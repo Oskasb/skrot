@@ -398,7 +398,7 @@ class SurfaceEditor {
 	/** Point ids to highlight in the viewport: the selected surface and its mirrored partner. */
 	highlighted() {
 		if (!this.selected) return [];
-		const mirror = this.points.get(this.selected)?.entry.doc.data.mirror;
+		const mirror = this.points?.get(this.selected)?.entry.doc.data.mirror;
 		return mirror ? [this.selected, mirror] : [this.selected];
 	}
 }

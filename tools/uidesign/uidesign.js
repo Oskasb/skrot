@@ -17,6 +17,8 @@ import { updateKeyboardFrame } from '../../client/js/application/ui/input/Keyboa
 import { PieceInput } from '../../client/js/game/controls/PieceInput.js';
 import { selectCalls } from '../../client/js/application/ui/dom/Selections.js';
 import { fetchDoc, loadIndex } from '../shared/contentClient.js';
+import { keptView, placeOf, setPlace } from '../shared/liveContent.js';
+import { followGame } from '../shared/liveEngine.js';
 import { checkTemplate } from '../characters/controlsCheck.js';
 import { SaveBar } from '../vehicles/saveBar.js';
 import { DetailsEditor } from './detailsEditor.js';
@@ -381,11 +383,40 @@ function showSelected() {
 	el('sel-reset-labels').disabled = !Object.keys(labelsOf(w)).length;
 }
 
-function buildSidebar(pieces) {
+function showPieces(pieces) {
 	const pieceSelect = el('piece');
-	for (const p of pieces) pieceSelect.add(new Option(`${p.id.replace(/^controllable_|^piece_/, '')} (${p.count})`, p.id));
+	pieceSelect.replaceChildren(...pieces.map((p) => new Option(`${p.id.replace(/^controllable_|^piece_/, '')} (${p.count})`, p.id)));
 	if (!pieces.some((p) => p.id === settings.piece)) settings.piece = (pieces.find((p) => p.id === 'controllable_f14') || pieces[0] || {}).id || '';
 	pieceSelect.value = settings.piece;
+}
+
+/** What the page shows, over a new start. */
+const keepView = () => ({ selected: selected && selected.key, details: !!detailsFor, sidebar: placeOf(el('sidebar')) });
+
+/** Selects what was selected once its widget has opened. */
+function restoreView({ selected: key, details: open, sidebar }) {
+	const w = widgets.find((x) => x.key === key);
+	if (w && w.servable) {
+		if (!w.input.call.getFrame() || !w.input.call.isReady()) {
+			setTimeout(restoreView, 100, { selected: key, details: open, sidebar });
+			return;
+		}
+		select(w);
+		if (open) openDetails(w);
+	}
+	setPlace(el('sidebar'), sidebar);
+}
+
+async function followList(change) {
+	if (change.any((id) => /^(controllable|piece)_/.test(id))) showPieces(await listPieces());
+}
+
+/** The documents the widgets were opened with. */
+const widgetDocs = () => new Set([settings.piece, ...widgets.flatMap((w) => [w.rec.id, w.ui, `${w.ui}__${w.config.id.toLowerCase()}`])]);
+
+function buildSidebar(pieces) {
+	const pieceSelect = el('piece');
+	showPieces(pieces);
 	// Widgets keep listeners and pooled elements: a new piece starts a fresh page.
 	pieceSelect.addEventListener('change', () => {
 		if (saveBar && saveBar.hasUnsavedChanges() && !confirm('Discard the unsaved changes?')) {
@@ -500,6 +531,14 @@ loadContentIndex(async () => {
 		showList();
 		startLoop();
 		const broken = widgets.filter((w) => !w.servable).length;
+		const kept = keptView();
+		if (kept) restoreView(kept);
+		// Widgets open once: a change to them shows after a new start, which keeps the selection.
+		followGame({
+			update: followList, view: keepView,
+			restartsFor: (change) => [...widgetDocs()].filter(change.has),
+			unsaved: () => saveBar.hasUnsavedChanges(),
+		});
 		setLoadState(`${widgets.length} widgets${broken ? `, ${broken} failed` : ''} · ${rules} CSS placements from base.css`);
 	} catch (e) {
 		failed(settings.piece || 'the pieces')(e);

@@ -6,7 +6,7 @@ import { Color, Mesh, OrthographicCamera, RenderTarget, Scene, Vector3 } from 't
 import { NodeMaterial } from 'three/webgpu';
 import { Discard, Fn, normalView, texture, uv, vec4 } from 'three/tsl';
 import { loadAssetMaterial, loadModelGeometry } from '../../client/js/application/utils/AssetUtils.js';
-import { fetchDoc, writeContent } from '../shared/contentClient.js';
+import { fetchDoc, postContent, writeContent } from '../shared/contentClient.js';
 import { treePlanes } from '../../client/js/game/world/woods/TreePlanes.js';
 import { placeSmallBranch, smallBranches } from '../../client/js/game/world/woods/SmallBranches.js';
 import { listProps } from './propModel.js';
@@ -191,13 +191,7 @@ function toBase64(bytes) {
 }
 
 async function postAsset(path, bytes) {
-	const res = await fetch('/api/content/asset', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ path, base64: toBase64(bytes) }),
-	});
-	const body = await res.json().catch(() => ({}));
-	if (!res.ok) throw new Error(body.problems ? body.problems.join('\n') : body.error || res.statusText);
+	await postContent('/api/content/asset', { path, base64: toBase64(bytes) });
 }
 
 /** The id of the TreePlanes document of a batch. */

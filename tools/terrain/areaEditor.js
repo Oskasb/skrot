@@ -69,6 +69,22 @@ class AreaEditor {
 		this.onChange();
 	}
 
+	/** The document is another one on disk now: take() shows that one, keep() goes on with the edits. */
+	changedOnDisk(entry, doc) {
+		return {
+			take: () => {
+				Object.assign(entry, { doc, saved: textOf(doc) });
+				this.corner = -1;
+				if (this.selected && !this.data()) this.select(null);
+				this.onChange();
+			},
+			keep: () => {
+				entry.saved = textOf(doc);
+				this.onChange();
+			},
+		};
+	}
+
 	get terrainAreas() {
 		return this.terrain ? this.terrain.doc.data.areas : [];
 	}

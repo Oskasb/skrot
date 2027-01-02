@@ -5,7 +5,8 @@
 //
 // Game integration is a later step; nothing here changes how the client loads the terrain.
 
-import { loadIndex, docPath, filePath, fetchDoc, listDocIds, writeContent } from '../shared/contentClient.js';
+import { loadIndex, docPath, filePath, fetchDoc, listDocIds, postContent, writeContent } from '../shared/contentClient.js';
+import { askConflict, followContent, tellUpdated } from '../shared/liveContent.js';
 import { WorldView3D } from './view3d.js';
 
 const THUMB = 256;          // relief image size (pixels per side)
@@ -326,13 +327,7 @@ async function toBase64(bytes) {
 }
 
 async function postAsset(path, bytes) {
-	const res = await fetch('/api/content/asset', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ path, base64: await toBase64(bytes) }),
-	});
-	const body = await res.json().catch(() => ({}));
-	if (!res.ok) throw new Error(body.problems ? body.problems.join('\n') : body.error || res.statusText);
+	await postContent('/api/content/asset', { path, base64: await toBase64(bytes) });
 }
 
 const basePathFor = (path) => path.replace(/^data\//, 'resources/');
@@ -413,13 +408,13 @@ async function save() {
 	}
 }
 
-async function loadWorld(id) {
+async function loadWorld(id, keepView = false) {
 	setLoadState(`Loading ${id} …`);
 	const env = await fetchDoc(id);
 	state.worldId = id;
 	state.world = env.doc;
 	state.loadedJson = JSON.stringify(env.doc);
-	state.selected = instances()[0] ? instances()[0].id : null;
+	if (!keepView || !selectedInstance()) state.selected = instances()[0] ? instances()[0].id : null;
 	for (const inst of instances()) {
 		setLoadState(`Loading ${inst.terrain} …`);
 		await loadTerrain(inst.terrain);
@@ -427,7 +422,50 @@ async function loadWorld(id) {
 	setLoadState('Ready');
 	setSaveState('');
 	changed();
-	fitWorld();
+	if (!keepView) fitWorld();
+}
+
+// ---------------------------------------------------------------------------------------------- following the files
+
+const filesOf = (t) => [t.doc.data.id, t.heightsDoc.data.id, t.heightsDoc.data.heights, t.roadsDoc?.data.id, t.areasDoc?.data.id, ...t.sites.map((s) => s.id)].filter(Boolean);
+
+/** The worlds and terrains changed on disk: shown at once, with the selection and the view as they are. */
+async function follow(change) {
+	if (!state.worldId) return;
+	if (change.any((id) => id.startsWith('world_'))) await listWorlds();
+	if (change.removed.has(state.worldId)) return; // what is shown can still be saved
+	const shown = new Set();
+	for (const [id, t] of Object.entries(state.terrains)) {
+		const files = filesOf(t).filter(change.has);
+		if (!files.length) continue;
+		files.forEach((file) => shown.add(file));
+		if (change.has(t.heightsDoc.data.id) || change.has(t.heightsDoc.data.heights)) delete reliefCache[t.heightsDoc.data.id];
+		delete state.terrains[id];
+	}
+	const reload = async () => {
+		await loadWorld(state.worldId, true);
+		tellUpdated(new Set([state.worldId]));
+	};
+	if (change.has(state.worldId) && !dirty()) {
+		shown.add(state.worldId);
+		await loadWorld(state.worldId, true);
+	} else if (change.has(state.worldId) && JSON.stringify((await fetchDoc(state.worldId)).doc) !== state.loadedJson) {
+		askConflict({ ids: [state.worldId], take: reload, keep: async () => { state.loadedJson = JSON.stringify((await fetchDoc(state.worldId)).doc); changed(); } });
+	}
+	for (const inst of instances()) await loadTerrain(inst.terrain); // those that changed
+	if (shown.size) changed();
+	tellUpdated(shown);
+}
+
+/** World documents: ids world_* whose schema is world:World (legacy world_* configs are something else). */
+async function listWorlds() {
+	const worlds = [];
+	for (const id of await listDocIds((id) => id.startsWith('world_'))) {
+		try { if ((await fetchDoc(id)).doc._meta.$schema === 'urn:skrot:world:World') worlds.push(id); } catch (e) { /* not a document */ }
+	}
+	el('world').innerHTML = worlds.map((w) => `<option>${w}</option>`).join('');
+	if (state.worldId) el('world').value = state.worldId;
+	return worlds;
 }
 
 function fitWorld() {
@@ -516,13 +554,8 @@ window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault
 	try {
 		await loadIndex();
 		try { view3d = new WorldView3D(el('view3d-canvas')); } catch (e) { el('view3d').remove(); console.warn('3D view unavailable', e); }
-		// World documents: ids world_* whose schema is world:World (legacy world_* configs are something else).
-		const worlds = [];
-		for (const id of await listDocIds((id) => id.startsWith('world_'))) {
-			try { if ((await fetchDoc(id)).doc._meta.$schema === 'urn:skrot:world:World') worlds.push(id); } catch (e) { /* not a document */ }
-		}
+		const worlds = await listWorlds();
 		const select = el('world');
-		select.innerHTML = worlds.map((w) => `<option>${w}</option>`).join('');
 		select.addEventListener('change', () => {
 			if (dirty() && !confirm('Drop the unsaved changes?')) { select.value = state.worldId; return; }
 			state.terrains = {};
@@ -531,6 +564,7 @@ window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault
 		resize();
 		if (worlds.length) await loadWorld(worlds.includes('world_main') ? 'world_main' : worlds[0]);
 		else setLoadState('No world documents (world_*) in the content index.');
+		followContent({ update: follow, isBusy: () => !!drag });
 	} catch (e) {
 		setLoadState(`Failed: ${e.message}`);
 		console.error(e);

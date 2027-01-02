@@ -12,7 +12,8 @@ import { getFrame } from '../../client/js/application/utils/DataUtils.js';
 import { initWorldTerrain } from '../../client/js/game/world/WorldTerrain.js';
 import { activateSites } from '../../client/js/game/world/sites/SiteSystem.js';
 import { setTerrainDataset, setTerrainGridSource } from '../../client/js/3d/three/terrain/TerrainInstances.js';
-import { fetchDoc } from '../shared/contentClient.js';
+import { fetchDoc, postContent } from '../shared/contentClient.js';
+import { followGame } from '../shared/liveEngine.js';
 import { WorldCamera } from './worldCamera.js';
 import {
 	initEnvironment, initThreeScene, requestFrameRender
@@ -96,9 +97,7 @@ async function makeMap() {
 		const started = performance.now();
 		const map = await photographAll();
 		tell('progress', 'Saving…', 1);
-		const res = await fetch('/api/content/map-tiles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(map) });
-		const body = await res.json().catch(() => ({}));
-		if (!res.ok) throw new Error(body.error || res.statusText);
+		const body = await postContent('/api/content/map-tiles', map);
 		tell('ok', `Map saved: ${body.written} of ${body.written + body.unchanged} tiles changed (${Math.round((performance.now() - started) / 1000)} s)`, 1);
 	} catch (error) {
 		console.error(error);
@@ -152,6 +151,7 @@ startEngine({
 				makeButton.disabled = false;
 				tell('progress', `Ready: ${terrain.data.label || terrainId}`);
 				if (params.get('run')) makeMap();
+				if (!embedded) followGame({ isBusy: () => makeButton.disabled, unsaved: () => false });
 			}), (error) => tell('error', error.message));
 		});
 	},

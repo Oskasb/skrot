@@ -41,6 +41,22 @@ function forgetData(ids) {
 	for (const id of ids) dataCache.delete(id);
 }
 
+/** The documents a prop is made of, as far as they have been read: its own, and what those name in turn. */
+async function usedDocs(model) {
+	const ids = new Set([model.id, ...model.entries.map((e) => e.id)]);
+	const visit = async (value) => {
+		if (typeof value === 'string') {
+			if (ids.has(value) || !dataCache.has(value)) return;
+			ids.add(value);
+			await visit(await dataCache.get(value).catch(() => null));
+		} else if (value && typeof value === 'object') {
+			for (const part of Object.values(value)) await visit(part);
+		}
+	};
+	await visit([model.data, model.entries.map((e) => e.doc.data)]);
+	return ids;
+}
+
 /** Ids of the props of a kind. */
 async function listProps(kind) {
 	const index = await loadIndex();
@@ -367,4 +383,4 @@ async function isIndexed(id) {
 	return !!docPath(id);
 }
 
-export { KINDS, PropModel, fetchData, forgetData, listProps, listProxies, listChildren, isIndexed };
+export { KINDS, PropModel, usedDocs, fetchData, forgetData, listProps, listProxies, listChildren, isIndexed };
