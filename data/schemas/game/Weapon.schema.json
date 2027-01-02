@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Weapon",
-  "description": "Documents in assets/game/weapons.",
-  "$comment": "Generated from 1 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
+  "description": "What is mounted on a hardpoint of a piece (game:Piece hardpoints) and answers its trigger: a gun, or a rack of missiles, rockets or bombs. Documents in assets/game/weapons.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -16,7 +15,7 @@
             "type": "object",
             "properties": {
               "attach": {"$ref": "urn:skrot:enums:WeaponClass", "description": "Attachment class."},
-              "options": {"description": "Options of the attachment class."}
+              "options": {"description": "Options of the class named in attach."}
             },
             "required": ["attach", "options"],
             "additionalProperties": false,
@@ -33,7 +32,11 @@
                           "exclusiveMinimum": 0,
                           "description": "Rounds per second while the trigger is held; the gun reloads for 1 / rate seconds after each round."
                         },
-                        "velocity": {"type": "number", "description": "Muzzle velocity, m/s."},
+                        "velocity": {
+                          "type": "number",
+                          "description": "Muzzle velocity, m/s.",
+                          "exclusiveMinimum": 0
+                        },
                         "muzzle_fx": {
                           "type": "array",
                           "items": {
@@ -51,16 +54,33 @@
                         "bullet": {
                           "type": "object",
                           "properties": {
-                            "mass": {"type": "number"},
-                            "duration": {"type": "integer"},
-                            "caliber": {"type": "number"},
-                            "spread": {"type": "number"},
+                            "mass": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "kg. With the speed it gives the momentum of a hit, kg m/s."
+                            },
+                            "duration": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "Seconds (physics time) until a round that has hit nothing is gone. It also limits how far ahead the weapon sight looks for the impact."
+                            },
+                            "caliber": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "m. Only how thick its tracer is drawn: what it does where it hits comes from mass and blast."
+                            },
+                            "spread": {
+                              "type": "number",
+                              "minimum": 0,
+                              "description": "m/s. A random velocity of up to about this much in any direction is added to each round. Per metre of range it misses by about spread / velocity."
+                            },
                             "hit_fx": {
                               "type": "array",
                               "items": {
                                 "type": "string",
                                 "$refSchema": "urn:skrot:effects:ParticleEffect"
-                              }
+                              },
+                              "description": "One-shot effects where it hits something other than the sea."
                             },
                             "drag": {
                               "type": "number",
@@ -99,15 +119,25 @@
                               "type": "object",
                               "description": "Blast of the explosion: fells trees around it (the trunks' wood: models:ModelBatch).",
                               "properties": {
-                                "radius": {"type": "number", "exclusiveMinimum": 0, "maximum": 50, "description": "m from the burst, where the blast ends. Trees fall some way inside it."},
-                                "impulse": {"type": "number", "exclusiveMinimum": 0, "description": "Pa s at the burst; falls off with the square of the distance left to the radius."}
+                                "radius": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 50,
+                                  "description": "m from the burst, where the blast ends. Trees fall some way inside it."
+                                },
+                                "impulse": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "description": "Pa s at the burst; falls off with the square of the distance left to the radius."
+                                }
                               },
                               "required": ["radius", "impulse"],
                               "additionalProperties": false
                             }
                           },
                           "required": ["mass", "duration", "caliber", "spread", "hit_fx"],
-                          "additionalProperties": false
+                          "additionalProperties": false,
+                          "description": "The round it fires. Its momentum where it hits (mass * speed) is what damages pieces and breaks buildings."
                         },
                         "barrels": {
                           "type": "array",
@@ -162,8 +192,17 @@
                           "type": "object",
                           "description": "Blast of the explosion: fells trees around it (the trunks' wood: models:ModelBatch).",
                           "properties": {
-                            "radius": {"type": "number", "exclusiveMinimum": 0, "maximum": 50, "description": "m from the burst, where the blast ends. Trees fall some way inside it."},
-                            "impulse": {"type": "number", "exclusiveMinimum": 0, "description": "Pa s at the burst; falls off with the square of the distance left to the radius."}
+                            "radius": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 50,
+                              "description": "m from the burst, where the blast ends. Trees fall some way inside it."
+                            },
+                            "impulse": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "description": "Pa s at the burst; falls off with the square of the distance left to the radius."
+                            }
                           },
                           "required": ["radius", "impulse"],
                           "additionalProperties": false
@@ -203,7 +242,8 @@
                 }
               }
             ]
-          }
+          },
+          "description": "What the weapon consists of, each with the options of its class. All of them answer the same trigger."
         }
       },
       "required": ["id", "attachments"],

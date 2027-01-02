@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Control",
   "description": "Entry document: one element of vehicles:Controls at /items.",
-  "$comment": "Generated from 25 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -11,7 +10,7 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "entry_id": {
-          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "description": "The input it listens to (INPUT_*, a game:PieceInput of the piece).",
           "type": "string"
         },
         "targets": {
@@ -20,19 +19,33 @@
             "type": "object",
             "properties": {
               "dynamic": {"type": "string", "description": "Control dynamic the value is sent to."},
-              "status": {"$ref": "urn:skrot:enums:InstanceStatus", "description": "Instance status the value is written to (e.g. STATUS_BRAKE, read by the airbrake dynamics and the wheel brakes)."},
-              "factor": {"type": "number"},
+              "status": {
+                "$ref": "urn:skrot:enums:InstanceStatus",
+                "description": "Instance status the value is written to (e.g. STATUS_BRAKE, read by the airbrake dynamics and the wheel brakes)."
+              },
+              "factor": {
+                "type": "number",
+                "description": "The input is multiplied by this; negative turns it round. For a dynamic 0 counts as 1."
+              },
               "range": {
                 "type": "object",
-                "properties": {"min": {"type": "number"}, "max": {"type": "number"}},
+                "properties": {
+                  "min": {"type": "number", "description": "Value, after factor, at which it starts."},
+                  "max": {
+                    "type": "number",
+                    "description": "Value, after factor, from which it follows fully."
+                  }
+                },
                 "required": ["min", "max"],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "description": "The part of the value that counts: below min the result is 0, from min to max it rises, and above max it is the value itself (value * how far it is from min to max, 0..1). Gear doors open over the first part of the lever and the legs follow over the rest. Not used for a status."
               }
             },
             "required": ["factor"],
             "oneOf": [{"required": ["dynamic"]}, {"required": ["status"]}],
             "additionalProperties": false
-          }
+          },
+          "description": "What the input moves. Empty: the input moves nothing, but its lever still shows where it is."
         }
       },
       "required": ["id", "entry_id", "targets"],

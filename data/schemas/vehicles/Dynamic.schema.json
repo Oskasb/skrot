@@ -4,85 +4,78 @@
   "description": "A driven state (surface, engine, wheel, ...) and the joints, statuses, points and emitters it moves.",
   "type": "object",
   "properties": {
-    "_meta": {
-      "$ref": "urn:skrot:shared:Meta"
-    },
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
     "data": {
       "type": "object",
       "properties": {
-        "id": {
-          "$ref": "urn:skrot:shared:DataId"
-        },
+        "id": {"$ref": "urn:skrot:shared:DataId"},
         "dynamic": {
           "type": "string",
-          "pattern": "^[A-Z0-9_]+$"
+          "pattern": "^[A-Z0-9_]+$",
+          "description": "Name by which points sample it (vehicles:Point sample), e.g. SURFACE_FLAP_L: then the aerodynamic surface turns with the part."
         },
         "state": {
           "type": "object",
           "properties": {
             "min": {
-              "type": "number"
+              "type": "number",
+              "description": "Lowest value. With max it gives the range that speed is measured in: it does not stop the value."
             },
             "max": {
-              "type": "number"
+              "type": "number",
+              "description": "Highest value, more than min. Very large for what turns without end, such as a wheel."
             },
-            "value": {
-              "type": "number"
-            },
+            "value": {"type": "number", "description": "Value at the start."},
             "speed": {
-              "type": "number"
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How fast it follows what is asked: times the whole range (min to max) per second. 0.5 takes 2 s from end to end."
             }
           },
-          "required": [
-            "min",
-            "max",
-            "value",
-            "speed"
-          ],
-          "additionalProperties": false
+          "required": ["min", "max", "value", "speed"],
+          "additionalProperties": false,
+          "description": "The value it drives its targets with."
         },
         "sample": {
           "type": "object",
           "properties": {
-            "status": {
-              "$ref": "urn:skrot:enums:InstanceStatus"
-            },
+            "status": {"$ref": "urn:skrot:enums:InstanceStatus"},
             "point_status": {
               "type": "object",
               "properties": {
                 "point": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Name of the point (vehicles:Point entry_id)."
                 },
-                "status": {
-                  "$ref": "urn:skrot:enums:PointStatus"
-                }
+                "status": {"$ref": "urn:skrot:enums:PointStatus"}
               },
-              "required": [
-                "point",
-                "status"
-              ],
-              "additionalProperties": false
+              "required": ["point", "status"],
+              "additionalProperties": false,
+              "description": "A status of a point of the vehicle."
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Follows a status instead of, or as well as, a control."
         },
         "condition": {
           "type": "object",
           "properties": {
             "dynamic": {
-              "type": "string"
+              "type": "string",
+              "description": "The other dynamic (DYNAMIC_*), of the same vehicle. If the vehicle has none of that name, the condition is never met."
             },
             "range": {
-              "$ref": "#/$defs/range"
+              "$ref": "#/$defs/range",
+              "description": "Values of the other dynamic that meet the condition, both ends included."
             },
             "value": {
-              "type": "number"
+              "type": "number",
+              "description": "What it is set to while the condition is not met."
             }
           },
-          "required": [
-            "dynamic"
-          ],
-          "additionalProperties": false
+          "required": ["dynamic", "range", "value"],
+          "additionalProperties": false,
+          "description": "Holds it back until another dynamic is within a range: a gear leg waits for its doors. What was asked is done as soon as the condition is met."
         },
         "targets": {
           "type": "array",
@@ -91,33 +84,26 @@
             "properties": {
               "joints": {
                 "type": "array",
-                "items": {
-                  "$ref": "#/$defs/joint"
-                }
+                "items": {"$ref": "#/$defs/joint"},
+                "description": "Bones of the model it turns, moves or scales."
               },
               "status": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
-                    "key": {
-                      "$ref": "urn:skrot:enums:InstanceStatus"
-                    },
-                    "factor": {
-                      "type": "number"
-                    }
+                    "key": {"$ref": "urn:skrot:enums:InstanceStatus"},
+                    "factor": {"type": "number", "description": "The status gets value * factor."}
                   },
-                  "required": [
-                    "key"
-                  ],
+                  "required": ["key", "factor"],
                   "additionalProperties": false
-                }
+                },
+                "description": "Statuses of the vehicle it writes to, for other parts and the physics to read."
               },
               "points": {
                 "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "items": {"type": "string"},
+                "description": "Names of points that get its value: on a hardpoint it is the trigger of the weapon."
               },
               "uv_scroll": {
                 "type": "array",
@@ -125,9 +111,19 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "mesh": {"type": "string", "description": "Name of the mesh node in the model's glb."},
-                    "axis": {"type": "string", "enum": ["u", "v"], "description": "Texture axis to scroll."},
-                    "factor": {"type": "number", "description": "Texture repeats per unit of state; the sign sets the direction."}
+                    "mesh": {
+                      "type": "string",
+                      "description": "Name of the mesh node in the model's glb."
+                    },
+                    "axis": {
+                      "type": "string",
+                      "enum": ["u", "v"],
+                      "description": "Texture axis to scroll."
+                    },
+                    "factor": {
+                      "type": "number",
+                      "description": "Texture repeats per unit of state; the sign sets the direction."
+                    }
                   },
                   "required": ["mesh", "axis", "factor"],
                   "additionalProperties": false
@@ -138,107 +134,67 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "point": {
-                      "type": "string"
-                    },
+                    "point": {"type": "string", "description": "Name of the point."},
                     "particles": {
                       "type": "array",
                       "items": {
                         "description": "data.id of a particle effect document (assets/effects/particles).",
                         "type": "string",
                         "$refSchema": "urn:skrot:effects:ParticleEffect"
-                      }
+                      },
+                      "description": "The effects."
                     }
                   },
-                  "required": [
-                    "point",
-                    "particles"
-                  ],
+                  "required": ["point", "particles"],
                   "additionalProperties": false
-                }
+                },
+                "description": "Particle effects that run on a point while the value is not 0. The value is their gain."
               }
             },
             "additionalProperties": false
-          }
+          },
+          "description": "What it moves, all by the same value."
         }
       },
-      "required": [
-        "id",
-        "dynamic",
-        "state",
-        "targets"
-      ],
+      "required": ["id", "dynamic", "state", "targets"],
       "additionalProperties": false
     }
   },
-  "required": [
-    "_meta",
-    "data"
-  ],
+  "required": ["_meta", "data"],
   "additionalProperties": false,
   "$defs": {
     "range": {
       "type": "object",
       "properties": {
-        "min": {
-          "type": "number"
-        },
-        "max": {
-          "type": "number"
-        }
+        "min": {"type": "number", "description": "Lower end."},
+        "max": {"type": "number", "description": "Upper end."}
       },
-      "required": [
-        "min",
-        "max"
-      ],
+      "required": ["min", "max"],
       "additionalProperties": false
     },
     "joint": {
       "type": "object",
       "properties": {
-        "bone": {
-          "type": "string",
-          "minLength": 1
-        },
+        "bone": {"type": "string", "minLength": 1, "description": "Name of the bone in the model."},
         "call": {
           "description": "A key of jointCalls in client/js/application/utils/ControlUtils.js (enum group JointCall in data/json/enums/enums_master.json).",
           "$ref": "urn:skrot:enums:JointCall"
         },
         "args": {
           "description": "Axis names for the call, or a {min, max} range.",
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            {
-              "$ref": "#/$defs/range"
-            }
-          ]
+          "oneOf": [{"type": "array", "items": {"type": "string"}}, {"$ref": "#/$defs/range"}]
         },
         "factor": {
-          "oneOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "number"
-              }
-            }
-          ]
+          "oneOf": [{"type": "number"}, {"type": "array", "items": {"type": "number"}}],
+          "description": "What one unit of the value does: radians for setBoneRotation, distance in the frame of the parent bone for setBonePosition (a list gives each axis in args its own), a share of the way from args min to max for applyBoneScale. 0 counts as 1."
         },
         "offset": {
-          "type": "number"
+          "type": "number",
+          "default": 0,
+          "description": "Added to the value before it is multiplied: -1 with a value of 0..1 makes a part rest at the far end and move to its modelled pose."
         }
       },
-      "required": [
-        "bone",
-        "call"
-      ],
+      "required": ["bone", "call"],
       "additionalProperties": false
     }
   }

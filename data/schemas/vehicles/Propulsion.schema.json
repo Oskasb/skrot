@@ -9,10 +9,20 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "type": {"type": "string"},
-        "force": {"type": "integer", "description": "Thrust in newtons at full throttle; with an envelope, the envelope's thrusts are used instead."},
+        "type": {
+          "type": "string",
+          "description": "Kind of engine (jet, rocket, screw). For people: nothing reads it."
+        },
+        "force": {
+          "type": "number",
+          "description": "Thrust in newtons at full throttle; with an envelope, the envelope's thrusts are used instead.",
+          "minimum": 0
+        },
         "envelope": {"$ref": "#/$defs/envelope"},
-        "forcePoint": {"$ref": "urn:skrot:shared:Vec3", "description": "Where the force acts, in the body frame. Used by a carrier propulsion (game:Piece carrierPropulsion), which CarrierControl applies at full force as the impulse of every physics step (N·s per step); engines on piece points do not read it."}
+        "forcePoint": {
+          "$ref": "urn:skrot:shared:Vec3",
+          "description": "Where the force acts, in the body frame. Used by a carrier propulsion (game:Piece carrierPropulsion), which CarrierControl applies at full force as the impulse of every physics step (N·s per step); engines on piece points do not read it."
+        }
       },
       "required": ["id", "type", "force"],
       "additionalProperties": false
@@ -25,9 +35,22 @@
       "type": "object",
       "description": "Visual feedback of an engine state. Exhaust values multiply the particles of the state's exhaust effect (1 = as the effect is authored): idle and dry the dry exhaust, an afterburner stage the flame; each spawner weighs them by its pEmitterResponse.",
       "properties": {
-        "light": {"type": "number", "minimum": 0, "maximum": 1, "description": "Engine lamp brightness."},
-        "brightness": {"type": "number", "minimum": 0, "description": "Exhaust particle brightness."},
-        "length": {"type": "number", "minimum": 0, "description": "Exhaust plume length (particle lifetime and growth)."},
+        "light": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Engine lamp brightness."
+        },
+        "brightness": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Exhaust particle brightness."
+        },
+        "length": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Exhaust plume length (particle lifetime and growth)."
+        },
         "rate": {"type": "number", "minimum": 0, "description": "Exhaust particle emit rate."}
       },
       "required": ["light", "brightness", "length", "rate"],
@@ -37,19 +60,44 @@
       "type": "object",
       "description": "Throttle 0..military is dry power from idle to military; the throttle range above military is split evenly into the afterburner stages (detents). The engine follows the throttle at its spool rate.",
       "properties": {
-        "military": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Throttle position of military power (full dry thrust)."},
-        "idleThrust": {"type": "number", "minimum": 0, "maximum": 1, "description": "Thrust at idle as a share of military thrust."},
-        "militaryThrust": {"type": "number", "minimum": 0, "description": "Dry thrust at military power, newtons."},
+        "military": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Throttle position of military power (full dry thrust)."
+        },
+        "idleThrust": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Thrust at idle as a share of military thrust."
+        },
+        "militaryThrust": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Dry thrust at military power, newtons."
+        },
         "exhaust": {
           "type": "object",
           "description": "Exhaust effects on the engine point. The dry exhaust runs while the engine runs (dry feedback from idle to military, military feedback in afterburner); the afterburner flame runs only in the afterburner stages, with each stage's feedback.",
           "properties": {
-            "dry": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"},
-            "afterburner": {"type": "string", "$refSchema": "urn:skrot:effects:ParticleEffect"}
+            "dry": {
+              "type": "string",
+              "$refSchema": "urn:skrot:effects:ParticleEffect",
+              "description": "Exhaust while the engine runs."
+            },
+            "afterburner": {
+              "type": "string",
+              "$refSchema": "urn:skrot:effects:ParticleEffect",
+              "description": "Flame of the afterburner stages."
+            }
           },
           "additionalProperties": false
         },
-        "idle": {"$ref": "#/$defs/feedback", "description": "Feedback at idle; dry power blends from idle to military."},
+        "idle": {
+          "$ref": "#/$defs/feedback",
+          "description": "Feedback at idle; dry power blends from idle to military."
+        },
         "dry": {"$ref": "#/$defs/feedback", "description": "Feedback at military power."},
         "afterburner": {
           "type": "array",
@@ -58,8 +106,12 @@
           "items": {
             "type": "object",
             "properties": {
-              "label": {"type": "string"},
-              "thrust": {"type": "number", "minimum": 0, "description": "Thrust in this stage, newtons."},
+              "label": {"type": "string", "description": "What the throttle shows in this stage."},
+              "thrust": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Thrust in this stage, newtons."
+              },
               "feedback": {"$ref": "#/$defs/feedback"}
             },
             "required": ["thrust", "feedback"],

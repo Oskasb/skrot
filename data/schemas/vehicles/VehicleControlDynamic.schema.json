@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Vehicle Control Dynamic",
   "description": "Entry document: one element of vehicles:Vehicle at /control_dynamics.",
-  "$comment": "Generated from 116 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -11,10 +10,14 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "entry_id": {
-          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "description": "The name controls, conditions and instruments use for it (DYNAMIC_*).",
           "type": "string"
         },
-        "file": {"type": "string", "$refSchema": "urn:skrot:vehicles:Dynamic"}
+        "file": {
+          "type": "string",
+          "$refSchema": "urn:skrot:vehicles:Dynamic",
+          "description": "What it does."
+        }
       },
       "required": ["id", "entry_id", "file"],
       "additionalProperties": false

@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Surface",
   "description": "An aerodynamic surface on a piece point (game:Piece surfaces), used by ControllableForceProcessor. Lift on a surface with width (size x) is liftFactor * curveLift(aoa) * v² * x * z * air density; its induced drag is lift² / (inducedDrag * density * v² * x * 3.14) and its base drag x * y * v² * density * baseDrag. The aerodynamic constants are optional; without them the values the game always used apply.",
-  "$comment": "Generated from 14 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -10,17 +9,45 @@
       "type": "object",
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
-        "root": {"type": "boolean", "description": "The piece's root surface (its fuselage): sampled first, in the body frame, and the frame every other surface is measured in; it also sets the AoA and G statuses and probes the physics grid. One per piece."},
+        "root": {
+          "type": "boolean",
+          "description": "The piece's root surface (its fuselage): sampled first, in the body frame, and the frame every other surface is measured in; it also sets the AoA and G statuses and probes the physics grid. One per piece."
+        },
         "size": {"$ref": "urn:skrot:shared:Vec3"},
-        "liftFactor": {"type": "number", "minimum": 0, "default": 1.2, "description": "Lift coefficient scale."},
-        "inducedDrag": {"type": "number", "exclusiveMinimum": 0, "default": 4.5, "description": "Induced drag divisor (span efficiency; times 3.14 and the span)."},
-        "baseDrag": {"type": "number", "minimum": 0, "default": 0.1, "description": "Base (form) drag coefficient."},
+        "liftFactor": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1.2,
+          "description": "Lift coefficient scale."
+        },
+        "inducedDrag": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 4.5,
+          "description": "Induced drag divisor (span efficiency; times 3.14 and the span)."
+        },
+        "baseDrag": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.1,
+          "description": "Base (form) drag coefficient."
+        },
         "torqueBoost": {
           "type": "object",
           "description": "Arcade torque of the TORQUE_BOOST setting, per kg of the piece. Read from the root surface only.",
           "properties": {
-            "input": {"type": "number", "minimum": 0, "default": 1000, "description": "Torque per unit of stick input and of the boost setting."},
-            "speed": {"type": "number", "minimum": 0, "default": 200, "description": "Torque per unit of stick input and of speed (|v| / √2)."}
+            "input": {
+              "type": "number",
+              "minimum": 0,
+              "default": 1000,
+              "description": "Torque per unit of stick input and of the boost setting."
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0,
+              "default": 200,
+              "description": "Torque per unit of stick input and of speed (|v| / √2)."
+            }
           },
           "additionalProperties": false
         }

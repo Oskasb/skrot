@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Piece Input",
   "description": "Entry document: one element of game:Piece at /inputs.",
-  "$comment": "Generated from 30 document(s) by tools/content/migrate/generate-schemas.mjs; refine by hand.",
   "type": "object",
   "properties": {
     "_meta": {"$ref": "urn:skrot:shared:Meta"},
@@ -11,19 +10,34 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "entry_id": {
-          "description": "The entry's id in its list (its \"id\" before it became a document).",
+          "description": "The name controls and widgets use for it (INPUT_*).",
           "type": "string"
         },
         "state": {
           "type": "object",
           "properties": {
-            "min": {"type": "integer"},
-            "max": {"type": "integer"},
-            "value": {"type": "number"},
-            "speed": {"type": "number"}
+            "min": {"type": "number", "minimum": -1, "maximum": 0, "description": "Lowest value."},
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Highest value."
+            },
+            "value": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "description": "Value at the start, from min to max."
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How fast it follows: times the whole range (min to max) per second. 40 is at once, as for a trigger."
+            }
           },
           "required": ["min", "max", "value", "speed"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "An input is a share: -1..1 for what goes both ways (stick, pedals), 0..1 for the rest (lever, trigger). It moves towards what the player asks for at its speed."
         }
       },
       "required": ["id", "entry_id", "state"],
