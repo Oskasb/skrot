@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layRubble } from '../../client/js/game/world/sites/Rubble.js';
-import { Object3D, Vector3 } from '../../libs/three/Three.Core.js';
+import { dustRing, waveCount } from '../../client/js/game/world/sites/DustRing.js';
+import { Box3, Object3D, Vector3 } from '../../libs/three/Three.Core.js';
 
 /** A tower of floors with walls around them. */
 function tower(floors) {
@@ -47,4 +48,21 @@ test('all of it lies flat on a low pile where it stood, and what does not fit br
 test('higher shapes start to fall later', () => {
 	const places = layRubble(tower(20), () => 50, seeded());
 	assert.ok(places.at(-1).delay > places[0].delay + 1);
+});
+
+test('dust goes out to all sides from the edge of the pile, faster and oftener from a tall building', () => {
+	const pile = new Box3(new Vector3(-20, 5, 80), new Vector3(20, 9, 120)), middle = new Vector3(0, 5, 100);
+	const ring = dustRing(pile, 150, seeded());
+	assert.ok(ring.length >= 6 && ring.length <= 16);
+	const sides = new Set();
+	for (const { position, velocity } of ring) {
+		const out = position.clone().sub(middle);
+		assert.ok(pile.containsPoint(position) && out.length() > 10);
+		assert.ok(out.normalize().dot(velocity.clone().normalize()) > 0.9 && velocity.y === 0);
+		sides.add(Math.sign(out.x) + '_' + Math.sign(out.z));
+	}
+	assert.equal(sides.size, 4);
+	const fastest = (wave) => Math.max(...wave.map(({ velocity }) => velocity.length()));
+	assert.ok(fastest(ring) > fastest(dustRing(pile, 6, seeded())));
+	assert.ok(waveCount(150) > waveCount(6));
 });

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleEffect",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2027-01-02T09:07:43.333Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "particles_debris_ground",
+    "spawners": ["spawner_debris_ground"]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:effects:ParticleGeometry",
+    "lineage": {
+      "author": "Oskar Åsbrink",
+      "createdAt": "2027-01-02T09:07:43.332Z"
+    },
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "geometry_particles_debris_ground",
+    "geometry": "Sprite"
+  }
+}

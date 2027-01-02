@@ -1,10 +1,12 @@
-import {Vector3} from "../../../../../libs/three/Three.Core.js";
+import {Box3, Vector3} from "../../../../../libs/three/Three.Core.js";
 import {getFrame} from "../../../application/utils/DataUtils.js";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../../application/utils/FrameCallbacks.js";
 import {getPhysicsWorldConfig} from "../../../application/physics/PhysicsConfig.js";
 import {terrainAt} from "../../../3d/three/terrain/TerrainData.js";
 import {hitpointsOf} from "./ShapeDamage.js";
 import {layRubble} from "./Rubble.js";
+import {dustRing, waveCount} from "./DustRing.js";
+import {showGroundDust} from "./ShapeDebris.js";
 
 // A building that has lost too much comes down as a whole. Its shapes are not simulated for that: each falls straight to
 // its place in the rubble (Rubble.js). Where they will lie is known, and kept in its BuildingState, from the start.
@@ -59,6 +61,16 @@ function collapse(shapes) {
         shape.call.startFall(fall);
         return {shape, fall};
     });
+    const pile = new Box3();
+    let top = -Infinity;
+    for (const {fall} of falling) {
+        pile.expandByPoint(fall.rest.position);
+        top = Math.max(top, fall.from.y);
+    }
+    const height = top - pile.min.y;
+    const waves = waveCount(height);
+    let wave = 0;
+    let landed = 0;
     let time = 0;
 
     function update() {
@@ -71,8 +83,13 @@ function collapse(shapes) {
             const share = Math.min(1, Math.max(since / SIDEWAYS * (height < gravity * SIDEWAYS * SIDEWAYS / 2 ? 1 : 0),
                 height > 0 ? gravity * since * since / 2 / height : 0));
             shape.call.showFall(share);
+            if (share === 1) landed++;
             return share < 1;
         });
+        if (wave < waves && landed > standing.length * wave / waves) {
+            wave++;
+            showGroundDust(dustRing(pile, height), terrainAt);
+        }
         if (!falling.length) unregisterPrerenderCallback(update);
     }
 

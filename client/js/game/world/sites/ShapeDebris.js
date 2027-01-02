@@ -5,6 +5,8 @@ import {activateWorldEffects, preloadWorldEffects} from "../../../3d/three/asset
 
 const LARGE = ['particles_debris'];
 const SMALL = ['particles_debris_small'];   // furniture and the like
+const GROUND = ['particles_debris_ground']; // what a collapsing building drives out (DustRing)
+const ABOVE_GROUND = 5;     // m: the middle of its clouds
 const SMALL_SIZE = 2.5;     // m, its longest side
 const SPACING = 7;          // m between the bursts of a large one ...
 const MOST = 3;             // ... of which there are at most so many along a side
@@ -21,6 +23,7 @@ function preloadDebris() {
     isPreloaded = true;
     preloadWorldEffects(LARGE);
     preloadWorldEffects(SMALL);
+    preloadWorldEffects(GROUND);
 }
 
 const along = (size) => Math.min(MOST, Math.max(1, Math.round(size / SPACING)));
@@ -40,4 +43,13 @@ function showDebris({position, quaternion, scale}) {
     }
 }
 
-export {preloadDebris, showDebris};
+/** clouds: a wave of DustRing. Each starts at the height of the ground where it is. */
+function showGroundDust(clouds, groundAt) {
+    for (const {position, velocity} of clouds) {
+        burst.position.copy(position).setY(Math.max(0, groundAt(position)) + ABOVE_GROUND);
+        burst.up.copy(velocity);
+        activateWorldEffects(burst, GROUND);
+    }
+}
+
+export {preloadDebris, showDebris, showGroundDust};
