@@ -1,10 +1,10 @@
 import {Vector3} from "../../../../libs/three/Three.Core.js";
-import {ENUMS} from "../../application/ENUMS.js";
 import {getCameraControls} from "../../application/utils/GameUtils.js";
 import {addPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 import {DomMarkers, add, addStylesheet} from "../../application/ui/dom/DomMarkers.js";
 import {getCamera} from "../../3d/three/ThreeContext.js";
-import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
+import {isHigherThan} from "../pieces/PieceHeight.js";
+import {pieceCentre, pieceSize} from "../pieces/PieceExtent.js";
 import {activePieces} from "../pieces/ActivePieces.js";
 
 // The target the player has selected: while their piece has INPUT_TARGET_SELECT on, one other vehicle, with a yellow
@@ -33,12 +33,6 @@ function canBeTarget(piece, own) {
         && piece.json['ui'].length > 0 && activePieces.includes(piece);
 }
 
-function isInTheAir(piece) {
-    const position = piece.getPos();
-    return piece.getAssetInstanceStatus(ENUMS.InstanceStatus.WEIGHT_ON_WHEELS) !== 1
-        && position.y - Math.max(0, terrainAt(position)) > IN_THE_AIR;
-}
-
 function findTarget(own, onGroundToo) {
     const camera = getCamera();
     camera.getWorldDirection(ahead);
@@ -49,7 +43,7 @@ function findTarget(own, onGroundToo) {
         toPiece.subVectors(piece.getPos(), camera.position);
         if (toPiece.length() > RANGE) continue;
         let angle = toPiece.angleTo(ahead);
-        if (!isInTheAir(piece)) {
+        if (!isHigherThan(piece, IN_THE_AIR)) {
             if (!onGroundToo || angle > LOOKED_AT) continue;
             angle += Math.PI; // after all that fly
         }
@@ -63,7 +57,7 @@ function findTarget(own, onGroundToo) {
 class TargetSelection {
     constructor(player) {
         let wasOn = false;
-        let size = 0;
+        const middle = new Vector3();
         let markers = null;
 
         function showMarker(own) {
@@ -72,19 +66,15 @@ class TargetSelection {
                 markers = new DomMarkers(add(document.body, 'div', 'story'));
             }
             if (!selected || getCameraControls().isScripted()) return markers.setMarkers([]);
-            const body = selected.getAmmoBody();
-            if (!size && body) size = AmmoAPI.getBodyWidth(body);
-            markers.setMarkers([{key: selected, symbol: 'TARGET', label: selected.getLabel(), position: selected.getPos(), rise: 0,
-                size: size || 1, distance: selected.getPos().distanceTo(own.getPos()), onClick: null, selected: true}]);
+            markers.setMarkers([{key: selected, symbol: 'TARGET', label: selected.getLabel(), position: pieceCentre(selected, middle), rise: 0,
+                size: pieceSize(selected) || 1, distance: selected.getPos().distanceTo(own.getPos()), onClick: null, selected: true}]);
         }
 
         function update() {
             const own = player.call.getPlayerControllable();
             const isOn = !!own && !own.closed && !!own.assetInstance && !!own.inputs[TARGET_INPUT] && own.getInputState(TARGET_INPUT) > 0.5;
-            const before = selected;
             if (!isOn) selected = null;
             else if (!selected || !canBeTarget(selected, own)) selected = findTarget(own, !wasOn);
-            if (selected !== before) size = 0;
             wasOn = isOn;
             if (markers || selected) showMarker(own);
         }

@@ -1,6 +1,7 @@
 import {ENUMS} from "../../application/ENUMS.js";
 import {evt} from "../../application/event/evt.js";
-import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
+import {isHigherThan} from "../pieces/PieceHeight.js";
+import {HuntPilot} from "./HuntPilot.js";
 import {HuntView} from "./HuntView.js";
 
 // The mode an aircraft is flown in, chosen in the row of buttons above its stick (Selections APPLY_FLIGHT_MODE). A mode
@@ -9,16 +10,10 @@ import {HuntView} from "./HuntView.js";
 const MODES = {
     MODE_LANDING: {INPUT_GEAR: 1, INPUT_SIGHT: 0, INPUT_TARGET_SELECT: 0},
     MODE_CRUISE: {INPUT_SIGHT: 0, INPUT_TARGET_SELECT: 0},
-    MODE_HUNT: {INPUT_SIGHT: 1, INPUT_TARGET_SELECT: 1},    // and the view closes in on the target (HuntView)
-    MODE_DOGFIGHT: {INPUT_SIGHT: 1, INPUT_TARGET_SELECT: 1} // the same with the whole view
+    MODE_HUNT: {INPUT_SIGHT: 1, INPUT_TARGET_SELECT: 1},    // flies to the target (HuntPilot), and the view closes in on it (HuntView)
+    MODE_DOGFIGHT: {INPUT_SIGHT: 1, INPUT_TARGET_SELECT: 1} // the player flies, with the whole view
 };
 const GEAR_UP_ABOVE = 15; // m over the ground: leaving the landing mode lower than that keeps the wheels down
-
-function isFlying(piece) {
-    const position = piece.getPos();
-    return piece.getAssetInstanceStatus(ENUMS.InstanceStatus.WEIGHT_ON_WHEELS) !== 1
-        && position.y - Math.max(0, terrainAt(position)) > GEAR_UP_ABOVE;
-}
 
 function setMode(piece, mode) {
     const before = piece.flightMode;
@@ -28,7 +23,7 @@ function setMode(piece, mode) {
     for (const id in piece.ui) piece.ui[id].call.preselect(mode);
     if (!before) return; // the mode it starts with: its inputs are as the scenario wants them
     const inputs = Object.assign({}, MODES[mode]);
-    if (before === 'MODE_LANDING' && isFlying(piece)) inputs.INPUT_GEAR = 0;
+    if (before === 'MODE_LANDING' && isHigherThan(piece, GEAR_UP_ABOVE)) inputs.INPUT_GEAR = 0;
     for (const id in inputs) {
         if (piece.inputs[id]) piece.restInput(id, inputs[id]);
     }
@@ -41,6 +36,7 @@ class FlightModes {
             if (piece && piece.assetInstance && MODES[select]) setMode(piece, select);
         });
         new HuntView(player);
+        new HuntPilot(player);
     }
 }
 

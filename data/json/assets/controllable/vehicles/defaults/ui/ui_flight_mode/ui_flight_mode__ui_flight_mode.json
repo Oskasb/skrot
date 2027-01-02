@@ -8,7 +8,7 @@
     "id": "ui_flight_mode__ui_flight_mode",
     "entry_id": "UI_FLIGHT_MODE",
     "ui": "DomControlButtonRow",
-    "html": "ui_cam_controls",
+    "html": "ui_mode_buttons",
     "class": "ui_flight_mode",
     "selections": [
       {"sample": "PRESS", "select": "MODE_LANDING", "label": "Landing", "call": "APPLY_FLIGHT_MODE", "init": false},

@@ -71,6 +71,7 @@ class ThreeSetup {
         runPrerenderCallbacks(this.avgTpf);
 
         if (this.camera) {
+            this.camera.updateMatrixWorld(); // it was moved and turned since updateCameraMatrix
             runCameraCallbacks(this.camera);
             this.callRender(this.scene, this.camera);
         }

@@ -98,7 +98,8 @@ class DomMarkers {
                 y = view.y;
             }
             const out = Math.max(Math.abs(x) / EDGE.x, Math.abs(y) / EDGE.y);
-            const outside = behind || out > 1;
+            // A crosshair stays on its target as long as that is on the screen.
+            const outside = behind || (marker.symbol === 'TARGET' ? Math.max(Math.abs(x), Math.abs(y)) > 1 : out > 1);
             if (outside) {
                 x /= out || 1;
                 y /= out || 1;

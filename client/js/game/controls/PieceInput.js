@@ -111,7 +111,10 @@ class PieceInput {
             if (typeof (setValue) === 'number') {
                 controllablePiece.setInputTargetState(target, setValue);
             } else {
-                controllablePiece.setInputTargetState(target, sampleValue(inputToTarget));
+                // What helps the player fly (HuntPilot) changes what the piece gets, not where the control on the screen is.
+                const value = sampleValue(inputToTarget);
+                const assist = controllablePiece.assist;
+                controllablePiece.setInputTargetState(target, assist && typeof (value) === 'number' ? assist.adjust(target, value) : value);
             }
 
             // A toggle's button shows whether it is on.

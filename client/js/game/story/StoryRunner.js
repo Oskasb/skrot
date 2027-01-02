@@ -1,3 +1,4 @@
+import {Vector3} from "../../../../libs/three/Three.Core.js";
 import {getFrame} from "../../application/utils/DataUtils.js";
 import {getGamePlayer, getGameWorld, resetGame} from "../../application/utils/GameUtils.js";
 import {ENUMS} from "../../application/ENUMS.js";
@@ -6,6 +7,7 @@ import {isPressed} from "../../application/ui/input/KeyboardState.js";
 import {DomStory} from "../../application/ui/dom/DomStory.js";
 import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
 import {preloadWorldEffects} from "../../3d/three/assets/WorldEffect.js";
+import {pieceCentre} from "../pieces/PieceExtent.js";
 import {activePieces} from "../pieces/ActivePieces.js";
 import {explode} from "../pieces/weapons/MissileImpact.js";
 import {getSelectedTarget} from "../player/TargetSelection.js";
@@ -170,8 +172,10 @@ class StoryRunner {
             const actor = this.actors.get(target);
             if (!actor || actor.crashed) continue;
             if (actor.piece && actor.piece === getSelectedTarget()) continue; // has the crosshair of the selected target
+            const drawn = symbol === 'TARGET' && actor.piece && !actor.piece.closed;
+            const place = drawn ? pieceCentre(actor.piece, new Vector3()) : actor.getMarkerPos();
             const talk = this.canTalk(target, piece) ? () => this.events.add('TALKED ' + target) : null;
-            markers.push({key: target, symbol, label: talk ? 'Talk (X)' : label || actor.label, position: actor.getMarkerPos(), rise: 0, size: symbol === 'TARGET' ? TARGET_SIZE : 0, onClick: talk});
+            markers.push({key: target, symbol, label: talk ? 'Talk (X)' : label || actor.label, position: place, rise: 0, size: symbol === 'TARGET' ? TARGET_SIZE : 0, onClick: talk});
         }
         const from = piece ? piece.getPos() : null;
         for (const marker of markers) marker.distance = from ? marker.position.distanceTo(from) : null;

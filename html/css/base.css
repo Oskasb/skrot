@@ -478,9 +478,9 @@ iframe.ui_target {
 iframe.ui_flight_mode {
     z-index: 100000;
     bottom: 535em;
-    right: 10em;
-    width: 420em;
-    height: 93em;
+    right: 100em;
+    width: 310em;
+    height: 42em;
     position: absolute;
     border: none;
     color: #ecffdc;

@@ -43,6 +43,7 @@ class ControllablePiece {
         this.instruments = null;
         this.helm = null;
         this.turrets = null;
+        this.assist = null; // helps the player fly it (HuntPilot)
         this.closed = false;
     }
 

@@ -153,6 +153,43 @@ div.row_button_surface {
     transform-origin: 50% 50%;
 }
 
+/* Flight modes: small rectangles, the chosen one lit. */
+body.mode_buttons div.button_row_container {
+    gap: 0.5em;
+}
+
+body.mode_buttons div.row_button_surface {
+    flex: 1 1 0;
+    left: 0;
+    top: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: none;
+    border-radius: 0.5em;
+}
+
+body.mode_buttons div.button_input_feedback {
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5em;
+    border: 0.15em solid rgba(140, 190, 255, 0.55);
+    background-color: rgba(2, 23, 80, 0.45);
+}
+
+body.mode_buttons div.button_input_pressed {
+    scale: 1;
+    color: #10240c;
+    text-shadow: none;
+    border-color: rgba(225, 255, 150, 0.95);
+    background-color: rgba(197, 227, 0, 0.85);
+}
+
 div.button_input_feedback {
     position: absolute;
     text-align: center;

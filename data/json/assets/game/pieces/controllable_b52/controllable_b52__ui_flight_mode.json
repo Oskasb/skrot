@@ -8,6 +8,6 @@
     "id": "controllable_b52__ui_flight_mode",
     "entry_id": "FLIGHT_MODE",
     "file": "ui_flight_mode",
-    "layout": {"anchor": "bottom_right", "x": 10, "y": 535, "w": 420, "h": 93}
+    "layout": {"anchor": "bottom_right", "x": 100, "y": 535, "w": 310, "h": 42}
   }
 }
