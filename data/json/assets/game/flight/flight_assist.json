@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:FlightAssist",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:55:58.520Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "flight_assist",
+    "modes": {
+      "MODE_LANDING": {"inputs": {"INPUT_GEAR": 1, "INPUT_SIGHT": 0, "INPUT_TARGET_SELECT": 0}},
+      "MODE_CRUISE": {"inputs": {"INPUT_SIGHT": 0, "INPUT_TARGET_SELECT": 0}},
+      "MODE_HUNT": {"inputs": {"INPUT_SIGHT": 1, "INPUT_TARGET_SELECT": 1}},
+      "MODE_DOGFIGHT": {"inputs": {"INPUT_SIGHT": 1, "INPUT_TARGET_SELECT": 1}}
+    },
+    "gear_up_above": 15,
+    "target": {"range": 20000, "in_the_air": 30, "looked_at": 15},
+    "fine": {"share": 0.3, "within": 2, "until": 12, "range": 6000, "speed": 5},
+    "view": {
+      "fov": 18,
+      "keep_in": {"x": 0.45, "y": 0.4},
+      "range": 6000,
+      "seen": 15,
+      "lost": 20,
+      "speed": 3
+    },
+    "hunt": {
+      "behind": 300,
+      "target_flies": 50,
+      "start_height": 60,
+      "start_speed": 60,
+      "clear": 120,
+      "look_ahead": 4,
+      "turn": 0.8,
+      "most_turn": 30,
+      "most_push": 7,
+      "steepest": 0.45,
+      "pitch": {"now": 0.9, "sum": 1.4, "rate": 0.6, "most": 0.8},
+      "roll": {"turn": 1.3, "rate": 1.1, "now": 3, "least": 0.6},
+      "roll_answer": {"start": 3, "min": 0.8, "max": 8, "known": 0.3},
+      "closing": {"most": 110, "least": -40},
+      "slowing": {"brake": {"share": 0.11, "by": 0.9}, "none": {"share": 0.06, "by": 0.45}},
+      "speed": {"now": 0.05, "sum": 0.012, "slowest": 80},
+      "brake": {"on": 14, "off": 5},
+      "beside": {"from": 120, "over": 120, "metres": 130},
+      "stick_moved": 0.05,
+      "stick_back": 1.5,
+      "lever_back": 4
+    }
+  }
+}

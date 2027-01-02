@@ -3,17 +3,11 @@ import {evt} from "../../application/event/evt.js";
 import {isHigherThan} from "../pieces/PieceHeight.js";
 import {HuntPilot} from "./HuntPilot.js";
 import {HuntView} from "./HuntView.js";
+import {flightAssist, loadFlightAssist} from "./FlightAssist.js";
 
 // The mode an aircraft is flown in, chosen in the row of buttons above its stick (Selections APPLY_FLIGHT_MODE). A mode
-// sets the inputs below when it is chosen; each of them can still be changed on its own.
+// sets its inputs in flight_assist.json when it is chosen; each of them can still be changed on its own.
 
-const MODES = {
-    MODE_LANDING: {INPUT_GEAR: 1, INPUT_SIGHT: 0, INPUT_TARGET_SELECT: 0},
-    MODE_CRUISE: {INPUT_SIGHT: 0, INPUT_TARGET_SELECT: 0},
-    MODE_HUNT: {INPUT_SIGHT: 1, INPUT_TARGET_SELECT: 1},    // flies to the target (HuntPilot), and the view closes in on it (HuntView)
-    MODE_DOGFIGHT: {INPUT_SIGHT: 1, INPUT_TARGET_SELECT: 1} // the player flies, with the whole view
-};
-const GEAR_UP_ABOVE = 15; // m over the ground: leaving the landing mode lower than that keeps the wheels down
 
 function setMode(piece, mode) {
     const before = piece.flightMode;
@@ -21,9 +15,10 @@ function setMode(piece, mode) {
     piece.flightMode = mode;
     // Its buttons open again with this mode: after a scene of a story, or when the player gets back in.
     for (const id in piece.ui) piece.ui[id].call.preselect(mode);
-    if (!before) return; // the mode it starts with: its inputs are as the scenario wants them
-    const inputs = Object.assign({}, MODES[mode]);
-    if (before === 'MODE_LANDING' && isHigherThan(piece, GEAR_UP_ABOVE)) inputs.INPUT_GEAR = 0;
+    const assist = flightAssist();
+    if (!before || !assist) return; // the mode it starts with: its inputs are as the scenario wants them
+    const inputs = {...assist.modes[mode].inputs};
+    if (before === 'MODE_LANDING' && isHigherThan(piece, assist.gear_up_above)) inputs.INPUT_GEAR = 0;
     for (const id in inputs) {
         if (piece.inputs[id]) piece.restInput(id, inputs[id]);
     }
@@ -33,8 +28,9 @@ class FlightModes {
     constructor(player) {
         evt.on(ENUMS.Event.FLIGHT_MODE_SELECTION, ({select}) => {
             const piece = player.call.getPlayerControllable();
-            if (piece && piece.assetInstance && MODES[select]) setMode(piece, select);
+            if (piece && piece.assetInstance) setMode(piece, select);
         });
+        loadFlightAssist();
         new HuntView(player);
         new HuntPilot(player);
     }

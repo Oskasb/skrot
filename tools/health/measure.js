@@ -22,7 +22,7 @@ function projectFiles() {
 }
 
 // What a player meets, and so should have its intent written down (data/json/design).
-const DESIGNED = /^urn:skrot:(game:(Piece|Weapon|Turrets|FlightSchedule|Instruments|Scenario|MainMenu|AttackSetup|LandingSetup)|world:(World|Terrain|Site|Building|StructureGroup|Forest|Vegetation|Tree|Plant|Ocean|Sky|Clouds|Environments)|characters:(Character|CharacterMovement)|effects:ParticleEffect|visuals:LightTexture|vehicles:ArrestingGear|config:(render:Camera|physics:(World|Atmosphere)|ui:(Map|Units)))$/;
+const DESIGNED = /^urn:skrot:(game:(Piece|Weapon|Turrets|FlightSchedule|Instruments|Scenario|MainMenu|AttackSetup|LandingSetup|FlightAssist|Boarding)|world:(World|Terrain|Site|Building|StructureGroup|Forest|Vegetation|Tree|Plant|Ocean|Sky|Clouds|Environments)|characters:(Character|CharacterMovement)|effects:ParticleEffect|visuals:LightTexture|vehicles:ArrestingGear|config:(render:Camera|physics:(World|Atmosphere)|ui:(Map|Units)))$/;
 
 export function measureSchemas(schemas) {
 	let fields = 0, described = 0, numbers = 0, limited = 0;

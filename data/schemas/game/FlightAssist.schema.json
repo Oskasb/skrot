@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flight Assist",
+  "description": "The flight modes and what helps the player fly at a target: the pilot and the view of the hunt mode, the softer stick near a target, and how a target is chosen (client/js/game/player). A change is in the game at once. Why the numbers are as they are: design_flight_modes.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "modes": {
+          "type": "object",
+          "description": "The modes, chosen in the row of buttons above the stick.",
+          "properties": {
+            "MODE_LANDING": {
+              "type": "object",
+              "description": "For coming down.",
+              "properties": {
+                "inputs": {
+                  "type": "object",
+                  "description": "The inputs it sets when it is chosen. Each can still be changed on its own; those a piece lacks are passed over.",
+                  "patternProperties": {
+                    "^INPUT_": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1,
+                      "description": "Value of the input."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["inputs"],
+              "additionalProperties": false
+            },
+            "MODE_CRUISE": {
+              "type": "object",
+              "description": "For getting somewhere.",
+              "properties": {
+                "inputs": {
+                  "type": "object",
+                  "description": "The inputs it sets when it is chosen. Each can still be changed on its own; those a piece lacks are passed over.",
+                  "patternProperties": {
+                    "^INPUT_": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1,
+                      "description": "Value of the input."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["inputs"],
+              "additionalProperties": false
+            },
+            "MODE_HUNT": {
+              "type": "object",
+              "description": "Flies to the target by itself and closes the view in on it.",
+              "properties": {
+                "inputs": {
+                  "type": "object",
+                  "description": "The inputs it sets when it is chosen. Each can still be changed on its own; those a piece lacks are passed over.",
+                  "patternProperties": {
+                    "^INPUT_": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1,
+                      "description": "Value of the input."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["inputs"],
+              "additionalProperties": false
+            },
+            "MODE_DOGFIGHT": {
+              "type": "object",
+              "description": "The player flies, with the whole view and a softer stick near the target.",
+              "properties": {
+                "inputs": {
+                  "type": "object",
+                  "description": "The inputs it sets when it is chosen. Each can still be changed on its own; those a piece lacks are passed over.",
+                  "patternProperties": {
+                    "^INPUT_": {
+                      "type": "number",
+                      "minimum": -1,
+                      "maximum": 1,
+                      "description": "Value of the input."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["inputs"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["MODE_LANDING", "MODE_CRUISE", "MODE_HUNT", "MODE_DOGFIGHT"],
+          "additionalProperties": false
+        },
+        "gear_up_above": {
+          "type": "number",
+          "minimum": 0,
+          "description": "m over the ground: leaving the landing mode lower than this keeps the wheels down."
+        },
+        "target": {
+          "type": "object",
+          "description": "What can be chosen as a target, and which comes first.",
+          "properties": {
+            "range": {"type": "number", "exclusiveMinimum": 0, "description": "m."},
+            "in_the_air": {
+              "type": "number",
+              "minimum": 0,
+              "description": "m over the ground or the sea: what is higher is flying, and comes before what is not."
+            },
+            "looked_at": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 180,
+              "description": "Degrees from the middle of the view within which something on the ground can be chosen."
+            }
+          },
+          "required": ["range", "in_the_air", "looked_at"],
+          "additionalProperties": false
+        },
+        "fine": {
+          "type": "object",
+          "description": "In Hunt and Dogfight the stick and pedals do less the nearer the target is to the nose.",
+          "properties": {
+            "share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "What is left of the stick with the target on the nose."
+            },
+            "within": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Degrees off the nose up to which that is so."
+            },
+            "until": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 180,
+              "description": "Degrees off the nose from which the stick is whole."
+            },
+            "range": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m to the target within which it works."
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "1/s: how fast the stick changes between the two."
+            }
+          },
+          "required": ["share", "within", "until", "range", "speed"],
+          "additionalProperties": false
+        },
+        "view": {
+          "type": "object",
+          "description": "The view of the hunt mode closes in on a target the gun sight can see.",
+          "properties": {
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 120,
+              "description": "Height of the narrow view, degrees. The whole view is in config_camera."
+            },
+            "keep_in": {
+              "type": "object",
+              "description": "How far out in the narrow view the target may be, as a share of half the view.",
+              "properties": {
+                "x": {"type": "number", "minimum": 0, "maximum": 1, "description": "To the side."},
+                "y": {"type": "number", "minimum": 0, "maximum": 1, "description": "Up and down."}
+              },
+              "required": ["x", "y"],
+              "additionalProperties": false
+            },
+            "range": {"type": "number", "exclusiveMinimum": 0, "description": "m to the target."},
+            "seen": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 180,
+              "description": "Degrees off the nose within which it closes in."
+            },
+            "lost": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 180,
+              "description": "Degrees off the nose where it opens again. More than seen, or it flickers."
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Part of the way it closes in or opens, per s."
+            }
+          },
+          "required": ["fov", "keep_in", "range", "seen", "lost", "speed"],
+          "additionalProperties": false
+        },
+        "hunt": {"$ref": "urn:skrot:shared:HuntPilot"}
+      },
+      "required": ["id", "modes", "gear_up_above", "target", "fine", "view", "hunt"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

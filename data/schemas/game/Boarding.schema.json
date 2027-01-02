@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Boarding",
+  "description": "Getting in and out of vehicles: from where, and when (client/js/game/player/VehicleBoarding.js). A change is in the game at once.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "enter": {
+          "type": "object",
+          "description": "Getting in.",
+          "properties": {
+            "distance": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m from the character to the seat, along the ground, within which it can get in."
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m the seat may be above or below the character. There are no ladders to climb."
+            }
+          },
+          "required": ["distance", "height"],
+          "additionalProperties": false
+        },
+        "exit": {
+          "type": "object",
+          "description": "Getting out.",
+          "properties": {
+            "from": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m from the seat to the side where a place to stand is first looked for, left before right."
+            },
+            "to": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m to the side where it stops looking."
+            },
+            "step": {
+              "type": "number",
+              "minimum": 0.05,
+              "description": "m between the places looked at."
+            },
+            "look_down": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m below the seat down to which ground is looked for."
+            }
+          },
+          "required": ["from", "to", "step", "look_down"],
+          "additionalProperties": false
+        },
+        "still_speed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "m/s between the vehicle and the ground or deck: it must be slower for getting in or out."
+        },
+        "open_throttle": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Throttle, either way, that lets go the parking brake."
+        },
+        "walk_camera": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "m: the camera comes at least this close when the player gets out."
+        }
+      },
+      "required": ["id", "enter", "exit", "still_speed", "open_throttle", "walk_camera"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

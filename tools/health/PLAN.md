@@ -46,28 +46,23 @@ A described field saves Claude from reading the code to learn what a number does
 
 Limits come from what the code can take, not from the lowest and highest value in use.
 
-## M3 Design pipeline, first use: flight modes and hunt
+## M3 The numbers of the flight modes are content, with their intent
 
-Small, quick to try in flight, and it needs both kinds of output: content and a JS table.
-
-    data/json/design/**.json   --npm run gen:design-->   data/json/**  and  *.generated.js
-    intent, targets, parameters                     what the game loads
-
-- [ ] `urn:skrot:design:FlightAssist`: every mode with its intent, and its numbers with units
-- [ ] `_meta.lineage.source` in the Meta schema: id and hash of the design a document was made from
-- [ ] `npm run gen:design`, with `--check` in `npm run check`, as `gen:enums` does it
-- [ ] `HuntPilot.js`, `HuntView.js` and `FlightModes.js` read their numbers from it, with the same flight as before: same values, compared in a test
-- [ ] At least one target a test can check without the game, e.g. the distance it settles at behind the target
-- [ ] Decide from this whether the pipeline is worth extending. If it costs more than it saves, stop here and say so
+- [x] `game:FlightAssist` (`flight_assist.json`): modes, hunt, view, soft stick and choice of targets, with units and limits. `game:Boarding` the same for getting in and out
+- [x] `HuntPilot.js`, `HuntView.js`, `FlightModes.js`, `TargetSelection.js` and `VehicleBoarding.js` read them, same values as before
+- [x] The intent is in `design_flight_modes` and `design_boarding`, with ranges `designs.test.js` checks
+- [x] A test without the game: the hunt settles at its place behind the target (`flightAssist.test.js`)
+- [x] Decided: no generator from design to content (`gen:design`). It would copy numbers from one document to another. The
+      design gives the intent and the range, the content the value, and a test holds them together. Nothing is written twice
 
 Rules:
 
-1. **Behaviour is written by hand.** Only tables, ids and types are generated. Data names a behaviour and sets it up, as `StoryRunner.js` does with triggers.
-2. **Every output has one owner.** *Derived*: always made again, changes by hand go in the design. *Seeded*: made once, then owned by the tools.
-3. **Intent stands beside the numbers**, as `balance` in `story:Details`.
+1. **Behaviour is written by hand.** Data names a behaviour and sets it up, as `StoryRunner.js` does with triggers.
+2. **Every number has one owner**: the content. What a script made once is owned by the tools from then on.
+3. **Intent stands beside the numbers** in the design, as `balance` in `story:Details`.
 4. A number that is technical (a pool size, a buffer) stays in the code.
 
-## M4 Design pipeline for worlds, buildings and the campaign
+## M4 Designs for worlds, buildings and the campaign
 
 - [ ] Atoll: the design numbers in `atoll.mjs` become a document. Seeded: making it again must not overwrite edits made in the terrain tool without being told to
 - [ ] Airport tower: the same for `towerBuilding.mjs`

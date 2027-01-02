@@ -6,16 +6,15 @@ import {getCamera} from "../../3d/three/ThreeContext.js";
 import {isHigherThan} from "../pieces/PieceHeight.js";
 import {pieceCentre, pieceSize} from "../pieces/PieceExtent.js";
 import {activePieces} from "../pieces/ActivePieces.js";
+import {flightAssist} from "./FlightAssist.js";
 
 // The target the player has selected: while their piece has INPUT_TARGET_SELECT on, one other vehicle, with a yellow
 // crosshair around it. Turned on, it takes what is nearest to the middle of the view: an aircraft in the air wherever it
 // is, else a vehicle on the ground or a ship the player looks at. When the target is gone it takes the next aircraft in
-// the air, if there is one; until then it keeps looking.
+// the air, if there is one; until then it keeps looking. Its numbers: target in flight_assist.json.
 
 const TARGET_INPUT = 'INPUT_TARGET_SELECT';
-const RANGE = 20000;            // m
-const IN_THE_AIR = 30;          // m over the ground or the sea
-const LOOKED_AT = Math.PI / 12; // from the middle of the view, for what is not in the air
+const DEGREES = 180 / Math.PI;
 
 const ahead = new Vector3();
 const toPiece = new Vector3();
@@ -36,15 +35,16 @@ function canBeTarget(piece, own) {
 function findTarget(own, onGroundToo) {
     const camera = getCamera();
     camera.getWorldDirection(ahead);
+    const {range, in_the_air: inTheAir, looked_at: lookedAt} = flightAssist().target;
     let best = null;
     let bestAngle = Infinity;
     for (const piece of activePieces) {
         if (!canBeTarget(piece, own)) continue;
         toPiece.subVectors(piece.getPos(), camera.position);
-        if (toPiece.length() > RANGE) continue;
+        if (toPiece.length() > range) continue;
         let angle = toPiece.angleTo(ahead);
-        if (!isHigherThan(piece, IN_THE_AIR)) {
-            if (!onGroundToo || angle > LOOKED_AT) continue;
+        if (!isHigherThan(piece, inTheAir)) {
+            if (!onGroundToo || angle * DEGREES > lookedAt) continue;
             angle += Math.PI; // after all that fly
         }
         if (angle >= bestAngle) continue;
@@ -71,6 +71,7 @@ class TargetSelection {
         }
 
         function update() {
+            if (!flightAssist()) return; // not loaded yet
             const own = player.call.getPlayerControllable();
             const isOn = !!own && !own.closed && !!own.assetInstance && !!own.inputs[TARGET_INPUT] && own.getInputState(TARGET_INPUT) > 0.5;
             if (!isOn) selected = null;

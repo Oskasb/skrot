@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hunt Pilot",
+  "type": "object",
+  "description": "The pilot of the hunt mode: flies to a point behind a flying target and stays there.",
+  "properties": {
+    "behind": {"type": "number", "exclusiveMinimum": 0, "description": "m behind the target."},
+    "target_flies": {
+      "type": "number",
+      "minimum": 0,
+      "description": "m/s: slower targets are not followed."
+    },
+    "start_height": {
+      "type": "number",
+      "minimum": 0,
+      "description": "m over the ground it needs to begin. It goes on down to a third of it."
+    },
+    "start_speed": {"type": "number", "minimum": 0, "description": "m/s it needs to begin."},
+    "clear": {"type": "number", "minimum": 0, "description": "m it keeps over the ground ahead."},
+    "look_ahead": {
+      "type": "number",
+      "minimum": 0,
+      "description": "s: it aims for where the point is then."
+    },
+    "turn": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "1/s: how fast its path turns to the aim."
+    },
+    "most_turn": {"type": "number", "exclusiveMinimum": 0, "description": "m/s2: hardest turn."},
+    "most_push": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "m/s2: hardest push downwards. Below gravity (9.8) it does not roll on its back."
+    },
+    "steepest": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Steepest path up or down, as the sine of its angle."
+    },
+    "pitch": {
+      "type": "object",
+      "description": "From how the nose should turn to the stick.",
+      "properties": {
+        "now": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Stick for a turn that is 1 rad/s off."
+        },
+        "sum": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Stick added in each second it is 1 rad/s off."
+        },
+        "rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "rad/s: fastest turn of the nose."
+        },
+        "most": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Most stick it holds to keep the nose where it is."
+        }
+      },
+      "required": ["now", "sum", "rate", "most"],
+      "additionalProperties": false
+    },
+    "roll": {
+      "type": "object",
+      "description": "From how the wings should lie to the stick.",
+      "properties": {
+        "turn": {
+          "type": "number",
+          "minimum": 0,
+          "description": "rad/s for each rad the wings are off."
+        },
+        "rate": {"type": "number", "exclusiveMinimum": 0, "description": "rad/s: fastest roll."},
+        "now": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How hard it corrects the rate; divided by how well the plane answers."
+        },
+        "least": {"type": "number", "minimum": 0, "description": "The least of that."}
+      },
+      "required": ["turn", "rate", "now", "least"],
+      "additionalProperties": false
+    },
+    "roll_answer": {
+      "type": "object",
+      "description": "rad/s of roll for a full stick. It is measured in flight, so that the same pilot can fly every plane.",
+      "properties": {
+        "start": {"type": "number", "exclusiveMinimum": 0, "description": "What it starts with."},
+        "min": {"type": "number", "exclusiveMinimum": 0, "description": "Lowest it believes."},
+        "max": {"type": "number", "exclusiveMinimum": 0, "description": "Highest it believes."},
+        "known": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Stick squared times s over which it is measured."
+        }
+      },
+      "required": ["start", "min", "max", "known"],
+      "additionalProperties": false
+    },
+    "closing": {
+      "type": "object",
+      "description": "How much faster than the target it flies.",
+      "properties": {
+        "most": {"type": "number", "minimum": 0, "description": "m/s, far behind."},
+        "least": {
+          "type": "number",
+          "maximum": 0,
+          "description": "m/s, in front of its place; negative is slower."
+        }
+      },
+      "required": ["most", "least"],
+      "additionalProperties": false
+    },
+    "slowing": {
+      "type": "object",
+      "description": "How it comes to the target's speed in time.",
+      "properties": {
+        "brake": {
+          "type": "object",
+          "description": "For a plane with a brake.",
+          "properties": {
+            "share": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m/s faster for each m that is left."
+            },
+            "by": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m/s2 it can count on slowing down by."
+            }
+          },
+          "required": ["share", "by"],
+          "additionalProperties": false
+        },
+        "none": {
+          "type": "object",
+          "description": "For one without.",
+          "properties": {
+            "share": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m/s faster for each m that is left."
+            },
+            "by": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m/s2 it can count on slowing down by."
+            }
+          },
+          "required": ["share", "by"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["brake", "none"],
+      "additionalProperties": false
+    },
+    "speed": {
+      "type": "object",
+      "description": "From the speed to the throttle.",
+      "properties": {
+        "now": {"type": "number", "minimum": 0, "description": "Throttle for each m/s off."},
+        "sum": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Throttle added in each second for each m/s off."
+        },
+        "slowest": {
+          "type": "number",
+          "minimum": 0,
+          "description": "m/s: it never wants to fly slower."
+        }
+      },
+      "required": ["now", "sum", "slowest"],
+      "additionalProperties": false
+    },
+    "brake": {
+      "type": "object",
+      "description": "When it brakes.",
+      "properties": {
+        "on": {"type": "number", "minimum": 0, "description": "m/s too fast."},
+        "off": {
+          "type": "number",
+          "minimum": 0,
+          "description": "m/s too fast where it lets go; less than on."
+        }
+      },
+      "required": ["on", "off"],
+      "additionalProperties": false
+    },
+    "beside": {
+      "type": "object",
+      "description": "When it has come in front of its place, it goes to the side and lets the target pass.",
+      "properties": {
+        "from": {"type": "number", "minimum": 0, "description": "m in front of its place."},
+        "over": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "m more until it is all the way out."
+        },
+        "metres": {"type": "number", "minimum": 0, "description": "m to the side."}
+      },
+      "required": ["from", "over", "metres"],
+      "additionalProperties": false
+    },
+    "stick_moved": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The player has moved the stick when it is further out than this, and has it at once."
+    },
+    "stick_back": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "s after the player lets go until the pilot has the whole stick again."
+    },
+    "lever_back": {
+      "type": "number",
+      "minimum": 0,
+      "description": "s after the player has moved the throttle or brake until the pilot sets it again."
+    }
+  },
+  "required": [
+    "behind",
+    "target_flies",
+    "start_height",
+    "start_speed",
+    "clear",
+    "look_ahead",
+    "turn",
+    "most_turn",
+    "most_push",
+    "steepest",
+    "pitch",
+    "roll",
+    "roll_answer",
+    "closing",
+    "slowing",
+    "speed",
+    "brake",
+    "beside",
+    "stick_moved",
+    "stick_back",
+    "lever_back"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Rule",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:57:18.296Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_boarding",
+    "label": "Getting in and out",
+    "intent": "Make ships, cars, planes and the person one game: change between them at any moment, with one button and no waiting.",
+    "player_gets": "An \"Enter\" button at the seat of any vehicle that stands nearby, and an exit button as soon as the own one stands still.",
+    "covers": ["boarding"],
+    "reasons": [
+      {
+        "what": "The seat can be reached from several metres away and from the ground.",
+        "why": "A cockpit is 3 m up and there is no climbing: near is good enough.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "Only when the vehicle stands still on its wheels.",
+        "why": "Nobody steps out of a flying plane by mistake.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "A vehicle that is left is braked, and stays so until somebody opens the throttle.",
+        "why": "It is where the player left it, also on a moving deck.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The driver gets out on the left if there is room.",
+        "why": "As one does.",
+        "from": "GUESS"
+      }
+    ],
+    "targets": [
+      {
+        "document": "boarding",
+        "path": "enter.distance",
+        "min": 3,
+        "max": 10,
+        "why": "m. Less and a bomber cannot be reached, more and the button shows for the wrong plane."
+      },
+      {
+        "document": "boarding",
+        "path": "still_speed",
+        "min": 0.5,
+        "max": 4,
+        "why": "m/s. Less fails on a deck at sea, more throws the driver over."
+      }
+    ]
+  }
+}

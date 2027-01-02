@@ -6,6 +6,7 @@ import {DomWorldButtonLayer} from "../../application/ui/dom/DomWorldButtonLayer.
 import {activePieces} from "../pieces/ActivePieces.js";
 import {getCamera, getCameraCursor} from "../../3d/three/ThreeContext.js";
 import {addPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
+import {jsonAsset} from "../../application/utils/AssetUtils.js";
 
 // Getting in and out of vehicles. A vehicle can be boarded when it has a SEAT_PILOT point (vehicles:Point; where the
 // driver's hips are, facing the point's +Z).
@@ -16,19 +17,14 @@ import {addPrerenderCallback} from "../../application/utils/FrameCallbacks.js";
 //   - A vehicle nobody sits in is parked: gear down, brake on. Its parking brake stays on until the next driver opens
 //     the throttle (an F-14's idling engines would move it).
 //   - A character near such a vehicle gets an "Enter" button at the seat (or presses ENTER_KEY).
+//
+// Distances and speeds: boarding.json (game:Boarding).
 
 const SEAT_POINT = 'SEAT_PILOT';
 const DRIVER_PIECE = 'piece_pilot';
 const ENTER_KEY = 'x';          // the exit button's key too (ui_exit)
-const ENTER_DISTANCE = 6;       // m from the seat, along the ground
-const ENTER_HEIGHT = 10;        // m the seat may be above the character
-const STILL_SPEED = 2;          // m/s between vehicle and ground
-const EXIT_SIDE = {from:0.8, to:6, step:0.4}; // m from the seat to the side, where there is room to stand
-const EXIT_LOOK_DOWN = 14;      // m below the seat ground is looked for
-const OPEN_THROTTLE = 0.02;     // INPUT_POWER, either way, that lets the parking brake go
 const CHECK_FRAMES = 10;        // how often that is looked for
 const RELEASED_FRAMES = 3;      // the exit control has to be let go this long after getting in: it follows the key late
-const WALK_CAMERA = 9;          // m; the camera comes at least this close when the player gets out
 
 // What a parked vehicle has its controls at. When it is left the others go to 0; trims and wing sweep stay, and so do inputs
 // that hold their position ("rate" targets of the UI: a tank's turret and gun).
@@ -57,6 +53,8 @@ class VehicleBoarding {
         let frame = 0;
         let released = 0;           // frames the exit control has been let go since the player got in
         let keyDown = false;
+        let rules = null;           // boarding.json
+        jsonAsset('boarding', (json) => { rules = json; });
 
         const buttonLayer = new DomWorldButtonLayer();
         buttonLayer.initWorldButtonLayer(enterButtons, 'Enter', (e) => {
@@ -99,10 +97,10 @@ class VehicleBoarding {
             const body = vehicle.getAmmoBody();
             const characterBody = vehicle.driver.assetInstance.body;
             for (const sign of [1, -1]) {
-                for (let d = EXIT_SIDE.from; d <= EXIT_SIDE.to; d += EXIT_SIDE.step) {
+                for (let d = rules.exit.from; d <= rules.exit.to; d += rules.exit.step) {
                     tempVec.copy(seatPos).addScaledVector(side, sign * d);
-                    if (!characterBody.findStand(tempVec, EXIT_LOOK_DOWN, body, exitSpot.position, exitSpot.velocity)) continue;
-                    exitSpot.found = vehicle.assetInstance.getAssetBodyVelocity().distanceTo(exitSpot.velocity) < STILL_SPEED;
+                    if (!characterBody.findStand(tempVec, rules.exit.look_down, body, exitSpot.position, exitSpot.velocity)) continue;
+                    exitSpot.found = vehicle.assetInstance.getAssetBodyVelocity().distanceTo(exitSpot.velocity) < rules.still_speed;
                     return;
                 }
             }
@@ -137,9 +135,9 @@ class VehicleBoarding {
             if (!point || vehicle.driver || vehicle.driverLoading || !vehicle.getAmmoBody() || !onWheels(vehicle)) return false;
             point.updateDynamicPoint();
             const feet = character.getObj3d().position, to = point.getPos();
-            return Math.hypot(to.x - feet.x, to.z - feet.z) < ENTER_DISTANCE
-                && Math.abs(to.y - feet.y) < ENTER_HEIGHT
-                && vehicle.assetInstance.getAssetBodyVelocity().distanceTo(character.assetInstance.body.ground.velocity) < STILL_SPEED;
+            return Math.hypot(to.x - feet.x, to.z - feet.z) < rules.enter.distance
+                && Math.abs(to.y - feet.y) < rules.enter.height
+                && vehicle.assetInstance.getAssetBodyVelocity().distanceTo(character.assetInstance.body.ground.velocity) < rules.still_speed;
         }
 
         function enter(vehicle) {
@@ -176,7 +174,7 @@ class VehicleBoarding {
         function approachCamera() {
             const camera = getCamera(), target = getCameraCursor().getPos();
             tempVec.subVectors(camera.position, target);
-            if (tempVec.length() > WALK_CAMERA) camera.position.copy(target).add(tempVec.setLength(WALK_CAMERA));
+            if (tempVec.length() > rules.walk_camera) camera.position.copy(target).add(tempVec.setLength(rules.walk_camera));
         }
 
         /** Parks a vehicle that came into the world without a driver, once its controls have loaded. */
@@ -193,12 +191,13 @@ class VehicleBoarding {
                 if (vehicle !== playerPiece && !vehicle.driver) {
                     vehicle.parked = true;
                     if (!vehicle.controlsParked) parkControls(vehicle);
-                } else if (!vehicle.inputs['INPUT_POWER'] || Math.abs(vehicle.getInputState('INPUT_POWER')) > OPEN_THROTTLE) vehicle.parked = false;
+                } else if (!vehicle.inputs['INPUT_POWER'] || Math.abs(vehicle.getInputState('INPUT_POWER')) > rules.open_throttle) vehicle.parked = false;
                 vehicle.assetInstance.status.setStatusKey(ENUMS.InstanceStatus.PARKING_BRAKE, vehicle.parked ? 1 : 0);
             }
         }
 
         function update() {
+            if (!rules) return; // not loaded yet
             frame++;
             const piece = player.call.getPlayerControllable();
             updateParked(piece);

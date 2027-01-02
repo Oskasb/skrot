@@ -3,8 +3,8 @@
     {"id": "M0", "title": "Foundation holds"},
     {"id": "M1", "title": "Clear the ground"},
     {"id": "M2", "title": "Schemas explain the content"},
-    {"id": "M3", "title": "Design pipeline, first use: flight modes and hunt"},
-    {"id": "M4", "title": "Design pipeline for worlds, buildings and the campaign"},
+    {"id": "M3", "title": "The numbers of the flight modes are content, with their intent"},
+    {"id": "M4", "title": "Designs for worlds, buildings and the campaign"},
     {"id": "M5", "title": "Skills for the jobs that come back"},
     {"id": "M6", "title": "Files small enough to read whole"}
   ],
@@ -55,14 +55,14 @@
     "describedFields": {
       "step": "M2",
       "better": "more",
-      "limit": 85.1,
+      "limit": 85.9,
       "goal": 85,
       "what": "% of schema fields with a description"
     },
     "limitedNumbers": {
       "step": "M2",
       "better": "more",
-      "limit": 81,
+      "limit": 83.1,
       "goal": 75,
       "what": "% of number fields with limits"
     },
@@ -76,7 +76,7 @@
     "playerConstants": {
       "step": "M3",
       "better": "less",
-      "limit": 91,
+      "limit": 30,
       "goal": 30,
       "what": "numbers in constants of client/js/game/player"
     },

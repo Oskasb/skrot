@@ -33,7 +33,7 @@ Where to find the most used parts:
   Outlines are drawn in the terrain tool (Areas) and saved in the `world:Site` and `world:TerrainAreas` documents.
 - **Target and flight modes** (`game/player/`): `TargetSelection.js` has the vehicle the player has selected
   (`getSelectedTarget`), `FlightModes.js` what Landing, Cruise, Hunt and Dogfight set,
-  `HuntView.js` the narrower view, `HuntPilot.js` what flies to the target and softens the stick (`piece.assist`).
+  `HuntView.js` the narrower view, `HuntPilot.js` what flies to the target and softens the stick (`piece.assist`). Their numbers are in `flight_assist.json` (`FlightAssist.js`).
   Markers over the world, also those of a story: `application/ui/dom/DomMarkers.js`.
 - **Stories** (`game/story/`): missions as data. `StoryRunner.js` plays a `story:Narrative` in its scenario:
   `StoryMachine.js` has its states and triggers, `StoryCharacter.js` and `StoryAircraft.js` are the actors, `CrashWatch.js`

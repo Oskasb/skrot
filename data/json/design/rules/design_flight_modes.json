@@ -1,0 +1,83 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Rule",
+    "lineage": {"author": "Claude", "createdAt": "2027-01-02T11:55:58.520Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_flight_modes",
+    "label": "Flight modes and hunt",
+    "intent": "Let anybody enjoy a fight in the air: the plane does the part that is hard to learn, finding the target and getting behind it, and leaves the aiming and the shot to the player.",
+    "player_gets": "Four buttons. Hunt flies to 300 m behind the target and waits there; the view closes in and the stick gets gentle when the target is on the nose. Touching the stick takes over at once.",
+    "covers": ["flight_assist"],
+    "reasons": [
+      {
+        "what": "Hunt goes through the player's own stick and levers.",
+        "why": "What the plane does can be seen on the controls, and taken over at any moment.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "The stick comes back to the pilot after a second and a half, throttle and brake after four.",
+        "why": "The player corrects the aim often and the speed seldom.",
+        "from": "GUESS"
+      },
+      {
+        "what": "It settles 300 m behind, at the target's speed.",
+        "why": "Near enough for the cannon to hit, far enough not to run into the target or its pieces.",
+        "from": "GUESS"
+      },
+      {
+        "what": "The stick does a third as much with the target on the nose.",
+        "why": "Small corrections are what hits, and a thumb on a screen cannot make them otherwise.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Dogfight has the soft stick, but no pilot and no narrow view.",
+        "why": "For those who want to fly themselves.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "It measures how fast a plane rolls instead of knowing it.",
+        "why": "A new plane can hunt without being set up for it.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "flight_assist",
+        "path": "hunt.behind",
+        "min": 200,
+        "max": 500,
+        "why": "m. Nearer and pieces of the target hit the player, farther and the cannon scatters past it."
+      },
+      {
+        "document": "flight_assist",
+        "path": "fine.share",
+        "min": 0.15,
+        "max": 0.6,
+        "why": "Less feels broken, more does not help."
+      },
+      {
+        "document": "flight_assist",
+        "path": "hunt.stick_back",
+        "min": 0.5,
+        "max": 4,
+        "why": "s. Shorter and it fights the player, longer and the target is gone."
+      },
+      {
+        "document": "flight_assist",
+        "path": "hunt.most_push",
+        "min": 0,
+        "max": 9.5,
+        "why": "m/s2. At gravity the plane rolls on its back."
+      },
+      {
+        "document": "flight_assist",
+        "path": "view.fov",
+        "min": 10,
+        "max": 30,
+        "why": "Degrees. Narrower and the player loses the sky around, wider and it is no different."
+      }
+    ]
+  }
+}
