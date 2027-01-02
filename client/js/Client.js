@@ -22,6 +22,8 @@ import {ThreeShadows} from "./3d/three/fx/ThreeShadows.js";
 import {applyCameraLens, loadRenderConfig, toneMappingFor} from "./3d/three/RenderConfig.js";
 import {CarrierControl, getCarrierControl} from "./game/player/CarrierControl.js";
 import {EscortControl} from "./game/player/EscortControl.js";
+import {TargetSelection} from "./game/player/TargetSelection.js";
+import {FlightModes} from "./game/player/FlightModes.js";
 import {VehicleBoarding} from "./game/player/VehicleBoarding.js";
 import {WeaponSight} from "./game/pieces/weapons/WeaponSight.js";
 import {keepPiecesOnGround} from "./game/pieces/PieceGround.js";
@@ -149,6 +151,8 @@ function startGameWorld() {
     gameWorld.initGameWorld();
     new VehicleBoarding(player);
     new WeaponSight(player);
+    new TargetSelection(player);
+    new FlightModes(player);
     keepPiecesOnGround();
 
     let spawned = false; // the doc callback runs again on every reload

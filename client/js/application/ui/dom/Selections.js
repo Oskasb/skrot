@@ -8,6 +8,10 @@ function applyCameraSelection(select) {
     evt.dispatch(ENUMS.Event.CAMERA_SELECTION, {select:select})
 }
 
+function applyFlightMode(select) {
+    evt.dispatch(ENUMS.Event.FLIGHT_MODE_SELECTION, {select:select})
+}
+
 function applyEnvironmentSelection(select) {
     setSetting(ENUMS.Settings.ENVIRONMENT_INDEX, select);
 }
@@ -27,6 +31,7 @@ function applyStory(select) {
 
 const selectCalls = {}
 selectCalls['APPLY_CAMERA_SELECTION'] = applyCameraSelection
+selectCalls['APPLY_FLIGHT_MODE'] = applyFlightMode
 selectCalls['APPLY_ENV_SELECTION'] = applyEnvironmentSelection
 selectCalls['APPLY_SCENARIO'] = applyScenarioSelection
 selectCalls['OPEN_LANDING_SETUP'] = applyLandingSetup

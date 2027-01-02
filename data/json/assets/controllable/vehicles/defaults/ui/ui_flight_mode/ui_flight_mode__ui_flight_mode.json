@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-02T07:59:29.293Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_flight_mode__ui_flight_mode",
+    "entry_id": "UI_FLIGHT_MODE",
+    "ui": "DomControlButtonRow",
+    "html": "ui_cam_controls",
+    "class": "ui_flight_mode",
+    "selections": [
+      {"sample": "PRESS", "select": "MODE_LANDING", "label": "Landing", "call": "APPLY_FLIGHT_MODE", "init": false},
+      {"sample": "PRESS", "select": "MODE_CRUISE", "label": "Cruise", "call": "APPLY_FLIGHT_MODE", "init": true},
+      {"sample": "PRESS", "select": "MODE_HUNT", "label": "Hunt", "call": "APPLY_FLIGHT_MODE", "init": false},
+      {"sample": "PRESS", "select": "MODE_DOGFIGHT", "label": "Dogfight", "call": "APPLY_FLIGHT_MODE", "init": false}
+    ],
+    "input_targets": []
+  }
+}

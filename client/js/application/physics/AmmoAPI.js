@@ -3,7 +3,7 @@ import * as Forces from "./AmmoForces.js";
 import * as Raycast from "./AmmoRaycast.js";
 import * as Terrain from "./AmmoTerrain.js";
 import * as Bodies from "./AmmoBodies.js";
-import {TRANSFORM_AUX, VECTOR_AUX, setAmmo} from "./AmmoAux.js";
+import {TRANSFORM_AUX, VECTOR_AUX, VECTOR_AUX2, setAmmo} from "./AmmoAux.js";
 import {setShapesAmmo} from "./AmmoShapes.js";
 import {evt} from "../event/evt.js";
 import {ENUMS} from "../ENUMS.js";
@@ -312,6 +312,12 @@ class AmmoAPI {
     raycastAllIntersectingBodies = function(position, direction, hitPositionStore, hitNormalStore) {
         return Raycast.physicsRayGetIntersections(world, position, direction);
     };
+
+    /** Metres across along the ground, of the box around a body as it lies now. */
+    getBodyWidth(body) {
+        body.getAabb(VECTOR_AUX, VECTOR_AUX2);
+        return Math.max(VECTOR_AUX2.x() - VECTOR_AUX.x(), VECTOR_AUX2.z() - VECTOR_AUX.z());
+    }
 
     getAuxTransform() {
         return TRANSFORM_AUX;

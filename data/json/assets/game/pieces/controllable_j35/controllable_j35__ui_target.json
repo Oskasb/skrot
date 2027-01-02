@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-02T07:59:29.293Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j35__ui_target",
+    "entry_id": "TARGET",
+    "file": "ui_target",
+    "layout": {"anchor": "bottom_left", "x": 190, "y": 206, "w": 110, "h": 110},
+    "labels": {"title": "Target"}
+  }
+}

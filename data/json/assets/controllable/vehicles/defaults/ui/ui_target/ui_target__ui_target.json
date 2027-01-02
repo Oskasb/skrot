@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:vehicles:UiElement",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-02T07:59:29.293Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "ui_target__ui_target",
+    "entry_id": "UI_TARGET",
+    "ui": "DomControlButton",
+    "html": "ui_control_target",
+    "class": "ui_target",
+    "input_targets": [
+      {"sample": "PRESS", "target": "INPUT_TARGET_SELECT", "init": 0, "keyAdd": "t", "toggle": true}
+    ]
+  }
+}

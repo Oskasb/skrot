@@ -8,6 +8,7 @@ import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
 import {preloadWorldEffects} from "../../3d/three/assets/WorldEffect.js";
 import {activePieces} from "../pieces/ActivePieces.js";
 import {explode} from "../pieces/weapons/MissileImpact.js";
+import {getSelectedTarget} from "../player/TargetSelection.js";
 import {StoryMachine} from "./StoryMachine.js";
 import {StoryCharacter} from "./StoryCharacter.js";
 import {StoryAircraft} from "./StoryAircraft.js";
@@ -168,6 +169,7 @@ class StoryRunner {
             }
             const actor = this.actors.get(target);
             if (!actor || actor.crashed) continue;
+            if (actor.piece && actor.piece === getSelectedTarget()) continue; // has the crosshair of the selected target
             const talk = this.canTalk(target, piece) ? () => this.events.add('TALKED ' + target) : null;
             markers.push({key: target, symbol, label: talk ? 'Talk (X)' : label || actor.label, position: actor.getMarkerPos(), rise: 0, size: symbol === 'TARGET' ? TARGET_SIZE : 0, onClick: talk});
         }

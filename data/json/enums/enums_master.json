@@ -327,7 +327,8 @@
           "KEYBOARD_UPDATE",
           "CHAT_MESSAGE",
           "SPLASH_OCEAN",
-          "CAMERA_SELECTION"
+          "CAMERA_SELECTION",
+          "FLIGHT_MODE_SELECTION"
         ]
       },
       "JointCall": {

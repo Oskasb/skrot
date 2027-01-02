@@ -122,7 +122,8 @@ let ENUMS = {}
         KEYBOARD_UPDATE:            92,
         CHAT_MESSAGE:               93,
         SPLASH_OCEAN:               94,
-        CAMERA_SELECTION:           95
+        CAMERA_SELECTION:           95,
+        FLIGHT_MODE_SELECTION:      96
     };
 
     ENUMS.Protocol = {

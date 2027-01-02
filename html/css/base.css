@@ -474,6 +474,18 @@ iframe.ui_target {
     color: #ecffdc;
 }
 
+/* Landing, Cruise, Hunt, Dogfight: above the flight stick. */
+iframe.ui_flight_mode {
+    z-index: 100000;
+    bottom: 535em;
+    right: 10em;
+    width: 420em;
+    height: 93em;
+    position: absolute;
+    border: none;
+    color: #ecffdc;
+}
+
 iframe.ui_cam_controls {
     z-index: 100000;
     top: 20em;

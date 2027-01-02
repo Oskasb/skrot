@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:game:PieceUi",
+    "lineage": {"author": "Oskar Åsbrink", "createdAt": "2027-01-02T07:59:29.293Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "controllable_j29__ui_flight_mode",
+    "entry_id": "FLIGHT_MODE",
+    "file": "ui_flight_mode",
+    "layout": {"anchor": "bottom_right", "x": 10, "y": 535, "w": 420, "h": 93}
+  }
+}

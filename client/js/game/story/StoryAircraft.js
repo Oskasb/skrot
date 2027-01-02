@@ -170,6 +170,7 @@ class StoryAircraft {
 
     letGo() {
         this.destroyed = true;
+        this.piece.isWreck = true;  // not a target any more (TargetSelection)
         this.fellAt = this.time;
         const inputs = Object.assign({}, FALL_INPUTS);
         if (this.config.bombs) inputs[this.config.bombs.release] = 0;

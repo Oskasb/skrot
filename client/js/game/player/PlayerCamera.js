@@ -79,6 +79,10 @@ class PlayerCamera {
             orbitControls.enabled = view === null;
         }
 
+        orbitControls.isScripted = function() {
+            return scriptedView !== null;
+        }
+
         function initCamera() {
             orbitControls.resetView(tempVec.set(1402, 41, 3565));
             registerPrerenderCallback(updateCamera);

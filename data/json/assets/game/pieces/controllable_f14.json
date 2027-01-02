@@ -25,7 +25,8 @@
       "controllable_f14__ui_trim_pitch",
       "controllable_f14__ui_trim_yaw",
       "controllable_f14__ui_exit",
-      "controllable_f14__ui_sight"
+      "controllable_f14__ui_sight",
+      "controllable_f14__ui_flight_mode"
     ],
     "inputs": [
       "controllable_f14__inputs_input_roll",

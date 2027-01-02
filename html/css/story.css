@@ -154,6 +154,17 @@
     background: var(--tick) top / 2px 16%, var(--tick) bottom / 2px 16%, var(--tick) left / 16% 2px, var(--tick) right / 16% 2px;
 }
 
+.story_marker_selected .story_symbol {
+    --tick: linear-gradient(#ffd21f, #ffd21f) no-repeat;
+    border-color: rgba(255, 210, 31, 0.9);
+    border-width: 3px;
+}
+
+.story_marker_selected .story_label,
+.story_marker_selected .story_arrow {
+    color: #ffd21f;
+}
+
 .story_marker_target:not(.story_marker_outside) .story_label {
     position: absolute;
     top: 100%;

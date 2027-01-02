@@ -210,7 +210,8 @@ class PieceInput {
         function restInput(target, value) {
             for (let i = 0; i < inputTargets.length; i++) {
                 if (inputTargets[i].target !== target) continue;
-                statusMap[inputTargets[i].sample] = value;
+                // A toggle's sample is the press itself: set, it would count as one and turn the input round again.
+                statusMap[inputTargets[i].sample] = inputTargets[i].toggle ? 0 : value;
                 statusMap[target] = value;
                 toggled[target] = value;
                 wasPressed[target] = false;
