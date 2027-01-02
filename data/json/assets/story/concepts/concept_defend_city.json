@@ -7,11 +7,11 @@
   "data": {
     "id": "concept_defend_city",
     "label": "Defend the City",
-    "logline": "A lone pilot has five minutes to stop a B-52 before it flattens the city.",
-    "premise": "A B-52 has crossed the sea from the south-west with its bomb bay full, on a straight course for the city. No squadron is ready. There is one pilot at Airport Alpha, and a barbarian who saw it coming.",
-    "goal": "Get a fighter into the air, find the B-52 and shoot it down before it reaches the city.",
+    "logline": "A lone pilot has six minutes to stop a B-52 before it flattens the city.",
+    "premise": "A B-52 has crossed the sea from the south-west with its bomb bay full, on a straight course for the city. No squadron is ready. There is one pilot at Airport Alpha, and an air boss who has seen worse, mostly with an axe in hand.",
+    "goal": "Get a fighter into the air, find the B-52, shoot it down before it reaches the city, and bring the plane home.",
     "stakes": "The city and everyone in it. If the bombs fall, the player has to watch.",
-    "tone": "Urgent and a little absurd: an old-world warrior handing out a modern air defence mission, and meaning every word.",
+    "tone": "Urgent and a little absurd: an old-world warrior runs a modern airport from its briefing room, and means every word. On the way their face is on the radio, as in the space flight games of the nineties.",
     "cast": [
       {
         "id": "pilot",
@@ -20,10 +20,10 @@
         "description": "The only pilot at the airport this morning."
       },
       {
-        "id": "barbarian",
-        "name": "Barbarian",
+        "id": "air_boss",
+        "name": "Air Boss",
         "role": "Quest Giver",
-        "description": "Guards the city in their own way, but their axe does not reach that high."
+        "description": "Runs everything that flies at Airport Alpha. A barbarian in armour, who came with the castle and never left."
       },
       {
         "id": "bomber",
@@ -37,7 +37,7 @@
         "id": "city_saved",
         "result": "SUCCESS",
         "title": "The city is saved",
-        "description": "The B-52 is shot down before it has dropped its bombs."
+        "description": "The B-52 is shot down before it has dropped its bombs, and the pilot has landed and reported back."
       },
       {
         "id": "city_bombed",
@@ -50,6 +50,12 @@
         "result": "FAIL",
         "title": "The pilot crashes",
         "description": "The player flies into the ground, the sea or something else. Nobody is left to stop the bomber."
+      },
+      {
+        "id": "plane_lost",
+        "result": "SUCCESS",
+        "title": "The city is saved, the plane is not",
+        "description": "The B-52 is shot down, but the player crashes on the way home."
       }
     ]
   }

@@ -105,6 +105,123 @@
     content: ':';
 }
 
+/* What someone says over the radio: their portrait in the top-left corner, and the words beside it. */
+.story_radio {
+    --portrait: clamp(58px, 15.5vmin, 150px);
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    gap: 10px;
+    width: max-content;
+    max-width: min(440px, 50vw);
+    pointer-events: none;
+}
+
+.story_in_vehicle .story_radio {
+    top: calc(100vmin * 96 / 900);
+    left: calc(100vmin * 142 / 900);
+    max-width: min(420px, 36vw);
+}
+
+.story_portrait {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--portrait);
+    height: var(--portrait);
+    border: 2px solid #8a97a3;
+    border-radius: 6px;
+    background-color: #12291f;
+    box-shadow: 0 0 0 2px #20262c, 0 2px 8px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+.story_portrait canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: story_tune_in 0.45s steps(6) both;
+}
+
+/* The lines of its screen */
+.story_portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes story_tune_in {
+    from { transform: scaleY(0.04); filter: brightness(4) grayscale(1); }
+    60% { transform: scaleY(1) translateX(6%); filter: brightness(2) grayscale(1); }
+    to { transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .story_portrait canvas {
+        animation: none;
+    }
+}
+
+.story_radio_words {
+    align-self: flex-start;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: rgba(10, 16, 14, 0.74);
+    font-size: clamp(12px, 2vmin, 16px);
+    line-height: 1.3;
+}
+
+.story_radio_name {
+    color: #9fe0b4;
+    font-weight: 700;
+}
+
+/* The checkpoints of the mission */
+.story_checkpoints {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+}
+
+.story_checkpoint {
+    box-sizing: border-box;
+    width: 12px;
+    height: 6px;
+    border: 1px solid #b7a273;
+    border-radius: 2px;
+}
+
+.story_checkpoint_reached {
+    border-color: #8fe08a;
+    background-color: #8fe08a;
+}
+
+.story_checkpoint_name {
+    margin-left: 4px;
+    color: #a9e6a5;
+    font-size: 13px;
+}
+
+.story_results {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    gap: 2px 24px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+    color: #a9e6a5;
+}
+
+.story_missed {
+    color: #b3a88f;
+}
+
 /* Markers */
 .story_marker {
     position: absolute;
@@ -137,6 +254,11 @@
 
 .story_marker_vehicle .story_symbol {
     color: #8fe08a;
+}
+
+.story_marker_place .story_symbol,
+.story_marker_place .story_arrow {
+    color: #7fd0ff;
 }
 
 /* A crosshair around the target, open in the middle; its name below. */

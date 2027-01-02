@@ -7,7 +7,7 @@
   "data": {
     "id": "scenario_defend_city__controllables_piece_pilot",
     "entry_id": "piece_pilot",
-    "pos": [467, 38.3, 1608],
+    "pos": [2120.5, 38.3, 2231.5],
     "rot": [0, 1.5708, 0],
     "auto_launch": true
   }

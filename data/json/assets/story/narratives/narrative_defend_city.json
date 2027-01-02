@@ -13,14 +13,15 @@
     "start": "meeting",
     "characters": [
       {
-        "id": "barbarian",
-        "label": "Barbarian",
-        "character": "character_barbarian",
-        "pos": [472.5, 38.3, 1612.5],
-        "heading": -127,
+        "id": "air_boss",
+        "label": "Air Boss",
+        "character": "character_barbarian_armored",
+        "pos": [2141.6, 38.5, 2224.6],
+        "on_floor": true,
+        "heading": 180,
         "clip": "IDLE",
-        "talk_distance": 5,
-        "marker_height": 2.6
+        "talk_distance": 3.5,
+        "marker_height": 2.3
       }
     ],
     "aircraft": [
@@ -30,7 +31,7 @@
         "piece": "controllable_b52",
         "route": {
           "speed": 125,
-          "points": [[-24000, 1400, 32000], [7320, 1400, 13460], [30000, 1800, 0]]
+          "points": [[-32440, 1400, 37000], [7320, 1400, 13460], [30000, 1800, 0]]
         },
         "inputs": {"INPUT_POWER": 0.6, "INPUT_GEAR": 0},
         "armour": {"strength": 12000, "max_hit": 5000},
@@ -48,17 +49,17 @@
       }
     ],
     "quest": {
-      "giver": "barbarian",
+      "giver": "air_boss",
       "title": "The Beast in the Sky",
       "text": [
-        "Pilot! You can fly? Good. I can not, and my axe does not reach that high.",
-        "A beast with eight fires under its wings comes over the sea from the south-west. A B-52. Its belly is full of bombs, and it flies straight for the city.",
-        "Take one of these planes. Bring the beast down before it gets there. Go!"
+        "Pilot! Sit. No, stand, there is no time.",
+        "A beast with eight fires under its wings comes over the sea from the south-west. A B-52. Its belly is full of bombs, and it flies straight for the city. My axe does not reach that high.",
+        "The car is outside. Drive to the runway, take one of the three planes, and bring the beast down. Then bring my plane back!"
       ],
       "objectives": [
-        "Get into one of the three fighters",
-        "Find the B-52 over the sea in the south-west",
-        "Shoot it down before it reaches the city"
+        "Drive to the runway and get into a fighter",
+        "Shoot down the B-52 before it reaches the city",
+        "Land at the airport and report back here"
       ],
       "accept": "Accept",
       "decline": "Decline"
@@ -67,9 +68,10 @@
       {
         "id": "meeting",
         "beat": "meeting",
-        "objective": "Talk to the barbarian",
-        "markers": [{"target": "barbarian", "symbol": "QUEST"}],
-        "triggers": [{"type": "TALKED", "actor": "barbarian", "goto": "quest"}]
+        "objective": "Report to the air boss",
+        "hint": "In the briefing room: through the entrance, first door on the left.",
+        "markers": [{"target": "air_boss", "symbol": "QUEST"}],
+        "triggers": [{"type": "TALKED", "actor": "air_boss", "goto": "quest"}]
       },
       {
         "id": "quest",
@@ -83,7 +85,7 @@
       {
         "id": "choose_plane",
         "beat": "choose_plane",
-        "objective": "Get into a plane",
+        "objective": "Drive to the runway and get into a plane",
         "hint": "J29: rockets and cannon. J35: fast, cannon. F-14: strongest engines, cannon.",
         "track": "bomber",
         "markers": [{"target": "VEHICLES", "symbol": "VEHICLE"}],
@@ -91,9 +93,9 @@
           {"type": "SPAWN", "actor": "bomber"},
           {
             "type": "MESSAGE",
-            "speaker": "barbarian",
-            "text": "Pick one. Any of them. But pick it fast!",
-            "seconds": 6
+            "speaker": "air_boss",
+            "text": "Take the car by the door. And do not scratch it!",
+            "seconds": 7
           }
         ],
         "triggers": [{"type": "BOARDED", "goto": "take_off"}]
@@ -105,6 +107,14 @@
         "hint": "Full throttle, straight on, and pull the stick back as you gain speed.",
         "track": "bomber",
         "markers": [{"target": "bomber", "symbol": "TARGET"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "I hear your fires. The runway is yours. Go, go!",
+            "seconds": 6
+          }
+        ],
         "triggers": [
           {"type": "ON_FOOT", "goto": "choose_plane"},
           {"type": "AIRBORNE", "metres": 25, "goto": "intercept"}
@@ -113,19 +123,188 @@
       {
         "id": "intercept",
         "beat": "intercept",
-        "objective": "Shoot down the B-52 before it reaches the city",
+        "checkpoint": "take_off",
+        "objective": "Find the B-52",
         "hint": "Follow the red marker.",
         "track": "bomber",
         "markers": [{"target": "bomber", "symbol": "TARGET"}],
         "enter": [
           {
             "type": "MESSAGE",
-            "speaker": "barbarian",
-            "text": "You fly! Now follow the red mark to the beast, and bring it down.",
+            "speaker": "air_boss",
+            "text": "You fly! Wheels up. Now follow the red mark to the beast.",
             "seconds": 7
           }
         ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "choose_plane"},
+          {"type": "NEAR", "actor": "bomber", "metres": 5000, "goto": "approach"}
+        ]
+      },
+      {
+        "id": "approach",
+        "beat": "approach",
+        "checkpoint": "target_approach",
+        "objective": "Line up behind the B-52",
+        "hint": "Hunt mode flies there by itself.",
+        "track": "bomber",
+        "markers": [{"target": "bomber", "symbol": "TARGET"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "There it is! Get behind it, where it has no eyes.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "ON_FOOT", "goto": "choose_plane"},
+          {"type": "LINED_UP", "actor": "bomber", "metres": 2000, "degrees": 5, "goto": "attack"}
+        ]
+      },
+      {
+        "id": "attack",
+        "beat": "attack",
+        "checkpoint": "target_lineup",
+        "objective": "Shoot down the B-52 before it reaches the city",
+        "hint": "The closer, the better you hit.",
+        "track": "bomber",
+        "markers": [{"target": "bomber", "symbol": "TARGET"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "Your nose points true. Bite! BITE!",
+            "seconds": 6
+          }
+        ],
         "triggers": [{"type": "ON_FOOT", "goto": "choose_plane"}]
+      },
+      {
+        "id": "falling",
+        "beat": "destroyed",
+        "checkpoint": "target_destroyed",
+        "objective": "The B-52 is going down!",
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "HA! The beast falls! They will sing of this.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "TIMER", "seconds": 9, "goto": "return_to_base"}]
+      },
+      {
+        "id": "return_to_base",
+        "beat": "return_to_base",
+        "objective": "Return to the airport and line up with the runway",
+        "hint": "Follow the blue marker. Landing mode, and slow down in time.",
+        "markers": [{"target": "runway", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "Now come home. And bring my plane with you.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "LANDED", "place": "runway", "speed": 12, "goto": "landed"},
+          {
+            "type": "LINED_UP",
+            "place": "runway",
+            "metres": 6000,
+            "degrees": 6,
+            "goto": "final_approach"
+          },
+          {"type": "ON_FOOT", "goto": "walk_back"}
+        ]
+      },
+      {
+        "id": "final_approach",
+        "beat": "final_approach",
+        "checkpoint": "runway_lineup",
+        "objective": "Land on the runway",
+        "hint": "Gear down, little throttle, and let it sink gently.",
+        "markers": [{"target": "runway", "symbol": "PLACE"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "I see you. Wheels down. Gently, like putting a child to bed.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "LANDED", "place": "runway", "speed": 12, "goto": "landed"},
+          {"type": "ON_FOOT", "goto": "walk_back"}
+        ]
+      },
+      {
+        "id": "landed",
+        "beat": "landed",
+        "checkpoint": "landed",
+        "objective": "Return to the air boss for the debrief",
+        "hint": "Taxi to the tower, or get out and take the car.",
+        "markers": [{"target": "air_boss", "symbol": "QUEST"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "The ground has you again. Come to the briefing room!",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "TALKED", "actor": "air_boss", "goto": "debrief"}]
+      },
+      {
+        "id": "walk_back",
+        "beat": "walk_back",
+        "objective": "Return to the air boss for the debrief",
+        "hint": "They are in the briefing room of the tower.",
+        "markers": [{"target": "air_boss", "symbol": "QUEST"}],
+        "enter": [
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "That is not the runway. No matter. Come to the briefing room!",
+            "seconds": 7
+          }
+        ],
+        "triggers": [
+          {"type": "TALKED", "actor": "air_boss", "goto": "debrief"},
+          {"type": "LANDED", "place": "runway", "speed": 12, "goto": "landed"}
+        ]
+      },
+      {
+        "id": "debrief",
+        "beat": "debrief",
+        "checkpoint": "debrief",
+        "enter": [
+          {
+            "type": "CAMERA",
+            "shots": [
+              {"point": [2141.6, 40.05, 2224.6], "from": [2142.6, 40.25, 2222.3], "seconds": 20}
+            ]
+          },
+          {
+            "type": "MESSAGE",
+            "speaker": "air_boss",
+            "text": "The beast is down, the city stands, and you have two arms and two legs. A good day! Go and eat.",
+            "seconds": 7
+          }
+        ],
+        "triggers": [{"type": "TIMER", "seconds": 7, "goto": "city_saved"}]
+      },
+      {
+        "id": "city_saved",
+        "beat": "debrief",
+        "ending": {
+          "result": "SUCCESS",
+          "title": "Mission complete",
+          "text": "The B-52 is down, the city is safe, and you are back."
+        }
       },
       {
         "id": "bombing",
@@ -144,7 +323,7 @@
               }
             ]
           },
-          {"type": "MESSAGE", "speaker": "barbarian", "text": "No... the city!", "seconds": 6}
+          {"type": "MESSAGE", "speaker": "air_boss", "text": "No... the city!", "seconds": 6}
         ],
         "triggers": [{"type": "TIMER", "seconds": 28, "goto": "city_bombed"}]
       },
@@ -168,21 +347,13 @@
         }
       },
       {
-        "id": "falling",
-        "beat": "saved",
-        "objective": "The B-52 is going down!",
-        "enter": [
-          {"type": "MESSAGE", "speaker": "barbarian", "text": "HA! The beast falls!", "seconds": 6}
-        ],
-        "triggers": [{"type": "TIMER", "seconds": 9, "goto": "city_saved"}]
-      },
-      {
-        "id": "city_saved",
-        "beat": "saved",
+        "id": "plane_lost",
+        "beat": "plane_lost",
         "ending": {
           "result": "SUCCESS",
-          "title": "Mission complete",
-          "text": "The B-52 is down and the city is safe. The barbarian will sing of this."
+          "title": "The city is saved",
+          "text": "The B-52 is down, but your plane never came home.",
+          "delay": 2.5
         }
       }
     ],
@@ -190,16 +361,41 @@
       {
         "type": "DESTROYED",
         "actor": "bomber",
-        "from": ["choose_plane", "take_off", "intercept"],
+        "from": ["choose_plane", "take_off", "intercept", "approach", "attack"],
         "goto": "falling"
       },
       {
         "type": "BOMBS_DROPPED",
         "actor": "bomber",
-        "from": ["choose_plane", "take_off", "intercept"],
+        "from": ["choose_plane", "take_off", "intercept", "approach", "attack"],
         "goto": "bombing"
       },
-      {"type": "CRASHED", "from": ["take_off", "intercept"], "goto": "crashed"}
+      {
+        "type": "CRASHED",
+        "from": ["take_off", "intercept", "approach", "attack"],
+        "goto": "crashed"
+      },
+      {
+        "type": "CRASHED",
+        "from": ["falling", "return_to_base", "final_approach", "landed", "walk_back"],
+        "goto": "plane_lost"
+      }
+    ],
+    "places": [
+      {
+        "id": "runway",
+        "label": "Runway",
+        "runway": {"ends": [[770, 1647.5], [4935, 1647.5]], "width": 110}
+      }
+    ],
+    "checkpoints": [
+      {"id": "take_off", "label": "Take-off"},
+      {"id": "target_approach", "label": "Target approach"},
+      {"id": "target_lineup", "label": "Target lined up"},
+      {"id": "target_destroyed", "label": "Target destroyed"},
+      {"id": "runway_lineup", "label": "Runway lined up"},
+      {"id": "landed", "label": "Landed"},
+      {"id": "debrief", "label": "Debriefed"}
     ]
   }
 }

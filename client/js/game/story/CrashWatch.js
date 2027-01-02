@@ -2,9 +2,10 @@ import {Vector3} from "../../../../libs/three/Three.Core.js";
 import {ENUMS} from "../../application/ENUMS.js";
 import {getBodyPointer} from "../../application/utils/PhysicsUtils.js";
 import {getGamePlayer} from "../../application/utils/GameUtils.js";
+import {isAircraft} from "../pieces/PieceKind.js";
 import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
 
-// Whether the vehicle the player is in has crashed: into the sea, or so hard into something that it would not fly on.
+// Whether the aircraft the player is in has crashed: into the sea, or so hard into something that it would not fly on.
 // Its wheels are not part of its body, so a landing does not count, however hard.
 
 const HARD_HIT = 5;         // m/s its body is slowed down by in one physics step ...
@@ -30,7 +31,7 @@ class CrashWatch {
             this.crashed = false;
             this.slowed = 0;
         }
-        if (this.crashed || !piece || piece.closed || piece.json['character']) return;
+        if (this.crashed || !piece || piece.closed || !isAircraft(piece)) return;
         const body = piece.getAmmoBody();
         if (!body) return;
 

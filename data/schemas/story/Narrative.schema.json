@@ -40,6 +40,24 @@
           "type": "array",
           "items": {"$ref": "#/$defs/aircraft"}
         },
+        "places": {
+          "description": "Places that markers and triggers name.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/place"}
+        },
+        "checkpoints": {
+          "description": "The steps of the mission in their order. Each is reached when a state that names it begins; the player sees how far they are, and at the end which they made.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"description": "Unique in this story.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+              "label": {"description": "What has been done then, in a few words.", "type": "string"}
+            },
+            "required": ["id", "label"],
+            "additionalProperties": false
+          }
+        },
         "quest": {"$ref": "#/$defs/quest"},
         "states": {
           "description": "The steps of the game. One is active at a time.",
@@ -71,11 +89,15 @@
         "label": {"description": "Name over the texts they speak.", "type": "string"},
         "character": {"type": "string", "$refSchema": "urn:skrot:characters:Character"},
         "pos": {
-          "description": "World position; the height is that of the ground.",
+          "description": "World position; the height is that of the ground, unless on_floor.",
           "type": "array",
           "items": {"type": "number"},
           "minItems": 3,
           "maxItems": 3
+        },
+        "on_floor": {
+          "description": "They stand at the height of pos, e.g. in a building.",
+          "type": "boolean"
         },
         "heading": {"description": "Degrees it faces: 0 is +Z, 90 is +X.", "type": "number"},
         "clip": {"description": "Animation clip it plays.", "type": "string"},
@@ -87,6 +109,33 @@
         "marker_height": {"description": "Metres from the feet to the marker.", "type": "number"}
       },
       "required": ["id", "label", "character", "pos", "heading", "clip", "talk_distance"],
+      "additionalProperties": false
+    },
+    "place": {
+      "description": "A point (pos) or a runway.",
+      "type": "object",
+      "properties": {
+        "id": {"description": "A place id of the details.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "label": {"description": "Name at its marker.", "type": "string"},
+        "pos": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "runway": {
+          "type": "object",
+          "properties": {
+            "ends": {
+              "description": "[x, z] of its two thresholds. A landing comes in over the nearer one.",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+            },
+            "width": {"description": "Metres.", "type": "number", "exclusiveMinimum": 0}
+          },
+          "required": ["ends", "width"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "label"],
+      "oneOf": [{"required": ["pos"]}, {"required": ["runway"]}],
       "additionalProperties": false
     },
     "aircraft": {
@@ -216,10 +265,10 @@
       "type": "object",
       "properties": {
         "target": {
-          "description": "An actor id, or VEHICLES: every vehicle the player can get into.",
+          "description": "An actor id, a place id, or VEHICLES: every vehicle the player can get into.",
           "type": "string"
         },
-        "symbol": {"type": "string", "enum": ["QUEST", "VEHICLE", "TARGET"]},
+        "symbol": {"type": "string", "enum": ["QUEST", "VEHICLE", "PLACE", "TARGET"]},
         "label": {
           "description": "Text with it. Without: the name of what it marks.",
           "type": "string"
@@ -232,7 +281,7 @@
       "type": "object",
       "properties": {
         "type": {
-          "description": "TALKED to actor; QUEST_ACCEPTED; QUEST_DECLINED; BOARDED a vehicle; ON_FOOT; AIRBORNE: metres above the ground; NEAR: within metres of actor; DESTROYED: actor shot down; BOMBS_DROPPED by actor; CRASHED: the player's aircraft; TIMER: seconds in the state.",
+          "description": "TALKED to actor; QUEST_ACCEPTED; QUEST_DECLINED; BOARDED an aircraft; ON_FOOT; AIRBORNE: metres above the ground; NEAR: within metres of actor or place; LINED_UP: in the air, within metres, with the nose within degrees of actor, or on the final approach to the runway of place; LANDED: on the runway of place, slower than speed; DESTROYED: actor shot down; BOMBS_DROPPED by actor; CRASHED: the player's aircraft; TIMER: seconds in the state.",
           "type": "string",
           "enum": [
             "TALKED",
@@ -242,6 +291,8 @@
             "ON_FOOT",
             "AIRBORNE",
             "NEAR",
+            "LINED_UP",
+            "LANDED",
             "DESTROYED",
             "BOMBS_DROPPED",
             "CRASHED",
@@ -249,11 +300,14 @@
           ]
         },
         "actor": {
-          "description": "TALKED, NEAR, DESTROYED, BOMBS_DROPPED: whom it is about.",
+          "description": "TALKED, NEAR, LINED_UP, DESTROYED, BOMBS_DROPPED: whom it is about.",
           "type": "string",
           "pattern": "^[a-z0-9_]+$"
         },
-        "metres": {"description": "NEAR, AIRBORNE.", "type": "number"},
+        "place": {"description": "NEAR, LINED_UP (instead of actor), LANDED.", "type": "string", "pattern": "^[a-z0-9_]+$"},
+        "metres": {"description": "NEAR, LINED_UP, AIRBORNE.", "type": "number"},
+        "degrees": {"description": "LINED_UP.", "type": "number", "exclusiveMinimum": 0},
+        "speed": {"description": "LANDED: m/s.", "type": "number", "exclusiveMinimum": 0},
         "seconds": {"description": "TIMER.", "type": "number"},
         "from": {
           "description": "Only in these states (for the triggers of several states).",
@@ -316,7 +370,7 @@
         },
         "actor": {"description": "SPAWN.", "type": "string", "pattern": "^[a-z0-9_]+$"},
         "speaker": {
-          "description": "MESSAGE: actor id, whose name is shown.",
+          "description": "MESSAGE: actor id. Someone far from the player speaks over the radio: their portrait is shown in the top-left corner.",
           "type": "string",
           "pattern": "^[a-z0-9_]+$"
         },
@@ -344,6 +398,11 @@
         "id": {"description": "Unique in this story.", "type": "string", "pattern": "^[a-z0-9_]+$"},
         "beat": {
           "description": "The beat of the details it plays.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "checkpoint": {
+          "description": "The checkpoint that is reached when it begins.",
           "type": "string",
           "pattern": "^[a-z0-9_]+$"
         },

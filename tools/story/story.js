@@ -35,9 +35,10 @@ const REF_NAMES = { 'urn:skrot:characters:Character': /^character_/ };
 const LINKS = {
 	concept: {},
 	details: { place: 'place', beat: 'beat', outcome: 'outcome' },
-	narrative: { player: 'cast', start: 'state', goto: 'state', from: 'state', beat: 'beat', actor: 'actor', speaker: 'actor', giver: 'actor', look_at: 'actor', track: 'aircraft', target: 'marker' },
+	narrative: { player: 'cast', start: 'state', goto: 'state', from: 'state', beat: 'beat', actor: 'actor', speaker: 'actor', place: 'site', checkpoint: 'checkpoint', giver: 'actor', look_at: 'actor', track: 'aircraft', target: 'marker' },
 };
-const SAME_IDS = { actor: 'cast', aircraft: 'cast', marker: 'cast' }; // actors have the ids of the cast
+// Actors have the ids of the cast, and places in the game those of the details; a marker names either.
+const SAME_IDS = { actor: ['cast'], aircraft: ['cast'], site: ['place'], marker: ['cast', 'place'] };
 
 const el = (id) => document.getElementById(id);
 const state = {
@@ -71,7 +72,9 @@ const CHOICES = {
 	state: () => named(dataOf('narrative').states),
 	aircraft: () => named(dataOf('narrative').aircraft),
 	actor: () => [...named(dataOf('narrative').characters), ...named(dataOf('narrative').aircraft)],
-	marker: () => [...CHOICES.actor(), { value: 'VEHICLES', label: 'VEHICLES (every one the player can get into)' }],
+	site: () => named(dataOf('narrative').places),
+	checkpoint: () => named(dataOf('narrative').checkpoints),
+	marker: () => [...CHOICES.actor(), ...CHOICES.site(), { value: 'VEHICLES', label: 'VEHICLES (every one the player can get into)' }],
 };
 
 /** The kind of id a field holds: one it names, or one it gives itself ({own: true}). */
@@ -81,6 +84,8 @@ function kindOf(layer, path) {
 	if (layer === 'concept') return { kind: { cast: 'cast', outcomes: 'outcome' }[path[0]], own: true };
 	if (layer === 'details' && path[0] !== 'cast') return { kind: { places: 'place', beats: 'beat' }[path[0]], own: true };
 	if (layer === 'narrative' && path[0] === 'states') return { kind: 'state', own: true };
+	if (layer === 'narrative' && path[0] === 'checkpoints') return { kind: 'checkpoint', own: true };
+	if (layer === 'narrative' && path[0] === 'places') return { kind: 'place' };
 	return { kind: 'cast' };
 }
 
@@ -104,7 +109,7 @@ function rename(layer, path, from, to) {
 			if (value[key] && typeof value[key] === 'object') visit(inLayer, value[key], here);
 			else if (value[key] === from) {
 				const link = kindOf(inLayer, here);
-				if (link && !link.own && (SAME_IDS[link.kind] || link.kind) === kind) value[key] = to;
+				if (link && !link.own && (SAME_IDS[link.kind] || [link.kind]).includes(kind)) value[key] = to;
 			}
 		}
 	};
@@ -140,11 +145,11 @@ function changed() {
 	showProblems();
 }
 
-const SECONDS = { TIMER: 'seconds' }, METRES = { NEAR: 'metres', AIRBORNE: 'metres' };
+const SECONDS = { TIMER: 'seconds' }, METRES = { NEAR: 'metres', LINED_UP: 'metres', AIRBORNE: 'metres' };
 
 function triggerText(trigger) {
 	const unit = SECONDS[trigger.type] || METRES[trigger.type];
-	return [trigger.type.toLowerCase().replace(/_/g, ' '), trigger.actor, unit && `${trigger[unit]} ${unit}`].filter(Boolean).join(' ');
+	return [trigger.type.toLowerCase().replace(/_/g, ' '), trigger.actor || trigger.place, unit && `${trigger[unit]} ${unit}`].filter(Boolean).join(' ');
 }
 
 function showOverview(box) {
@@ -169,6 +174,8 @@ function showOverview(box) {
 			const card = element(right, 'button', 'state');
 			card.type = 'button';
 			element(card, 'b', '', play.id);
+			const checkpoint = (narrative.checkpoints || []).find(({ id }) => id === play.checkpoint);
+			if (checkpoint) element(card, 'span', 'checkpoint', `✓ ${checkpoint.label}`);
 			if (play.objective) element(card, 'span', '', play.objective);
 			if (play.ending) element(card, 'span', '', `${play.ending.title}: ${play.ending.text}`);
 			for (const action of play.enter || []) element(card, 'span', '', `${action.type.toLowerCase().replace(/_/g, ' ')} ${action.text || action.actor || ''}`);

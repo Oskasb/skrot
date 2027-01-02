@@ -11,11 +11,11 @@
     "cast": [
       {
         "id": "pilot",
-        "appearance": "The player on foot, then in the cockpit of the fighter they choose."
+        "appearance": "The player on foot at the entrance of the tower, then in the car, then in the cockpit of the fighter they choose."
       },
       {
-        "id": "barbarian",
-        "appearance": "Stands at the head of the runway beside the fighters with a golden exclamation mark overhead.",
+        "id": "air_boss",
+        "appearance": "The bearded barbarian in armour, at the whiteboard of the briefing room with a golden exclamation mark overhead. In the air a small moving portrait in the top-left corner.",
         "voice": "Short, loud sentences. Calls the bomber a beast."
       },
       {
@@ -25,9 +25,14 @@
     ],
     "places": [
       {
-        "id": "airport",
-        "label": "Airport Alpha",
-        "description": "The fighters stand side by side at the western end of the long runway, ready to go."
+        "id": "tower",
+        "label": "The control tower",
+        "description": "The player starts at its entrance. The briefing room is the first door on the left. The car stands outside."
+      },
+      {
+        "id": "runway",
+        "label": "Runway",
+        "description": "The long main runway of Airport Alpha. The fighters stand side by side before its western threshold, where they are in nobody's way, with the whole runway ahead of them. The player lands here."
       },
       {
         "id": "sea",
@@ -43,18 +48,18 @@
     "beats": [
       {
         "id": "meeting",
-        "title": "A call for help",
-        "place": "airport",
-        "summary": "The pilot stands near the barbarian, who has something to say.",
-        "player_goal": "Talk to the barbarian.",
-        "feedback": "A golden exclamation mark over the barbarian, and the distance to them. Close by, the mark becomes a button to talk.",
-        "next": [{"when": "The player talks to the barbarian", "beat": "quest"}]
+        "title": "Report to the air boss",
+        "place": "tower",
+        "summary": "The pilot stands at the entrance of the tower. The air boss waits in the briefing room.",
+        "player_goal": "Talk to the air boss.",
+        "feedback": "A golden exclamation mark over the air boss, and the distance to them. Close by, the mark becomes a button to talk.",
+        "next": [{"when": "The player talks to the air boss", "beat": "quest"}]
       },
       {
         "id": "quest",
-        "title": "The quest",
-        "place": "airport",
-        "summary": "The barbarian explains the danger and asks the pilot to stop the B-52.",
+        "title": "The briefing",
+        "place": "tower",
+        "summary": "The air boss explains the danger and asks the pilot to stop the B-52.",
         "player_goal": "Decide.",
         "feedback": "A quest panel with the story, the objectives, and the choice to accept or decline.",
         "next": [
@@ -64,45 +69,148 @@
       },
       {
         "id": "choose_plane",
-        "title": "Pick a plane",
-        "place": "airport",
-        "summary": "The B-52 is on its way. The pilot chooses one of three fighters.",
+        "title": "Drive to a plane",
+        "place": "runway",
+        "summary": "The B-52 is on its way. The pilot takes the car to the runway and chooses one of three fighters.",
         "player_goal": "Get into a plane.",
-        "feedback": "A marker with the name of each fighter. The time until the B-52 is over the city starts to run.",
+        "feedback": "A marker with the name of the car and of each fighter. The time until the B-52 is over the city starts to run.",
         "next": [
           {"when": "The player gets into a plane", "beat": "take_off"},
-          {"when": "A last missile still hits the B-52", "beat": "saved"},
+          {"when": "A last missile still hits the B-52", "beat": "destroyed"},
           {"when": "The bombs fall", "beat": "bombing"}
         ]
       },
       {
         "id": "take_off",
         "title": "Take off",
-        "place": "airport",
+        "place": "runway",
         "summary": "Down the runway and up.",
         "player_goal": "Get into the air.",
         "feedback": "A marker points to the B-52, with its distance.",
         "next": [
           {"when": "In the air", "beat": "intercept"},
-          {"when": "A last missile still hits the B-52", "beat": "saved"},
-          {"when": "The player gets out again", "beat": "choose_plane"},
+          {"when": "A missile hits early and the B-52 is shot down", "beat": "destroyed"},
+          {"when": "The player gets out", "beat": "choose_plane"},
           {"when": "The plane crashes", "beat": "crash"},
           {"when": "The bombs fall", "beat": "bombing"}
         ]
       },
       {
         "id": "intercept",
-        "title": "Stop the B-52",
+        "title": "Find the B-52",
         "place": "sea",
-        "summary": "The pilot flies to the B-52 and attacks it.",
-        "player_goal": "Shoot it down before it is over the city.",
-        "feedback": "The marker leads to the B-52. Its strength and the time left are on the screen. It smokes when it is half beaten.",
+        "summary": "Checkpoint: take-off. The pilot flies out to the B-52.",
+        "player_goal": "Get near it.",
+        "feedback": "The air boss on the radio. The marker leads to the B-52. Its strength and the time left are on the screen.",
         "next": [
-          {"when": "The B-52 is shot down", "beat": "saved"},
-          {"when": "The player lands and gets out", "beat": "choose_plane"},
+          {"when": "Within five kilometres", "beat": "approach"},
+          {"when": "A missile hits early and the B-52 is shot down", "beat": "destroyed"},
+          {"when": "The player gets out", "beat": "choose_plane"},
           {"when": "The plane crashes", "beat": "crash"},
           {"when": "The bombs fall", "beat": "bombing"}
         ]
+      },
+      {
+        "id": "approach",
+        "title": "Close in",
+        "place": "sea",
+        "summary": "Checkpoint: target approach. The B-52 can be seen.",
+        "player_goal": "Get behind it and point the nose at it.",
+        "feedback": "The air boss on the radio: get behind it.",
+        "next": [
+          {"when": "The nose is on it, close enough to hit", "beat": "attack"},
+          {"when": "A missile hits early and the B-52 is shot down", "beat": "destroyed"},
+          {"when": "The player gets out", "beat": "choose_plane"},
+          {"when": "The plane crashes", "beat": "crash"},
+          {"when": "The bombs fall", "beat": "bombing"}
+        ]
+      },
+      {
+        "id": "attack",
+        "title": "Attack",
+        "place": "sea",
+        "summary": "Checkpoint: target lined up. The pilot has the B-52 in front of the guns.",
+        "player_goal": "Shoot it down before it is over the city.",
+        "feedback": "The air boss on the radio: fire. The B-52 smokes when it is half beaten.",
+        "next": [
+          {"when": "The B-52 is shot down", "beat": "destroyed"},
+          {"when": "The player gets out", "beat": "choose_plane"},
+          {"when": "The plane crashes", "beat": "crash"},
+          {"when": "The bombs fall", "beat": "bombing"}
+        ]
+      },
+      {
+        "id": "destroyed",
+        "title": "The beast falls",
+        "place": "sea",
+        "summary": "Checkpoint: target destroyed. The B-52 goes down burning.",
+        "player_goal": "Watch it, and turn for home.",
+        "feedback": "A cheer from the air boss.",
+        "next": [
+          {"when": "A few seconds later", "beat": "return_to_base"},
+          {"when": "The plane crashes", "beat": "plane_lost"}
+        ]
+      },
+      {
+        "id": "return_to_base",
+        "title": "Return to base",
+        "place": "runway",
+        "summary": "The pilot flies back to Airport Alpha.",
+        "player_goal": "Line up with the runway.",
+        "feedback": "A blue marker on the end of the runway to come in over.",
+        "next": [
+          {"when": "On the final approach", "beat": "final_approach"},
+          {"when": "Landed", "beat": "landed"},
+          {"when": "The player gets out somewhere else", "beat": "walk_back"},
+          {"when": "The plane crashes", "beat": "plane_lost"}
+        ]
+      },
+      {
+        "id": "final_approach",
+        "title": "Final approach",
+        "place": "runway",
+        "summary": "Checkpoint: runway lined up.",
+        "player_goal": "Land.",
+        "feedback": "The air boss on the radio: gear down, slowly.",
+        "next": [
+          {"when": "Landed", "beat": "landed"},
+          {"when": "The player gets out somewhere else", "beat": "walk_back"},
+          {"when": "The plane crashes", "beat": "plane_lost"}
+        ]
+      },
+      {
+        "id": "landed",
+        "title": "Landed",
+        "place": "runway",
+        "summary": "Checkpoint: landed. The plane is back.",
+        "player_goal": "Return to the briefing room, in the plane, by car or on foot.",
+        "feedback": "The marker is over the air boss again.",
+        "next": [
+          {"when": "The player talks to the air boss", "beat": "debrief"},
+          {"when": "The plane crashes", "beat": "plane_lost"}
+        ]
+      },
+      {
+        "id": "walk_back",
+        "title": "Back on foot",
+        "place": "runway",
+        "summary": "The pilot has left the plane without landing on the runway.",
+        "player_goal": "Return to the briefing room.",
+        "feedback": "The marker is over the air boss again.",
+        "next": [
+          {"when": "The player talks to the air boss", "beat": "debrief"},
+          {"when": "Landed on the runway after all", "beat": "landed"},
+          {"when": "The plane crashes", "beat": "plane_lost"}
+        ]
+      },
+      {
+        "id": "debrief",
+        "title": "Debrief",
+        "place": "tower",
+        "summary": "Checkpoint: debriefed. The air boss is pleased, in their own way.",
+        "feedback": "The camera turns to the air boss, who sums it up. Then the success screen with all checkpoints, from which the player can carry on.",
+        "next": [],
+        "outcome": "city_saved"
       },
       {
         "id": "bombing",
@@ -122,19 +230,18 @@
         "outcome": "pilot_crashed"
       },
       {
-        "id": "saved",
-        "title": "The beast falls",
-        "place": "sea",
-        "summary": "The B-52 goes down burning.",
-        "feedback": "A cheer from the barbarian. Then the success screen, from which the player can fly on.",
+        "id": "plane_lost",
+        "title": "Crashed on the way home",
+        "summary": "The city is safe, but the plane is lost.",
+        "feedback": "An explosion, then a success screen on which landing and debrief are missing.",
         "next": [],
-        "outcome": "city_saved"
+        "outcome": "plane_lost"
       }
     ],
     "balance": [
       {
         "subject": "Time",
-        "intent": "About five minutes from accepting to the first bomb. A calm take-off and a direct course leave about two minutes for the attack."
+        "intent": "About six minutes from accepting to the first bomb. The drive to the planes takes a little over one; a calm take-off and a direct course leave about two minutes for the attack."
       },
       {
         "subject": "Strength of the B-52",
@@ -143,6 +250,10 @@
       {
         "subject": "The planes",
         "intent": "Each can do it: the J29 is slow and has rockets, the J35 is fast with only a cannon, the F-14 has the strongest engines and a cannon. Its missiles do not seek the target: they have to be aimed, and they sink on the way."
+      },
+      {
+        "subject": "Checkpoints",
+        "intent": "The line-ups are wide (a few degrees), so that they come by themselves in a good approach. They guide, they are no test."
       }
     ]
   }

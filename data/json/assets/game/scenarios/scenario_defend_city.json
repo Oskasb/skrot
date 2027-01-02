@@ -8,6 +8,7 @@
     "id": "scenario_defend_city",
     "controllables": [
       "scenario_defend_city__controllables_piece_pilot",
+      "scenario_defend_city__controllables_controllable_pv9031",
       "scenario_defend_city__controllables_controllable_j29",
       "scenario_defend_city__controllables_controllable_j35",
       "scenario_defend_city__controllables_controllable_f14"

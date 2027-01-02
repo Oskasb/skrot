@@ -8,12 +8,15 @@ import {DomStory} from "../../application/ui/dom/DomStory.js";
 import {terrainAt} from "../../3d/three/terrain/TerrainData.js";
 import {preloadWorldEffects} from "../../3d/three/assets/WorldEffect.js";
 import {pieceCentre} from "../pieces/PieceExtent.js";
+import {isAircraft} from "../pieces/PieceKind.js";
 import {activePieces} from "../pieces/ActivePieces.js";
 import {explode} from "../pieces/weapons/MissileImpact.js";
 import {getSelectedTarget} from "../player/TargetSelection.js";
 import {StoryMachine} from "./StoryMachine.js";
 import {StoryCharacter} from "./StoryCharacter.js";
 import {StoryAircraft} from "./StoryAircraft.js";
+import {StoryPlace} from "./StoryPlace.js";
+import {StoryPortrait} from "./StoryPortrait.js";
 import {StoryCamera} from "./StoryCamera.js";
 import {CrashWatch} from "./CrashWatch.js";
 
@@ -24,6 +27,14 @@ const TALK_KEY = 'x';       // the key for getting into vehicles too
 const CRASH_FX = ['particles_explosion_bomb'];
 const VEHICLES = 'VEHICLES';
 const TARGET_SIZE = 56;     // m across: the wings of a B-52
+const EARSHOT = 20;         // m: someone farther away speaks over the radio, with their portrait
+
+const nose = new Vector3();
+const toActor = new Vector3();
+
+function onWheels(piece) {
+    return piece.getAssetInstanceStatus(ENUMS.InstanceStatus.WEIGHT_ON_WHEELS) === 1;
+}
 
 class StoryRunner {
     /** @param {string} id  @param {object} narrative */
@@ -37,7 +48,12 @@ class StoryRunner {
         this.endingTimer = null;
         this.crashShown = false;
         this.keyDown = true;        // has to be let go first
-        for (const config of narrative.characters || []) this.actors.set(config.id, new StoryCharacter(config));
+        this.portraits = new Map(); // by actor id
+        for (const config of narrative.characters || []) {
+            this.actors.set(config.id, new StoryCharacter(config));
+            this.portraits.set(config.id, new StoryPortrait(config.character));
+        }
+        this.places = new Map((narrative.places || []).map((config) => [config.id, new StoryPlace(config)]));
         preloadWorldEffects(CRASH_FX);
         this.crash = new CrashWatch();
         this.dom = new DomStory();
@@ -55,6 +71,7 @@ class StoryRunner {
         this.dom.closeQuest();
         if (state.ending) this.dom.clearMessage(); // e.g. good advice for a flight that is over
         this.dom.setObjective(state.objective, state.hint);
+        this.dom.setCheckpoints(this.machine.checkpoints());
         for (const action of actions) this.run(action);
         if (state.ending) this.endingTimer = setTimeout(() => this.showEnding(state.ending), (state.ending.delay || 0) * 1000);
     }
@@ -67,13 +84,20 @@ class StoryRunner {
             const {quest} = this.narrative;
             this.dom.openQuest(quest, this.labelOf(quest.giver), () => this.events.add('QUEST_ACCEPTED'), () => this.events.add('QUEST_DECLINED'));
         } else if (action.type === 'MESSAGE') {
-            this.dom.showMessage(this.labelOf(action.speaker), action.text, action.seconds);
+            this.say(action);
         } else if (action.type === 'CAMERA') {
             this.releaseCamera();
             this.watching = getGamePlayer().call.getPlayerControllable();
             if (this.watching) this.watching.detachUi();
             this.camera = new StoryCamera(action.shots, (id) => this.actors.get(id));
         }
+    }
+
+    say({speaker, text, seconds}) {
+        const piece = getGamePlayer().call.getPlayerControllable();
+        const actor = this.actors.get(speaker);
+        const near = piece && piece.assetInstance && actor && actor.getMarkerPos().distanceTo(piece.getPos()) < EARSHOT;
+        this.dom.showMessage(this.labelOf(speaker), text, seconds, near ? null : this.portraits.get(speaker));
     }
 
     labelOf(id) {
@@ -92,28 +116,38 @@ class StoryRunner {
 
     showEnding(ending) {
         const again = {label: ending.result === 'FAIL' ? 'Try again' : 'Play again', onClick: () => getGameWorld().call.startStory(this.id)};
-        // After a success the player still has a plane to fly.
-        const leave = ending.result === 'FAIL'
+        // After a success the player can stay in the world, unless the plane they sit in is a wreck.
+        const leave = ending.result === 'FAIL' || this.crash.crashed
             ? {label: 'Back to start', onClick: resetGame}
-            : {label: 'Fly on', onClick: () => getGameWorld().call.closeStory()};
-        this.dom.showEnding(ending, [again, leave]);
+            : {label: 'Carry on', onClick: () => getGameWorld().call.closeStory()};
+        this.dom.showEnding(ending, [again, leave], this.machine.checkpoints());
     }
 
     // ---------------------------------------------------------------------------------- triggers
 
-    isTrue({type, actor: id, metres}) {
+    isTrue({type, actor: id, place: placeId, metres, degrees, speed}) {
         const piece = getGamePlayer().call.getPlayerControllable();
         const actor = this.actors.get(id);
+        const place = this.places.get(placeId);
         const onFoot = !!(piece && piece.json && piece.json['character']);
         switch (type) {
             case 'TALKED': return this.events.has('TALKED ' + id);
             case 'QUEST_ACCEPTED':
             case 'QUEST_DECLINED': return this.events.has(type);
-            case 'BOARDED': return !!piece && !onFoot;
+            case 'BOARDED': return isAircraft(piece);
             case 'ON_FOOT': return onFoot;
-            case 'AIRBORNE': return !!piece && !onFoot && piece.getAssetInstanceStatus(ENUMS.InstanceStatus.WEIGHT_ON_WHEELS) !== 1
+            case 'AIRBORNE': return !!piece && !onFoot && !onWheels(piece)
                 && piece.getPos().y - Math.max(0, terrainAt(piece.getPos())) > metres;
-            case 'NEAR': return !!piece && !!actor && piece.getPos().distanceTo(actor.getMarkerPos()) < metres;
+            case 'NEAR': return !!piece && !!(actor || place) && piece.getPos().distanceTo((actor || place).getMarkerPos(piece.getPos())) < metres;
+            case 'LINED_UP': {
+                if (!isAircraft(piece) || !(actor || place) || onWheels(piece)) return false;
+                nose.set(0, 0, 1).applyQuaternion(piece.getObj3d().quaternion);
+                if (place) return place.isLinedUp(piece.getPos(), nose, metres, degrees);
+                toActor.subVectors(actor.getMarkerPos(), piece.getPos());
+                return toActor.length() < metres && toActor.angleTo(nose) * 180 / Math.PI < degrees;
+            }
+            case 'LANDED': return isAircraft(piece) && !!place && onWheels(piece) && place.isOn(piece.getPos())
+                && piece.assetInstance.getAssetBodyVelocity().length() < speed;
             case 'DESTROYED': return !!actor && actor.destroyed;
             case 'BOMBS_DROPPED': return !!actor && actor.bombsDropped;
             case 'CRASHED': return this.crash.crashed;
@@ -137,6 +171,7 @@ class StoryRunner {
         this.machine.update(tpf, (trigger) => this.isTrue(trigger));
         this.events.clear();
         this.dom.setMarkers(this.markers(ready ? piece : null));
+        this.dom.setInVehicle(ready && !piece.json['character'] && !this.camera);
         this.showTracked();
     }
 
@@ -169,6 +204,11 @@ class StoryRunner {
                 }
                 continue;
             }
+            if (this.places.has(target)) {
+                const place = this.places.get(target);
+                if (piece) markers.push({key: target, symbol, label: label || place.label, position: place.getMarkerPos(piece.getPos()), rise: 0, onClick: null});
+                continue;
+            }
             const actor = this.actors.get(target);
             if (!actor || actor.crashed) continue;
             if (actor.piece && actor.piece === getSelectedTarget()) continue; // has the crosshair of the selected target
@@ -195,6 +235,7 @@ class StoryRunner {
         this.crash.close();
         for (const actor of this.actors.values()) actor.close();
         this.dom.close();
+        for (const portrait of this.portraits.values()) portrait.close();
     }
 }
 

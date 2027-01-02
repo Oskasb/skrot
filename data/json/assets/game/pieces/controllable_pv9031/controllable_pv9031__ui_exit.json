@@ -4,5 +4,10 @@
     "lineage": {"author": "Oskar Åsbrink", "createdAt": "2026-12-31T11:43:54.567Z"},
     "status": "DRAFT"
   },
-  "data": {"id": "controllable_pv9031__ui_exit", "entry_id": "EXIT", "file": "ui_exit"}
+  "data": {
+    "id": "controllable_pv9031__ui_exit",
+    "entry_id": "EXIT",
+    "file": "ui_exit",
+    "layout": {"anchor": "top_left", "x": 26, "y": 117, "w": 110, "h": 110}
+  }
 }

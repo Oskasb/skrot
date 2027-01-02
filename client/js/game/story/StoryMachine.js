@@ -11,6 +11,7 @@ class StoryMachine {
         this.onEnter = onEnter;
         this.state = null;
         this.time = 0; // s in the state
+        this.reached = new Set(); // ids of checkpoints
     }
 
     start() {
@@ -22,7 +23,13 @@ class StoryMachine {
         if (!state) throw new Error('Story ' + this.narrative.label + ' has no state "' + id + '"');
         this.state = state;
         this.time = 0;
+        if (state.checkpoint) this.reached.add(state.checkpoint);
         this.onEnter(state);
+    }
+
+    /** The checkpoints of the mission in their order: [{id, label, reached}]. */
+    checkpoints() {
+        return (this.narrative.checkpoints || []).map(({id, label}) => ({id, label, reached: this.reached.has(id)}));
     }
 
     /** The triggers that count now: the state's own, then those of several states. An ending has none. */

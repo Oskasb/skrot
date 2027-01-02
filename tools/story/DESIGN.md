@@ -21,7 +21,30 @@ tool and in `tests/content/story.test.js`.
 
 One state is active at a time. When it begins, its `enter` actions are done; then the first of its triggers that is true
 leads to the next. `triggers` of the narrative itself count in several states (`from`). A state with an `ending` shows
-the end screen. Another scenario, a reset or "Fly on" closes the story with everything it brought.
+the end screen. Another scenario, a reset or "Carry on" closes the story with everything it brought.
+
+## Checkpoints
+
+`checkpoints` of the narrative are the steps of the mission in their order. One is reached when a state that names it
+(`checkpoint`) begins. The player sees a mark for each under the objective, and at the end which were made: what was
+skipped (a lucky long shot needs no line-up) stays open. They are made of these triggers:
+
+| Step | Trigger |
+| --- | --- |
+| Take-off | `AIRBORNE` metres over the ground |
+| Approach | `NEAR` an actor or a place, in metres |
+| Line-up on a target | `LINED_UP` with an actor: within metres, the nose within degrees of it |
+| Target destroyed | `DESTROYED` |
+| Line-up on a runway | `LINED_UP` with a place that has a `runway`: on the final approach, over the nearer end |
+| Landed | `LANDED` on the runway of a place, slower than `speed` |
+| Debrief | `TALKED` to whoever sent the player |
+
+`places` have the ids of the places of the details. A marker with the symbol `PLACE` leads to one.
+
+## Who speaks
+
+`MESSAGE` from someone far from the player comes over the radio: a moving portrait of their character in the top-left
+corner with the words beside it (`StoryPortrait.js`). Someone in the same room speaks without it.
 
 **A new trigger or action:** add its name to the schema's enum, and what it means to `isTrue` or `run` in
 `client/js/game/story/StoryRunner.js`. What has to be given with it belongs in `storyChecks.js`.

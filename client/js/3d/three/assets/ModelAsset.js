@@ -143,8 +143,9 @@ class ModelAsset {
                 }
 
                 function loadGeometries() {
-                    for (let i = 0; i < loadCalls.length; i++) {
-                        loadModelGeometry(loadCalls[i], geoLoaded);
+                    // A copy: a file that is loaded already takes itself off the list at once.
+                    for (const file of loadCalls.slice()) {
+                        loadModelGeometry(file, geoLoaded);
                     }
                 }
 

@@ -37,4 +37,21 @@ function glideHeight(distance, glideslope) {
     return Math.tan(glideslope / DEG) * distance;
 }
 
-export {runwayApproach, approachGround, glideHeight}
+/** Index of the end of a runway that is nearer to a place. */
+function nearerEnd(runway, x, z) {
+    const [a, b] = runway.ends.map((end) => Math.hypot(x - end[0], z - end[1]));
+    return a <= b ? 0 : 1;
+}
+
+/**
+ * Where a place is on the way in over an end of a runway.
+ * @returns {{dir: number[], length: number, before: number, aside: number}}
+ *   before: metres to go to that end, negative past it; aside: metres to the right of the centreline
+ */
+function alongRunway(runway, over, x, z) {
+    const {dir, length} = runwayApproach(runway, over, 0);
+    const dx = x - runway.ends[over][0], dz = z - runway.ends[over][1];
+    return {dir, length, before: -(dx * dir[0] + dz * dir[1]), aside: dz * dir[0] - dx * dir[1]};
+}
+
+export {runwayApproach, nearerEnd, alongRunway, approachGround, glideHeight}

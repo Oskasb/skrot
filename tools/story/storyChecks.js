@@ -2,7 +2,8 @@
 // their schemas say. For the Story tool and the content tests.
 
 const LAYERS = ['concept', 'details', 'narrative'];
-const WITH_ACTOR = ['TALKED', 'NEAR', 'DESTROYED', 'BOMBS_DROPPED'];
+const WITH_ACTOR = ['TALKED', 'DESTROYED', 'BOMBS_DROPPED'];
+const WITH_ACTOR_OR_PLACE = ['NEAR', 'LINED_UP'];
 
 const ids = (list) => (list || []).map(({ id }) => id);
 
@@ -60,7 +61,14 @@ function checkStory({ concept, details, narrative }) {
 	// ---- narrative: plays every beat of the details
 	const states = ids(narrative.states);
 	const actors = ids(narrative.characters).concat(ids(narrative.aircraft));
+	const sites = ids(narrative.places), checkpoints = ids(narrative.checkpoints);
+	const runways = ids((narrative.places || []).filter(({ runway }) => runway));
 	unique('narrative', states, 'states');
+	unique('narrative', sites, 'places');
+	unique('narrative', checkpoints, 'checkpoints');
+	for (const id of sites) known('narrative', id, places, 'place', 'places');
+	for (const id of sites) if (actors.includes(id)) wrong('narrative', `"${id}" is both a place and an actor`);
+	for (const id of checkpoints) if (!narrative.states.some(({ checkpoint }) => checkpoint === id)) wrong('narrative', `no state reaches the checkpoint "${id}"`);
 	unique('narrative', actors, 'actors');
 	known('narrative', narrative.player, cast, 'cast member', 'player');
 	known('narrative', narrative.start, states, 'state', 'start');
@@ -71,9 +79,14 @@ function checkStory({ concept, details, narrative }) {
 	const checkTrigger = (trigger, where) => {
 		known('narrative', trigger.goto, states, 'state', where);
 		known('narrative', trigger.actor, actors, 'actor', where);
+		known('narrative', trigger.place, sites, 'place', where);
 		for (const id of trigger.from || []) known('narrative', id, states, 'state', where);
 		if (WITH_ACTOR.includes(trigger.type) && !trigger.actor) wrong('narrative', `${where}: ${trigger.type} needs an actor`);
-		if (['NEAR', 'AIRBORNE'].includes(trigger.type) && trigger.metres === undefined) wrong('narrative', `${where}: ${trigger.type} needs metres`);
+		if (WITH_ACTOR_OR_PLACE.includes(trigger.type) && !trigger.actor === !trigger.place) wrong('narrative', `${where}: ${trigger.type} needs an actor or a place`);
+		if ((trigger.type === 'LANDED' || (trigger.type === 'LINED_UP' && trigger.place)) && !runways.includes(trigger.place)) wrong('narrative', `${where}: ${trigger.type} needs a place with a runway`);
+		if (trigger.type === 'LINED_UP' && trigger.degrees === undefined) wrong('narrative', `${where}: LINED_UP needs degrees`);
+		if (trigger.type === 'LANDED' && trigger.speed === undefined) wrong('narrative', `${where}: LANDED needs a speed`);
+		if (['NEAR', 'LINED_UP', 'AIRBORNE'].includes(trigger.type) && trigger.metres === undefined) wrong('narrative', `${where}: ${trigger.type} needs metres`);
 		if (trigger.type === 'TIMER' && trigger.seconds === undefined) wrong('narrative', `${where}: TIMER needs seconds`);
 	};
 	for (const trigger of narrative.triggers || []) checkTrigger(trigger, 'triggers of several states');
@@ -81,8 +94,9 @@ function checkStory({ concept, details, narrative }) {
 	for (const state of narrative.states) {
 		const where = `state "${state.id}"`;
 		known('narrative', state.beat, beats, 'beat', where);
+		known('narrative', state.checkpoint, checkpoints, 'checkpoint', where);
 		known('narrative', state.track, ids(narrative.aircraft), 'aircraft', where);
-		for (const { target } of state.markers || []) if (target !== 'VEHICLES') known('narrative', target, actors, 'actor', where);
+		for (const { target } of state.markers || []) if (target !== 'VEHICLES') known('narrative', target, actors.concat(sites), 'actor or place', where);
 		for (const trigger of state.triggers || []) checkTrigger(trigger, where);
 		for (const action of state.enter || []) {
 			known('narrative', action.speaker, actors, 'actor', where);

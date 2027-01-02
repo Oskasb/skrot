@@ -37,7 +37,7 @@ class StoryCharacter {
     }
 
     update(tpf, playerPos) {
-        this.position.y = terrainAt(this.position); // finer once its detail has loaded
+        if (!this.config.on_floor) this.position.y = terrainAt(this.position); // finer once its detail has loaded
         if (!this.shown) return;
         let wanted = this.config.heading / 180 * Math.PI;
         if (this.position.distanceTo(playerPos) < this.config.talk_distance * NOTICE) {

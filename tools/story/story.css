@@ -44,6 +44,7 @@ textarea { resize: vertical; field-sizing: content; }
 .state b { font-size: 13px; }
 .state span { display: block; color: var(--muted); }
 .state .leads { color: #9fdcea; }
+.state .checkpoint { color: #a9e6a5; }
 
 /* ---- forms (schemaForm.js) */
 .sf-row { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }

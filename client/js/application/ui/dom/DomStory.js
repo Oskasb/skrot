@@ -1,7 +1,7 @@
 import {DomMarkers, add, addStylesheet, setText} from "./DomMarkers.js";
 
 // What a story shows the player (client/js/game/story/StoryRunner.js): the quest panel, the objective with the strength
-// of an enemy and the time left, messages of its characters, markers on what they should go to, and the ending.
+// of an enemy, the time left and the checkpoints, messages of its characters, markers on what they should go to, and the ending.
 
 const LAST = {capture: true};       // Escape is also a key of others: the open panel takes it first
 
@@ -28,6 +28,7 @@ class DomStory {
         words.setAttribute('role', 'status');
         this.objective = add(words, 'div', 'story_objective');
         this.hint = add(words, 'div', 'story_hint');
+        this.checkpoints = add(this.tracker, 'div', 'story_checkpoints');
         this.tracked = add(this.tracker, 'div', 'story_tracked');
         this.trackedName = add(this.tracked, 'span', 'story_tracked_name');
         const bar = add(this.tracked, 'span', 'story_strength');
@@ -35,6 +36,7 @@ class DomStory {
         this.trackedTime = add(this.tracked, 'span', 'story_time');
         this.message = null;
         this.messageTimer = null;
+        this.portrait = null;       // of who speaks over the radio now
         this.quest = null;
     }
 
@@ -42,6 +44,24 @@ class DomStory {
         this.tracker.hidden = !text;
         setText(this.objective, text || '');
         setText(this.hint, hint || '');
+    }
+
+    /** [{label, reached}]: a mark each, and the name of the last one reached. */
+    setCheckpoints(checkpoints) {
+        this.checkpoints.replaceChildren();
+        this.checkpoints.hidden = !checkpoints.length;
+        for (const {label, reached} of checkpoints) {
+            const mark = add(this.checkpoints, 'span', 'story_checkpoint' + (reached ? ' story_checkpoint_reached' : ''));
+            mark.setAttribute('role', 'img');
+            mark.setAttribute('aria-label', label + (reached ? ': done' : ': to do'));
+        }
+        const last = checkpoints.filter(({reached}) => reached).pop();
+        if (last) add(this.checkpoints, 'span', 'story_checkpoint_name', '✓ ' + last.label);
+    }
+
+    /** In a vehicle the top-left corner has the buttons of its cameras: the radio moves below them. */
+    setInVehicle(inVehicle) {
+        this.root.classList.toggle('story_in_vehicle', inVehicle);
     }
 
     /** {label, strength: 0 to 1, seconds: until it is at its target, or null}; null: nothing. */
@@ -58,14 +78,27 @@ class DomStory {
         clearTimeout(this.messageTimer);
         if (this.message) this.message.remove();
         this.message = null;
+        if (this.portrait) this.portrait.setPlaying(false);
+        this.portrait = null;
     }
 
-    showMessage(speaker, text, seconds = 5) {
+    /** portrait: {canvas, setPlaying(boolean)} of who speaks over the radio; null: they are here. */
+    showMessage(speaker, text, seconds = 5, portrait = null) {
         this.clearMessage();
-        this.message = add(this.root, 'div', 'story_message');
+        this.message = add(this.root, 'div', portrait ? 'story_radio' : 'story_message');
         this.message.setAttribute('role', 'status');
-        if (speaker) add(this.message, 'span', 'story_speaker', speaker);
-        add(this.message, 'span', '', text);
+        if (portrait) {
+            const screen = add(this.message, 'div', 'story_portrait');
+            screen.appendChild(portrait.canvas);
+            portrait.setPlaying(true);
+            this.portrait = portrait;
+            const words = add(this.message, 'div', 'story_radio_words');
+            add(words, 'div', 'story_radio_name', speaker);
+            add(words, 'div', '', text);
+        } else {
+            if (speaker) add(this.message, 'span', 'story_speaker', speaker);
+            add(this.message, 'span', '', text);
+        }
         this.messageTimer = setTimeout(() => this.clearMessage(), seconds * 1000);
     }
 
@@ -101,14 +134,18 @@ class DomStory {
         this.quest = null;
     }
 
-    /** buttons: [{label, onClick}], the first is the main one. */
-    showEnding(ending, buttons) {
+    /** buttons: [{label, onClick}], the first is the main one. checkpoints: [{label, reached}]. */
+    showEnding(ending, buttons, checkpoints = []) {
         this.setObjective(null);
         const element = add(this.root, 'div', 'story_panel story_ending story_' + ending.result.toLowerCase());
         element.setAttribute('role', 'alertdialog');
         element.setAttribute('aria-label', ending.title);
         add(element, 'h2', 'story_title', ending.title);
         add(element, 'p', 'story_text', ending.text);
+        if (checkpoints.length) {
+            const list = add(element, 'ul', 'story_results');
+            for (const {label, reached} of checkpoints) add(list, 'li', reached ? '' : 'story_missed', (reached ? '✓ ' : '– ') + label);
+        }
         const row = add(element, 'div', 'story_buttons');
         buttons.forEach((button, i) => addButton(row, button, i === 0));
         row.firstChild.focus({preventScroll: true});

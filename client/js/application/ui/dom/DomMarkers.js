@@ -6,7 +6,7 @@ import {addCameraCallback, removeCameraCallback} from "../../utils/FrameCallback
 // (client/js/game/player/TargetSelection.js).
 
 const EDGE = {x: 0.6, y: 0.5};      // of half the screen: how far out markers go, between the controls at the sides
-const SYMBOLS = {QUEST: '!', VEHICLE: '▼', TARGET: ''}; // a target has a crosshair around it (story.css)
+const SYMBOLS = {QUEST: '!', VEHICLE: '▼', PLACE: '▼', TARGET: ''}; // a target has a crosshair around it (story.css)
 const CROSSHAIR = {min: 44, max: 0.8, margin: 1.25}; // px across; of the screen's height; of the target's size
 
 const view = new Vector3();
