@@ -17,7 +17,8 @@ import {extname} from 'node:path';
 import {resolve} from 'node:path';
 const ws = WebSocketServer.Server;
 let localPort = 5006;
-const port = process.env.PORT || localPort;
+const configuredPort = Number(process.env.PORT);
+const port = process.env.PORT && Number.isInteger(configuredPort) && configuredPort >= 0 && configuredPort <= 65535 ? configuredPort : localPort;
 const host = process.env.HOST; // e.g. 127.0.0.1 for this computer only; all interfaces when not set
 import {generatedContent} from "./Server/editor/FileProcessor.js";
 import {ServerMain} from "./Server/ServerMain.js";
@@ -98,6 +99,12 @@ let server = createServer(
                 break;
             case '.wav':
                 contentType = 'audio/wav';
+                break;
+            case '.mp3':
+                contentType = 'audio/mpeg';
+                break;
+            case '.ogg':
+                contentType = 'audio/ogg';
                 break;
         }
 

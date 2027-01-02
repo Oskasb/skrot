@@ -7,6 +7,7 @@
   "data": {
     "id": "main_menu",
     "title": "SKROT",
+    "musicState": "music_state_menu",
     "sections": [
       {
         "id": "carrier",

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Music State",
+  "description": "An authored music cue and the audio-clock fade durations used when entering or leaving its state.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "cue": {
+          "type": "string",
+          "$refSchema": "urn:skrot:audio:SoundCue",
+          "description": "The looping music cue for this state."
+        },
+        "fadeIn": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to ramp this cue from silence when it becomes active."
+        },
+        "fadeOut": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to ramp this cue to silence when another state replaces it."
+        }
+      },
+      "required": ["id", "cue", "fadeIn", "fadeOut"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

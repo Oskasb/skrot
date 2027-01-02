@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sound Cue",
+  "description": "A decoded audio asset and the authored playback settings used by the audio engine.",
+  "type": "object",
+  "properties": {
+    "_meta": {"$ref": "urn:skrot:shared:Meta"},
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "urn:skrot:shared:DataId"},
+        "assets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "format": "uri-reference"},
+          "description": "URLs for the same recording, preferred codec first and browser fallbacks after it. A leading / means the site's own root folder."
+        },
+        "bus": {
+          "type": "string",
+          "enum": ["effects", "music", "ui", "voice"],
+          "description": "The mix bus this cue feeds. Voice is reserved for later character expressions."
+        },
+        "loop": {"type": "boolean", "description": "Whether this recording loops until its voice handle is stopped."},
+        "gain": {"type": "number", "minimum": 0, "maximum": 1, "description": "Linear playback gain from silent (0) to full authored level (1)."},
+        "throttleResponse": {
+          "type": "object",
+          "properties": {
+            "gainAtIdle": {"type": "number", "minimum": 0, "maximum": 1, "description": "Multiplier on cue gain at zero spooled throttle."},
+            "gainAtFullThrottle": {"type": "number", "minimum": 0, "maximum": 1, "description": "Multiplier on cue gain at full spooled throttle."},
+            "playbackRateAtIdle": {"type": "number", "minimum": 0.25, "maximum": 4, "description": "Playback rate ratio at zero spooled throttle."},
+            "playbackRateAtFullThrottle": {"type": "number", "minimum": 0.25, "maximum": 4, "description": "Playback rate ratio at full spooled throttle."}
+          },
+          "required": ["gainAtIdle", "gainAtFullThrottle", "playbackRateAtIdle", "playbackRateAtFullThrottle"],
+          "additionalProperties": false,
+          "description": "Optional linear engine response driven by the piece's spooled throttle."
+        },
+        "spatial": {
+          "type": "object",
+          "properties": {
+            "refDistance": {"type": "number", "exclusiveMinimum": 0, "maximum": 100000, "description": "Distance in world units at which inverse attenuation begins."},
+            "maxDistance": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000000, "description": "Distance in world units beyond which this cue is not attenuated further."},
+            "rolloffFactor": {"type": "number", "minimum": 0, "maximum": 100, "description": "Inverse distance attenuation strength; 0 disables distance attenuation."}
+          },
+          "required": ["refDistance", "maxDistance", "rolloffFactor"],
+          "additionalProperties": false,
+          "description": "Optional inverse-distance spatial settings, with distances in world units."
+        }
+      },
+      "required": ["id", "assets", "bus", "loop", "gain"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["_meta", "data"],
+  "additionalProperties": false
+}

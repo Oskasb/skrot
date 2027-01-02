@@ -13,6 +13,11 @@
           "type": "string",
           "description": "The name the player sees, on target markers and messages."
         },
+        "engineSound": {
+          "type": "string",
+          "$refSchema": "urn:skrot:audio:SoundCue",
+          "description": "Optional looping engine sound. Its throttle response follows the piece's spooled propulsion state."
+        },
         "controllable": {
           "type": "string",
           "$refSchema": "urn:skrot:vehicles:Vehicle",

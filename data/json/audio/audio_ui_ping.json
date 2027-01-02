@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:audio:SoundCue",
+    "lineage": {"author": "Junie", "createdAt": "2027-01-02T14:14:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "audio_ui_ping",
+    "assets": ["/data/assets/audio/ui/HudPing.ogg", "/data/assets/audio/ui/HudPing.mp3"],
+    "bus": "ui",
+    "loop": false,
+    "gain": 0.4
+  }
+}

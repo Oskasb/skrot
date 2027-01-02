@@ -16,6 +16,7 @@ import {DomWorldHud} from "./application/ui/dom/DomWorldHud.js";
 import {ThreeBloom} from "./3d/three/fx/ThreeBloom.js";
 import {DebugLines} from "./application/debug/lines/DebugLines.js";
 import {GameWorld} from "./game/world/GameWorld.js";
+import {GameAudioAdapter} from "./game/audio/GameAudioAdapter.js";
 import {getGameWorld, setCameraControls, setGamePlayer, setGameReset, setGameWorld} from "./application/utils/GameUtils.js";
 import {GamePlayer} from "./game/player/GamePlayer.js";
 import {PlayerCamera} from "./game/player/PlayerCamera.js";
@@ -67,11 +68,12 @@ let linkedStory = new URLSearchParams(window.location.hash.slice(1)).get('story'
 
 function startLinkedStory() {
     if (linkedStory) gameWorld.call.startStory(linkedStory);
-    else openMainMenu();
+    else openMainMenu({onUiSound: () => audioAdapter?.playUi()});
     linkedStory = null;
 }
 
-let gameWorld = new GameWorld();
+let audioAdapter = null;
+let gameWorld = new GameWorld({onScenarioChange: (id) => audioAdapter?.setScenario(id)});
 let player = new GamePlayer();
 let orbitControls;
 
@@ -147,7 +149,8 @@ function startGameWorld() {
     removeDivElement(document.getElementById('load_splash'));
     clearTimeout(tickTO);
     startScope.seal();
-    new DomWorldHud();
+    audioAdapter = new GameAudioAdapter();
+    new DomWorldHud(audioAdapter.getUiCallbacks());
     showAreaNames();
     setGameWorld(gameWorld);
     gameWorld.initGameWorld();

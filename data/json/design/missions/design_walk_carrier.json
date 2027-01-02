@@ -18,7 +18,8 @@
         "why": "The rooms are in the same world as everything else, and move with the ship.",
         "from": "HISTORY"
       },
-      {"what": "No land is loaded.", "why": "The ship is the whole subject.", "from": "CONTENT"}
+      {"what": "No land is loaded.", "why": "The ship is the whole subject.", "from": "CONTENT"},
+      {"what": "A quiet machinery bed follows the carrier-walk scenario.", "why": "The rooms move with the ship; a soft ambience makes the interior feel occupied without competing with the player.", "from": "CONTENT"}
     ]
   }
 }

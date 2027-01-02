@@ -34,14 +34,17 @@ function saveSection(id) {
     }
 }
 
-function addButton(parent, className, text, onClick) {
+function addButton(parent, className, text, onClick, onUiSound) {
     const button = add(parent, 'button', className, text);
     button.type = 'button';
-    button.addEventListener('click', onClick);
+    button.addEventListener('click', (event) => {
+        onUiSound?.();
+        onClick(event);
+    });
     return button;
 }
 
-function buildMenu(menu) {
+function buildMenu(menu, onUiSound) {
     root = add(document.body, 'div', 'main_menu');
     const side = add(root, 'nav', 'menu_side');
     side.setAttribute('aria-label', 'Main menu');
@@ -58,7 +61,7 @@ function buildMenu(menu) {
         page.scrollTop = 0;
         page.setAttribute('aria-label', title);
         const row = add(page, 'div', 'menu_head');
-        if (onBack) addButton(row, 'menu_back', '‹', onBack).setAttribute('aria-label', 'Back');
+        if (onBack) addButton(row, 'menu_back', '‹', onBack, onUiSound).setAttribute('aria-label', 'Back');
         add(row, 'h2', 'menu_page_title', title);
         if (text) add(page, 'p', 'menu_page_text', text);
     }
@@ -82,14 +85,14 @@ function buildMenu(menu) {
                 if (!entry.setup) return selectCalls[entry.call](entry.select);
                 head(entry.label, entry.text, () => showSection(section));
                 showForm(entry.setup);
-            });
+            }, onUiSound);
             add(button, 'span', 'menu_entry_label', entry.label);
             add(button, 'span', 'menu_entry_tag', entry.tag);
             add(button, 'span', 'menu_entry_text', entry.text);
         }
     }
 
-    for (const section of menu.sections) tabs.set(section, addButton(list, 'menu_section', section.label, () => showSection(section)));
+    for (const section of menu.sections) tabs.set(section, addButton(list, 'menu_section', section.label, () => showSection(section), onUiSound));
 
     // Time of day: one step back or on, and round.
     const time = add(foot, 'div', 'menu_time');
@@ -101,21 +104,21 @@ function buildMenu(menu) {
         selectCalls[TIME_CALL](menu.times[at].select);
         timeLabel.textContent = menu.times[at].label;
     };
-    addButton(time, 'menu_step', '‹', step(-1)).setAttribute('aria-label', 'Earlier');
+    addButton(time, 'menu_step', '‹', step(-1), onUiSound).setAttribute('aria-label', 'Earlier');
     const timeLabel = add(time, 'span', 'menu_time_label', at === -1 ? 'Own time' : menu.times[at].label);
     timeLabel.setAttribute('aria-live', 'polite');
-    addButton(time, 'menu_step', '›', step(1)).setAttribute('aria-label', 'Later');
+    addButton(time, 'menu_step', '›', step(1), onUiSound).setAttribute('aria-label', 'Later');
     if (savedSelections[TIME_CALL]() === null) selectCalls[TIME_CALL](menu.time);
 
-    for (const {label, call, select} of menu.tools) addButton(foot, 'menu_tool', label, () => selectCalls[call](select));
+    for (const {label, call, select} of menu.tools) addButton(foot, 'menu_tool', label, () => selectCalls[call](select), onUiSound);
 
     showSection(menu.sections.find(({id}) => id === savedSection()) || menu.sections[0]);
 }
 
-function openMainMenu() {
+function openMainMenu({onUiSound = null} = {}) {
     wanted = true;
     loadDoc(MENU, (menu) => {
-        if (wanted && root === null) buildMenu(menu);
+        if (wanted && root === null) buildMenu(menu, onUiSound);
     });
 }
 

@@ -49,6 +49,16 @@ corner with the words beside it (`StoryPortrait.js`). Someone in the same room s
 **A new trigger or action:** add its name to the schema's enum, and what it means to `isTrue` or `run` in
 `client/js/game/story/StoryRunner.js`. What has to be given with it belongs in `storyChecks.js`.
 
+## Voice adapter later
+
+`StoryRunner.say({speaker, text, seconds})` already has the speaker id, words and message duration. A future adapter can
+receive those values with a cancellation handle tied to the message and `StoryRunner.close()`, and play optional speech on
+the reserved `voice` bus. Keep the shown text authoritative and let dialogue continue if speech is unavailable; no speech
+provider or audio request is part of the current story flow.
+
+Choose consent, privacy, local or remote synthesis, caching, latency, synchronization and character voice settings only
+when this integration is designed.
+
 ## Aircraft the game flies
 
 They keep exactly to their route (`FlightRoute.js`) until they are shot down; then the physics takes over and they fall.

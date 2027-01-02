@@ -13,11 +13,19 @@ import {addPostrenderCallback} from "../../application/utils/FrameCallbacks.js";
 let pieces = []
 
 class GameWorld {
-    constructor() {
+    constructor({onScenarioChange = () => {}} = {}) {
 
         let activeScenario = null;
         let activeStory = null;
         let storyAsked = 0; // counts up with every start and end of one
+
+        function notifyScenarioChange(id) {
+            try {
+                onScenarioChange(id);
+            } catch (error) {
+                console.warn('Scenario change callback failed', error);
+            }
+        }
 
         // The piece loads in a scope of its own, in the scope this is called in; callback runs in the caller's again.
         // onFailed: the piece will not come, a file it needs failed to load.
@@ -67,10 +75,13 @@ class GameWorld {
             closeStory();
             if (activeScenario !== null) {
                 activeScenario.call.close();
+                activeScenario = null;
+                notifyScenarioChange(null);
             }
             restoreSites();
             restoreForest();
             console.log("Load Scenario: ", fileName)
+            notifyScenarioChange(fileName);
             activeScenario = new GameScenario(fileName, chosen);
         }
 
@@ -80,6 +91,7 @@ class GameWorld {
             closeStory();
             if (activeScenario !== null) activeScenario.call.close();
             activeScenario = null;
+            notifyScenarioChange(null);
             clearScenarios();
         }
 

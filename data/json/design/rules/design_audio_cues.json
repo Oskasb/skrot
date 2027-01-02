@@ -1,0 +1,104 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:design:Rule",
+    "lineage": {"author": "Junie", "createdAt": "2027-01-02T14:14:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "design_audio_cues",
+    "label": "First audio cues and music",
+    "intent": "Use a restrained set of positional engine, place ambience and interface sounds, with authored music that changes between the menu and a scenario without making audio necessary for play.",
+    "player_gets": "A throttle-responsive vehicle layer, a quiet hangar bed, a short UI confirmation and two short music loops with smooth state changes.",
+    "covers": ["audio_jet_engine", "audio_hangar_ambience", "audio_ui_ping", "audio_music_menu", "audio_music_carrier", "music_state_menu", "music_state_carrier"],
+    "reasons": [
+      {
+        "what": "The selected legacy recordings are cleared for this game.",
+        "why": "The project owner confirmed reuse is allowed; only the small representative set is copied.",
+        "from": "HISTORY"
+      },
+      {
+        "what": "Each cue has a preferred OGG file and an MP3 fallback.",
+        "why": "The browser can use either available format without changing the authored cue.",
+        "from": "CONTENT"
+      },
+      {
+        "what": "The menu and carrier-walk music use compact cleared loops with authored crossfade times.",
+        "why": "The selected OGG files total about 1.46 MB on disk and the MP3 fallbacks about 1.70 MB; browser listening, duration and loop-seam checks remain outstanding.",
+        "from": "CONTENT"
+      }
+    ],
+    "targets": [
+      {
+        "document": "audio_jet_engine",
+        "path": "gain",
+        "min": 0.25,
+        "max": 0.65,
+        "why": "Linear gain. Leave headroom for other effects while keeping the engine audible."
+      },
+      {
+        "document": "audio_jet_engine",
+        "path": "spatial.refDistance",
+        "min": 15,
+        "max": 35,
+        "why": "World units. The aircraft should stay legible near the listener without sounding attached to the camera."
+      },
+      {
+        "document": "audio_jet_engine",
+        "path": "spatial.maxDistance",
+        "min": 1000,
+        "max": 2500,
+        "why": "World units. The engine should fade across the playable scale without remaining audible everywhere."
+      },
+      {
+        "document": "audio_jet_engine",
+        "path": "throttleResponse.playbackRateAtFullThrottle",
+        "min": 1.1,
+        "max": 1.8,
+        "why": "Playback rate ratio. The loop should rise with the spooled engine without becoming a different sound."
+      },
+      {
+        "document": "audio_hangar_ambience",
+        "path": "gain",
+        "min": 0.1,
+        "max": 0.5,
+        "why": "Linear gain. Ambience supports the scene rather than masking vehicle and UI sounds."
+      },
+      {
+        "document": "audio_ui_ping",
+        "path": "gain",
+        "min": 0.2,
+        "max": 0.75,
+        "why": "Linear gain. The confirmation should be clear without dominating the mix."
+      },
+      {
+        "document": "audio_music_menu",
+        "path": "gain",
+        "min": 0.2,
+        "max": 0.4,
+        "why": "Linear gain. Leave headroom for interface and world sounds."
+      },
+      {
+        "document": "audio_music_carrier",
+        "path": "gain",
+        "min": 0.15,
+        "max": 0.35,
+        "why": "Linear gain. Let the carrier ambience and vehicle sounds remain distinct."
+      },
+      {
+        "document": "music_state_menu",
+        "path": "fadeIn",
+        "min": 0.5,
+        "max": 3,
+        "why": "Seconds. The menu music should arrive smoothly without delaying the first interaction."
+      },
+      {
+        "document": "music_state_carrier",
+        "path": "fadeOut",
+        "min": 0.5,
+        "max": 3,
+        "why": "Seconds. Scenario transitions should feel deliberate without leaving the previous cue audible for long."
+      }
+    ],
+    "questions": ["Check loop seams, browser decoding and relative mix by listening before approving these draft defaults."]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:audio:SoundCue",
+    "lineage": {"author": "Junie", "createdAt": "2027-01-02T14:14:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "audio_hangar_ambience",
+    "assets": ["/data/assets/audio/ambience/hangar_amb.ogg", "/data/assets/audio/ambience/hangar_amb.mp3"],
+    "bus": "effects",
+    "loop": true,
+    "gain": 0.3
+  }
+}

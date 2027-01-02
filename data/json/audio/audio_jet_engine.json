@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "$schema": "urn:skrot:audio:SoundCue",
+    "lineage": {"author": "Junie", "createdAt": "2027-01-02T14:14:00.000Z"},
+    "status": "DRAFT"
+  },
+  "data": {
+    "id": "audio_jet_engine",
+    "assets": ["/data/assets/audio/jet/jetbase_loop.ogg", "/data/assets/audio/jet/jetbase_loop.mp3"],
+    "bus": "effects",
+    "loop": true,
+    "gain": 0.45,
+    "throttleResponse": {"gainAtIdle": 0.35, "gainAtFullThrottle": 1, "playbackRateAtIdle": 0.75, "playbackRateAtFullThrottle": 1.45},
+    "spatial": {"refDistance": 25, "maxDistance": 1800, "rolloffFactor": 1}
+  }
+}

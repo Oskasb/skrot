@@ -7,7 +7,7 @@ import {isFullscreen, needsFullscreenButton, onFullscreenChange, toggleFullscree
 import {registerPrerenderCallback} from "../../utils/FrameCallbacks.js";
 
 class DomWorldHud {
-    constructor() {
+    constructor(audioCallbacks = null) {
 
         let rightBarElement = null;
         let statusMap = {};
@@ -51,7 +51,7 @@ class DomWorldHud {
                 }
 
                 statusMap.settings = new DomSettings()
-                statusMap.settings.initDomSettings(settingsClosed, reset)
+                statusMap.settings.initDomSettings(settingsClosed, reset, audioCallbacks)
                 addElementClass(buttonDivs.settingsDiv, 'bar_button_active')
             }
 

@@ -13,7 +13,7 @@ const CLIENT = path.join(ROOT, 'client/js');
 const LAYERS = [
 	['core', /^application\/(MATH|ENUMS|ENUMS\.generated)\.js$|^application\/event\//],
 	['data', /^data_pipeline\/|^application\/(load|setup|utils)\//],
-	['engine', /^3d\/|^application\/(physics|debug)\//],
+	['engine', /^3d\/|^application\/(physics|debug|audio)\//],
 	['ui', /^application\/ui\//],
 	['game', /^game\//],
 	['startup', /^startup\/|^Client\.js$/],
@@ -57,6 +57,15 @@ test('no client file imports from a higher layer', () => {
 		}
 	}
 	assert.deepEqual(wrong, []);
+});
+
+test('the reusable audio engine does not import Skrot modules', () => {
+	const audioFiles = files.filter((file) => file.startsWith('application/audio/'));
+	assert.ok(audioFiles.length > 0);
+	const importsOutsideAudio = audioFiles.flatMap((file) => (imports.get(file) ?? [])
+		.filter((target) => !target.startsWith('application/audio/'))
+		.map((target) => `${file} -> ${target}`));
+	assert.deepEqual(importsOutsideAudio, []);
 });
 
 test('no client files import each other in a loop', () => {

@@ -7,6 +7,8 @@
   "data": {
     "id": "scenario_walk_carrier",
     "controllables": ["scenario_walk_carrier__controllables_piece_pilot"],
+    "ambienceSound": "audio_hangar_ambience",
+    "musicState": "music_state_carrier",
     "terrain": false
   }
 }

@@ -7,7 +7,7 @@ import each other in a loop. `tests/content/clientLayers.test.js` checks both.
 | --- | --- | --- |
 | core | `application/MATH.js`, `ENUMS*.js`, `event/` | Maths, names and the event bus. Knows nothing else. |
 | data | `data_pipeline/`, `application/load/`, `setup/`, `utils/` | Documents, assets, settings, storage, pools and plain helpers. |
-| engine | `3d/`, `application/physics/`, `application/debug/` | Drawing, terrain, water, effects, models and the physics world. |
+| engine | `3d/`, `application/physics/`, `application/debug/`, `application/audio/` | Drawing, terrain, water, effects, models, the physics world and a reusable Web Audio engine. The audio engine imports no Skrot modules. |
 | ui | `application/ui/` | Widgets, maps, menus and input. |
 | game | `game/` | Pieces, controls, weapons, characters, sites, forests, scenarios. |
 | startup | `startup/`, `Client.js` | Puts the parts together. Nothing below may import it. |

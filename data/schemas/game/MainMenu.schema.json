@@ -10,6 +10,11 @@
       "properties": {
         "id": {"$ref": "urn:skrot:shared:DataId"},
         "title": {"type": "string", "minLength": 1},
+        "musicState": {
+          "type": "string",
+          "$refSchema": "urn:skrot:audio:MusicState",
+          "description": "Optional authored music state for the main menu."
+        },
         "sections": {
           "type": "array",
           "minItems": 1,

@@ -25,6 +25,11 @@
         "from": "HISTORY"
       },
       {
+        "what": "Both engines share a positional loop driven by their spooled throttle.",
+        "why": "The engine tone should follow the same idle-to-afterburner envelope as the aircraft's propulsion.",
+        "from": "CONTENT"
+      },
+      {
         "what": "Slats, flaps and wing sweep follow the Mach number.",
         "why": "The plane transforms in flight without giving the player more to handle; the sweep lever is there for who wants it.",
         "from": "CONTENT"

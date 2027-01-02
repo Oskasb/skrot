@@ -5,6 +5,7 @@ import {ENUMS} from "../../ENUMS.js";
 import {addClickFunction, addElementClass, clearDivArray, createDivElement, removeElementClass} from "./DomUtils.js";
 import {getEnvironment} from "../../../3d/three/ThreeContext.js";
 import {registerPrerenderCallback, unregisterPrerenderCallback} from "../../utils/FrameCallbacks.js";
+import {DomAudioControls} from "./DomAudioControls.js";
 
 let htmlElement = null;
 let statusMap = {};
@@ -47,6 +48,8 @@ function buildPages() {
 
 let settingContainers = [];
 let onReset = null;
+let audioCallbacks = null;
+let audioControls = null;
 
 let activePage = null;
 
@@ -117,6 +120,7 @@ function onReady() {
         attachPageSelectionButton(pages[i], leftTopBar, i);
     }
     activatePage(pages[0])
+    if (audioCallbacks) audioControls = new DomAudioControls(htmlElement.call.getChildElement('dynamic_container'), audioCallbacks);
 
     const resetButton = htmlElement.call.getChildElement('button_reset');
     if (onReset) addClickFunction(resetButton, onReset);
@@ -144,8 +148,9 @@ class DomSettings {
     }
 
     /** resetCb: called by the Reset button of the menu; without it there is none. */
-    initDomSettings(closeCb, resetCb = null) {
+    initDomSettings(closeCb, resetCb = null, audio = null) {
         onReset = resetCb;
+        audioCallbacks = audio;
         if (htmlElement !== null) {
             console.log("DomSettings not properly closed before opening...", this);
         }
@@ -157,6 +162,9 @@ class DomSettings {
 
     closeDomSettings() {
     //    this.htmlElement.revealHiddenRootElements();
+        if (audioControls) audioControls.dispose();
+        audioControls = null;
+        audioCallbacks = null;
         htmlElement.closeHtmlElement();
         poolReturn(htmlElement);
         htmlElement = null;

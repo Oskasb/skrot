@@ -14,6 +14,16 @@
           "items": {"type": "string", "$refSchema": "urn:skrot:game:ScenarioControllable"},
           "description": "The pieces, loaded in this order. Those after the player's own come while the player plays."
         },
+        "ambienceSound": {
+          "type": "string",
+          "$refSchema": "urn:skrot:audio:SoundCue",
+          "description": "Optional ambient loop owned by this scenario; stopped when the scenario closes or changes."
+        },
+        "musicState": {
+          "type": "string",
+          "$refSchema": "urn:skrot:audio:MusicState",
+          "description": "Optional authored music state selected while this scenario is active."
+        },
         "terrain": {
           "description": "Load the world: true for the default world (world_main), or the id of a world:World.",
           "oneOf": [
