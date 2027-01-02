@@ -3,6 +3,7 @@ import {
     addElementClass, createDivElement, removeElementClass
 } from "../DomUtils.js";
 import {InputDragPointer} from "../pointer/InputDragPointer.js";
+import {isPressed} from "../../input/KeyboardState.js";
 import {savedSelections, selectCalls} from "../Selections.js";
 import {unregisterPrerenderCallback} from "../../../utils/FrameCallbacks.js";
 
@@ -14,6 +15,14 @@ class DomControlButtonRow {
         let statusMap;
 
         let currentSelection = null;
+
+        // The button's own key (selection keyAdd) acts as a press of the button, once however long it is held.
+        function updateKey(selection, button) {
+            if (!selection['keyAdd']) return;
+            const down = isPressed(selection['keyAdd']);
+            if (down !== button.keyDown && (down || selection['momentary'])) button.pointer.call.setActive(down);
+            button.keyDown = down;
+        }
 
         function update() {
 
@@ -28,6 +37,7 @@ class DomControlButtonRow {
 
                 let inputDragPointer =  statusMap[select].pointer
                 inputDragPointer.call.updateKeyState();
+                updateKey(selection, statusMap[select]);
                 let surface = statusMap[select].surface
                 let inputElement = statusMap[select].inputElement
 
@@ -92,6 +102,7 @@ class DomControlButtonRow {
                 inputDragPointer.call.activatePressSurface(surface, inputElement, statusMap, opts)
                 statusMap[select] = {
                     active:false,
+                    keyDown:!!selection['keyAdd'] && isPressed(selection['keyAdd']), // held since before the row was there
                     pointer:inputDragPointer,
                     surface:surface,
                     inputElement:inputElement

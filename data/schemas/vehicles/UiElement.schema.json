@@ -126,7 +126,7 @@
               },
               "keyAdd": {
                 "type": "string",
-                "description": "Not read: the buttons of a row have no keys."
+                "description": "Keyboard key that chooses the button, e.g. \"1\". No other widget of the piece may use it."
               }
             },
             "required": ["sample", "select", "label", "call", "init"],

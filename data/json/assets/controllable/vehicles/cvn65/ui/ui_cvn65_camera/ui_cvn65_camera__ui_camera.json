@@ -74,7 +74,7 @@
         "label": "SB Balcony",
         "call": "APPLY_CAMERA_SELECTION",
         "init": false,
-        "keyAdd": "4"
+        "keyAdd": "5"
       },
       {
         "sample": "PRESS",
@@ -88,7 +88,7 @@
         "label": "Port Balcony",
         "call": "APPLY_CAMERA_SELECTION",
         "init": false,
-        "keyAdd": "4"
+        "keyAdd": "6"
       },
       {
         "sample": "PRESS",
@@ -102,7 +102,7 @@
         "label": "Mast",
         "call": "APPLY_CAMERA_SELECTION",
         "init": false,
-        "keyAdd": "5"
+        "keyAdd": "7"
       },
       {
         "sample": "PRESS",
@@ -117,7 +117,7 @@
         "label": "Cat 3",
         "call": "APPLY_CAMERA_SELECTION",
         "init": false,
-        "keyAdd": "6"
+        "keyAdd": "8"
       }
     ],
     "input_targets": []
