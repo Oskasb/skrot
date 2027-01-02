@@ -27,9 +27,9 @@ fields rise from 29% to 56%. 1,711 of the unreached documents were in folders of
 document that is used refers to them.
 
 - [x] The old RPG content (`data/json/game`: items, stats, abilities, armour, actors; 903 documents) is not wanted for the campaign, and is removed with its schemas
-- [ ] Agree with Oskar on the other old folders: `ui` without `ui/config`, `threedata`, `effects`, `physics`, `world` (814 documents)
-- [ ] Remove them one folder at a time. After each: `npm run check`, then start the game and open the tools that load content, and look for failed loads in the console
-- [ ] Remove the schemas nothing uses any more
+- [x] The other old folders, `ui` without `ui/config`, `threedata`, `effects`, `physics` and `world` (814 documents), are removed too
+- [x] The game and the editors load as before, without failed loads
+- [x] Remove the schemas nothing used any more
 - [ ] Go through what is left unreached under `assets` (141 documents: the old F-14 modules, carrier points, a few textures and plants): use it or remove it
 - [x] Solve the 9 audit warnings: B-52, PV 9031 and J 35 used names they did not define
 - [x] `tools/world/DESIGN.md` says what is true today; the finished proposal is in git (`553499c8`)

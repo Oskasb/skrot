@@ -34,7 +34,7 @@
     "unreachedDocuments": {
       "step": "M1",
       "better": "less",
-      "limit": 936,
+      "limit": 141,
       "goal": 60,
       "what": "documents no code, page or tool leads to"
     },
@@ -48,28 +48,28 @@
     "largestSchema": {
       "step": "M1",
       "better": "less",
-      "limit": 66345,
+      "limit": 17420,
       "goal": 20000,
       "what": "bytes of the largest schema"
     },
     "describedFields": {
       "step": "M2",
       "better": "more",
-      "limit": 36.2,
+      "limit": 56.6,
       "goal": 85,
       "what": "% of schema fields with a description"
     },
     "limitedNumbers": {
       "step": "M2",
       "better": "more",
-      "limit": 33,
+      "limit": 55.9,
       "goal": 75,
       "what": "% of number fields with limits"
     },
     "inferredSchemas": {
       "step": "M2",
       "better": "less",
-      "limit": 107,
+      "limit": 67,
       "goal": 20,
       "what": "schemas made from data and not worked over"
     },
