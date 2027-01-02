@@ -36,7 +36,7 @@ is a barbarian in armour.
 | Who | Part | In short |
 | --- | --- | --- |
 | "Skrot" | Player | A hotshot pilot from special operations. Good, and knows it. |
-| "Trubbel" | Back seat, wingman, friend | Sees trouble first, and says so. |
+| "Trubbel" | Back seat, wingman, friend | Sees trouble first, and says so. Always gets out and is rescued. |
 | "Kingen" | Admiral, gives the most dangerous missions | Commands from the Enterprise. The smaller he makes it sound, the worse it is. |
 | Cliff | Sergeant, gives training and errands | Shouts about small things. |
 | "Gubben" | Old soldier in the mess | Comments on the state of the world. Some of the advice is good. |
@@ -133,7 +133,8 @@ Checkpoints: take-off or roll-out, first tank, landing craft, all clear, back.
 
 **2.3 Two Thousand Feet.** *The flight that goes wrong.*
 A patrol with Magnet meets Furnace. It can not be won, only survived. One of the two planes goes down.
-If the player protects Magnet, the player bails out and walks home through the hills: pistol, patrols, a radio to find.
+If the player protects Magnet, Skrot and Trubbel both bail out and walk home through the hills: pistol, patrols, a radio
+to find.
 If not, Magnet is lost. Sets `magnet_dead` or not.
 
 ### Chapter 3A: Strike (winning)

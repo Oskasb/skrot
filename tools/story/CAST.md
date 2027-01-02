@@ -21,6 +21,17 @@ Shape and colour come first: each must be known at 50 m on a deck, and as a smal
 **Tone for all five.** Serious danger, told with a straight face by absurd people. Nobody winks at the player, and nobody
 knows they are funny.
 
+**Language.** English, with Swedish names and Swedish swearing. The swearing is never translated or explained: the voice
+says what it means. Each has his own way, so a line can be known by its curse:
+
+| Who | Swears | With |
+| --- | --- | --- |
+| Skrot | Lightly, when it goes well | *Jävlar!* *Fan, vad snyggt.* |
+| Trubbel | Under his breath; one word alone when it is bad | *Fan också.* *Helvete.* |
+| Kingen | Once in the whole campaign, and everyone stops | *Satan.* |
+| Cliff | In every sentence, as punctuation | *För helvete!* *Jävla*, before any noun |
+| Gubben | Mildly and out of date | *Fy bubblan.* *Jäklar anamma.* |
+
 **What ties them together.** *Skrot* is Swedish for scrap. The Foundry melts down what others call scrap, and these five
 are what it would throw in first: a pilot who breaks planes, a navigator who worries, an admiral with an old fleet, a
 sergeant nobody can stand and a soldier who should have gone home long ago.
@@ -51,9 +62,9 @@ aircraft.
 
 **Talks** little. The player decides what Skrot does, so the lines are short, sure and a bit too early. Trubbel says the
 rest.
-- "I see him. He doesn't see me. Poor man."
+- "I see him. He doesn't see me. Poor *jävel*."
 - "Define *runway*."
-- "That was the landing. You can open your eyes."
+- "*Fan, vad snyggt.* That was the landing. You can open your eyes."
 
 ---
 
@@ -79,8 +90,8 @@ life vest always on, also indoors. Kneeboard with pencil notes. Headset pushed o
 
 **Talks** in lists and numbers, dry. The voice gets *shorter* as danger grows, so the player can hear how bad it is.
 - Calm: "Fuel good, weather good, you've had no breakfast. Two of three."
-- Busy: "Two of them, ten o'clock, high."
-- Bad: "Left. Now."
+- Busy: "*Fan också.* Two of them, ten o'clock, high."
+- Bad: "*Helvete.* Left. Now."
 
 **In the game**
 
@@ -92,6 +103,14 @@ life vest always on, also indoors. Kneeboard with pencil notes. Headset pushed o
 
 Trubbel is also how the game teaches: a hint comes as a worry, never as a help text. What has been done right a few times
 is no longer mentioned. Silence is the praise.
+
+**He always comes back.** Shot down, wounded or given up for dead, Trubbel ejects or gets away, and is rescued. He can be
+lost for the rest of a mission, never for the campaign:
+- The player loses his help until the mission ends: no warnings, no cover. That is the price, and it is felt.
+- The radio leaves a moment of doubt: a shout, then nothing. Then a parachute, or a beacon.
+- At the debrief or in the next mission he is back, with a bandage or a blanket and a complaint. "I was in the sea for
+  four hours. *Fan också*, Skrot. I made a list."
+- When the player ejects from the F-14, both seats go.
 
 ---
 
@@ -130,7 +149,7 @@ something. Afterwards he says what it changed in the war, and never how well it 
 
 ## 4 Cliff, the sergeant
 
-> "WHAT is that? That is not running! That is FALLING with AMBITION!"
+> "WHAT *i helvete* is that? That is not running! That is FALLING with AMBITION!"
 
 **In short.** Angry about everything small, and the reason the player survives on foot.
 
@@ -148,8 +167,8 @@ from shouting. Stopwatch on a red cord, a whistle that is never needed. The mous
 **Talks** in capitals about small things, and *quietly* about serious ones. The first time he lowers his voice, the
 player should be frightened.
 - "My GRANDMOTHER lands softer, and she is a SUBMARINER!"
-- "Seventy-four seconds. Disgusting. Do it again and I'll write it down."
-- Quietly: "Check your magazine. Then check Trubbel's."
+- "Seventy-four *jävla* seconds. Disgusting. Do it again and I'll write it down."
+- Quietly: "Check your magazine. Then check Trubbel's." No swearing at all: that is the other warning.
 
 **In the game.** Small, optional tasks between missions, with a time or a score to beat. They teach what the next mission
 needs, so each comes before it is used for real.
@@ -200,7 +219,7 @@ A useful line is never false: the joke is that the player cannot tell which kind
 
 **In the game.** Comments on the state of the world: the last mission, how the front moves, who is missing at the tables. This is how
 the player hears that what they did mattered, without a screen of numbers.
-- After a win: "They were singing at the next table. Badly. That's how you know."
+- After a win: "*Jäklar anamma*, they were singing at the next table. Badly. That's how you know."
 - After a loss: "Two chairs free today. Sit in one. Chairs should be used."
 - After a crash: "I heard you landed in several places."
 
@@ -247,10 +266,6 @@ run can come before.
 
 - All five are men.
 - Trubbel and Magnet are two people: Trubbel is the friend, Magnet the rival in the other plane.
-
-## To decide
-
-1. **Two Thousand Feet (2.3):** one plane goes down. Where is Trubbel that day? In the back seat both bail out, and walk
-   home together.
-2. **Can Trubbel die?** Proposal: no. Magnet can, and that is enough.
-3. **Language:** English with Swedish names, as here, or Swedish words and swearing in between?
+- Trubbel cannot die: he ejects or escapes, and is rescued.
+- In Two Thousand Feet (2.3) Skrot and Trubbel both bail out, and walk home together.
+- The dialogue is English with Swedish swearing.
